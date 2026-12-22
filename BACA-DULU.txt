@@ -1,0 +1,208 @@
+ID NAVY — paket "iPhone Mandiri" (berdiri sendiri, tanpa laptop, tanpa kunci)
+==================================================================================
+
+APA INI
+Folder ini adalah ID NAVY yang berjalan SEPENUHNYA di iPhone Anda: otak AI, pengenal ucapan, dan suaranya bekerja memakai GPU, prosesor, dan RAM iPhone
+itu sendiri. Tidak ada server, tidak ada laptop yang harus menyala, tidak ada kunci API, tidak ada akun, tidak ada batas pemakaian dari penyedia, dan
+percakapan tidak dikirim ke server AI mana pun. Internet hanya dipakai SEKALI untuk mengunduh model ke iPhone; sesudahnya AI bekerja tanpa sinyal.
+Anda cukup memasang folder ini di iPhone SAJA atau di laptop SAJA (laptop punya paket sendiri: MULAI-HANYA-LAPTOP.bat di folder paling luar paket ZIP ID NAVY).
+Keduanya tidak saling membutuhkan. Bila suatu hari iPhone perlu meminjam otak laptop yang lebih besar (atau sebaliknya), tautkan keduanya (Langkah 4, opsional).
+
+Isi folder:  index.html (aplikasi) · sw.js (agar bisa dibuka lagi tanpa sinyal) · manifest.webmanifest · icon-180.png · icon-512.png · ia/ (mesin AI untuk peramban, sekitar 80 MB: WebLLM, llama.cpp WebAssembly, Whisper/ONNX, mesin suara Piper, basis data perangkat) · zxing_reader.wasm (pembaca barcode/QR) · LISENSI-PIHAK-KETIGA.txt
+Folder ini dipasang APA ADANYA: tidak ada langkah build, dan tidak ada kunci atau rahasia di dalam berkasnya. SEMUA berkas (termasuk folder ia/ beserta isinya) harus ikut terunggah.
+
+SYARAT iPHONE
+  - iOS 26 atau lebih baru (Safari 26): mulai versi itu Apple membuka GPU (WebGPU) untuk halaman web, dan GPU itulah yang menjadi otak utama. iPhone 14 Pro Max
+    (chip A16, RAM 6 GB) memenuhi syarat. Tanpa WebGPU, ID NAVY memakai prosesor (lebih lambat, model lebih kecil) dan memberi tahu Anda terus terang.
+  - Ruang kosong sekitar 2-4 GB untuk model (lebih besar bila Anda memilih "otak dalam").
+  - Wi-Fi untuk unduhan pertama (unduhan bisa dilanjutkan bila terputus).
+
+KENAPA HARUS DI ALAMAT HTTPS
+iPhone hanya mengizinkan mikrofon, kamera, lokasi, dan Face ID untuk halaman beralamat https://. Berkas yang dibuka langsung dari penyimpanan
+iPhone, atau dari alamat http://, tidak akan mendapat izin itu (dan WebGPU pun tidak tersedia). Karena itu folder ini perlu diunggah ke hosting statis
+yang menyediakan https (semua pilihan di bawah gratis dan sudah https).
+
+LANGKAH 1 — UNGGAH FOLDER INI (pilih SATU)
+  A. GitHub Pages (disarankan: tetap online selama akunnya ada)
+     1. Buat repositori baru di github.com (nama bebas, mis. idnavy) dan unggah SEMUA berkas di folder ini ke akar repositori.
+        Folder ia/ berisi banyak berkas: unggah lewat "Add file > Upload files" dengan menyeret folder, atau pakai git. Periksa bahwa ia/ ikut terunggah.
+        Seret ISI folder ini, bukan berkas .zip: unggahan lewat peramban dibatasi 25 MiB per berkas (dan 100 berkas sekali unggah), sedangkan ZIP-nya sekitar 26 MiB.
+        Berkas terbesar di dalam folder ini 20,6 MiB, jadi semuanya muat. Bila GitHub menjawab "Commit failed ... file is too large", keluarkan .zip dari daftar lalu
+        ulangi, atau pakai GitHub Desktop atau git (batas 100 MiB per berkas). Langkah rinci GitHub Desktop: PANDUAN-PASANG-LENGKAP.html di ZIP lengkap, bagian iPhone.
+     2. Settings > Pages > Source: Deploy from a branch > pilih cabang main dan folder / (root) > Save. Kolom Custom domain biarkan KOSONG.
+     3. Tunggu beberapa menit; alamatnya https://NAMA-ANDA.github.io/NAMA-REPO/ (tanda / di akhir ikut).
+     Catatan: GitHub Pages gratis untuk repositori PUBLIK; repositori pribadi membutuhkan paket berbayar. Repositori publik berarti berkas
+     aplikasinya bisa dilihat orang; itu aman karena tidak ada kunci/rahasia di dalamnya (tidak ada kunci sama sekali).
+  B. Cloudflare Pages (unggah langsung)
+     Buat akun gratis > Workers & Pages > Create application > Get started > "Drag and drop your files" > beri nama proyek > seret folder ini
+     (atau ZIP-nya) > Deploy. Batas yang berlaku saat ini: 1.000 berkas dan 25 MiB per berkas; paket ini di bawahnya (periksa jumlah berkas di folder ia/).
+  C. Netlify Drop (tercepat, tetapi baca catatannya)
+     Buka app.netlify.com/drop dan seret folder ini. TANPA akun, situs yang tidak "diklaim" dihapus otomatis dalam sekitar 1 jam. Untuk
+     dipakai tetap, daftar akun gratis dan klaim situsnya segera.
+  Cloudflare Drop (cloudflare.com/drop) juga berlaku sama: pratinjau 1 jam kecuali diklaim.
+  Apa pun pilihannya: jangan ganti alamat setelah dipakai. Data (memori, catatan, model yang sudah diunduh) disimpan per alamat; pindah alamat = mulai dari nol
+  dan mengunduh model lagi (cadangan data: Pengaturan > Data > Ekspor cadangan, lalu Impor cadangan di alamat baru).
+  Hosting statis biasa tidak mengirim header "cross-origin isolation" (dan iOS tidak mendukungnya), jadi mesin berbasis prosesor (llama.cpp WebAssembly) hanya memakai
+  satu inti dan lambat; mesin GPU tidak terpengaruh. Itu sebabnya GPU (Safari 26) adalah jalur utama di iPhone; tanpa GPU, ID NAVY menampilkan peringatan, dan bila tak ada model yang cukup nyaman di prosesor ia
+  berkata terus terang bahwa perangkat terlalu terbatas dan menyarankan meminjam otak perangkat lain (Langkah 4A).
+
+LANGKAH 2 — PASANG DI IPHONE
+  1. Buka alamatnya di SAFARI (bukan aplikasi pembaca di dalam aplikasi lain).
+  2. Ketuk Bagikan > Tambahkan ke Layar Utama > Tambah. Buka ID NAVY dari ikon baru itu (layar penuh).
+  3. Izinkan mikrofon saat diminta. Izin lokasi, kamera, dan Face ID diminta saat Anda memakai fiturnya.
+  Panduan yang sama muncul di dalam aplikasi: saat dibuka di Safari, kartu "Pasang di Layar Utama" (3 langkah bergambar) tampil sendiri.
+  Untuk iPhone LAIN: di ID NAVY ucapkan atau ketik "bagikan aplikasi", lalu pindai kode QR yang tampil (isinya hanya alamat folder ini,
+  tanpa data apa pun) atau kirim tautannya. Tiap iPhone mengunduh otaknya sendiri. iOS tidak mengizinkan pemasangan otomatis, jadi tiga ketukan itu tidak bisa dihilangkan.
+  Panduan satu halaman untuk orang awam ada di PASANG-DI-SINI.txt, dan panduan lengkap langkah demi langkah (suara, bahasa, belajar mandiri, kendala) di
+  PANDUAN-PASANG-LENGKAP.html; keduanya ada di paket ZIP lengkap ID NAVY.
+
+LANGKAH 3 — PASANG OTAK AI (sekali saja, tanpa kunci)
+  Pada pembukaan pertama, kartu "Pasang otak AI" muncul sendiri (atau ucapkan "pasang otak"). ID NAVY membaca spek iPhone Anda (chip, RAM, GPU, layar, mikrofon,
+  kamera, baterai, jaringan), lalu memilih model yang pas dan menampilkan ukuran unduhannya SEBELUM mulai:
+    - otak bahasa utama di GPU (perkiraan untuk iPhone 14 Pro Max: Qwen3 1,7B, ±1 GB; ID NAVY memilih sesuai RAM yang aman dan kecepatan yang nyaman, bukan sekadar yang terbesar),
+    - telinga (pengenal ucapan Whisper, sekitar 90-420 MB tergantung kecepatan perangkat),
+    - suara neural JARVIS/FRIDAY (±60 MB per suara, diunduh sekali dan otomatis untuk bahasa yang Anda pakai; rincian di bagian "SUARA, BAHASA, SAPAAN" di bawah),
+    - "otak dalam" yang lebih besar (opsional, bila RAM cukup; dipakai untuk pertanyaan sulit atas permintaan).
+  Ketuk Pasang. Progres tampil; bila terputus, ketuk lagi dan unduhan melanjutkan. Setelah selesai, ID NAVY menyimpan semua berkas mesin untuk mode luring penuh.
+  Di Pengaturan > "AI di perangkat" Anda bisa melihat spek yang terbaca, otak yang dipilih dan alasannya, kecepatan terukur, serta tombol
+  "Sesuaikan perangkat ini": ia mengenali iPhone Anda (basis data puluhan ribu model ponsel dan ratusan keluarga chipset/GPU), mengunduh seperlunya,
+  MENGUKUR kecepatan nyata, lalu mencatat sertifikat "siap luring". Bila perangkat berganti atau iOS diperbarui, penyesuaian diulang otomatis.
+  Dua otak: GPU sebagai otak utama, prosesor sebagai otak refleks cepat (jawaban singkat, perintah ringan), dan otak dalam sesuai permintaan. Bila otak
+  utama macet atau habis memori, ID NAVY memulihkan diri dan beralih otak (Pengaturan > "Pemeriksaan & perbaikan diri" menampilkan riwayatnya).
+  Tidak ada yang perlu diisi: tidak ada kunci, akun, atau kartu pembayaran. Pemeriksaan kesehatan dan perbaikan dilakukan aplikasi atas dirinya sendiri;
+  ID NAVY tidak mengubah kode programnya sendiri dan tidak "belajar" dengan melatih model (yang berubah: pilihan otak dan suara, pengaturan, memori, kosakata, pelafalan, dan kebiasaan bahasa Anda).
+
+LANGKAH 4 (OPSIONAL) — TAUTKAN DENGAN PERANGKAT LAIN, UNTUK KEPERLUAN JARAK JAUH
+  Ada dua jenis tautan. Keduanya opsional dan bisa diputus kapan saja; iPhone tetap utuh berdiri sendiri.
+
+  4A. PINJAM OTAK perangkat lain milik Anda (laptop atau iPhone lain), langsung tanpa server:
+     1. Di perangkat TUAN RUMAH (yang otaknya dipinjam, sudah punya otak terpasang): Pengaturan > "Tautan jarak jauh (opsional)" > "Buat kode undangan".
+     2. Salin kode itu ke perangkat TAMU (AirDrop, pesan ke diri sendiri, atau pindai QR yang tampil). Di tamu: tempel > "Buat kode jawaban".
+     3. Salin kode jawaban ke tuan rumah, tempel di kotak jawaban > "Sambungkan".
+     4. Kedua layar menampilkan KODE PENGAMAN 6 angka. Bila sama persis: tuan rumah menekan "Izinkan", tamu menekan "Kode sama". Bila beda: batalkan ("Beda, batalkan").
+     5. Tamu mendapat otak tambahan "Otak <nama> (jarak jauh)" untuk pertanyaan berat. Yang lewat tautan hanya percakapan; ALAT (catatan, timer, berkas) dijalankan
+        di perangkat tamu, dan tuan rumah tidak pernah menjalankan perintah dari tamu. Bila tautan putus, tamu kembali memakai otaknya sendiri.
+     Bawaan: perangkat harus di jaringan Wi-Fi yang sama (atau hotspot iPhone). Saklar "Lewat internet" memakai server STUN publik agar keduanya saling menemukan
+     (IP Anda terlihat oleh server STUN; isi percakapan tetap langsung dan terenkripsi; tanpa server TURN, jaringan yang ketat bisa gagal). Layar iPhone yang terkunci
+     kemungkinan memutus tautan: ulangi langkah 1-4 setelahnya (kode tidak bisa dipakai ulang).
+
+  4B. SAMBUNGKAN KE LAPTOP untuk fitur laptop (berkas dan aplikasi laptop, surel IMAP, relai notifikasi):
+     1. Di laptop jalankan ID NAVY dengan alamat https (peluncur membuatnya lewat Tailscale; lihat server/README.md bagian 1 dan 2).
+     2. Ambil kode pasangan. Di laptop: buka terminal di folder server lalu  node mulai.mjs --kode-sambung  (atau di ID NAVY yang dibuka dari server laptop:
+        Pengaturan > "Pendamping laptop (opsional)" > "Tampilkan kode pasangan untuk iPhone"). Kode berawalan IDN1. dan MEMUAT kode pasangan laptop: perlakukan seperti sandi.
+        (Kode pasangan itu bukan kunci AI; ia hanya mengizinkan iPhone Anda memakai fitur laptop.)
+     3. Di iPhone: Pengaturan > "Pendamping laptop (opsional)" > "Pasangkan laptop…" > tempel kode di kolom "Kode pasangan" > "Hubungkan & uji". Aplikasi memeriksa
+        alamat dan kode lebih dulu dan baru menyimpannya bila benar. (Tautan  https://ALAMAT-PAKET/#sambung=KODE  juga dikenali, tetapi aplikasi SELALU bertanya
+        persetujuan Anda dulu: tautan asing tidak bisa mengarahkan aplikasi ke server orang lain tanpa Anda tahu.)
+     4. Disarankan: di .env laptop isi CORS_ORIGINS=https://NAMA-ANDA.github.io (alamat paket Anda) agar hanya aplikasi Anda yang boleh memanggil
+        server. Kode pasangan tetap wajib, jadi ini lapisan tambahan. IPHONE_APP_URL di .env membuat halaman kode sambung memberi tautan "tinggal buka".
+     5. Kembali berdiri sendiri kapan saja: "Putuskan" (alamat dan kode tetap tersimpan agar bisa menyambung lagi); "Lupakan laptop" menghapusnya dari iPhone.
+        Mengganti ACCESS_KEY di laptop mencabut semua perangkat yang tersambung.
+     Tersambung ke laptop TIDAK memindahkan otak AI ke laptop: AI iPhone tetap di iPhone. Untuk meminjam otak laptop, pakai 4A.
+
+CARA BICARA (TANPA TOMBOL BICARA)
+  1. Ketuk reaktor satu kali: mikrofon menyala dan ketukan itu berarti "sekarang saya bicara kepadamu". Pemakaian pertama memuat pengenal ucapan di iPhone dulu
+     (subtitle: "Memuat/Mengunduh pengenal suara... NN%", lalu "Pengenal suara siap. Silakan bicara."); unduhan pertama butuh Wi-Fi dan hanya sekali.
+  2. Ucapan PERTAMA sesudah ketukan selalu diterima tanpa kata panggil ("jam berapa sekarang", "buka peta"). Sesudahnya awali dengan "Jarvis, ...", "Friday, ..." atau
+     "ID NAVY, ..."; selama percakapan berjalan (bawaan 25 detik) lanjutan tidak perlu kata panggil. Ingin bicara tanpa kata panggil lagi: ketuk bagian layar yang kosong.
+  3. Bila ID NAVY mendengar tetapi tidak merasa dipanggil, ia memberi tahu: pemberitahuan "Terdengar: ..." memuat kalimatnya, alasannya, dan tombol "Proses" untuk
+     menjalankannya saat itu juga. Obrolan dengan orang lain yang jelas bukan perintah tetap disaring.
+  4. Ketuk reaktor lagi untuk membisukan mikrofon; ketuk saat asisten menjawab untuk menghentikannya.
+  Pengaturan > "Mendengarkan (tanpa tombol bicara)": "Siapa yang ditanggapi" (Cerdas / Bila dipanggil / Semua), saklar "Tanpa kata panggil", dan "Jendela percakapan".
+
+  BILA SUARA TIDAK DIPROSES, lihat apa yang tampil:
+  - "Terdengar: ..." = suara terbaca, hanya tidak dikenali sebagai panggilan: awali "Jarvis," atau ketuk "Proses".
+  - "Suara Anda masuk, tetapi belum terbaca jelas" = terlalu pelan atau bising: dekatkan iPhone, ulangi.
+  - "Mengunduh pengenal suara" tak kunjung selesai = Wi-Fi putus: ketuk reaktor dua kali untuk memulai ulang; keadaan pengenal ucapan juga tampil di Pengaturan > "AI di perangkat".
+  - "Pengenal suara tidak menjawab" / "Suara tidak terputar (timeout)" = mesin suara macet dan dihentikan otomatis; jawaban tetap tampil sebagai teks. Ulangi, atau Pengaturan >
+    "Mesin suara" > "Suara sistem".
+  - Tidak ada izin mikrofon: Pengaturan iPhone > Safari > Mikrofon (atau ikon layar utama), lalu buka ulang ID NAVY.
+
+SUARA, BAHASA, SAPAAN
+  Suara: JARVIS memakai suara pria berlogat Inggris yang tenang (Alan) dan FRIDAY suara wanita berlogat Irlandia (Jenny); keduanya suara neural Piper yang berjalan di
+  iPhone. Bahasa Indonesia memakai suara pembaca berita wanita (News TTS) dengan angka, singkatan, dan tanda baca dinormalkan agar lancar; JARVIS menurunkan nada sedikit
+  dan bicara agak lebih pelan, FRIDAY lebih lincah. Itu suara terbuka yang paling mendekati film Iron Man; suara aktor aslinya tidak bisa ditiru.
+  Setiap suara ±60 MB, diunduh sekali dari Hugging Face lalu bekerja tanpa internet. Saklar Pengaturan > "Unduh suara otomatis" (menyala sejak awal) mengunduh suara untuk
+  bahasa yang Anda pakai saat iPhone tersambung dan tidak dalam mode hemat data. Suara lain, dengarkan, dan hapus: Pengaturan > "Suara neural JARVIS dan FRIDAY".
+  Bila suara neural terlalu lambat di iPhone, ID NAVY turun sendiri ke varian yang lebih ringan atau ke suara sistem iPhone dan memberi tahu Anda. Bahasa tanpa suara
+  neural (Ibrani, Urdu, Bengali, Tamil, Thai, Jepang, Korea, Tagalog) memakai suara sistem terbaik yang terpasang; Melayu, Jawa, dan Sunda memakai suara Indonesia.
+  Bahasa: ID NAVY mengerti dan menjawab dalam 38 bahasa. Atur di Pengaturan > "Bahasa jawaban dan pendengaran": "Otomatis" mengikuti bahasa yang Anda ucapkan (ucapan
+  pendek mengikuti bahasa yang sedang dipakai); mengunci satu bahasa pada "Bahasa pendengaran" membuat telinga paling akurat untuk kalimat pendek.
+  Sapaan: JARVIS memanggil Anda Tuan (Indonesia), Sir (Inggris), señor (Spanyol), monsieur (Prancis), сэр (Rusia), سيدي (Arab), 旦那様 (Jepang), 주인님 (Korea), dan
+  padanannya di bahasa lain; FRIDAY memanggil Anda Bos (Indonesia) atau Boss. Ingin sapaan lain? Ucapkan "panggil saya Kapten" atau isi kolom Sapaan di Pengaturan;
+  ucapkan "kembali ke sapaan bawaan" untuk membatalkannya.
+
+KOSAKATA, SLANG, DAN BELAJAR MANDIRI
+  Kosakata: ID NAVY sudah mengenal sekitar 585 kata slang dari 19 bahasa, dan perintah inti (jam, tanggal, timer, cuaca, berhenti, ulangi) dalam 18 bahasa, termasuk bentuk
+  sopannya. Ajari kata baru dengan suara: "ajari kata gaskeun artinya ayo mulai"; lupakan dengan "lupakan kata gaskeun"; lihat dengan "tampilkan kosakata". Ekspor dan
+  impor kosakata ada di Pengaturan > "Kosakata dan slang" untuk memindahkannya ke perangkat lain.
+  Koreksi: ucapan yang gagal dikenali lalu Anda ulang dengan kalimat yang dikenali dicatat sebagai pasangan. Sekali terlihat jadi saran di Pengaturan, dua kali dipakai
+  otomatis. ID NAVY tidak pernah menebak diam-diam.
+  Pelafalan: "ucapkan KRI sebagai ka er i" berlaku untuk semua suara; "lupakan pelafalan KRI" dan "tampilkan pelafalan" melengkapinya.
+  Kebiasaan: ID NAVY menghitung bahasa yang Anda pakai (hanya hitungan, bukan isi percakapan). Bila satu bahasa dominan (minimal enam percakapan dan 60 persen), ucapan
+  pendek yang meragukan mengikuti bahasa itu. Hapus lewat "Hapus catatan kebiasaan".
+  Menyesuaikan perangkat: "Sesuaikan perangkat ini" (Pengaturan > "AI di perangkat") mengukur kecepatan nyata iPhone lalu memilih model, ukuran konteks, dan suara yang pas;
+  bagian "Penyesuaian otomatis perangkat ini" menampilkan keadaan terukur dan saran. Semua catatan belajar tersimpan di iPhone itu saja dan tidak dikirim ke mana pun.
+
+APA YANG JALAN SAAT BERDIRI SENDIRI (tanpa laptop, tanpa internet setelah otak terpasang)
+  Percakapan dan pemanggilan alat oleh otak di iPhone · pengenal ucapan Whisper di iPhone · mikrofon selalu aktif tanpa tombol bicara dan pengecekan suara
+  pemilik · Face ID · GPS, kamera · timer · catatan · memori · rutinitas · Terbaru & grup · widget · barcode/QR · diagnosis dan penyesuaian perangkat.
+  BUTUH INTERNET (mati sendiri saat luring; AI-nya tetap jalan): cuaca dan peta (Open-Meteo/OpenStreetMap, tanpa kunci), katalog lagu (iTunes/MusicBrainz),
+  pencarian produk dari barcode (Open Food Facts/Open Library), unduhan model, dan pembaruan daftar model.
+  YANG BUTUH LAPTOP (mati sampai Anda menyambungkan, dan aplikasi menjelaskannya bila diminta): berkas dan aplikasi di laptop, surel IMAP, relai notifikasi.
+  Mode "Luring" mematikan semua panggilan ke internet: timer, catatan, hitung, jam, Terbaru, dan jawaban dari otak AI tetap jalan; cuaca dan katalog tidak.
+
+KAMERA PINTAR & PENGENAL LAGU
+  Ucapkan atau ketik: "lagu apa ini" · "cari lagu ..." · "pindai barcode" / "pindai QR" · "kenali gambar" · "baca tulisan ini".
+  - Barcode/QR: dibaca DI iPhone (pembaca WebAssembly). Hanya TEKS kode yang dicari online (Open Food Facts, Open Library); gambar kamera tidak dikirim ke mana pun.
+    Tautan dari kode tidak dibuka otomatis (kode berisiko perlu ketukan "Saya paham"); sandi Wi-Fi dan OTP disembunyikan.
+  - Gambar/foto ("kenali gambar"): butuh model AI yang bisa MELIHAT gambar. Paket ini belum menyertakan satu pun yang sudah terbukti jalan di iPhone;
+    bila iPhone belum punya, ID NAVY bilang terus terang ("belum punya model yang bisa melihat gambar") dan tetap bisa membaca barcode/QR. Gambar tidak pernah dikirim ke awan.
+  - Lagu: rekaman ±12 detik diubah jadi teks oleh Whisper di iPhone, lalu otak AI MENEBAK judulnya dari lirik/ucapan itu dan tebakannya dicek ke katalog publik
+    (iTunes/MusicBrainz; butuh internet). Hasil SELALU berlabel TEBAKAN. Ini BUKAN pencocokan sidik jari audio: musik tanpa lirik atau lagu yang liriknya
+    tidak terdengar jelas tidak bisa dikenali. Hasil: judul, penyanyi, album, tahun, genre, cuplikan resmi 30 detik, tautan dengar. LIRIK tidak ditampilkan atau
+    dinyanyikan (hak cipta): hanya tautan resmi.
+
+TERBARU & GRUP (mengelompokkan data)
+  Ketuk tombol "Terbaru & memori" > tab Terbaru: satu daftar gabungan percakapan, catatan, memori, rutinitas, dan timer terbaru.
+  - Kelompokkan menurut: Waktu · Jenis · Grup · Perangkat (Perangkat hanya muncul bila ada lebih dari satu perangkat yang datanya disinkronkan).
+  - Saring menurut jenis atau grup, cari dengan kotak cari, SEMATKAN item penting (muncul di bagian Disematkan).
+  - Satu item boleh masuk beberapa grup (maks. 8); maks. 30 grup, 8 warna. "Kelola grup" untuk membuat, mengganti nama/warna, atau menghapus
+    grup (menghapus grup TIDAK menghapus isinya; hanya dilepas dari grup). Timer tampil di daftar tetapi tidak bisa dikelompokkan.
+  - Dengan suara atau ketikan, contoh:  "buat grup Latihan"  ·  "masukkan catatan terakhir ke grup Latihan"  ·  "kelompokkan percakapan ini ke grup
+    Kapal"  ·  "keluarkan catatan terakhir dari grup Latihan"  ·  "sematkan catatan terakhir"  ·  "tampilkan terbaru"  ·  "catatan terbaru"  ·
+    "tampilkan terbaru menurut grup"  ·  "ganti nama grup Latihan jadi Piket"  ·  "hapus grup Piket" (dikonfirmasi dulu)  ·  "apa saja grupku".
+    Nama grup yang belum ada dibuat otomatis saat Anda memasukkan sesuatu ke dalamnya.
+  - Cadangan (Pengaturan > Data > Ekspor cadangan) membawa grup dan penandanya bersama memori, catatan, rutinitas, dan profil. Riwayat percakapan
+    dan model yang diunduh tidak ikut cadangan.
+
+MEMPERBARUI APLIKASI
+  Unggah folder versi baru ke alamat yang SAMA. Tutup ID NAVY sepenuhnya lalu buka lagi (kadang perlu dua kali: versi baru diambil di belakang
+  layar dan aktif pada pembukaan berikutnya). Data dan model yang sudah diunduh tetap ada karena alamatnya sama.
+
+BATAS YANG JUJUR
+  - BELUM DIUJI di iPhone/Safari sungguhan dan belum di hosting statis sungguhan. Yang diuji: Chrome sungguhan berukuran iPhone 14 Pro Max, dilayani dari
+    sub-folder seperti GitHub Pages, dengan mesin AI TIRUAN (jalur pemasangan, pemilihan otak, jawaban, alat, pemulihan, barcode, lagu dengan katalog tiruan,
+    kalibrasi, dan tautan jarak jauh antar dua jendela Chrome lewat WebRTC sungguhan). Hal khas iOS (izin mikrofon yang ditanyakan ulang, perilaku layar
+    utama, Face ID, WebRTC Safari) baru terbukti setelah Anda mencobanya.
+  - Model AI SUNGGUHAN belum dijalankan oleh pembuatnya: unduhan dari Hugging Face, WebGPU di chip A16, kecepatan nyata, memori yang cukup, dan MUTU jawaban
+    berbahasa Indonesia belum terukur. Angka di basis data perangkat (kecepatan, ukuran model yang muat) adalah PERKIRAAN; hasil "Sesuaikan perangkat ini"
+    di iPhone Anda yang menggantikannya. Bila model terlalu besar sehingga Safari memuat ulang halaman, pilih otak lebih kecil di Pengaturan > "AI di perangkat".
+  - Model kecil (di iPhone) menjawab lebih sederhana dan bisa keliru; AI ini TIDAK "jauh lebih pintar" daripada model awan raksasa. Yang ia berikan:
+    pribadi, tanpa batas pemakaian, tanpa kunci, dan bisa luring.
+  - Suara: mutu suara neural sungguhan di iPhone (kelancaran logat Indonesia, kecepatan, kemiripan dengan suara di film) belum pernah didengar atau diukur oleh
+    pembuatnya; unduhan suara dari Hugging Face pun belum dicoba dengan sumber sungguhan. Suara aktor film tidak ditiru. Suara "Arunika" adalah layanan awan dan tidak bisa
+    dipasang di perangkat; yang ada di iPhone adalah suara pembaca berita Indonesia (News TTS). Bila terdengar patah-patah, ubah Pengaturan > "Mesin suara" ke "Suara sistem"
+    dan pilih suara terbaik di Pengaturan iPhone > Aksesibilitas > Konten Ucapan > Suara > Bahasa Indonesia (unduh versi "Enhanced/Premium").
+    Pengenal ucapan Whisper mengerti bahasa Indonesia, tetapi akurasinya pada logat dan kebisingan belum diukur. Pemuatan Whisper (WebGPU atau prosesor), izin mikrofon, dan
+    perilaku suara di Safari iPhone sungguhan juga belum pernah dicoba pembuatnya; bagian "CARA BICARA" di atas memuat apa yang perlu diperiksa bila suara tidak diproses.
+  - Belajar mandiri = mengingat kosakata, pelafalan, koreksi, dan kebiasaan Anda, serta menyetel pilihan model dan suara dari kecepatan yang terukur. Bobot model AI tidak
+    dilatih ulang, dan daftar ratusan kata slang bawaan disusun pembuatnya: ejaan dan nuansa slang daerah tertentu bisa meleset (ajari kata yang meleset).
+  - "Selalu aktif" = selama aplikasi terbuka dan layar menyala. iOS menangguhkan halaman web saat layar terkunci atau aplikasi di latar belakang.
+    Atur Layar & Kecerahan > Kunci Otomatis > Tidak Pernah saat dipakai.
+  - Wajah pemilik = Face ID iPhone sebagai gerbang di perangkat; aplikasi tidak mengenali wajah dari gambar kamera. Membuka aplikasi lain hanya
+    lewat skema URL/Pintasan yang tersedia, bukan "semua aplikasi".
+  - Antara iPhone Mandiri dan laptop, data TIDAK otomatis sama: tiap perangkat menyimpan datanya sendiri (pindahkan lewat Ekspor/Impor cadangan).
+    Tersambung ke laptop hanya berarti memakai kemampuan laptop, bukan menyamakan memori, catatan, atau grup.
+  - Siri tidak bisa dijadikan model (Apple tidak menyediakan API untuk itu), dan iPhone 14 Pro Max tidak mendukung Apple Intelligence.
+  - Daftar model dapat diperbarui lewat internet dari satu sumber publik (jsDelivr) hanya atas perintah Anda; jalur itu belum diuji dengan sumber sungguhan.

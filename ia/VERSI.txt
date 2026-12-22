@@ -1,0 +1,8 @@
+Mesin AI di perangkat ID NAVY — dibangun dari:
+@huggingface/transformers@3.8.1 (Apache-2.0)
+@mlc-ai/web-llm@0.2.89 (Apache-2.0)
+@wllama/wllama@4.0.0 (MIT)
+@wllama/wllama-compat@4.0.0 (MIT)
+kokoro-js@1.2.1 (Apache-2.0)
+@diffusionstudio/piper-wasm@1.0.0 (MIT)
+Dibangun: 2026-12-10T17:08:13.589Z

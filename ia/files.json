@@ -1,0 +1,95 @@
+{
+ "version": "be2729f541",
+ "files": [
+  {
+   "path": "VERSI.txt",
+   "bytes": 295,
+   "need": "core"
+  },
+  {
+   "path": "devicedb.json",
+   "bytes": 943548,
+   "need": "pack"
+  },
+  {
+   "path": "mic-worklet.js",
+   "bytes": 2095,
+   "need": "core"
+  },
+  {
+   "path": "ort/ort-wasm-simd-threaded.jsep.mjs",
+   "bytes": 44484,
+   "need": "voice"
+  },
+  {
+   "path": "ort/ort-wasm-simd-threaded.jsep.wasm",
+   "bytes": 21596019,
+   "need": "voice"
+  },
+  {
+   "path": "piper/dict/ar_dict",
+   "bytes": 478165,
+   "need": "piper-dict"
+  },
+  {
+   "path": "piper/dict/cmn_dict",
+   "bytes": 1566335,
+   "need": "piper-dict"
+  },
+  {
+   "path": "piper/dict/fa_dict",
+   "bytes": 293235,
+   "need": "piper-dict"
+  },
+  {
+   "path": "piper/dict/lb_dict",
+   "bytes": 687931,
+   "need": "piper-dict"
+  },
+  {
+   "path": "piper/dict/ru_dict",
+   "bytes": 8532392,
+   "need": "piper-dict"
+  },
+  {
+   "path": "piper/espeak-core.data",
+   "bytes": 3378397,
+   "need": "voice"
+  },
+  {
+   "path": "piper/piper_phonemize.wasm",
+   "bytes": 635212,
+   "need": "voice"
+  },
+  {
+   "path": "voice-worker.js",
+   "bytes": 2307908,
+   "need": "voice"
+  },
+  {
+   "path": "webllm-worker.js",
+   "bytes": 6139492,
+   "need": "gpu"
+  },
+  {
+   "path": "webllm.js",
+   "bytes": 5965973,
+   "need": "gpu"
+  },
+  {
+   "path": "wllama.js",
+   "bytes": 105647,
+   "need": "cpu"
+  },
+  {
+   "path": "wllama/compat.wasm",
+   "bytes": 17641894,
+   "need": "cpu-compat"
+  },
+  {
+   "path": "wllama/wllama.wasm",
+   "bytes": 10838652,
+   "need": "cpu"
+  }
+ ]
+}
