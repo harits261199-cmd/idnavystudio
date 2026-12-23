@@ -8923,13 +8923,19 @@ function linksFor(lat, lon, name, fromPos, mode) {
 
 /* =====================================================================
    INTERACTIVE SLIPPY TILE MAP (ZERO IFRAME REFUSAL — Works in ALL browsers!)
-   Layers: road (OSM), earth (Esri World Imagery Satellite), dark (Carto Dark HUD)
+   Layers: road, earth (satelit), dark (ECDIS) — SEMUA dari Esri/ArcGIS World (server.arcgisonline.com), keyless & bebas kuota wajar.
+   CATATAN (Des 2026): road sebelumnya memakai tile.openstreetmap.org langsung dari peramban — DIBLOKIR server OSM
+   ("App is not following the tile usage policy of OpenStreetMap's volunteer-run servers") karena kebijakan OSM memang
+   melarang pemakaian produksi/banyak pengguna langsung dari browser tanpa server-sisi. dark/ecdis sebelumnya memakai
+   a.basemaps.cartocdn.com — CARTO kini mewajibkan pendaftaran developer berbayar/terbatas untuk basemap gratis itu
+   (tak lagi bisa dipakai tanpa itu). Keduanya diganti ke layanan Esri yang sudah terbukti jalan tanpa kunci apa pun
+   (dipakai juga oleh 'earth' di bawah).
    ===================================================================== */
 const TILE_URL = {
-  road: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+  road: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
   earth: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
-  dark: (z, x, y) => `https://a.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png`,
-  ecdis: (z, x, y) => `https://a.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png` // dasar gelap yang sama; gaya ECDIS/WECDIS dibentuk oleh overlay seamark + simbol haluan + cincin jarak + filter Siang/Senja/Malam di bawah
+  dark: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`,
+  ecdis: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}` // dasar gelap yang sama; gaya ECDIS/WECDIS dibentuk oleh overlay seamark + simbol haluan + cincin jarak + filter Siang/Senja/Malam di bawah
 };
 /* Lapisan laut (seamark): mercusuar, pelampung, alur pelayaran — overlay transparan dari proyek OpenSeaMap (data OSM),
    DITUMPUK di atas lapisan dasar (bukan pengganti). Pemakaian skala pribadi/kecil sesuai kebijakan server mereka. */
@@ -9080,7 +9086,7 @@ function mountTileMap(host, state) {
     if (!livePos && fromPos) putPin(fromPos.lat, fromPos.lon, 'me', '●');
     if (destPos) putPin(destPos.lat, destPos.lon, 'dst', '📍');
     for (const hz of hazards) if (hz.lat != null && hz.lon != null) putPin(hz.lat, hz.lon, 'hz', '⚠');
-    attr.textContent = (layer === 'earth' ? '© Esri World Imagery' : layer === 'dark' ? '© CartoDB · OSM' : '© OpenStreetMap') + (ovFn ? ' · © OpenSeaMap' : '');
+    attr.textContent = (layer === 'earth' ? '© Esri World Imagery' : layer === 'dark' || layer === 'ecdis' ? '© Esri World Dark Gray' : '© Esri World Street Map') + (ovFn ? ' · © OpenSeaMap' : '');
     placeLive();
   };
 
@@ -19350,7 +19356,7 @@ function navigasiWidget(d, ctl) {
       h('button', { type: 'button', 'aria-pressed': String(S.chartMode === id), text: lb, on: { click: () => { S.chartMode = id; drawEcdisModes(); renderMap(); } } })
     ));
   };
-  const ecdisNote = note('Tampilan bergaya ECDIS/WECDIS (simbol haluan kapal, cincin jarak 1/3/6 NM, mode Siang/Senja/Malam utk jaga penglihatan malam) memakai data peta terbuka OpenStreetMap/OpenSeaMap — BUKAN pengganti ECDIS resmi bersertifikat (IHO S-52/S-57) untuk dinas navigasi; pakai sebagai alat bantu situasional tambahan.', 'warn'); ecdisNote.hidden = initL !== 'ecdis';
+  const ecdisNote = note('Tampilan bergaya ECDIS/WECDIS (simbol haluan kapal, cincin jarak 1/3/6 NM, mode Siang/Senja/Malam utk jaga penglihatan malam) memakai peta dasar Esri + lapisan simbol laut terbuka OpenSeaMap — BUKAN pengganti ECDIS resmi bersertifikat (IHO S-52/S-57) untuk dinas navigasi; pakai sebagai alat bantu situasional tambahan.', 'warn'); ecdisNote.hidden = initL !== 'ecdis';
   const modeBar = h('div', { class: 'sn-modes' });
   const drawModes = () => {
     modeBar.replaceChildren(...[['driving', '🚗 Mobil'], ['bike', '🏍 Motor/Sepeda'], ['foot', '🚶 Jalan Kaki']].map(([id, lb]) =>
