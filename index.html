@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="ID NAVY">
 <meta name="format-detection" content="telephone=no">
 <title>ID NAVY — Asisten Suara AI</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://tiles.openseamap.org https://server.arcgisonline.com https://*.basemaps.cartocdn.com https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com https://*.mzstatic.com https://*.scdn.co https://*.dzcdn.net https://*.deezer.com https://coverartarchive.org https://*.archive.org https://*.openfoodfacts.org https://*.openfoodfacts.net https://*.openbeautyfacts.org https://*.openpetfoodfacts.org https://*.openproductsfacts.org https://*.openlibrary.org https://books.google.com https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data: https://*.mzstatic.com https://*.itunes.apple.com https://*.scdn.co https://*.dzcdn.net https://*.deezer.com; connect-src 'self' https: http:; frame-src 'self' blob: https://www.openstreetmap.org https://maps.google.com https://www.google.com https://embed.waze.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://tiles.openseamap.org https://server.arcgisonline.com https://tiles.arcgis.com https://*.basemaps.cartocdn.com https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com https://*.mzstatic.com https://*.scdn.co https://*.dzcdn.net https://*.deezer.com https://coverartarchive.org https://*.archive.org https://*.openfoodfacts.org https://*.openfoodfacts.net https://*.openbeautyfacts.org https://*.openpetfoodfacts.org https://*.openproductsfacts.org https://*.openlibrary.org https://books.google.com https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data: https://*.mzstatic.com https://*.itunes.apple.com https://*.scdn.co https://*.dzcdn.net https://*.deezer.com; connect-src 'self' https: http:; frame-src 'self' blob: https://www.openstreetmap.org https://maps.google.com https://www.google.com https://embed.waze.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-512.png">
@@ -574,6 +574,7 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 .tmap-ring{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed color-mix(in srgb,#3ee6a0 55%,transparent)}
 .tmap-ring-lbl{position:absolute;transform:translate(-50%,-100%);font-size:10px;color:#3ee6a0;background:rgba(2,8,16,.72);padding:0 4px;border-radius:4px;white-space:nowrap}
 .tmap-pin.live.ecdis-ship{color:#ffb454;text-shadow:0 0 14px #ffb454;font-size:18px}
+.tmap-pin.wp{transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#ffd23f;color:#1a1400;font-size:11px;font-weight:800;display:grid;place-items:center;filter:none;box-shadow:0 0 0 2px rgba(2,8,16,.72)}
 
 /* ---- HUD Navigasi Live Turn-by-Turn ---- */
 .nav-hud{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:8px 0;border-radius:14px;background:rgba(62,230,160,.1);border:1px solid rgba(62,230,160,.35)}
@@ -8754,6 +8755,44 @@ function addHazard(kind, note, pos) {
   return list;
 }
 
+/* Waypoint rencana rute (ala ECDIS "route plan"): BEDA dari hazard — tidak kedaluwarsa sendiri (tersimpan sampai pengguna
+   menghapus), dan urutannya bermakna (dipakai sbg rute titik-ke-titik garis lurus, bukan rute jalan OSRM). */
+const WAYPOINT_KEY = 'idnavy.nav.waypoints';
+function getWaypoints() { return safeJson(NK.kv.get(WAYPOINT_KEY) || '[]', []); }
+function addWaypoint(lat, lon, label) {
+  let list = getWaypoints();
+  list.push({ id: NK.uid(6), lat, lon, label: String(label || '').trim().slice(0, 40) || ('WP' + (list.length + 1)), ts: Date.now() });
+  if (list.length > 50) list = list.slice(-50); // batas wajar (rute pelayaran panjang jarang >50 titik) — buang yg TERTUA, bukan yg baru saja ditambah
+  NK.kv.set(WAYPOINT_KEY, JSON.stringify(list));
+  return list;
+}
+function removeWaypoint(id) {
+  const list = getWaypoints().filter(w => w.id !== id);
+  NK.kv.set(WAYPOINT_KEY, JSON.stringify(list));
+  return list;
+}
+function clearWaypoints() { NK.kv.set(WAYPOINT_KEY, '[]'); return []; }
+function moveWaypoint(id, dir) { // dir: -1 naik (lebih awal), +1 turun (lebih akhir)
+  const list = getWaypoints();
+  const i = list.findIndex(w => w.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return list;
+  const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+  NK.kv.set(WAYPOINT_KEY, JSON.stringify(list));
+  return list;
+}
+/* Jarak & haluan antar-waypoint berurutan (leg demi leg) — dipakai daftar waypoint & info rute total. */
+function waypointLegs(list) {
+  const v = NK.taktis && NK.taktis.voyage;
+  const legs = [];
+  for (let i = 1; i < (list || []).length; i++) {
+    const a = list[i - 1], b = list[i];
+    const nm = v ? v.haversineNM(a.lat, a.lon, b.lat, b.lon) : null;
+    const brg = v ? v.initialBearing(a.lat, a.lon, b.lat, b.lon) : null;
+    legs.push({ from: a, to: b, nm: nm != null ? +nm.toFixed(2) : null, bearingDeg: brg != null ? Math.round(brg) : null, bearingPoint: (v && brg != null) ? v.compassPoint(brg) : null });
+  }
+  return legs;
+}
+
 async function geocodePlace(q) {
   const s = String(q || '').trim();
   if (!s) throw new Error('Masukkan nama tujuan atau alamat.');
@@ -8938,10 +8977,17 @@ const TILE_URL = {
   ecdis: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}` // dasar gelap yang sama; gaya ECDIS/WECDIS dibentuk oleh overlay seamark + simbol haluan + cincin jarak + filter Siang/Senja/Malam di bawah
 };
 /* Lapisan laut (seamark): mercusuar, pelampung, alur pelayaran — overlay transparan dari proyek OpenSeaMap (data OSM),
-   DITUMPUK di atas lapisan dasar (bukan pengganti). Pemakaian skala pribadi/kecil sesuai kebijakan server mereka. */
+   DITUMPUK di atas lapisan dasar (bukan pengganti). Pemakaian skala pribadi/kecil sesuai kebijakan server mereka.
+   Lapisan kedalaman (depth): KONTUR kedalaman laut (meter, berlabel angka) dari grid GEBCO — kompilasi batimetri
+   global resmi (dipakai juga oleh badan hidrografi dunia sbg referensi), disajikan sbg ubin lewat ArcGIS Online
+   (tiles.arcgis.com, keyless, diverifikasi langsung sebelum dipakai — termasuk dicoba di perairan Indonesia:
+   Jawa/Selat Sunda, Laut Natuna, Selat Malaka, semua mengembalikan kontur asli, bukan ubin kosong). INI BUKAN
+   pengganti data kedalaman ENC resmi bersertifikat utk dinas navigasi — resolusi grid global, bukan survei detail. */
 const OVERLAY_URL = {
-  seamark: (z, x, y) => `https://tiles.openseamap.org/seamark/${z}/${x}/${y}.png`
+  seamark: (z, x, y) => `https://tiles.openseamap.org/seamark/${z}/${x}/${y}.png`,
+  depth: (z, x, y) => `https://tiles.arcgis.com/tiles/C8EMgrsFcRFL6LrL/arcgis/rest/services/GEBCO_contours/MapServer/tile/${z}/${y}/${x}`
 };
+const OVERLAY_ATTR = { seamark: '© OpenSeaMap', depth: '© GEBCO/NOAA NCEI' };
 function project(lat, lon, z) {
   const s = Math.sin(lat * Math.PI / 180), n = Math.pow(2, z) * 256;
   const x = ((lon + 180) / 360) * n;
@@ -8979,11 +9025,13 @@ function mountTileMap(host, state) {
   let lon = state.lon != null ? state.lon : 106.82715;
   let zoom = state.zoom || 14;
   let layer = state.layer || 'road';
-  let overlay = state.overlay || null;
+  let overlays = Array.isArray(state.overlays) ? state.overlays.slice() : (state.overlay ? [state.overlay] : []); // array: beberapa overlay sekaligus (mis. kedalaman + seamark bersamaan, ala ECDIS sungguhan)
   let route = state.route || null;
   let fromPos = state.fromPos || null;
   let destPos = state.destPos || null;
   let hazards = state.hazards || [];
+  let waypoints = state.waypoints || []; // rencana rute titik-ke-titik yg disimpan pengguna (beda dari route/OSRM)
+  let onTap = state.onTap || null; // bila diset: ketuk peta (bukan geser) memanggil onTap(lat,lon) — dipakai mode "tandai waypoint di peta"
   let livePos = state.livePos || null; // {lat, lon, heading} — posisi GPS live saat navigasi aktif (ganti pin fromPos statis)
   let liveEl = null;
   let chartMode = state.chartMode || 'day'; // khusus layer 'ecdis': 'day' | 'dusk' | 'night' — gaya tampilan ala ECDIS utk jaga malam (jaga penglihatan malam anjungan)
@@ -9035,7 +9083,7 @@ function mountTileMap(host, state) {
     const tx1 = Math.floor((left + W) / 256), ty1 = Math.floor((top + H) / 256);
     const maxT = Math.pow(2, zoom);
     const urlFn = TILE_URL[layer] || TILE_URL.road;
-    const ovFn = overlay ? OVERLAY_URL[overlay] : null;
+    const ovFns = overlays.map(o => OVERLAY_URL[o]).filter(Boolean); // beberapa overlay bisa aktif sekaligus (kedalaman + seamark, dll)
     tiles.style.filter = layer === 'ecdis' ? (CHART_FILTER[chartMode] || CHART_FILTER.day) : 'none';
     tiles.replaceChildren();
     for (let tx = tx0; tx <= tx1; tx++) {
@@ -9048,7 +9096,7 @@ function mountTileMap(host, state) {
         img.alt = ''; img.draggable = false; img.referrerPolicy = 'no-referrer';
         img.style.cssText = css;
         tiles.append(img);
-        if (ovFn) {
+        for (const ovFn of ovFns) {
           const ov = document.createElement('img');
           ov.src = ovFn(zoom, wx, ty);
           ov.alt = ''; ov.draggable = false; ov.referrerPolicy = 'no-referrer';
@@ -9069,6 +9117,14 @@ function mountTileMap(host, state) {
       line.setAttribute('stroke-width', '4'); line.setAttribute('stroke-linecap', 'round'); line.setAttribute('stroke-linejoin', 'round');
       svg.append(glow, line);
     }
+    // Rute waypoint (titik-ke-titik, garis lurus — beda dari route.poly yang mengikuti jalan OSRM): garis putus kuning menghubungkan waypoint berurutan.
+    if (waypoints && waypoints.length >= 2) {
+      const wpts = waypoints.map(w => { const [px, py] = project(w.lat, w.lon, zoom); return `${(px - left).toFixed(1)},${(py - top).toFixed(1)}`; }).join(' ');
+      const wline = document.createElementNS(NS, 'polyline');
+      wline.setAttribute('points', wpts); wline.setAttribute('fill', 'none'); wline.setAttribute('stroke', '#ffd23f');
+      wline.setAttribute('stroke-width', '3'); wline.setAttribute('stroke-dasharray', '2 7'); wline.setAttribute('stroke-linecap', 'round'); wline.setAttribute('stroke-linejoin', 'round');
+      svg.append(wline);
+    }
     pins.replaceChildren();
     const putPin = (la, lo, cls, lbl) => {
       if (la == null || lo == null) return;
@@ -9086,18 +9142,21 @@ function mountTileMap(host, state) {
     if (!livePos && fromPos) putPin(fromPos.lat, fromPos.lon, 'me', '●');
     if (destPos) putPin(destPos.lat, destPos.lon, 'dst', '📍');
     for (const hz of hazards) if (hz.lat != null && hz.lon != null) putPin(hz.lat, hz.lon, 'hz', '⚠');
-    attr.textContent = (layer === 'earth' ? '© Esri World Imagery' : layer === 'dark' || layer === 'ecdis' ? '© Esri World Dark Gray' : '© Esri World Street Map') + (ovFn ? ' · © OpenSeaMap' : '');
+    waypoints.forEach((w, i) => putPin(w.lat, w.lon, 'wp', String(i + 1)));
+    const ovAttr = overlays.map(o => OVERLAY_ATTR[o] ? ' · ' + OVERLAY_ATTR[o] : '').join('');
+    attr.textContent = (layer === 'earth' ? '© Esri World Imagery' : layer === 'dark' || layer === 'ecdis' ? '© Esri World Dark Gray' : '© Esri World Street Map') + ovAttr;
     placeLive();
   };
 
   bIn.addEventListener('click', () => { zoom = Math.min(18, zoom + 1); render(); });
   bOut.addEventListener('click', () => { zoom = Math.max(3, zoom - 1); render(); });
 
-  let drag = null;
+  let drag = null, downAt = null;
   wrap.addEventListener('pointerdown', ev => {
     if (ev.target.closest('button')) return;
     const [cx, cy] = project(lat, lon, zoom);
     drag = { x: ev.clientX, y: ev.clientY, cx, cy };
+    downAt = { x: ev.clientX, y: ev.clientY };
     wrap.setPointerCapture && wrap.setPointerCapture(ev.pointerId);
   });
   wrap.addEventListener('pointermove', ev => {
@@ -9106,8 +9165,22 @@ function mountTileMap(host, state) {
     lat = Math.max(-85, Math.min(85, nLat)); lon = nLon;
     render();
   });
-  const endDrag = () => { drag = null; };
-  wrap.addEventListener('pointerup', endDrag); wrap.addEventListener('pointercancel', endDrag);
+  // Ketuk (bukan geser) di peta: hanya berarti sesuatu bila onTap diset (mis. mode "tandai waypoint di peta" sedang aktif
+  // dari panel UI) — gerak < 6px dianggap ketukan, bukan awal dari geser peta, jadi tidak mengganggu drag-pan biasa.
+  const endDrag = ev => {
+    if (downAt && onTap && ev && typeof ev.clientX === 'number') {
+      const dx = ev.clientX - downAt.x, dy = ev.clientY - downAt.y;
+      if (Math.hypot(dx, dy) < 6) {
+        const rect = wrap.getBoundingClientRect();
+        const [cx, cy] = project(lat, lon, zoom);
+        const left2 = cx - rect.width / 2, top2 = cy - rect.height / 2;
+        const [tLat, tLon] = unproject(ev.clientX - rect.left + left2, ev.clientY - rect.top + top2, zoom);
+        onTap(tLat, tLon);
+      }
+    }
+    drag = null; downAt = null;
+  };
+  wrap.addEventListener('pointerup', endDrag); wrap.addEventListener('pointercancel', () => { drag = null; downAt = null; });
   wrap.addEventListener('wheel', ev => { ev.preventDefault(); zoom = Math.max(3, Math.min(18, zoom + (ev.deltaY < 0 ? 1 : -1))); render(); }, { passive: false });
 
   render();
@@ -9117,11 +9190,13 @@ function mountTileMap(host, state) {
       if (next.lon != null) lon = next.lon;
       if (next.zoom != null) zoom = next.zoom;
       if (next.layer) layer = next.layer;
-      if ('overlay' in next) overlay = next.overlay;
+      if ('overlays' in next) overlays = Array.isArray(next.overlays) ? next.overlays.slice() : [];
       if ('route' in next) route = next.route;
       if ('fromPos' in next) fromPos = next.fromPos;
       if ('destPos' in next) destPos = next.destPos;
       if ('hazards' in next) hazards = next.hazards;
+      if ('waypoints' in next) waypoints = next.waypoints || [];
+      if ('onTap' in next) onTap = next.onTap;
       if ('livePos' in next) livePos = next.livePos;
       if (next.chartMode) chartMode = next.chartMode;
       render();
@@ -9142,7 +9217,10 @@ function mountTileMap(host, state) {
   };
 }
 
-NK.navpro = { geocodePlace, calcRoute, estimateTraffic, linksFor, getHazards, addHazard, mountTileMap, createLiveTracker };
+NK.navpro = {
+  geocodePlace, calcRoute, estimateTraffic, linksFor, getHazards, addHazard, mountTileMap, createLiveTracker,
+  getWaypoints, addWaypoint, removeWaypoint, clearWaypoints, moveWaypoint, waypointLegs
+};
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -19161,13 +19239,15 @@ const note = (t, cls) => h('div', { class: 'wd-note' + (cls ? ' ' + cls : ''), t
 function navigasiWidget(d, ctl) {
   const N = NK.navpro, f = h('div', { class: 'hw-w' });
   const initL = (d && d.layer === 'earth') ? 'earth' : (d && d.layer === 'waze') ? 'dark' : (d && d.layer === 'ecdis') ? 'ecdis' : 'road';
-  const S = { layer: initL, overlay: initL === 'ecdis' ? 'seamark' : null, chartMode: 'day', mode: 'driving', pos: null, dest: null, route: null, map: null, live: null };
+  const S = { layer: initL, overlays: initL === 'ecdis' ? ['seamark'] : [], chartMode: 'day', mode: 'driving', pos: null, dest: null, route: null, map: null, live: null, wpTapMode: false };
+  const toggleOverlay = id => { S.overlays = S.overlays.includes(id) ? S.overlays.filter(o => o !== id) : [...S.overlays, id]; };
   const fromIn = h('input', { class: 'sn-in', placeholder: 'Asal (kosong = GPS posisi saya)', value: (d && d.from) || '' });
   const toIn = h('input', { class: 'sn-in', placeholder: 'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)', value: (d && d.dest) || '' });
   const status = note('Masukkan tujuan untuk menghitung rute & estimasi kemacetan, atau ganti lapisan peta.');
   const mapHost = h('div', { class: 'mp-fr', style: 'margin:8px 0' });
   const outBox = h('div');
   const hazBox = h('div');
+  const wpBox = h('div', { 'data-sec': 'waypoints' }); // daftar waypoint / rencana rute (lihat renderWaypoints di bawah)
   const liveBox = h('div'); // HUD navigasi live (turn-by-turn): instruksi & jarak ke belokan berikutnya, tombol hentikan
 
   const renderMap = () => {
@@ -19189,7 +19269,7 @@ function navigasiWidget(d, ctl) {
     const mid = S.route && S.pos && S.dest
       ? { lat: (S.pos.lat + S.dest.lat) / 2, lon: (S.pos.lon + S.dest.lon) / 2, zoom: S.route.distKm > 40 ? 10 : S.route.distKm > 12 ? 12 : 13 }
       : { lat: p.lat, lon: p.lon, zoom: S.layer === 'earth' ? 16 : 14 };
-    const cfg = { lat: mid.lat, lon: mid.lon, zoom: mid.zoom, layer: S.layer, overlay: S.overlay, chartMode: S.chartMode, route: S.route, fromPos: S.pos, destPos: S.dest, hazards: N.getHazards() };
+    const cfg = { lat: mid.lat, lon: mid.lon, zoom: mid.zoom, layer: S.layer, overlays: S.overlays, chartMode: S.chartMode, route: S.route, fromPos: S.pos, destPos: S.dest, hazards: N.getHazards(), waypoints: N.getWaypoints(), onTap: S.wpTapMode ? onMapTapAddWaypoint : null };
     if (!S.map) S.map = N.mountTileMap(mapHost, cfg);
     else S.map.update(cfg);
     renderEcdisInfo();
@@ -19216,6 +19296,66 @@ function navigasiWidget(d, ctl) {
         btn('⚠ Kecelakaan', () => { N.addHazard('Kecelakaan', 'Hambatan jalan dilaporkan', S.pos || S.dest); renderHazards(); U().toast('Dicatat di perangkat ini (lokal, tidak dibagikan).', { kind: 'ok' }); })
       ),
       list.length ? h('ul', { class: 'nt-l' }, list.slice(0, 4).map(x => h('li', null, h('b', { text: x.kind + ': ' }), x.note, h('small', { text: new Date(x.ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) })))) : h('p', { class: 'wd-p small', text: 'Belum ada catatan hazard di perangkat ini.' })
+    );
+  };
+
+  /* =====================================================================
+     WAYPOINT / RENCANA RUTE (ala "route plan" ECDIS sungguhan): titik yang disimpan pengguna sendiri, berurutan,
+     bisa dihapus/diurutkan ulang, digambar sbg garis putus-putus + penanda bernomor di peta (79-navpro.js render()).
+     BEDA dari S.route (hasil hitung OSRM, hanya utk moda darat): ini garis lurus titik-ke-titik murni manual,
+     cocok juga utk pelayaran (tak terikat jaringan jalan). Tersimpan di perangkat lewat NK.kv (localStorage). ===================================================================== */
+  const wpIn = h('input', { class: 'sn-in', placeholder: 'Nama tempat atau koordinat (lat,lon) utk waypoint baru…' });
+  const wpTapBtn = h('button', { type: 'button', class: 'wd-btn', text: '🖊 Ketuk Peta utk Tandai', on: { click: () => {
+    S.wpTapMode = !S.wpTapMode;
+    wpTapBtn.setAttribute('aria-pressed', String(S.wpTapMode));
+    status.textContent = S.wpTapMode ? 'Mode tandai aktif: ketuk titik di peta utk menambah waypoint di sana (ketuk tombol ini lagi utk selesai).' : '';
+    renderMap();
+  } } });
+  wpTapBtn.setAttribute('aria-pressed', 'false');
+  function onMapTapAddWaypoint(la, lo) {
+    N.addWaypoint(la, lo);
+    renderWaypoints();
+    renderMap();
+    U().toast('Waypoint ditambahkan dari peta.', { kind: 'ok' });
+  }
+  const renderWaypoints = () => {
+    const list = N.getWaypoints();
+    const legs = N.waypointLegs(list);
+    const totalNm = legs.reduce((a, l) => a + (l.nm || 0), 0);
+    const TKv = NK.taktis && NK.taktis.voyage;
+    wpBox.replaceChildren(
+      h('div', { class: 'sn-sec', text: 'Waypoint / Rencana Rute' }),
+      note('Hanya tersimpan di perangkat ini. Urutan menentukan rute: garis kuning putus-putus di peta menghubungkan waypoint sesuai urutan di daftar (bukan mengikuti jalan — garis lurus, cocok juga utk pelayaran).', 'small'),
+      h('div', { class: 'wd-act' },
+        wpTapBtn,
+        btn('📍 Tambah dari GPS Saya', async () => {
+          status.textContent = 'Mengambil GPS…';
+          try { const pos = await NK.device.locate({ timeout: 10000 }); N.addWaypoint(pos.lat, pos.lon); status.textContent = ''; renderWaypoints(); if (S.map) S.map.update({ lat: pos.lat, lon: pos.lon }); renderMap(); }
+          catch (e) { status.textContent = (e && e.message) || 'GPS belum aktif.'; }
+        })
+      ),
+      h('div', { class: 'wd-act', style: 'margin-top:4px' }, wpIn, btn('➕ Tambah', async () => {
+        const q = wpIn.value.trim();
+        if (!q) return;
+        status.textContent = 'Mencari lokasi waypoint…';
+        try { const p = await N.geocodePlace(q); N.addWaypoint(p.lat, p.lon, p.name); wpIn.value = ''; status.textContent = ''; renderWaypoints(); if (S.map) S.map.update({ lat: p.lat, lon: p.lon }); renderMap(); }
+        catch (e) { status.textContent = (e && e.message) || 'Gagal menambah waypoint.'; }
+      })),
+      list.length ? h('ol', { class: 'sn-ul' }, list.map((w, i) => {
+        const leg = legs[i - 1]; // jarak+haluan DARI waypoint sebelumnya KE waypoint ini (leg pertama tak ada "sebelumnya")
+        const coord = TKv ? TKv.toDMS(w.lat, true) + ' ' + TKv.toDMS(w.lon, false) : w.lat.toFixed(5) + ', ' + w.lon.toFixed(5);
+        return h('li', null,
+          h('b', { text: w.label + ' ' }), h('small', { text: coord }),
+          leg ? h('div', { class: 'wd-p small', text: `↳ ${leg.nm} NM, haluan ${leg.bearingDeg}° (${leg.bearingPoint}) dari ${list[i - 1].label}` }) : null,
+          h('div', { class: 'wd-act' },
+            btn('⬆', () => { N.moveWaypoint(w.id, -1); renderWaypoints(); renderMap(); }),
+            btn('⬇', () => { N.moveWaypoint(w.id, 1); renderWaypoints(); renderMap(); }),
+            btn('✕ Hapus', () => { N.removeWaypoint(w.id); renderWaypoints(); renderMap(); })
+          )
+        );
+      })) : h('p', { class: 'wd-p small', text: 'Belum ada waypoint. Tambah lewat GPS, nama/koordinat, atau ketuk peta.' }),
+      list.length >= 2 ? note(`Total rencana rute: ${totalNm.toFixed(2)} NM (${legs.length} leg).`, 'ok') : null,
+      list.length ? h('div', { class: 'wd-act' }, btn('🗑 Hapus Semua Waypoint', () => { N.clearWaypoints(); renderWaypoints(); renderMap(); })) : null
     );
   };
 
@@ -19339,17 +19479,24 @@ function navigasiWidget(d, ctl) {
     layerBar.replaceChildren(...[['road', 'Peta Jalan'], ['earth', 'Satelit Earth'], ['dark', 'Gelap / Traffic'], ['waze', 'Waze Live'], ['ecdis', '⚓ ECDIS/WECDIS']].map(([id, lb]) =>
       h('button', { type: 'button', 'aria-pressed': String(S.layer === id), text: lb, on: { click: () => {
         S.layer = id;
-        if (id === 'ecdis' && !S.overlay) S.overlay = 'seamark'; // tampilan ECDIS tanpa simbol laut kurang berguna — nyalakan otomatis (tetap bisa dimatikan manual)
-        seaBtn.setAttribute('aria-pressed', String(!!S.overlay));
-        ecdisBar.hidden = id !== 'ecdis'; ecdisNote.hidden = id !== 'ecdis';
+        // tampilan ECDIS/WECDIS tanpa simbol laut & kontur kedalaman kurang berguna — nyalakan otomatis (tetap bisa dimatikan manual satu-satu)
+        if (id === 'ecdis') { if (!S.overlays.includes('seamark')) S.overlays = [...S.overlays, 'seamark']; if (!S.overlays.includes('depth')) S.overlays = [...S.overlays, 'depth']; }
+        seaBtn.setAttribute('aria-pressed', String(S.overlays.includes('seamark')));
+        depthBtn.setAttribute('aria-pressed', String(S.overlays.includes('depth')));
+        ecdisBar.hidden = id !== 'ecdis'; ecdisNote.hidden = id !== 'ecdis'; depthNote.hidden = id !== 'ecdis';
         drawLayers(); renderMap();
       } } })
     ));
   };
   const seaBtn = h('button', { type: 'button', class: 'wd-btn', text: '⚓ Peta Laut (Seamark)', on: {
-    click: () => { S.overlay = S.overlay === 'seamark' ? null : 'seamark'; seaBtn.setAttribute('aria-pressed', String(!!S.overlay)); renderMap(); }
+    click: () => { toggleOverlay('seamark'); seaBtn.setAttribute('aria-pressed', String(S.overlays.includes('seamark'))); renderMap(); }
   } });
   seaBtn.setAttribute('aria-pressed', 'false');
+  const depthBtn = h('button', { type: 'button', class: 'wd-btn', text: '📉 Kontur Kedalaman', on: {
+    click: () => { toggleOverlay('depth'); depthBtn.setAttribute('aria-pressed', String(S.overlays.includes('depth'))); renderMap(); }
+  } });
+  depthBtn.setAttribute('aria-pressed', 'false');
+  const depthNote = note('Kontur kedalaman (meter) dari grid batimetri global GEBCO — referensi umum, BUKAN pengganti data kedalaman ENC/sounding resmi utk dinas navigasi.', 'small'); depthNote.hidden = initL !== 'ecdis';
   const ecdisBar = h('div', { class: 'sn-modes', hidden: initL !== 'ecdis' });
   const drawEcdisModes = () => {
     ecdisBar.replaceChildren(...[['day', '☀ Siang'], ['dusk', '🌆 Senja'], ['night', '🌙 Malam']].map(([id, lb]) =>
@@ -19364,11 +19511,14 @@ function navigasiWidget(d, ctl) {
     ));
   };
 
-  drawLayers(); drawModes(); drawEcdisModes(); seaBtn.setAttribute('aria-pressed', String(!!S.overlay));
+  drawLayers(); drawModes(); drawEcdisModes();
+  seaBtn.setAttribute('aria-pressed', String(S.overlays.includes('seamark')));
+  depthBtn.setAttribute('aria-pressed', String(S.overlays.includes('depth')));
   f.append(
     layerBar,
-    h('div', { class: 'wd-act' }, seaBtn),
+    h('div', { class: 'wd-act' }, seaBtn, depthBtn),
     note('Simbol navigasi laut (mercusuar, pelampung, alur) dari OpenSeaMap — referensi tambahan, BUKAN pengganti peta laut resmi/ENC untuk bernavigasi.', 'small'),
+    depthNote,
     ecdisBar, ecdisNote,
     mapHost, ecdisInfo,
     h('div', { style: 'display:grid;gap:6px;margin:6px 0' }, fromIn, toIn),
@@ -19381,9 +19531,9 @@ function navigasiWidget(d, ctl) {
         catch (e) { status.textContent = (e && e.message) || 'GPS belum aktif.'; }
       })
     ),
-    status, liveBox, outBox, hazBox
+    status, liveBox, outBox, wpBox, hazBox
   );
-  renderMap(); renderRoute(); renderHazards();
+  renderMap(); renderRoute(); renderWaypoints(); renderHazards();
   if (d && d.dest) setTimeout(goRoute, 120);
   return f;
 }
