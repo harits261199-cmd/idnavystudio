@@ -19260,7 +19260,7 @@ const note = (t, cls) => h('div', { class: 'wd-note' + (cls ? ' ' + cls : ''), t
 function navigasiWidget(d, ctl) {
   const N = NK.navpro, f = h('div', { class: 'hw-w' });
   const initL = (d && d.layer === 'earth') ? 'earth' : (d && d.layer === 'waze') ? 'dark' : (d && d.layer === 'ecdis') ? 'ecdis' : 'road';
-  const S = { layer: initL, overlays: initL === 'ecdis' ? ['seamark'] : [], chartMode: 'day', mode: 'driving', pos: null, dest: null, route: null, map: null, live: null, wpTapMode: false };
+  const S = { layer: initL, overlays: initL === 'ecdis' ? ['seamark', 'depth'] : [], chartMode: 'day', mode: 'driving', pos: null, dest: null, route: null, map: null, live: null, wpTapMode: false };
   const toggleOverlay = id => { S.overlays = S.overlays.includes(id) ? S.overlays.filter(o => o !== id) : [...S.overlays, id]; };
   const fromIn = h('input', { class: 'sn-in', placeholder: 'Asal (kosong = GPS posisi saya)', value: (d && d.from) || '' });
   const toIn = h('input', { class: 'sn-in', placeholder: 'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)', value: (d && d.dest) || '' });
