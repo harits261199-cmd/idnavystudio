@@ -538,7 +538,10 @@ body[data-locked] #app{filter:blur(6px)}
 @media (orientation:portrait){
   body[data-view=home]:not([data-dock]) .orbbox{margin-top:auto}
   body[data-view=home]:not([data-dock]) #subtitle{margin-bottom:auto}
-  body[data-view=home][data-dock] .subtitle{max-height:4.3em;overflow:hidden;min-height:2.6em}
+  /* widget dibuka di HP (potret): reaktor & subtitle diciutkan ke ukuran minimum (tetap kelihatan + bisa diketuk), supaya dok mengisi hampir seluruh layar, bukan hanya separuh */
+  body[data-view=home][data-dock] .orbbox{height:clamp(92px,11.5dvh,112px);margin:4px 0 8px}
+  body[data-view=home][data-dock] .subtitle{max-height:1.6em;overflow:hidden;min-height:1.6em;padding:5px 14px}
+  body[data-view=home][data-dock] .dock{margin-top:0}
 }
 /* ---- lanskap pendek (iPhone miring): reaktor kiri; subtitle ≤3 baris + dok di kolom kanan ---- */
 @media (orientation:landscape) and (max-height:520px){
@@ -567,6 +570,10 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 .tmap-ctl{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:4px}
 .tmap-ctl button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);background:rgba(4,12,24,.88);color:var(--text);font-size:18px;font-weight:700;display:grid;place-items:center}
 .tmap-attr{position:absolute;left:6px;bottom:4px;z-index:2;padding:1px 6px;border-radius:6px;background:rgba(2,8,16,.72);color:var(--muted);font-size:10px;pointer-events:none}
+.tmap-rings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tmap-ring{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed color-mix(in srgb,#3ee6a0 55%,transparent)}
+.tmap-ring-lbl{position:absolute;transform:translate(-50%,-100%);font-size:10px;color:#3ee6a0;background:rgba(2,8,16,.72);padding:0 4px;border-radius:4px;white-space:nowrap}
+.tmap-pin.live.ecdis-ship{color:#ffb454;text-shadow:0 0 14px #ffb454;font-size:18px}
 
 /* ---- HUD Navigasi Live Turn-by-Turn ---- */
 .nav-hud{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:8px 0;border-radius:14px;background:rgba(62,230,160,.1);border:1px solid rgba(62,230,160,.35)}
@@ -578,14 +585,7 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 
 /* ---- Pusat Taktis Angkatan Laut (98-taktis-ui) — ringkas, muat tanpa scroll ---- */
 .tk-pane{display:flex;flex-direction:column;gap:6px}
-.tk-radar{width:min(100%,230px);aspect-ratio:1;max-height:min(30dvh,230px);margin:2px auto;border-radius:50%;overflow:hidden;background:radial-gradient(circle,color-mix(in srgb,var(--surface2) 70%,transparent),#040c14)}
-.tk-radar-svg{width:100%;height:100%;display:block}
-.tk-rr-bg{fill:none}
-.tk-rr{fill:none;stroke:var(--a1);stroke-opacity:.3;stroke-width:1}
-.tk-sweep{fill:var(--a1);fill-opacity:.24;stroke:none}
-.tk-dot{stroke:#fff;stroke-opacity:.65;stroke-width:.8}
 .tk-me{fill:#fff}
-.tk-list{max-height:none}
 .tk-tight li{padding:5px 9px!important;font-size:12.5px!important}
 .tk-small{min-height:38px!important;font-size:14px!important;padding:0 10px!important}
 .tk-tight-grid{gap:6px!important;margin:4px 0!important}
@@ -608,6 +608,36 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 .tk-kli-svg{width:100%;max-width:260px;height:auto;margin:2px auto;display:block}
 .tk-kli-ref{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
 .tk-kli-bar{stroke:var(--a1);stroke-width:4;stroke-linecap:round}
+
+/* ---- Kompas animasi (98-hwplus-ui) — kadran berputar, jarum/penunjuk tetap di atas, seperti kompas genggam sungguhan ---- */
+.cp-wrap{width:min(100%,210px);margin:4px auto 2px;aspect-ratio:1}
+.cp-svg{width:100%;height:100%;display:block;overflow:visible}
+.cp-dial{transform-origin:100px 100px;transition:transform .18s linear;will-change:transform}
+.cp-ring{fill:color-mix(in srgb,var(--surface2) 75%,transparent);stroke:var(--a1);stroke-opacity:.55;stroke-width:1.5}
+.cp-tick-m{stroke:var(--text);stroke-opacity:.85;stroke-width:2}
+.cp-tick{stroke:var(--text);stroke-opacity:.5;stroke-width:1.3}
+.cp-tick-s{stroke:var(--text);stroke-opacity:.25;stroke-width:1}
+.cp-lbl{fill:var(--text);font-size:15px;font-weight:700}
+.cp-lbl-n{fill:#ff5d6c}
+.cp-needle{fill:#ff5d6c;stroke:#fff;stroke-opacity:.4;stroke-width:.5}
+.cp-hub{fill:var(--text)}
+.cp-readout{text-align:center;font-size:13px;font-variant-numeric:tabular-nums;opacity:.85;margin-bottom:4px}
+
+/* ---- Kamera: Ukur/Magnifier/Foto-Video (98-camera-ui) ---- */
+.cm-pane{display:flex;flex-direction:column;gap:6px}
+.cm-mag-fr video{transition:transform .12s linear;transform-origin:center}
+.cm-rec-row{display:flex;align-items:center;justify-content:center;gap:6px;min-height:1.2em;font-variant-numeric:tabular-nums;font-size:13px}
+.cm-recdot{width:10px;height:10px;border-radius:50%;background:#ff5d6c;box-shadow:0 0 8px #ff5d6c;animation:pulse .9s infinite}
+.cm-mag-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.cm-mag-row input[type=range]{flex:1}
+.cm-chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
+.cm-ar-overlay{position:relative;width:100%;aspect-ratio:3/4;max-height:min(46dvh,420px);border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#000;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.cm-ar-active .cm-ar-overlay{background:transparent}
+.cm-ar-crosshair{width:26px;height:26px;border:2px solid #ff5d6c;border-radius:50%;opacity:.7;transition:border-color .15s}
+.cm-ar-crosshair.ok{border-color:#3ee6a0}
+.cm-ar-readout{position:absolute;left:8px;right:8px;bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12.5px;text-align:center}
+.cm-scan-canvas{display:block;width:100%;max-width:280px;aspect-ratio:1/1;height:auto;margin:6px auto;border-radius:14px;border:1px solid var(--line2);background:#050b14;touch-action:none;cursor:grab}
+.cm-scan-canvas:active{cursor:grabbing}
 
 </style>
 </head>
@@ -8898,7 +8928,8 @@ function linksFor(lat, lon, name, fromPos, mode) {
 const TILE_URL = {
   road: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
   earth: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
-  dark: (z, x, y) => `https://a.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png`
+  dark: (z, x, y) => `https://a.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png`,
+  ecdis: (z, x, y) => `https://a.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png` // dasar gelap yang sama; gaya ECDIS/WECDIS dibentuk oleh overlay seamark + simbol haluan + cincin jarak + filter Siang/Senja/Malam di bawah
 };
 /* Lapisan laut (seamark): mercusuar, pelampung, alur pelayaran — overlay transparan dari proyek OpenSeaMap (data OSM),
    DITUMPUK di atas lapisan dasar (bukan pengganti). Pemakaian skala pribadi/kecil sesuai kebijakan server mereka. */
@@ -8928,13 +8959,14 @@ function mountTileMap(host, state) {
   // Lapisan TERPISAH khusus marker live: render() TIDAK PERNAH membersihkannya (beda dari 'pins' yang dibangun ulang
   // tiap render), sehingga elemennya bisa digeser halus (transisi CSS) antar titik GPS TANPA perlu render ulang
   // ubin/polyline/pin lain — itulah yang membuat panah posisi terlihat "bergerak/animasi", bukan meloncat.
+  const ringsLayer = document.createElement('div'); ringsLayer.className = 'tmap-rings'; // cincin jarak ala ECDIS/radar, di bawah lapisan kapal sendiri
   const liveLayer = document.createElement('div'); liveLayer.className = 'tmap-pins';
   const ctl = document.createElement('div'); ctl.className = 'tmap-ctl';
   const bIn = document.createElement('button'); bIn.type = 'button'; bIn.textContent = '+'; bIn.title = 'Zoom in';
   const bOut = document.createElement('button'); bOut.type = 'button'; bOut.textContent = '−'; bOut.title = 'Zoom out';
   const attr = document.createElement('div'); attr.className = 'tmap-attr';
   ctl.append(bIn, bOut);
-  wrap.append(tiles, svg, pins, liveLayer, ctl, attr);
+  wrap.append(tiles, svg, pins, ringsLayer, liveLayer, ctl, attr);
   host.replaceChildren(wrap);
 
   let lat = state.lat != null ? state.lat : -6.17539;
@@ -8948,19 +8980,44 @@ function mountTileMap(host, state) {
   let hazards = state.hazards || [];
   let livePos = state.livePos || null; // {lat, lon, heading} — posisi GPS live saat navigasi aktif (ganti pin fromPos statis)
   let liveEl = null;
+  let chartMode = state.chartMode || 'day'; // khusus layer 'ecdis': 'day' | 'dusk' | 'night' — gaya tampilan ala ECDIS utk jaga malam (jaga penglihatan malam anjungan)
+  const CHART_FILTER = { day: 'none', dusk: 'brightness(.62) saturate(.75)', night: 'brightness(.38) saturate(.35) sepia(1) hue-rotate(-50deg) saturate(3)' };
 
-  // Menata ulang marker live di liveLayer relatif thd viewport SEKARANG (lat/lon/zoom saat ini), TANPA
-  // menyentuh ubin/svg/pins. Mengembalikan posisi pixel-nya (dipakai follow() utk memutuskan perlu recenter atau tidak).
+  // Meter per piksel Web Mercator standar pada lat/zoom saat ini (dipakai cincin jarak ECDIS: NM -> piksel layar)
+  const metersPerPixel = la => 156543.03392 * Math.cos(la * Math.PI / 180) / Math.pow(2, zoom);
+  const RING_NM = [1, 3, 6];
+  function drawRings(cx2, cy2) {
+    ringsLayer.replaceChildren();
+    if (layer !== 'ecdis') return;
+    const mpp = metersPerPixel(lat);
+    for (const nm of RING_NM) {
+      const rPx = (nm * 1852) / mpp;
+      if (rPx > 4000) continue; // terlalu besar utk ditampilkan (zoom terlalu jauh) — lewati saja drpd elemen raksasa tak berguna
+      const ring = document.createElement('div'); ring.className = 'tmap-ring';
+      ring.style.width = ring.style.height = Math.round(rPx * 2) + 'px';
+      ring.style.left = Math.round(cx2) + 'px'; ring.style.top = Math.round(cy2) + 'px';
+      const lbl = document.createElement('span'); lbl.className = 'tmap-ring-lbl'; lbl.textContent = nm + ' NM';
+      lbl.style.left = Math.round(cx2) + 'px'; lbl.style.top = Math.round(cy2 - rPx) + 'px';
+      ringsLayer.append(ring, lbl);
+    }
+  }
+  // Menata ulang marker kapal sendiri (live GPS bila navigasi aktif, atau fromPos statis sbg referensi di mode ECDIS)
+  // + cincin jarak, relatif thd viewport SEKARANG (lat/lon/zoom saat ini), TANPA menyentuh ubin/svg/pins biasa.
+  // Mengembalikan posisi pikselnya (dipakai follow() utk memutuskan perlu recenter atau tidak).
   const placeLive = () => {
     const W2 = wrap.clientWidth || 360, H2 = wrap.clientHeight || 220;
-    if (!livePos) { if (liveEl) { liveEl.remove(); liveEl = null; } return null; }
+    const ref = livePos || (layer === 'ecdis' && fromPos ? { lat: fromPos.lat, lon: fromPos.lon, heading: 0 } : null);
+    if (!ref) { if (liveEl) { liveEl.remove(); liveEl = null; } ringsLayer.replaceChildren(); return null; }
     const [cx, cy] = project(lat, lon, zoom);
     const left2 = cx - W2 / 2, top2 = cy - H2 / 2;
-    const [px, py] = project(livePos.lat, livePos.lon, zoom);
+    const [px, py] = project(ref.lat, ref.lon, zoom);
     const x = px - left2, y = py - top2;
-    if (!liveEl) { liveEl = document.createElement('div'); liveEl.className = 'tmap-pin live'; liveEl.textContent = '➤'; liveLayer.appendChild(liveEl); }
+    if (!liveEl) { liveEl = document.createElement('div'); liveEl.className = 'tmap-pin live'; liveLayer.appendChild(liveEl); }
+    liveEl.textContent = layer === 'ecdis' ? '▲' : '➤';
+    liveEl.classList.toggle('ecdis-ship', layer === 'ecdis');
     liveEl.style.left = Math.round(x) + 'px'; liveEl.style.top = Math.round(y) + 'px';
-    liveEl.style.transform = 'translate(-50%,-50%) rotate(' + Math.round(livePos.heading || 0) + 'deg)';
+    liveEl.style.transform = 'translate(-50%,-50%) rotate(' + Math.round(ref.heading || 0) + 'deg)';
+    drawRings(x, y);
     return { x, y, W: W2, H: H2 };
   };
 
@@ -8973,6 +9030,7 @@ function mountTileMap(host, state) {
     const maxT = Math.pow(2, zoom);
     const urlFn = TILE_URL[layer] || TILE_URL.road;
     const ovFn = overlay ? OVERLAY_URL[overlay] : null;
+    tiles.style.filter = layer === 'ecdis' ? (CHART_FILTER[chartMode] || CHART_FILTER.day) : 'none';
     tiles.replaceChildren();
     for (let tx = tx0; tx <= tx1; tx++) {
       for (let ty = ty0; ty <= ty1; ty++) {
@@ -9059,6 +9117,7 @@ function mountTileMap(host, state) {
       if ('destPos' in next) destPos = next.destPos;
       if ('hazards' in next) hazards = next.hazards;
       if ('livePos' in next) livePos = next.livePos;
+      if (next.chartMode) chartMode = next.chartMode;
       render();
     },
     /* Dipakai navigasi live (GPS berkelanjutan): gerakkan marker dgn halus TANPA render ulang penuh.
@@ -9078,6 +9137,164 @@ function mountTileMap(host, state) {
 }
 
 NK.navpro = { geocodePlace, calcRoute, estimateTraffic, linksFor, getHazards, addHazard, mountTileMap, createLiveTracker };
+
+})(globalThis.NK = globalThis.NK || {});
+
+/* ===== 79-navyref.js ===== */
+/* ID NAVY — 79-navyref: Referensi Angkatan Laut (murni data referensi/edukasi, TANPA AI/internet, TANPA sensor/alat deteksi).
+   Dibangun sesuai arahan pengguna utk cakupan "kemampuan militer dan navy" yg dipersempit jadi 3 kelompok murni rujukan:
+   1) Isyarat & Komunikasi: makna bendera isyarat International Code of Signals (ICS/IMO Pub.102) per-huruf tunggal,
+      kode-Q umum yg masih dipakai radio maritim/amatir, kata prosedur radio standar (Mayday/Pan-Pan/Sécurité, dst).
+   2) Pengenalan Kapal & Pangkat: ciri pembeda jenis kapal secara umum (generik/edukasi, BUKAN basis data pengenalan
+      kapal asing spesifik/rahasia), & urutan lengkap pangkat TNI AL (Perwira/Bintara/Tamtama) — data publik baku.
+   3) Keselamatan & Prosedur: isyarat bahaya standar IMO/SOLAS (tinggalkan kapal, orang jatuh ke laut), checklist
+      keselamatan umum, & panduan simpul tali pelaut yang umum dipakai.
+   CATATAN KEJUJURAN SUMBER: makna bendera ICS & urutan pangkat TNI AL di bawah diverifikasi ulang lewat pencarian
+   sumber publik saat ditulis (bukan sekadar diingat), krn detailnya mudah keliru & penting utk akurat bagi perwira
+   sungguhan. Lambang/warna pangkat yg presisi (bentuk & warna pasti tiap garis/bintang) TIDAK disertakan di sini —
+   itu sebaiknya dicek langsung ke buku pedoman dinas TNI AL resmi, krn detail rupa bisa direvisi dari waktu ke waktu. */
+(function (NK) {
+'use strict';
+
+/* ---------- 1a. BENDERA ISYARAT (International Code of Signals / IMO Pub. 102) — makna bendera TUNGGAL ---------- */
+// Nama fonetik (Alpha/Bravo/dst) diambil dari tabel NATO yg SUDAH ADA di NK.taktis.code.NATO_TABLE (satu sumber data, tidak diduplikasi).
+const ICS_SINGLE = {
+  A: 'Ada penyelam di bawah air; menjauh pelan-pelan dari kapal ini.',
+  B: 'Sedang memuat/membongkar/membawa barang berbahaya.',
+  C: 'Ya (afirmatif).',
+  D: 'Menjauhlah; kapal saya sedang sulit bermanuver.',
+  E: 'Saya mengubah haluan ke kanan (starboard).',
+  F: 'Saya tidak dapat bergerak (disabled); hubungi saya.',
+  G: 'Saya perlu pandu (pilot). [Kapal ikan: sedang menarik jaring.]',
+  H: 'Ada pandu (pilot) di kapal.',
+  I: 'Saya mengubah haluan ke kiri (port).',
+  J: 'Kapal saya terbakar dan membawa muatan berbahaya — menjauhlah.',
+  K: 'Saya ingin berkomunikasi dengan Anda.',
+  L: 'Berhenti sekarang juga; saya punya pesan penting.',
+  M: 'Kapal saya berhenti, tidak bergerak di air.',
+  N: 'Tidak (negatif).',
+  O: 'Orang jatuh ke laut (man overboard).',
+  P: '"Blue Peter" — semua awak harap naik kapal, kapal akan segera berangkat. [Di laut: lampu navigasi saya mati/redup.]',
+  Q: 'Kapal saya sehat (bebas penyakit); meminta izin bebas karantina (free pratique).',
+  R: 'Tidak ada makna baku sbg bendera tunggal pada edisi ICS saat ini (sebelum 1969: "kapal saya berhenti, boleh lewat").',
+  S: 'Mesin saya mundur penuh (full astern).',
+  T: 'Menjauhlah dari jalur saya. [Kapal ikan: sedang menarik jaring berpasangan.]',
+  U: 'Anda menuju bahaya.',
+  V: 'Saya perlu bantuan (belum darurat/distress).',
+  W: 'Saya perlu bantuan medis.',
+  X: 'Hentikan tindakan Anda dan perhatikan isyarat saya.',
+  Y: 'Jangkar saya menyeret (dragging anchor).',
+  Z: 'Saya perlu kapal tunda (tug). [Kapal ikan: sedang menebar jaring.]'
+};
+const NUMERAL_NOTE = 'Panji angka 0–9 (numeral pennants) mewakili digit angka — dipakai berpasangan dgn huruf utk isyarat gabungan (posisi, jam, dsb), tidak punya makna tersendiri saat berdiri sendiri.';
+const SUBSTITUTE_NOTE = 'Bendera pengganti/ulang (substitute flags, 3 di sistem Inggris / 4 di beberapa edisi AS) dipakai mengulang huruf/angka yg sudah tampil di isyarat yg sama tanpa perlu set bendera dobel.';
+
+/* ---------- 1b. KODE-Q umum (masih relevan utk radio maritim/amatir; subset kecil yg benar2 stabil & lazim) ---------- */
+const QCODES = [
+  { code: 'QTH', arti: 'Posisi/lokasi saya adalah…', tanya: 'Di mana posisi Anda?' },
+  { code: 'QRM', arti: 'Saya terganggu gangguan (interferensi) dari stasiun lain.', tanya: 'Apakah saya terganggu interferensi?' },
+  { code: 'QRT', arti: 'Hentikan pemancaran / saya menghentikan pemancaran.', tanya: 'Haruskah saya hentikan pemancaran?' },
+  { code: 'QRV', arti: 'Saya siap.', tanya: 'Apakah Anda siap?' },
+  { code: 'QSL', arti: 'Diterima/dikonfirmasi (pesan Anda sudah diterima dgn baik).', tanya: 'Bisa konfirmasi sudah diterima?' }
+];
+/* ---------- 1c. Kata prosedur radio standar (ITU Radio Regulations / GMDSS) ---------- */
+const RADIO_PROC = [
+  { kata: 'MAYDAY', arti: 'Isyarat BAHAYA (distress) — nyawa/kapal dalam ancaman serius & segera. Diucapkan 3×.' },
+  { kata: 'PAN-PAN', arti: 'Isyarat URGENSI — ada situasi mendesak tapi belum mengancam nyawa langsung. Diucapkan 3×.' },
+  { kata: 'SÉCURITÉ', arti: 'Isyarat KESELAMATAN — peringatan navigasi/cuaca penting (bukan darurat). Diucapkan 3×.' },
+  { kata: 'OVER', arti: 'Giliran bicara saya selesai, menunggu balasan Anda.' },
+  { kata: 'OUT', arti: 'Percakapan selesai, tidak menunggu balasan.' },
+  { kata: 'ROGER', arti: 'Pesan Anda diterima & dimengerti.' },
+  { kata: 'WILCO', arti: '("Will comply") Diterima & akan dilaksanakan.' },
+  { kata: 'SAY AGAIN', arti: 'Tolong ulangi pesan Anda (hindari kata "repeat" — di artileri berarti tembak ulang).' },
+  { kata: 'READ BACK', arti: 'Tolong ulangi kembali pesan yg saya kirim, utk konfirmasi.' }
+];
+
+/* ---------- 2a. CIRI PEMBEDA JENIS KAPAL (umum/generik — edukasi pengenalan siluet, BUKAN basis intelijen) ---------- */
+const SHIP_TYPES = [
+  { jenis: 'Kapal Induk (Aircraft Carrier)', ciri: 'Geladak lurus rata memanjang penuh utk landasan pesawat, pulau/island superstructure kecil di satu sisi, ukuran jauh lebih besar dari kapal lain di sekitarnya.' },
+  { jenis: 'Kapal Perusak (Destroyer)', ciri: 'Lambung ramping-panjang, superstruktur bertingkat dgn banyak sensor/antena, biasanya 1-2 meriam geladak depan, rudal vertikal (VLS) tersamar rata di geladak.' },
+  { jenis: 'Fregat (Frigate)', ciri: 'Mirip destroyer tapi lebih kecil & lebih pendek, superstruktur lebih sederhana, sering 1 meriam utama di haluan.' },
+  { jenis: 'Korvet (Corvette)', ciri: 'Lebih kecil & pendek dari fregat, lambung rendah, cocok perairan pesisir/dangkal.' },
+  { jenis: 'Kapal Selam (Submarine, permukaan)', ciri: 'Lambung silinder rendah hampir rata air, menara/sail tegak di tengah, nyaris tanpa superstruktur lain saat muncul ke permukaan.' },
+  { jenis: 'Kapal Pendarat/Angkut (LPD/Landing Ship)', ciri: 'Lambung kotak besar & tinggi, geladak depan datar luas (kadang ada heli-deck), pintu rampa di haluan/buritan/lambung.' },
+  { jenis: 'Tanker', ciri: 'Lambung sangat panjang-rata tanpa banyak peralatan di geladak tengah, superstruktur & kamar mesin terkumpul di buritan, banyak pipa/manifold di geladak.' },
+  { jenis: 'Kapal Peti Kemas (Container Ship)', ciri: 'Tumpukan peti kemas warna-warni memenuhi geladak spt "blok Lego", superstruktur/jembatan tinggi biasa di belakang atau tengah.' },
+  { jenis: 'Kapal Ikan', ciri: 'Ukuran kecil-sedang, ada crane/boom & gulungan jaring di geladak, kadang lampu sorot banyak (kapal pukat cumi).' },
+  { jenis: 'Kapal Tunda (Tug)', ciri: 'Pendek & lebar relatif thd panjangnya, geladak buritan rendah-terbuka utk tali tunda, tenaga mesin besar utk ukuran kecil.' }
+];
+const SHIP_NOTE = 'Ciri di atas bersifat UMUM/edukasi utk mengenali KATEGORI kapal dari siluet — bukan basis data pengenalan kapal asing spesifik (hull number, kelas tertentu negara lain); itu ranah intelijen taktis yg di luar cakupan referensi umum ini.';
+
+/* ---------- 2b. PANGKAT TNI AL — lengkap, diverifikasi ulang (publik, UU No. 39/2010 & sumber resmi yg beredar) ---------- */
+const RANKS_TNI_AL = {
+  perwira_tinggi: [
+    { pangkat: 'Laksamana TNI', singkat: '—' },
+    { pangkat: 'Laksamana Madya TNI', singkat: 'Laksdya' },
+    { pangkat: 'Laksamana Muda TNI', singkat: 'Laksda' },
+    { pangkat: 'Laksamana Pertama TNI', singkat: 'Laksma' }
+  ],
+  perwira_menengah: [
+    { pangkat: 'Kolonel', singkat: 'Kol' },
+    { pangkat: 'Letnan Kolonel', singkat: 'Letkol' },
+    { pangkat: 'Mayor', singkat: 'May' }
+  ],
+  perwira_pertama: [
+    { pangkat: 'Kapten', singkat: 'Kapt' },
+    { pangkat: 'Letnan Satu', singkat: 'Lettu' },
+    { pangkat: 'Letnan Dua', singkat: 'Letda' }
+  ],
+  bintara: [
+    { pangkat: 'Pembantu Letnan Satu', singkat: 'Peltu' },
+    { pangkat: 'Pembantu Letnan Dua', singkat: 'Pelda' },
+    { pangkat: 'Sersan Mayor', singkat: 'Serma' },
+    { pangkat: 'Sersan Kepala', singkat: 'Serka' },
+    { pangkat: 'Sersan Satu', singkat: 'Sertu' },
+    { pangkat: 'Sersan Dua', singkat: 'Serda' }
+  ],
+  tamtama: [
+    { pangkat: 'Kopral Kepala', singkat: 'Kopka' },
+    { pangkat: 'Kopral Satu', singkat: 'Koptu' },
+    { pangkat: 'Kopral Dua', singkat: 'Kopda' },
+    { pangkat: 'Kelasi Kepala', singkat: 'KLK' },
+    { pangkat: 'Kelasi Satu', singkat: 'KLS' },
+    { pangkat: 'Kelasi Dua', singkat: 'KLD' }
+  ]
+};
+const RANKS_NOTE = 'Urutan & nama pangkat di atas sesuai UU No. 39/2010 ttg Administrasi TNI (berlaku umum di AD/AL/AU dgn penyesuaian nama, mis. Letnan Dua = sama di ketiga matra). Bentuk & warna lambang pangkat yg presisi TIDAK disertakan di sini — cek buku pedoman dinas TNI AL resmi utk rupa pasti yg berlaku saat ini.';
+
+/* ---------- 3a. ISYARAT BAHAYA STANDAR (IMO/SOLAS) ---------- */
+const SAFETY_SIGNALS = [
+  { nama: 'Isyarat Tinggalkan Kapal (Abandon Ship)', bunyi: '7 tiup pendek diikuti 1 tiup panjang (peluit/sirine kapal), diulang-ulang.' },
+  { nama: 'Isyarat Umum/Bahaya di Kapal (General Emergency)', bunyi: 'Sama: 7 pendek + 1 panjang pada bel/alarm umum kapal — tanda semua awak menuju stasiun darurat masing-masing.' },
+  { nama: 'Orang Jatuh ke Laut (Man Overboard)', bunyi: '3 tiup panjang pada peluit kapal + teriakan "Man overboard" + lempar pelampung ke arah korban + tunjuk terus posisi korban, kapal belok pola Williamson utk kembali ke jejak sendiri.' },
+  { nama: 'Isyarat Radio Bahaya', bunyi: 'MAYDAY (nyawa/kapal terancam) → PAN-PAN (urgensi) → SÉCURITÉ (keselamatan/peringatan) — lihat tabel prosedur radio di atas.' }
+];
+const MUSTER_CHECKLIST = [
+  'Kenakan life jacket/pelampung sebelum ke stasiun darurat.',
+  'Menuju stasiun kumpul (muster station) yg ditetapkan, jangan improvisasi jalur sendiri.',
+  'Hitung & laporkan kehadiran (roll call) ke penanggung jawab stasiun.',
+  'Dengarkan & ikuti instruksi dari perwira/komandan — jangan menyebar info sendiri yg belum terkonfirmasi.',
+  'Siapkan & kenali lokasi peralatan: sekoci/liferaft, EPIRB, jatah air/makanan darurat, kotak P3K.',
+  'Jika kebakaran: kenali sumber & jenis (listrik/bahan bakar/umum) sebelum memilih alat pemadam yg sesuai.',
+  'Jika kebocoran: tandai & laporkan lokasi, lakukan penyekatan (damage control) sesuai prosedur kapal.'
+];
+const SAFETY_CROSSREF = 'Materi NBCD (kebakaran, kebocoran) & P2TL yg lebih rinci sudah tersedia lengkap di LMS kapal — bagian ini hanya ringkasan referensi cepat, bukan pengganti modul LMS.';
+
+/* ---------- 3b. SIMPUL TALI PELAUT (umum, langkah teks) ---------- */
+const KNOTS = [
+  { nama: 'Simpul Kupu-Kupu Laut / Bowline', guna: 'Membuat lingkaran tetap di ujung tali yg TIDAK mengencang/mengunci sendiri — utk menalikan ke tiang/benda, menyelamatkan orang (aman ditarik).', langkah: ['Buat lingkaran kecil di tali (jangan di ujung paling pucuk), sisakan ujung bebas cukup panjang.', 'Masukkan ujung bebas dari bawah naik melalui lingkaran kecil tadi ("kelinci keluar dari lubang").', 'Lingkarkan ujung bebas mengitari bagian tali yg panjang ("muter pohon").', 'Masukkan kembali ujung bebas turun ke dalam lingkaran kecil yg sama ("kelinci masuk lubang lagi").', 'Tarik kencang bagian tali panjang sambil pegang ujung bebas — lingkaran akan terkunci tapi mudah dilepas kembali.'] },
+  { nama: 'Simpul Pangkal / Clove Hitch', guna: 'Mengikat tali cepat ke tiang/pagar/bolder — cepat dipasang & dilepas, tapi bisa kendor jika tarikan tidak tetap arah.', langkah: ['Lilitkan tali sekali mengitari tiang, silangkan di depan membentuk X.', 'Lilitkan sekali lagi mengitari tiang di sebelahnya, sejajar lilitan pertama.', 'Selipkan ujung tali di bawah lilitan kedua (di antara tali & tiang).', 'Tarik kedua ujung tali berlawanan arah utk mengencangkan.'] },
+  { nama: 'Simpul Mati / Reef Knot (Square Knot)', guna: 'Menyambung 2 tali berdiameter SAMA sementara (bukan beban berat/nyawa) — gampang dicek "benar/salah" dari bentuknya.', langkah: ['Silangkan ujung kanan tali A di ATAS ujung tali B, lalu lilitkan ke bawah & tarik ("kanan di atas kiri").', 'Silangkan ujung yg sama (kini jadi kiri) di ATAS ujung satunya lagi, lilit & tarik ("kiri di atas kanan").', 'Hasil benar: kedua ujung bebas keluar sejajar di sisi yg sama (jika salah/"granny knot", simpul mudah terpelintir & gagal).'] },
+  { nama: 'Simpul Angka Delapan / Figure-Eight', guna: 'Simpul penghenti di ujung tali (stopper) agar tali tidak lolos dari lubang/katrol/block.', langkah: ['Buat 1 putaran (loop) di tali.', 'Lilitkan ujung tali mengitari bagian tali yg panjang satu kali.', 'Masukkan ujung tali kembali melalui loop pertama dari arah berlawanan.', 'Tarik kencang hingga membentuk angka 8.'] },
+  { nama: 'Simpul Dermaga / Cleat Hitch', guna: 'Mengikat tali kapal ke bolder/cleat dermaga secara aman & cepat dilepas saat darurat.', langkah: ['Lilitkan tali penuh sekali mengitari dasar cleat.', 'Buat lilitan angka-8 menyilang di kedua "tanduk" cleat, 1-2 kali.', 'Kunci dgn 1 putaran terakhir terbalik (ujung tali terjepit di bawah lilitan sendiri).', 'Jangan ikat mati/simpul tambahan — cleat hitch yg benar harus bisa dilepas cepat hanya dgn menarik ujungnya.'] }
+];
+
+NK.navyref = {
+  signals: { icsSingle: ICS_SINGLE, numeralNote: NUMERAL_NOTE, substituteNote: SUBSTITUTE_NOTE, qcodes: QCODES, radioProc: RADIO_PROC },
+  ships: { types: SHIP_TYPES, note: SHIP_NOTE },
+  ranks: { tniAl: RANKS_TNI_AL, note: RANKS_NOTE },
+  safety: { signals: SAFETY_SIGNALS, muster: MUSTER_CHECKLIST, crossref: SAFETY_CROSSREF, knots: KNOTS }
+};
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -9563,7 +9780,6 @@ NK.office = { openFile, convertAndDownload, exportDocx, exportXlsx, exportPptx, 
 
 /* ===== 79-taktis.js ===== */
 /* ID NAVY — 79-taktis: Pusat Taktis Angkatan Laut (murni perhitungan matematika & tabel referensi, TANPA AI/internet).
-   - Radar Kontak Permukaan: SIMULASI untuk latihan/familiarisasi (jujur berlabel simulasi, bukan data sensor nyata — peramban web tidak punya akses radar).
    - Kalkulator Pelayaran & ETA: jarak (haversine, akurat untuk jarak laut), haluan sejati (initial bearing), ETA dari kecepatan (knot), + konversi ke DMS.
    - Sandi Radio NATO & Kode Morse: konversi dua arah, akurat & deterministik.
    - Skala Beaufort: tabel referensi keadaan laut (statis, sesuai standar WMO). */
@@ -9659,53 +9875,10 @@ function beaufortFromKnots(knots) {
   return BEAUFORT[f];
 }
 
-/* ---------- 4. RADAR KONTAK PERMUKAAN (SIMULASI TAKTIS — jujur berlabel, bukan sensor nyata) ---------- */
-const KINDS = [
-  { tag: 'Kawan', cls: 'friendly', names: ['KRI-PATROL', 'KRI-ESKORT', 'SEKOCI-AL'] },
-  { tag: 'Niaga', cls: 'merchant', names: ['CARGO', 'TANKER', 'FERRY', 'NELAYAN'] },
-  { tag: 'Tak Dikenal', cls: 'unknown', names: ['UNKNOWN-ECHO'] }
-];
-function mulberry32(seed) {
-  return function () {
-    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function genContacts(seed, count) {
-  const rnd = mulberry32(seed != null ? seed : 1337);
-  const n = Math.max(1, Math.min(12, Number(count) || 5));
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const k = KINDS[rnd() < 0.2 ? 0 : rnd() < 0.85 ? 1 : 2];
-    out.push({
-      id: k.names[Math.floor(rnd() * k.names.length)] + '-' + String(1 + Math.floor(rnd() * 99)).padStart(2, '0'),
-      kind: k.tag, cls: k.cls,
-      bearing: Math.floor(rnd() * 360),
-      rangeNm: +(1 + rnd() * 18).toFixed(1),
-      course: Math.floor(rnd() * 360),
-      speedKt: Math.floor(4 + rnd() * 20)
-    });
-  }
-  return out;
-}
-function tickContacts(contacts, dtMin) {
-  const dt = Math.max(0, Number(dtMin) || 0);
-  return (contacts || []).map(c => {
-    const driftNm = (c.speedKt * (dt / 60));
-    const rad = (c.course - c.bearing) * D2R; // komponen kasar mendekat/menjauh dari posisi kita (perkiraan sederhana, bukan solusi vektor penuh)
-    let rangeNm = Math.max(0.2, c.rangeNm - driftNm * Math.cos(rad) * 0.3);
-    let bearing = (c.bearing + driftNm * Math.sin(rad) * 0.6 + 360) % 360;
-    return Object.assign({}, c, { rangeNm: +rangeNm.toFixed(1), bearing: Math.round(bearing) });
-  });
-}
-
 NK.taktis = {
   voyage: { calc: voyageCalc, haversineNM, initialBearing, toDMS, compassPoint, fmtETA },
   code: { toNato, textToMorse, morseToText, NATO_TABLE: NATO, MORSE_TABLE: MORSE },
-  beaufort: { TABLE: BEAUFORT, fromKnots: beaufortFromKnots },
-  radar: { gen: genContacts, tick: tickContacts }
+  beaufort: { TABLE: BEAUFORT, fromKnots: beaufortFromKnots }
 };
 
 })(globalThis.NK = globalThis.NK || {});
@@ -16743,9 +16916,11 @@ function buildSettings() {
         U.btn('🔦 Flash / Senter & SOS', () => { U.closeSheet(); NK.widgets.show('senter', {}); }),
         U.btn('🎮 Remote Kontrol', () => { U.closeSheet(); NK.widgets.show('remote', {}); }),
         U.btn('📡 LiDAR & Kompas AR', () => { U.closeSheet(); NK.widgets.show('lidar', {}); }),
+        U.btn('📸 Kamera: Ukur, Scan 3D, Magnifier, Foto/Video', () => { U.closeSheet(); NK.widgets.show('kamera', {}); }, 'pri'),
         U.btn('🌙 Mode Malam / IR', () => { U.closeSheet(); NK.widgets.show('infrared', {}); }),
         U.btn('🛡 Pusat Keamanan', () => { U.closeSheet(); NK.widgets.show('keamanan', {}); }),
-        U.btn('⚓ Pusat Taktis Angkatan Laut', () => { U.closeSheet(); NK.widgets.show('taktis', {}); }, 'pri')
+        U.btn('⚓ Pusat Taktis Angkatan Laut', () => { U.closeSheet(); NK.widgets.show('taktis', {}); }, 'pri'),
+        U.btn('📖 Referensi Navy: Isyarat, Kapal & Pangkat, Keselamatan', () => { U.closeSheet(); NK.widgets.show('navyref', {}); })
       ));
   }
   else {
@@ -17664,6 +17839,482 @@ NK.widgets = { mount, setView, get view() { return W.view; }, badge, subtitle, s
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 98-camera-ui.js ===== */
+/* ID NAVY — 98-camera-ui: Widget Kamera — Foto & Video (simpan ke galeri/berkas), Pengukur Jarak, Magnifier, Scan 3D (kamera+LiDAR/AR).
+   Jujur berlabel soal batas nyata peramban:
+   - Ukur Jarak AR (ketuk titik di layar → jarak dunia-nyata) memakai WebXR hit-test, yang SAAT INI hanya berjalan di peramban
+     bermesin Chromium (Chrome/Edge/Opera/Samsung Internet) di Android dengan dukungan ARCore. Di iPhone, SEMUA peramban —
+     termasuk Chrome atau Opera yang dipasang di sana — wajib memakai mesin WebKit/Safari menurut aturan Apple, jadi berganti
+     nama peramban di iPhone TIDAK membuka WebXR di sana. Karena itu di iPhone (atau peramban apa pun tanpa dukungan WebXR)
+     widget ini otomatis menawarkan mode Estimasi Jarak Optik (berdasarkan tinggi objek acuan, sudah ada di widget LiDAR)
+     sebagai gantinya — bukan berpura-pura AR bekerja padahal tidak.
+   - Zoom optik lewat kendali perangkat lunak (track.zoom) & lampu LED (torch) juga ekstensi khusus Chromium; di Safari/iPhone
+     keduanya otomatis jatuh ke cadangan yang tetap bekerja: zoom digital (CSS scale) & Senter Layar Penuh (sudah ada di 79-hwplus). */
+(function (NK) {
+'use strict';
+if (!NK.widgets || !NK.widgets.register) return;
+
+const U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets, HP = () => NK.hwplus, DV = () => NK.device;
+const btn = (label, fn, cls) => h('button', { type: 'button', class: 'wd-btn' + (cls ? ' ' + cls : ''), text: label, on: { click: fn } });
+const note = (t, cls) => h('div', { class: 'wd-note' + (cls ? ' ' + cls : ''), text: t || '' });
+const toast = (t, o) => { try { U().toast && U().toast(t, o); } catch (_) {} };
+
+/* =====================================================================
+   0. UTILITAS BERSAMA: simpan Blob (foto/video/teks hasil) ke galeri/berkas.
+      Tiga tingkat jalan, dari yang paling nyaman ke yang paling pasti bekerja:
+      1) Lembar Bagikan asli (navigator.share dgn files) — di iPhone ini menyertakan opsi langsung "Simpan ke Foto".
+      2) Unduh langsung (<a download>) — andal di desktop & kebanyakan Android.
+      3) Buka di tab baru — jalan terakhir yang pasti bekerja di peramban mana pun (lalu tekan-lama gambar/video > Simpan).
+   ===================================================================== */
+async function saveBlob(blob, filename, opts) {
+  opts = opts || {};
+  try {
+    if (navigator.canShare && navigator.share && typeof File === 'function') {
+      const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+      if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: opts.title || 'ID NAVY' }); return 'share'; }
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+  try {
+    const url = URL.createObjectURL(blob), a = h('a', { href: url, download: filename });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    return 'download';
+  } catch (_) {}
+  try { const url = URL.createObjectURL(blob); window.open(url, '_blank'); setTimeout(() => URL.revokeObjectURL(url), 60000); return 'opened'; }
+  catch (_) { return 'failed'; }
+}
+function saveResultMsg(how) {
+  return how === 'share' ? 'Lembar bagikan dibuka — pilih "Simpan ke Foto" atau tujuan lain.'
+    : how === 'download' ? 'Tersimpan ke unduhan perangkat.'
+    : how === 'opened' ? 'Dibuka di tab baru — tekan & tahan gambarnya lalu pilih Simpan.'
+    : how === 'cancelled' ? '' : 'Tidak bisa menyimpan otomatis di tampilan ini.';
+}
+function dataUrlToBlob(dataUrl) {
+  const [head, b64] = dataUrl.split(','), mime = /data:(.*?);base64/.exec(head)[1];
+  const bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+function stamp() { const d = new Date(); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); }
+
+/* =====================================================================
+   1. MODE FOTO & VIDEO (snapshot + rekam, simpan ke galeri/berkas)
+   ===================================================================== */
+function fotoVideoSection(ctl) {
+  const wrap = h('div', { class: 'cm-pane' });
+  const box = h('div', { class: 'cm-fr' }), vid = h('video', { autoplay: true, playsinline: true, muted: true });
+  box.append(vid);
+  const st = note('Ketuk "Buka Kamera" untuk mulai.');
+  let recorder = null, chunks = [], recTimer = 0, recSec = 0;
+  const recDot = h('span', { class: 'cm-recdot', hidden: true }), recTime = h('span', { text: '' });
+  const openBtn = btn('🎥 Buka Kamera', async () => {
+    try { await DV().cam.open('environment'); DV().cam.bind(vid); st.textContent = 'Kamera siap.'; }
+    catch (e) { st.textContent = (e && e.message) || 'Kamera tidak bisa dibuka.'; }
+  }, 'pri');
+  const snapBtn = btn('📸 Foto', async () => {
+    try {
+      const img = DV().cam.snap(1600);
+      const how = await saveBlob(dataUrlToBlob(img.dataUrl), 'idnavy-foto-' + stamp() + '.jpg', { title: 'Foto ID NAVY' });
+      toast(saveResultMsg(how) || 'Foto diambil.', { kind: how === 'failed' ? 'warn' : 'ok' });
+    } catch (e) { toast((e && e.message) || 'Kamera belum siap.', { kind: 'warn' }); }
+  }, 'pri');
+  const recBtn = btn('⏺ Rekam Video', async () => {
+    if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+    const stream = vid.srcObject;
+    if (!stream) { toast('Buka kamera dulu.', { kind: 'warn' }); return; }
+    const mimeCands = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9,opus', 'video/webm'];
+    const mime = (window.MediaRecorder && mimeCands.find(m => MediaRecorder.isTypeSupported(m))) || '';
+    if (!window.MediaRecorder) { toast('Perekam video tidak didukung di peramban ini.', { kind: 'warn' }); return; }
+    chunks = [];
+    try { recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+    catch (_) { recorder = new MediaRecorder(stream); }
+    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = async () => {
+      clearInterval(recTimer); recDot.hidden = true; recTime.textContent = ''; recBtn.textContent = '⏺ Rekam Video';
+      const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+      const ext = /mp4/.test(blob.type) ? 'mp4' : 'webm';
+      const how = await saveBlob(blob, 'idnavy-video-' + stamp() + '.' + ext, { title: 'Video ID NAVY' });
+      toast(saveResultMsg(how) || 'Video selesai direkam.', { kind: how === 'failed' ? 'warn' : 'ok' });
+    };
+    recorder.start(); recDot.hidden = false; recSec = 0; recTime.textContent = '0:00'; recBtn.textContent = '⏹ Hentikan';
+    recTimer = setInterval(() => { recSec++; recTime.textContent = Math.floor(recSec / 60) + ':' + String(recSec % 60).padStart(2, '0'); }, 1000);
+  });
+  ctl.destroy = () => { try { recorder && recorder.state === 'recording' && recorder.stop(); } catch (_) {} clearInterval(recTimer); DV().cam.close(); };
+  wrap.append(
+    box,
+    h('div', { class: 'cm-rec-row' }, recDot, recTime),
+    h('div', { class: 'wd-act' }, openBtn, snapBtn, recBtn),
+    st,
+    note('Foto & video tersimpan di perangkat ini saja — tidak pernah dikirim ke server mana pun.', 'small')
+  );
+  return wrap;
+}
+
+/* =====================================================================
+   2. MODE MAGNIFIER (perbesar + terangkan tampilan kamera, seperti app Magnifier)
+   ===================================================================== */
+function magnifierSection(ctl) {
+  const wrap = h('div', { class: 'cm-pane' });
+  const box = h('div', { class: 'cm-fr cm-mag-fr' }), vid = h('video', { autoplay: true, playsinline: true, muted: true });
+  box.append(vid);
+  const st = note('Ketuk "Buka Kamera" untuk mulai memperbesar.');
+  let track = null, zoomCaps = null, torchOn = false;
+  const zoomIn = h('input', { type: 'range', min: '1', max: '5', step: '0.05', value: '1', 'aria-label': 'Perbesaran' });
+  const applyDigitalZoom = v => { vid.style.transform = 'scale(' + v + ')'; };
+  const applyOpticalZoom = async v => { try { await track.applyConstraints({ advanced: [{ zoom: v }] }); } catch (_) { applyDigitalZoom(v); } };
+  zoomIn.addEventListener('input', () => { const v = Number(zoomIn.value); if (zoomCaps) applyOpticalZoom(v); else applyDigitalZoom(v); });
+  const contrastOn = h('input', { type: 'checkbox' });
+  const applyFilter = () => { vid.style.filter = contrastOn.checked ? 'brightness(1.3) contrast(1.35)' : 'none'; };
+  contrastOn.addEventListener('change', applyFilter);
+  const torchBtn = btn('💡 Nyalakan Cahaya', async () => {
+    torchOn = !torchOn;
+    const r = await HP().flash.toggle({});
+    torchBtn.textContent = r.on ? '💡 Matikan Cahaya' : '💡 Nyalakan Cahaya';
+    if (!r.on && torchOn) toast('Senter LED tidak tersedia — dipakai Senter Layar sebagai gantinya.', { kind: 'warn' });
+  });
+  const openBtn = btn('🔍 Buka Kamera', async () => {
+    try {
+      await DV().cam.open('environment'); DV().cam.bind(vid);
+      track = vid.srcObject && vid.srcObject.getVideoTracks()[0];
+      const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+      zoomCaps = caps && caps.zoom ? caps.zoom : null;
+      zoomIn.min = zoomCaps ? zoomCaps.min : 1; zoomIn.max = zoomCaps ? zoomCaps.max : 3; zoomIn.step = zoomCaps ? (zoomCaps.step || 0.1) : 0.1; zoomIn.value = zoomCaps ? zoomCaps.min : 1;
+      st.textContent = zoomCaps ? 'Kamera siap — zoom optik tersedia.' : 'Kamera siap — zoom digital (perangkat ini tidak mendukung zoom optik lewat peramban).';
+    } catch (e) { st.textContent = (e && e.message) || 'Kamera tidak bisa dibuka.'; }
+  }, 'pri');
+  const snapBtn = btn('📸 Simpan Gambar', async () => {
+    try {
+      const img = DV().cam.snap(1600);
+      const how = await saveBlob(dataUrlToBlob(img.dataUrl), 'idnavy-magnifier-' + stamp() + '.jpg', { title: 'Magnifier ID NAVY' });
+      toast(saveResultMsg(how) || 'Gambar diambil.', { kind: how === 'failed' ? 'warn' : 'ok' });
+    } catch (e) { toast((e && e.message) || 'Kamera belum siap.', { kind: 'warn' }); }
+  });
+  ctl.destroy = () => { DV().cam.close(); if (torchOn) HP().flash.off(); };
+  wrap.append(
+    box,
+    h('div', { class: 'wd-act' }, openBtn, torchBtn),
+    h('div', { class: 'cm-mag-row' }, h('span', { text: '🔍' }), zoomIn, h('span', { text: '🔆' })),
+    h('label', { class: 'cm-chk' }, contrastOn, h('span', { text: ' Terangkan kontras (bantu baca tulisan kecil/redup)' })),
+    h('div', { class: 'wd-act' }, snapBtn),
+    st
+  );
+  return wrap;
+}
+
+/* =====================================================================
+   3. MODE UKUR JARAK — AR (WebXR hit-test, Android/Chromium) atau Estimasi Optik (di mana saja)
+   ===================================================================== */
+function dist3(a, b) { return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2); }
+
+async function arSupported() {
+  try { return !!(navigator.xr && navigator.xr.isSessionSupported && await navigator.xr.isSessionSupported('immersive-ar')); } catch (_) { return false; }
+}
+
+function ukurSection(ctl) {
+  const wrap = h('div', { class: 'cm-pane' });
+  const info = note('Memeriksa dukungan AR perangkat…');
+  const body = h('div');
+  ctl.destroy = () => {};
+  arSupported().then(ok => {
+    if (ok) { info.textContent = 'Peramban ini mendukung AR (WebXR) — ketuk layar untuk menaruh dua titik dan mengukur jarak nyata di antaranya.'; body.append(arMeasureUI(ctl)); }
+    else {
+      info.textContent = 'Peramban/perangkat ini belum mendukung AR ketuk-untuk-ukur (WebXR). Ini berlaku untuk SEMUA peramban di iPhone — termasuk Chrome/Opera di sana — karena Apple mewajibkan semuanya memakai mesin Safari/WebKit yang belum membuka WebXR. Dipakai mode Estimasi Jarak Optik sebagai gantinya (bekerja di peramban apa pun).';
+      body.append(optikMeasureUI(ctl));
+    }
+  });
+  wrap.append(info, body);
+  return wrap;
+}
+
+/* ---- 3a. Estimasi Optik (tinggi objek acuan → perkiraan jarak); dipakai di mana saja, termasuk iPhone ---- */
+function optikMeasureUI(ctl) {
+  const wrap = h('div');
+  const objCm = h('input', { class: 'sn-in', type: 'number', value: '170', min: '5', max: '5000', 'aria-label': 'Tinggi objek asli (cm)' });
+  const pctIn = h('input', { class: 'sn-in', type: 'number', value: '50', min: '5', max: '100', 'aria-label': 'Persen tinggi objek di layar (%)' });
+  const outDist = h('div', { class: 'wd-note' });
+  let lastResult = null;
+  const calc = () => { const r = HP().lidar.estimateDistance(objCm.value, pctIn.value, 64); lastResult = r; outDist.textContent = 'Estimasi jarak: ±' + r.m + ' meter (' + r.cm + ' cm).'; };
+  objCm.addEventListener('input', calc); pctIn.addEventListener('input', calc); calc();
+  const saveBtn = btn('💾 Simpan Hasil', async () => {
+    const txt = 'ID NAVY — Estimasi Jarak Optik\nTinggi objek acuan: ' + objCm.value + ' cm\nPersen tinggi di layar: ' + pctIn.value + '%\nEstimasi jarak: ' + (lastResult ? lastResult.m + ' m (' + lastResult.cm + ' cm)' : '—') + '\nWaktu: ' + new Date().toLocaleString('id-ID');
+    const how = await saveBlob(new Blob([txt], { type: 'text/plain' }), 'idnavy-ukur-' + stamp() + '.txt', { title: 'Hasil Ukur ID NAVY' });
+    toast(saveResultMsg(how) || 'Hasil disimpan.', { kind: how === 'failed' ? 'warn' : 'ok' });
+  });
+  wrap.append(
+    h('p', { class: 'wd-p small', text: 'Tinggi asli objek acuan (cm, mis. orang=170, pintu=210) & perkiraan persentase tingginya di layar kamera (%):' }),
+    h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }, objCm, pctIn),
+    outDist,
+    h('div', { class: 'wd-act' }, saveBtn)
+  );
+  return wrap;
+}
+
+/* ---- 3b. AR nyata via WebXR hit-test (Android/Chromium) — ketuk layar menaruh titik, DOM overlay utk UI 2D di atas kamera ---- */
+function arMeasureUI(ctl) {
+  const wrap = h('div');
+  const overlay = h('div', { class: 'cm-ar-overlay' });
+  const crosshair = h('div', { class: 'cm-ar-crosshair' });
+  const readout = h('div', { class: 'cm-ar-readout', text: 'Arahkan ke permukaan, lalu ketuk untuk menaruh titik pertama.' });
+  overlay.append(crosshair, readout);
+  const startBtn = btn('🎯 Mulai Sesi AR', async () => {
+    try {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl', { xrCompatible: true }) || canvas.getContext('webgl');
+      const session = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: overlay } });
+      await gl.makeXRCompatible();
+      session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
+      const refSpace = await session.requestReferenceSpace('local');
+      const viewerSpace = await session.requestReferenceSpace('viewer');
+      const hitTestSource = await session.requestHitTestSource({ space: viewerSpace });
+      let lastHit = null, points = [], total = 0;
+      const onSelect = () => {
+        if (!lastHit) return;
+        points.push(lastHit);
+        if (points.length === 2) {
+          const d = dist3(points[0], points[1]); total += d;
+          readout.textContent = 'Jarak: ' + d.toFixed(2) + ' m — ketuk lagi utk titik baru (total runtut: ' + total.toFixed(2) + ' m).';
+          ctl._lastMeasure = { m: d, total };
+          points = [points[1]];
+        } else readout.textContent = 'Titik pertama ditaruh — ketuk permukaan tujuan utk mengukur jaraknya.';
+      };
+      session.addEventListener('select', onSelect);
+      session.addEventListener('end', () => { wrap.classList.remove('cm-ar-active'); startBtn.hidden = false; });
+      function onFrame(t, frame) {
+        session.requestAnimationFrame(onFrame);
+        const pose = frame.getViewerPose(refSpace); if (!pose) return;
+        const results = frame.getHitTestResults(hitTestSource);
+        if (results.length) { const hp = results[0].getPose(refSpace); lastHit = hp.transform.position; crosshair.classList.add('ok'); }
+        else crosshair.classList.remove('ok');
+        const glLayer = session.renderState.baseLayer;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, glLayer.framebuffer);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      }
+      session.requestAnimationFrame(onFrame);
+      ctl.destroy = () => { try { session.end(); } catch (_) {} };
+      wrap.classList.add('cm-ar-active'); startBtn.hidden = true;
+    } catch (e) { toast('Sesi AR gagal dimulai: ' + ((e && e.message) || 'tidak diketahui') + '.', { kind: 'warn' }); }
+  }, 'pri');
+  const saveBtn = btn('💾 Simpan Hasil Terakhir', async () => {
+    const m = ctl._lastMeasure;
+    if (!m) { toast('Belum ada jarak yang diukur.', { kind: 'warn' }); return; }
+    const txt = 'ID NAVY — Ukur Jarak AR\nJarak segmen terakhir: ' + m.m.toFixed(2) + ' m\nTotal runtut: ' + m.total.toFixed(2) + ' m\nWaktu: ' + new Date().toLocaleString('id-ID');
+    const how = await saveBlob(new Blob([txt], { type: 'text/plain' }), 'idnavy-ukur-ar-' + stamp() + '.txt', { title: 'Hasil Ukur AR ID NAVY' });
+    toast(saveResultMsg(how) || 'Hasil disimpan.', { kind: how === 'failed' ? 'warn' : 'ok' });
+  });
+  wrap.append(overlay, h('div', { class: 'wd-act' }, startBtn, saveBtn));
+  return wrap;
+}
+
+/* =====================================================================
+   4. SCAN 3D — gabungan Kamera + LiDAR/AR.
+      Jujur berlabel soal tingkatan kemampuan nyata (tidak ada "mesh 3D instan" palsu):
+      a) AR nyata (WebXR hit-test, Android/Chromium ber-ARCore, SAMA seperti mode Ukur Jarak di atas): sambil
+         menggerakkan HP mengelilingi objek, titik permukaan diambil otomatis (bukan sekali ketuk) setiap kali
+         ada permukaan valid DAN sudah bergeser cukup jauh dari titik terakhir — perlahan membentuk awan titik
+         (point cloud) 3D nyata dari dunia nyata. Hasilnya bisa diputar-putar utk diperiksa lalu disimpan sbg
+         berkas .ply (format awan-titik standar, bisa dibuka di MeshLab/Blender/CloudCompare/penampil PLY daring).
+         INI AWAN TITIK, BUKAN MODEL 3D BERTEKSTUR SIAP PAKAI — peramban tidak sanggup menyusun mesh halus
+         secara instan di perangkat.
+      b) Di iPhone atau peramban tanpa WebXR: ditawarkan mode "Set Foto utk Rekonstruksi 3D" — app menuntun
+         memotret objek dari beberapa sudut (depan/kanan/belakang/kiri/atas), lalu kumpulan fotonya disimpan
+         utk diolah jadi model 3D nyata oleh software fotogrametri terpisah (mis. Meshroom, COLMAP, RealityCapture,
+         atau app asli spt Polycam/Scaniverse di iPhone yg punya akses LiDAR asli — peramban web TIDAK punya akses
+         itu). Ini bukan "scan 3D instan dalam app" — tapi langkah nyata & jujur menuju model 3D yg benar.
+   ===================================================================== */
+function pointsToPLY(points) {
+  const lines = ['ply', 'format ascii 1.0', 'comment ID NAVY Scan 3D — awan titik (point cloud)', 'element vertex ' + points.length,
+    'property float x', 'property float y', 'property float z', 'end_header'];
+  for (const p of points) lines.push(p.x.toFixed(5) + ' ' + p.y.toFixed(5) + ' ' + p.z.toFixed(5));
+  return lines.join('\n') + '\n';
+}
+// Render awan titik 3D ke Canvas 2D murni (tanpa WebGL/shader — lebih sederhana & lebih pasti bekerja di semua
+// perangkat termasuk yg lama), via rotasi (azimuth/elevation) + proyeksi perspektif sederhana di sekitar titik pusat.
+function drawPointCloud(canvas, points, az, el) {
+  const ctx = canvas.getContext('2d'); const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  if (!points.length) return;
+  let cx = 0, cy = 0, cz = 0;
+  for (const p of points) { cx += p.x; cy += p.y; cz += p.z; }
+  cx /= points.length; cy /= points.length; cz /= points.length;
+  let radius = 0.05; // minimum agar tidak pernah dibagi nol saat titik masih sedikit/berdekatan
+  const centered = points.map(p => { const d = [p.x - cx, p.y - cy, p.z - cz]; const r = Math.hypot(d[0], d[1], d[2]); if (r > radius) radius = r; return d; });
+  const cosA = Math.cos(az), sinA = Math.sin(az), cosE = Math.cos(el), sinE = Math.sin(el);
+  const D = radius * 2.6, pxPerUnit = (0.42 * Math.min(W, H) / 2) / radius;
+  ctx.fillStyle = '#3ee6a0';
+  for (const [x, y, z] of centered) {
+    const x1 = x * cosA + z * sinA, z1 = -x * sinA + z * cosA, y1 = y;
+    const y2 = y1 * cosE - z1 * sinE, z2 = y1 * sinE + z1 * cosE, x2 = x1;
+    const k = D / (D - z2);
+    const sx = W / 2 + x2 * k * pxPerUnit, sy = H / 2 - y2 * k * pxPerUnit;
+    const depthT = Math.max(0, Math.min(1, (z2 + radius) / (2 * radius))); // 0=jauh, 1=dekat
+    ctx.globalAlpha = 0.35 + 0.65 * depthT;
+    const rpx = 1 + 1.6 * depthT;
+    ctx.beginPath(); ctx.arc(sx, sy, rpx, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function scan3DSection(ctl) {
+  const wrap = h('div', { class: 'cm-pane' });
+  const info = note('Memeriksa dukungan AR perangkat…');
+  const body = h('div');
+  ctl.destroy = () => {};
+  arSupported().then(ok => {
+    if (ok) { info.textContent = 'Peramban ini mendukung AR (WebXR) — gerakkan HP perlahan mengelilingi objek; titik permukaan terkumpul otomatis membentuk awan titik 3D.'; body.append(arScanUI(ctl)); }
+    else {
+      info.textContent = 'Peramban/perangkat ini belum mendukung AR pindai (WebXR) — sama spt halnya di mode Ukur Jarak, ini berlaku utk SEMUA peramban di iPhone krn batasan mesin WebKit Apple, bukan soal merek peramban. Dipakai mode Set Foto utk Rekonstruksi 3D sbg gantinya.';
+      body.append(photoScanUI(ctl));
+    }
+  });
+  wrap.append(info, body);
+  return wrap;
+}
+
+/* ---- 4a. AR nyata: pengumpulan titik otomatis via WebXR hit-test sambil mengelilingi objek ---- */
+function arScanUI(ctl) {
+  const wrap = h('div');
+  const overlay = h('div', { class: 'cm-ar-overlay' });
+  const crosshair = h('div', { class: 'cm-ar-crosshair' });
+  const readout = h('div', { class: 'cm-ar-readout', text: 'Arahkan ke objek, lalu tekan "Mulai Pindai" dan gerakkan HP perlahan mengelilinginya.' });
+  overlay.append(crosshair, readout);
+  const review = h('div', { hidden: true });
+  const canvas = h('canvas', { width: '280', height: '280', class: 'cm-scan-canvas' });
+  let points = [], az = 0.6, el = -0.3, drag = null;
+  const MIN_STEP = 0.035, MAX_POINTS = 4000; // meter antar-titik & batas jumlah titik (jaga memori HP)
+  const finishBtn = btn('✅ Selesai Memindai', () => { try { ctl._endSession && ctl._endSession(); } catch (_) {} }, 'pri');
+  const startBtn = btn('🎯 Mulai Pindai', async () => {
+    try {
+      const canvasGL = document.createElement('canvas');
+      const gl = canvasGL.getContext('webgl', { xrCompatible: true }) || canvasGL.getContext('webgl');
+      const session = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: overlay } });
+      await gl.makeXRCompatible();
+      session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
+      const refSpace = await session.requestReferenceSpace('local');
+      const viewerSpace = await session.requestReferenceSpace('viewer');
+      const hitTestSource = await session.requestHitTestSource({ space: viewerSpace });
+      points = [];
+      session.addEventListener('end', () => { wrap.classList.remove('cm-ar-active'); startBtn.hidden = false; showReview(); });
+      function onFrame(t, frame) {
+        session.requestAnimationFrame(onFrame);
+        const pose = frame.getViewerPose(refSpace); if (!pose) return;
+        const results = frame.getHitTestResults(hitTestSource);
+        if (results.length) {
+          const p = results[0].getPose(refSpace).transform.position;
+          crosshair.classList.add('ok');
+          const last = points[points.length - 1];
+          if (points.length < MAX_POINTS && (!last || dist3(last, p) > MIN_STEP)) {
+            points.push({ x: p.x, y: p.y, z: p.z });
+            readout.textContent = 'Titik terkumpul: ' + points.length + (points.length >= MAX_POINTS ? ' (penuh — tekan Selesai)' : '') + '. Terus gerakkan HP mengelilingi objek, lalu tekan Selesai.';
+          }
+        } else crosshair.classList.remove('ok');
+        const glLayer = session.renderState.baseLayer;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, glLayer.framebuffer);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      }
+      session.requestAnimationFrame(onFrame);
+      ctl._endSession = () => { try { session.end(); } catch (_) {} };
+      ctl.destroy = () => { try { session.end(); } catch (_) {} };
+      wrap.classList.add('cm-ar-active'); startBtn.hidden = true;
+    } catch (e) { toast('Sesi pindai gagal dimulai: ' + ((e && e.message) || 'tidak diketahui') + '.', { kind: 'warn' }); }
+  }, 'pri');
+  const restartBtn = btn('🔄 Pindai Ulang', () => { review.hidden = true; wrap.querySelector('.cm-scan-live').hidden = false; points = []; startBtn.hidden = false; readout.textContent = 'Arahkan ke objek, lalu tekan "Mulai Pindai" dan gerakkan HP perlahan mengelilinginya.'; });
+  const countLbl = h('div', { class: 'wd-note' });
+  const saveBtn = btn('💾 Simpan sbg Berkas .ply', async () => {
+    if (!points.length) { toast('Belum ada titik terkumpul.', { kind: 'warn' }); return; }
+    const how = await saveBlob(new Blob([pointsToPLY(points)], { type: 'text/plain' }), 'idnavy-scan3d-' + stamp() + '.ply', { title: 'Scan 3D ID NAVY' });
+    toast(saveResultMsg(how) || ('Tersimpan — ' + points.length + ' titik.'), { kind: how === 'failed' ? 'warn' : 'ok' });
+  }, 'pri');
+  function redrawReview() { drawPointCloud(canvas, points, az, el); countLbl.textContent = points.length + ' titik terkumpul. Seret gambar utk memutar tampilan.'; }
+  function showReview() {
+    review.hidden = false;
+    redrawReview();
+  }
+  canvas.addEventListener('pointerdown', ev => { drag = { x: ev.clientX, y: ev.clientY, az, el }; canvas.setPointerCapture(ev.pointerId); });
+  canvas.addEventListener('pointermove', ev => { if (!drag) return; az = drag.az + (ev.clientX - drag.x) * 0.01; el = Math.max(-1.5, Math.min(1.5, drag.el - (ev.clientY - drag.y) * 0.01)); redrawReview(); });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  review.append(canvas, countLbl, h('div', { class: 'wd-act' }, saveBtn, restartBtn));
+  const liveWrap = h('div', { class: 'cm-scan-live' }, overlay, h('div', { class: 'wd-act' }, startBtn, finishBtn));
+  wrap.append(liveWrap, review,
+    note('Awan titik (point cloud) dari permukaan nyata via sensor AR — BUKAN model 3D bertekstur siap pakai; buka berkas .ply di MeshLab/Blender/CloudCompare atau penampil PLY daring utk melihat/mengolahnya lebih lanjut.', 'small'));
+  return wrap;
+}
+
+/* ---- 4b. Set Foto utk Rekonstruksi 3D (iPhone / peramban tanpa WebXR) ---- */
+function photoScanUI(ctl) {
+  const wrap = h('div');
+  const ANGLES = [['depan', '⬆ Depan'], ['kanan', '➡ Samping Kanan'], ['belakang', '⬇ Belakang'], ['kiri', '⬅ Samping Kiri'], ['atas', '⤒ Dari Atas (miring ke bawah)'], ['dekat', '🔎 Jarak Dekat (detail)']];
+  const box = h('div', { class: 'cm-fr' }), vid = h('video', { autoplay: true, playsinline: true, muted: true });
+  box.append(vid);
+  let shots = [], idx = 0, opened = false;
+  const prog = h('div', { class: 'wd-note' });
+  const hint = h('div', { class: 'wd-p small' });
+  const renderProg = () => {
+    prog.textContent = 'Foto ' + Math.min(idx + 1, ANGLES.length) + ' / ' + ANGLES.length;
+    hint.textContent = idx < ANGLES.length ? 'Ambil dari sudut: ' + ANGLES[idx][1] + ' — jaga objek tetap di tengah bingkai, lalu ketuk Ambil.' : 'Semua sudut terambil — tekan Simpan Set Foto.';
+    snapBtn.hidden = idx >= ANGLES.length;
+    saveBtn.hidden = shots.length === 0;
+  };
+  const openBtn = btn('🎥 Buka Kamera', async () => {
+    try { await DV().cam.open('environment'); DV().cam.bind(vid); opened = true; renderProg(); }
+    catch (e) { toast((e && e.message) || 'Kamera tidak bisa dibuka.', { kind: 'warn' }); }
+  }, 'pri');
+  const snapBtn = btn('📸 Ambil', () => {
+    try { const img = DV().cam.snap(1600); shots.push({ id: ANGLES[idx][0], dataUrl: img.dataUrl }); idx++; renderProg(); }
+    catch (e) { toast((e && e.message) || 'Kamera belum siap.', { kind: 'warn' }); }
+  }, 'pri');
+  const saveBtn = btn('💾 Simpan Set Foto', async () => {
+    let okCount = 0;
+    for (const s of shots) {
+      const how = await saveBlob(dataUrlToBlob(s.dataUrl), 'idnavy-scan3d-' + stamp() + '-' + s.id + '.jpg', { title: 'Set Foto Scan 3D ID NAVY' });
+      if (how !== 'failed') okCount++;
+      if (how === 'share') break; // lembar bagikan hanya perlu ditampilkan sekali, isinya tak bisa digabung per-foto di semua peramban
+    }
+    toast(okCount + '/' + shots.length + ' foto tersimpan. Olah dgn software fotogrametri (mis. Meshroom/COLMAP/RealityCapture) utk hasilkan model 3D.', { kind: 'ok' });
+  });
+  const resetBtn = btn('🔄 Ulangi', () => { shots = []; idx = 0; renderProg(); });
+  ctl.destroy = () => DV().cam.close();
+  renderProg();
+  wrap.append(
+    box, prog, hint,
+    h('div', { class: 'wd-act' }, openBtn, snapBtn, saveBtn, resetBtn),
+    note('Peramban web tidak bisa menyusun model 3D bertekstur dari foto di perangkat — foto-foto ini perlu diolah software fotogrametri terpisah (gratis: Meshroom, COLMAP). Di iPhone, app asli dgn akses LiDAR langsung (mis. Polycam, Scaniverse) bisa memindai 3D instan, tapi itu di luar app ini krn peramban iPhone tidak diberi akses sensor itu.', 'small')
+  );
+  return wrap;
+}
+
+/* =====================================================================
+   WIDGET UTAMA: KAMERA
+   ===================================================================== */
+function kameraWidget(d, ctl) {
+  const f = h('div', { class: 'hw-w' });
+  const tabs = [['foto', 'Foto/Video'], ['ukur', 'Ukur Jarak'], ['mag', 'Magnifier'], ['scan', 'Scan 3D']];
+  let cur = 'foto';
+  const bar = h('div', { class: 'sn-modes' });
+  const body = h('div');
+  let subCtl = { destroy: null };
+  const renderTab = () => {
+    bar.replaceChildren(...tabs.map(([id, lb]) => h('button', { type: 'button', 'aria-pressed': String(cur === id), text: lb, on: { click: () => { cur = id; renderTab(); } } })));
+    if (subCtl.destroy) { try { subCtl.destroy(); } catch (_) {} }
+    subCtl = { destroy: null };
+    body.replaceChildren();
+    if (cur === 'foto') body.append(fotoVideoSection(subCtl));
+    else if (cur === 'ukur') body.append(ukurSection(subCtl));
+    else if (cur === 'scan') body.append(scan3DSection(subCtl));
+    else body.append(magnifierSection(subCtl));
+  };
+  ctl.destroy = () => { if (subCtl.destroy) { try { subCtl.destroy(); } catch (_) {} } };
+  renderTab();
+  f.append(
+    note('Kamera — semua pemrosesan di perangkat ini, tidak ada gambar/video yang dikirim ke server mana pun.'),
+    bar, body
+  );
+  return f;
+}
+
+W().register('kamera', kameraWidget, 'Kamera: Ukur, Scan 3D, Magnifier, Foto/Video', { sticky: true });
+
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 98-hands.js ===== */
 /* ID NAVY — 98-hands: mode tanpa tombol bicara (selalu mendengar).
    Telinga (73-ears) → verifikasi suara pemilik → Whisper di perangkat → penyaring lawan bicara (74-gate) → giliran ke otak.
@@ -17802,9 +18453,51 @@ const hands = NK.hands = {
 (function (NK) {
 'use strict';
 
-const U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets, HP = () => NK.hwplus;
+const U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets, HP = () => NK.hwplus, TK = () => NK.taktis;
 const btn = (label, fn, cls) => h('button', { type: 'button', class: 'wd-btn' + (cls ? ' ' + cls : ''), text: label, on: { click: fn } });
 const note = (t, cls) => h('div', { class: 'wd-note' + (cls ? ' ' + cls : ''), text: t || '' });
+const SVGNS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); return e; };
+
+/* ---------- Kadran kompas 16-arah (gunakan titik mata angin yg sama dgn Pusat Taktis: U/T/S/B) ---------- */
+function compassDial() {
+  const svg = svgEl('svg', { viewBox: '0 0 200 200', class: 'cp-svg' });
+  const dial = svgEl('g', { class: 'cp-dial' });
+  dial.append(svgEl('circle', { cx: 100, cy: 100, r: 92, class: 'cp-ring' }));
+  const LBL = ['U', '', 'TL', '', 'T', '', 'TG', '', 'S', '', 'BD', '', 'B', '', 'BL', ''];
+  for (let i = 0; i < 16; i++) {
+    const deg = i * 22.5, rad = deg * Math.PI / 180, major = i % 2 === 0;
+    const r1 = major ? 72 : 78, r2 = 92;
+    dial.append(svgEl('line', {
+      x1: 100 + r1 * Math.sin(rad), y1: 100 - r1 * Math.cos(rad),
+      x2: 100 + r2 * Math.sin(rad), y2: 100 - r2 * Math.cos(rad),
+      class: major ? 'cp-tick-m' : 'cp-tick'
+    }));
+    if (LBL[i]) {
+      const tr = 58, tx = 100 + tr * Math.sin(rad), ty = 100 - tr * Math.cos(rad);
+      const t = svgEl('text', { x: tx, y: ty, class: 'cp-lbl' + (LBL[i] === 'U' ? ' cp-lbl-n' : ''), 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
+      t.textContent = LBL[i]; dial.append(t);
+    }
+  }
+  for (let deg = 0; deg < 360; deg += 10) {
+    if (deg % 22.5 < 1) continue; // sudah ada tick di atas untuk 16 arah utama
+    const rad = deg * Math.PI / 180;
+    dial.append(svgEl('line', { x1: 100 + 86 * Math.sin(rad), y1: 100 - 86 * Math.cos(rad), x2: 100 + 92 * Math.sin(rad), y2: 100 - 92 * Math.cos(rad), class: 'cp-tick-s' }));
+  }
+  svg.append(dial);
+  // jarum/penunjuk arah hadap TETAP di posisi jam-12 (tidak ikut berputar) — yang berputar adalah kadrannya, seperti kompas genggam sungguhan
+  svg.append(svgEl('path', { d: 'M100,14 L92,40 L108,40 Z', class: 'cp-needle' }));
+  svg.append(svgEl('circle', { cx: 100, cy: 100, r: 5, class: 'cp-hub' }));
+  let curRot = 0; // rotasi kumulatif (bisa >360/< 0) agar animasi CSS selalu lewat jalur terpendek, tak "membalik" di titik 0°/360°
+  const setHeading = deg => {
+    const target = ((Number(deg) || 0) % 360 + 360) % 360;
+    const cur360 = ((curRot % 360) + 360) % 360;
+    let delta = target - cur360; delta = ((delta + 180) % 360 + 360) % 360 - 180; // jalur terpendek, rentang [-180,180)
+    curRot += delta;
+    dial.style.transform = `rotate(${(-curRot).toFixed(1)}deg)`;
+  };
+  return { svg, setHeading };
+}
 
 /* =====================================================================
    HUD MENGAMBANG (pil status opsional di puncak layar, dapat diperluas)
@@ -17948,18 +18641,20 @@ function remoteWidget() {
    ===================================================================== */
 function lidarWidget(d, ctl) {
   const f = h('div', { class: 'hw-w' }), info = note('Memeriksa kemampuan LiDAR / WebXR perangkat…');
+  const cp = compassDial();
+  const cpWrap = h('div', { class: 'cp-wrap' }, cp.svg);
+  const cpReadout = h('div', { class: 'cp-readout', text: '—° —' });
   const sensorBox = h('div', { class: 'wx-grid' });
-  const hVal = h('b', { text: '—°' }), pVal = h('b', { text: '—°' }), rVal = h('b', { text: '—°' });
+  const pVal = h('b', { text: '—°' }), rVal = h('b', { text: '—°' });
   const calNote = note('⚠ Kompas tampak belum terkalibrasi — gerakkan perangkat membentuk angka 8 beberapa kali.', 'warn'); calNote.hidden = true;
   sensorBox.append(
-    h('div', { class: 'kv' }, h('span', { text: 'Arah Kompas (Magnetik)' }), hVal),
     h('div', { class: 'kv' }, h('span', { text: 'Kemiringan (Pitch)' }), pVal),
     h('div', { class: 'kv' }, h('span', { text: 'Guling (Roll)' }), rVal)
   );
   const sm = NK.device.orientationSmoother({ alpha: 0.25 });
   const onOri = ev => {
     const r = sm.feed(ev);
-    if (r.heading != null) hVal.textContent = r.heading + '°';
+    if (r.heading != null) { cp.setHeading(r.heading); cpReadout.textContent = String(r.heading).padStart(3, '0') + '° ' + TK().voyage.compassPoint(r.heading); }
     if (r.pitch != null) pVal.textContent = r.pitch + '°';
     if (r.roll != null) rVal.textContent = r.roll + '°';
     if (r.calKnown) calNote.hidden = !r.calBad;
@@ -17984,6 +18679,7 @@ function lidarWidget(d, ctl) {
   f.append(
     info,
     h('div', { class: 'sn-sec', text: 'Sensor Orientasi & Kompas AR' }),
+    cpWrap, cpReadout,
     sensorBox, calNote,
     h('div', { class: 'wd-act' }, btn('Aktifkan Sensor Kompas/Giroskop', startSensor, 'pri')),
     h('div', { class: 'sn-sec', text: 'Estimasi Jarak Optik' }),
@@ -18320,6 +19016,127 @@ NK.installui = {
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 98-navyref-ui.js ===== */
+/* ID NAVY — 98-navyref-ui: Widget Referensi Angkatan Laut (Isyarat & Komunikasi, Kapal & Pangkat, Keselamatan & Prosedur).
+   Seluruhnya data referensi/edukasi statis — tanpa AI, tanpa internet, tanpa sensor/alat deteksi apa pun. */
+(function (NK) {
+'use strict';
+if (!NK.widgets || !NK.widgets.register) return;
+
+const U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets, NR = () => NK.navyref;
+const NATO = () => (NK.taktis && NK.taktis.code && NK.taktis.code.NATO_TABLE) || {};
+const note = (t, cls) => h('div', { class: 'wd-note' + (cls ? ' ' + cls : ''), text: t || '' });
+const p = (t) => h('p', { class: 'wd-p small', text: t });
+const tbl = (heads, rows) => h('div', { class: 'tk-tbl-wrap' }, h('table', { class: 'tk-tbl' },
+  h('thead', null, h('tr', null, ...heads.map(th => h('th', { text: th })))),
+  h('tbody', null, rows.map(r => h('tr', null, ...r.map(td => h('td', { text: td })))))
+));
+
+/* =====================================================================
+   1. ISYARAT & KOMUNIKASI (bendera ICS, kode-Q, prosedur radio)
+   ===================================================================== */
+function isyaratSection() {
+  const wrap = h('div', { class: 'tk-pane' });
+  const nato = NATO();
+  const flagRows = Object.keys(NR().signals.icsSingle).sort().map(l => [l, nato[l] || '', NR().signals.icsSingle[l]]);
+  const qRows = NR().signals.qcodes.map(q => [q.code, q.arti]);
+  const procRows = NR().signals.radioProc.map(r => [r.kata, r.arti]);
+  wrap.append(
+    p('Makna bendera International Code of Signals (ICS/IMO Pub.102) saat dikibarkan SENDIRI (satu huruf). Isyarat gabungan 2–3 huruf memakai buku kode tersendiri, di luar cakupan referensi ringkas ini.'),
+    tbl(['Bendera', 'Fonetik', 'Makna bendera tunggal'], flagRows),
+    note(NR().signals.numeralNote, 'small'),
+    note(NR().signals.substituteNote, 'small'),
+    p('Kode-Q yang umum dipakai pada radio maritim/amatir:'),
+    tbl(['Kode', 'Arti'], qRows),
+    p('Kata prosedur radio standar (ITU/GMDSS):'),
+    tbl(['Kata', 'Arti'], procRows)
+  );
+  return wrap;
+}
+
+/* =====================================================================
+   2. PENGENALAN KAPAL & PANGKAT
+   ===================================================================== */
+function kapalSection() {
+  const wrap = h('div', { class: 'tk-pane' });
+  const shipList = h('div');
+  for (const s of NR().ships.types) shipList.append(h('div', { style: 'margin:8px 0' }, h('b', { text: s.jenis }), p(s.ciri)));
+  const rankGroup = (title, list) => h('div', { style: 'margin:10px 0' },
+    h('div', { class: 'wd-note', style: 'font-weight:600' }, title),
+    tbl(['Pangkat', 'Singkatan'], list.map(r => [r.pangkat, r.singkat]))
+  );
+  wrap.append(
+    h('div', { class: 'wd-note', style: 'font-weight:600' }, 'Ciri Pembeda Jenis Kapal (umum)'),
+    shipList,
+    note(NR().ships.note, 'small'),
+    h('div', { class: 'wd-note', style: 'font-weight:600;margin-top:10px' }, 'Urutan Pangkat TNI AL (lengkap)'),
+    rankGroup('Perwira Tinggi (Pati)', NR().ranks.tniAl.perwira_tinggi),
+    rankGroup('Perwira Menengah (Pamen)', NR().ranks.tniAl.perwira_menengah),
+    rankGroup('Perwira Pertama (Pama)', NR().ranks.tniAl.perwira_pertama),
+    rankGroup('Bintara', NR().ranks.tniAl.bintara),
+    rankGroup('Tamtama', NR().ranks.tniAl.tamtama),
+    note(NR().ranks.note, 'small')
+  );
+  return wrap;
+}
+
+/* =====================================================================
+   3. KESELAMATAN & PROSEDUR (isyarat bahaya, checklist muster, simpul tali)
+   ===================================================================== */
+function selamatSection() {
+  const wrap = h('div', { class: 'tk-pane' });
+  const sigRows = NR().safety.signals.map(s => [s.nama, s.bunyi]);
+  const muster = h('ul', { class: 'wd-p small', style: 'margin:4px 0;padding-left:18px' });
+  for (const m of NR().safety.muster) muster.append(h('li', { text: m }));
+  const knotsWrap = h('div');
+  for (const k of NR().safety.knots) {
+    const steps = h('ol', { style: 'margin:4px 0;padding-left:18px' });
+    for (const s of k.langkah) steps.append(h('li', { class: 'wd-p small', text: s }));
+    knotsWrap.append(h('details', { class: 'sn-det' },
+      h('summary', { text: k.nama }),
+      p(k.guna), steps
+    ));
+  }
+  wrap.append(
+    h('div', { class: 'wd-note', style: 'font-weight:600' }, 'Isyarat Bahaya Standar (IMO/SOLAS)'),
+    tbl(['Isyarat', 'Bunyi/Tindakan'], sigRows),
+    h('div', { class: 'wd-note', style: 'font-weight:600;margin-top:10px' }, 'Checklist Umum Menuju Stasiun Darurat'),
+    muster,
+    note(NR().safety.crossref, 'small'),
+    h('div', { class: 'wd-note', style: 'font-weight:600;margin-top:10px' }, 'Simpul Tali Pelaut (ketuk utk langkah)'),
+    knotsWrap
+  );
+  return wrap;
+}
+
+/* =====================================================================
+   WIDGET UTAMA: REFERENSI NAVY
+   ===================================================================== */
+function navyrefWidget() {
+  const f = h('div', { class: 'hw-w' });
+  const tabs = [['isyarat', 'Isyarat & Komunikasi'], ['kapal', 'Kapal & Pangkat'], ['selamat', 'Keselamatan & Prosedur']];
+  let cur = 'isyarat';
+  const bar = h('div', { class: 'sn-modes' });
+  const body = h('div');
+  const renderTab = () => {
+    bar.replaceChildren(...tabs.map(([id, lb]) => h('button', { type: 'button', 'aria-pressed': String(cur === id), text: lb, on: { click: () => { cur = id; renderTab(); } } })));
+    body.replaceChildren();
+    if (cur === 'isyarat') body.append(isyaratSection());
+    else if (cur === 'kapal') body.append(kapalSection());
+    else body.append(selamatSection());
+  };
+  renderTab();
+  f.append(
+    note('Referensi murni edukasi/rujukan — data statis, tidak memakai sensor atau alat deteksi apa pun.'),
+    bar, body
+  );
+  return f;
+}
+
+W().register('navyref', navyrefWidget, 'Referensi Navy: Isyarat, Kapal & Pangkat, Keselamatan', { sticky: true });
+
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 98-pro-ui.js ===== */
 /* ID NAVY — 98-pro-ui: 3 studio utama v5.0 (Navigasi Maps/Earth/Waze, Dokumen & Konverter Office/PDF, Studio Video/Lagu/Voice Note -> Teks). */
 (function (NK) {
@@ -18337,8 +19154,8 @@ const note = (t, cls) => h('div', { class: 'wd-note' + (cls ? ' ' + cls : ''), t
    ===================================================================== */
 function navigasiWidget(d, ctl) {
   const N = NK.navpro, f = h('div', { class: 'hw-w' });
-  const initL = (d && d.layer === 'earth') ? 'earth' : (d && d.layer === 'waze') ? 'dark' : 'road';
-  const S = { layer: initL, overlay: null, mode: 'driving', pos: null, dest: null, route: null, map: null, live: null };
+  const initL = (d && d.layer === 'earth') ? 'earth' : (d && d.layer === 'waze') ? 'dark' : (d && d.layer === 'ecdis') ? 'ecdis' : 'road';
+  const S = { layer: initL, overlay: initL === 'ecdis' ? 'seamark' : null, chartMode: 'day', mode: 'driving', pos: null, dest: null, route: null, map: null, live: null };
   const fromIn = h('input', { class: 'sn-in', placeholder: 'Asal (kosong = GPS posisi saya)', value: (d && d.from) || '' });
   const toIn = h('input', { class: 'sn-in', placeholder: 'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)', value: (d && d.dest) || '' });
   const status = note('Masukkan tujuan untuk menghitung rute & estimasi kemacetan, atau ganti lapisan peta.');
@@ -18366,9 +19183,20 @@ function navigasiWidget(d, ctl) {
     const mid = S.route && S.pos && S.dest
       ? { lat: (S.pos.lat + S.dest.lat) / 2, lon: (S.pos.lon + S.dest.lon) / 2, zoom: S.route.distKm > 40 ? 10 : S.route.distKm > 12 ? 12 : 13 }
       : { lat: p.lat, lon: p.lon, zoom: S.layer === 'earth' ? 16 : 14 };
-    const cfg = { lat: mid.lat, lon: mid.lon, zoom: mid.zoom, layer: S.layer, overlay: S.overlay, route: S.route, fromPos: S.pos, destPos: S.dest, hazards: N.getHazards() };
+    const cfg = { lat: mid.lat, lon: mid.lon, zoom: mid.zoom, layer: S.layer, overlay: S.overlay, chartMode: S.chartMode, route: S.route, fromPos: S.pos, destPos: S.dest, hazards: N.getHazards() };
     if (!S.map) S.map = N.mountTileMap(mapHost, cfg);
     else S.map.update(cfg);
+    renderEcdisInfo();
+  };
+  const ecdisInfo = h('div');
+  const renderEcdisInfo = () => {
+    ecdisInfo.replaceChildren();
+    if (S.layer !== 'ecdis') return;
+    const p = S.pos; const TKv = NK.taktis && NK.taktis.voyage;
+    ecdisInfo.append(h('div', { class: 'wx-grid tk-tight-grid' },
+      h('div', { class: 'kv' }, h('span', { text: 'Posisi' }), h('b', { text: p && TKv ? TKv.toDMS(p.lat, true) + ' ' + TKv.toDMS(p.lon, false) : 'GPS belum diambil' })),
+      h('div', { class: 'kv' }, h('span', { text: 'Haluan' }), h('b', { text: p && p.heading != null ? Math.round(p.heading) + '°' : '—' }))
+    ));
   };
 
   const renderHazards = () => {
@@ -18502,14 +19330,27 @@ function navigasiWidget(d, ctl) {
 
   const layerBar = h('div', { class: 'sn-modes' });
   const drawLayers = () => {
-    layerBar.replaceChildren(...[['road', 'Peta Jalan'], ['earth', 'Satelit Earth'], ['dark', 'Gelap / Traffic'], ['waze', 'Waze Live']].map(([id, lb]) =>
-      h('button', { type: 'button', 'aria-pressed': String(S.layer === id), text: lb, on: { click: () => { S.layer = id; drawLayers(); renderMap(); } } })
+    layerBar.replaceChildren(...[['road', 'Peta Jalan'], ['earth', 'Satelit Earth'], ['dark', 'Gelap / Traffic'], ['waze', 'Waze Live'], ['ecdis', '⚓ ECDIS/WECDIS']].map(([id, lb]) =>
+      h('button', { type: 'button', 'aria-pressed': String(S.layer === id), text: lb, on: { click: () => {
+        S.layer = id;
+        if (id === 'ecdis' && !S.overlay) S.overlay = 'seamark'; // tampilan ECDIS tanpa simbol laut kurang berguna — nyalakan otomatis (tetap bisa dimatikan manual)
+        seaBtn.setAttribute('aria-pressed', String(!!S.overlay));
+        ecdisBar.hidden = id !== 'ecdis'; ecdisNote.hidden = id !== 'ecdis';
+        drawLayers(); renderMap();
+      } } })
     ));
   };
   const seaBtn = h('button', { type: 'button', class: 'wd-btn', text: '⚓ Peta Laut (Seamark)', on: {
     click: () => { S.overlay = S.overlay === 'seamark' ? null : 'seamark'; seaBtn.setAttribute('aria-pressed', String(!!S.overlay)); renderMap(); }
   } });
   seaBtn.setAttribute('aria-pressed', 'false');
+  const ecdisBar = h('div', { class: 'sn-modes', hidden: initL !== 'ecdis' });
+  const drawEcdisModes = () => {
+    ecdisBar.replaceChildren(...[['day', '☀ Siang'], ['dusk', '🌆 Senja'], ['night', '🌙 Malam']].map(([id, lb]) =>
+      h('button', { type: 'button', 'aria-pressed': String(S.chartMode === id), text: lb, on: { click: () => { S.chartMode = id; drawEcdisModes(); renderMap(); } } })
+    ));
+  };
+  const ecdisNote = note('Tampilan bergaya ECDIS/WECDIS (simbol haluan kapal, cincin jarak 1/3/6 NM, mode Siang/Senja/Malam utk jaga penglihatan malam) memakai data peta terbuka OpenStreetMap/OpenSeaMap — BUKAN pengganti ECDIS resmi bersertifikat (IHO S-52/S-57) untuk dinas navigasi; pakai sebagai alat bantu situasional tambahan.', 'warn'); ecdisNote.hidden = initL !== 'ecdis';
   const modeBar = h('div', { class: 'sn-modes' });
   const drawModes = () => {
     modeBar.replaceChildren(...[['driving', '🚗 Mobil'], ['bike', '🏍 Motor/Sepeda'], ['foot', '🚶 Jalan Kaki']].map(([id, lb]) =>
@@ -18517,12 +19358,13 @@ function navigasiWidget(d, ctl) {
     ));
   };
 
-  drawLayers(); drawModes();
+  drawLayers(); drawModes(); drawEcdisModes(); seaBtn.setAttribute('aria-pressed', String(!!S.overlay));
   f.append(
     layerBar,
     h('div', { class: 'wd-act' }, seaBtn),
     note('Simbol navigasi laut (mercusuar, pelampung, alur) dari OpenSeaMap — referensi tambahan, BUKAN pengganti peta laut resmi/ENC untuk bernavigasi.', 'small'),
-    mapHost,
+    ecdisBar, ecdisNote,
+    mapHost, ecdisInfo,
     h('div', { style: 'display:grid;gap:6px;margin:6px 0' }, fromIn, toIn),
     modeBar,
     h('div', { class: 'wd-act' },
@@ -19060,7 +19902,7 @@ NK.senseui = { scanCard, visionCard, songCard, productCard, bookCard, actionRow,
 })(globalThis.NK = globalThis.NK || {});
 
 /* ===== 98-taktis-ui.js ===== */
-/* ID NAVY — 98-taktis-ui: Widget Pusat Taktis Angkatan Laut (Radar Simulasi, Kalkulator Pelayaran & ETA, Sandi NATO/Morse, Skala Beaufort).
+/* ID NAVY — 98-taktis-ui: Widget Pusat Taktis Angkatan Laut (Kalkulator Pelayaran & ETA, Sandi NATO/Morse, Skala Beaufort).
    Seluruhnya hitungan matematika/tabel referensi lokal — tanpa AI, tanpa internet, tanpa kunci API. */
 (function (NK) {
 'use strict';
@@ -19072,63 +19914,6 @@ const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for
 const btn = (label, fn, cls) => h('button', { type: 'button', class: 'wd-btn' + (cls ? ' ' + cls : ''), text: label, on: { click: fn } });
 const note = (t, cls) => h('div', { class: 'wd-note' + (cls ? ' ' + cls : ''), text: t || '' });
 const kv = (k, v) => h('div', { class: 'kv' }, h('span', { text: k }), h('b', { text: v }));
-
-/* =====================================================================
-   1. RADAR KONTAK PERMUKAAN — SIMULASI TAKTIS (jujur berlabel: bukan sensor radar nyata)
-   ===================================================================== */
-const CLS_COLOR = { friendly: '#3ee6a0', merchant: '#ffb454', unknown: '#ff5d6c' };
-const MAX_LIST = 4;
-function radarSection(ctl) {
-  const wrap = h('div', { class: 'tk-pane' });
-  const svgWrap = h('div', { class: 'tk-radar' });
-  const svg = svgEl('svg', { viewBox: '0 0 300 300', class: 'tk-radar-svg' });
-  svgWrap.append(svg);
-  const listBox = h('div', { class: 'tk-list' });
-  let contacts = TK().radar.gen(Date.now() & 0xffffffff, 6);
-  let sweep = 0, timer = 0;
-
-  const draw = () => {
-    svg.replaceChildren();
-    svg.append(svgEl('circle', { cx: 150, cy: 150, r: 148, class: 'tk-rr-bg' }));
-    for (const r of [37, 74, 111, 148]) svg.append(svgEl('circle', { cx: 150, cy: 150, r, class: 'tk-rr' }));
-    for (let a = 0; a < 360; a += 30) {
-      const rad = a * Math.PI / 180;
-      svg.append(svgEl('line', { x1: 150, y1: 150, x2: 150 + 148 * Math.sin(rad), y2: 150 - 148 * Math.cos(rad), class: 'tk-rr' }));
-    }
-    const sRad = sweep * Math.PI / 180;
-    svg.append(svgEl('path', { d: `M150,150 L${150 + 148 * Math.sin(sRad)},${150 - 148 * Math.cos(sRad)} A148,148 0 0,1 ${150 + 148 * Math.sin(sRad - 0.5)},${150 - 148 * Math.cos(sRad - 0.5)} Z`, class: 'tk-sweep' }));
-    for (const c of contacts) {
-      const rad = c.bearing * Math.PI / 180, dist = Math.min(1, c.rangeNm / 20) * 142;
-      const x = 150 + dist * Math.sin(rad), y = 150 - dist * Math.cos(rad);
-      const dot = svgEl('circle', { cx: x, cy: y, r: 6, fill: CLS_COLOR[c.cls] || '#38d0ff', class: 'tk-dot' });
-      dot.append(svgEl('title', {})); dot.lastChild.textContent = `${c.id} · ${c.kind}`;
-      svg.append(dot);
-    }
-    svg.append(svgEl('circle', { cx: 150, cy: 150, r: 4, class: 'tk-me' }));
-    const sorted = contacts.slice().sort((a, b) => a.rangeNm - b.rangeNm);
-    const shown = sorted.slice(0, MAX_LIST), extra = sorted.length - shown.length;
-    listBox.replaceChildren(
-      shown.length ? h('ul', { class: 'nt-l tk-tight' }, shown.map(c =>
-        h('li', null,
-          h('b', { text: c.id + ' ' }), h('span', { text: '· ' + c.kind }),
-          h('small', { text: ` — ${String(c.bearing).padStart(3, '0')}° · ${c.rangeNm} NM` })
-        ))) : h('p', { class: 'wd-p small', text: 'Tidak ada kontak.' }),
-      extra > 0 ? h('p', { class: 'wd-p small', text: '+' + extra + ' kontak lain (jarak lebih jauh).' }) : null
-    );
-  };
-  const step = () => { sweep = (sweep + 6) % 360; if (sweep < 6) contacts = TK().radar.tick(contacts, 0.4); draw(); };
-  timer = setInterval(step, 120);
-  ctl.destroy = () => clearInterval(timer);
-  draw();
-
-  wrap.append(
-    note('SIMULASI latihan — bukan sensor radar nyata (peramban tidak punya akses radar kapal).', 'warn'),
-    svgWrap,
-    h('div', { class: 'wd-act' }, btn('🔄 Acak Ulang', () => { contacts = TK().radar.gen(Date.now() & 0xffffffff, 4 + Math.floor(Math.random() * 6)); draw(); })),
-    listBox
-  );
-  return wrap;
-}
 
 /* =====================================================================
    2. KALKULATOR PELAYARAN & ETA (Koordinat Desimal → Jarak/Haluan/ETA/DMS)
@@ -19297,8 +20082,8 @@ function altimeterSection() {
    ===================================================================== */
 function taktisWidget(d, ctl) {
   const f = h('div', { class: 'hw-w' });
-  const tabs = [['radar', 'Radar'], ['voyage', 'Pelayaran & ETA'], ['code', 'NATO/Morse'], ['beaufort', 'Beaufort'], ['klinometer', 'Klinometer'], ['altimeter', 'Altimeter']];
-  let cur = 'radar';
+  const tabs = [['voyage', 'Pelayaran & ETA'], ['code', 'NATO/Morse'], ['beaufort', 'Beaufort'], ['klinometer', 'Klinometer'], ['altimeter', 'Altimeter']];
+  let cur = 'voyage';
   const bar = h('div', { class: 'sn-modes' });
   const body = h('div');
   let subCtl = { destroy: null };
@@ -19306,8 +20091,7 @@ function taktisWidget(d, ctl) {
     bar.replaceChildren(...tabs.map(([id, lb]) => h('button', { type: 'button', 'aria-pressed': String(cur === id), text: lb, on: { click: () => { cur = id; renderTab(); } } })));
     if (subCtl.destroy) { try { subCtl.destroy(); } catch (_) {} subCtl.destroy = null; }
     body.replaceChildren();
-    if (cur === 'radar') body.append(radarSection(subCtl));
-    else if (cur === 'voyage') body.append(voyageSection());
+    if (cur === 'voyage') body.append(voyageSection());
     else if (cur === 'code') body.append(codeSection());
     else if (cur === 'beaufort') body.append(beaufortSection());
     else if (cur === 'klinometer') body.append(klinometerSection(subCtl));
