@@ -8988,6 +8988,12 @@ const OVERLAY_URL = {
   depth: (z, x, y) => `https://tiles.arcgis.com/tiles/C8EMgrsFcRFL6LrL/arcgis/rest/services/GEBCO_contours/MapServer/tile/${z}/${y}/${x}`
 };
 const OVERLAY_ATTR = { seamark: '© OpenSeaMap', depth: '© GEBCO/NOAA NCEI' };
+// Batas zoom ASLI tiap overlay (di luar ini layanan mengembalikan 404 — diverifikasi langsung lewat endpoint '?f=json' layanan:
+// GEBCO_contours tercantum 24 LOD (0-23) di skema ubinnya, TAPI datanya sendiri cuma terisi s.d. level 10 (maxScale layanan
+// persis sama dgn scale level 10) — lods di atas itu cuma kerangka tiling kosong. Di atas level ini, render() di bawah
+// memperbesar ("overzoom") ubin level 10 terakhir yg ada drpd memuat ubin kosong/gagal 404 — kontur jadi lebih kasar/blocky
+// saat sangat dekat, BUKAN tambah detail (wajar: sumbernya memang grid batimetri global, bukan survei lokal).
+const OVERLAY_MAXZ = { depth: 10 };
 function project(lat, lon, z) {
   const s = Math.sin(lat * Math.PI / 180), n = Math.pow(2, z) * 256;
   const x = ((lon + 180) / 360) * n;
@@ -9083,7 +9089,7 @@ function mountTileMap(host, state) {
     const tx1 = Math.floor((left + W) / 256), ty1 = Math.floor((top + H) / 256);
     const maxT = Math.pow(2, zoom);
     const urlFn = TILE_URL[layer] || TILE_URL.road;
-    const ovFns = overlays.map(o => OVERLAY_URL[o]).filter(Boolean); // beberapa overlay bisa aktif sekaligus (kedalaman + seamark, dll)
+    const ovFns = overlays.filter(o => OVERLAY_URL[o]).map(o => ({ name: o, fn: OVERLAY_URL[o], maxZ: OVERLAY_MAXZ[o] })); // beberapa overlay bisa aktif sekaligus (kedalaman + seamark, dll)
     tiles.style.filter = layer === 'ecdis' ? (CHART_FILTER[chartMode] || CHART_FILTER.day) : 'none';
     tiles.replaceChildren();
     for (let tx = tx0; tx <= tx1; tx++) {
@@ -9096,12 +9102,27 @@ function mountTileMap(host, state) {
         img.alt = ''; img.draggable = false; img.referrerPolicy = 'no-referrer';
         img.style.cssText = css;
         tiles.append(img);
-        for (const ovFn of ovFns) {
-          const ov = document.createElement('img');
-          ov.src = ovFn(zoom, wx, ty);
-          ov.alt = ''; ov.draggable = false; ov.referrerPolicy = 'no-referrer';
-          ov.style.cssText = css;
-          tiles.append(ov);
+        for (const { fn: ovFn, maxZ } of ovFns) {
+          if (maxZ != null && zoom > maxZ) {
+            // Overzoom: layanan tak punya ubin asli sedekat ini (lihat komentar OVERLAY_MAXZ) — ambil ubin INDUK
+            // terakhir yg ada di maxZ, lalu perbesar+potong hanya bagian yg relevan agar tetap pas di kotak 256x256 ini.
+            const zd = zoom - maxZ, scale = Math.pow(2, zd);
+            const px = wx >> zd, py = ty >> zd, subX = wx - (px << zd), subY = ty - (py << zd);
+            const box = document.createElement('div');
+            box.style.cssText = css + ';overflow:hidden';
+            const ov = document.createElement('img');
+            ov.src = ovFn(maxZ, px, py);
+            ov.alt = ''; ov.draggable = false; ov.referrerPolicy = 'no-referrer';
+            ov.style.cssText = `position:absolute;width:${256 * scale}px;height:${256 * scale}px;left:${-subX * 256}px;top:${-subY * 256}px;image-rendering:pixelated`;
+            box.appendChild(ov);
+            tiles.append(box);
+          } else {
+            const ov = document.createElement('img');
+            ov.src = ovFn(zoom, wx, ty);
+            ov.alt = ''; ov.draggable = false; ov.referrerPolicy = 'no-referrer';
+            ov.style.cssText = css;
+            tiles.append(ov);
+          }
         }
       }
     }
@@ -19496,7 +19517,7 @@ function navigasiWidget(d, ctl) {
     click: () => { toggleOverlay('depth'); depthBtn.setAttribute('aria-pressed', String(S.overlays.includes('depth'))); renderMap(); }
   } });
   depthBtn.setAttribute('aria-pressed', 'false');
-  const depthNote = note('Kontur kedalaman (meter) dari grid batimetri global GEBCO — referensi umum, BUKAN pengganti data kedalaman ENC/sounding resmi utk dinas navigasi.', 'small'); depthNote.hidden = initL !== 'ecdis';
+  const depthNote = note('Kontur kedalaman (meter) dari grid batimetri global GEBCO — referensi umum, BUKAN pengganti data kedalaman ENC/sounding resmi utk dinas navigasi. Saat di-zoom sangat dekat, kontur tampak diperbesar dari data resolusi global (makin kasar, bukan makin detail).', 'small'); depthNote.hidden = initL !== 'ecdis';
   const ecdisBar = h('div', { class: 'sn-modes', hidden: initL !== 'ecdis' });
   const drawEcdisModes = () => {
     ecdisBar.replaceChildren(...[['day', '☀ Siang'], ['dusk', '🌆 Senja'], ['night', '🌙 Malam']].map(([id, lb]) =>
