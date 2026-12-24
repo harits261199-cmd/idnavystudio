@@ -133,7 +133,7 @@ function ukur() {
   if (!H || H.kind !== '3D') diam();
 }
 function frame(w, h) {
-  if (!S.m || performance.now() - S.mAt > 90) ukur(); var m = S.m, pad = Math.min(26, (m.base - m.top) * .05), top = m.top + pad, d = Math.max(50, m.base - top), k = Math.max(1.4, Math.min(d / (m.ada ? 43 : 37), m.bw / (m.ada ? 28 : 20), h / 34)), dasar = 14.8 - d / k;
+  if (!S.m || performance.now() - S.mAt > 90) ukur(); var m = S.m, pad = Math.min(26, (m.base - m.top) * .05), top = m.top + pad, d = Math.max(50, m.base - top), k = Math.max(1.4, Math.min(d / (!H || H.kind !== '3D' ? 44.8 : m.ada ? 43 : 37), m.bw / (m.ada ? 28 : 20), h / 34)), dasar = 14.8 - d / k;
   return { span: h / k, cy: 14.8 + top / k - h / k / 2, base: dasar, fade: Math.min(30, -dasar - 3) };
 }
 function diam() { if (!S.m) return; var F = frame(S.m.w, S.m.h), k = S.m.h / F.span; D.im.forEach(function (i) { i.style.width = i.style.height = 60 * k + 'px'; i.style.left = '50%'; i.style.top = S.m.h / 2 + (F.cy - 22) * k + 'px'; }); }
