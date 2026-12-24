@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi a19b2fe92091 · mesin df5604660f
-// CATATAN: hash aplikasi (a19b2fe92091) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi c957b277c962 · mesin df5604660f
+// CATATAN: hash aplikasi (c957b277c962) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -14,8 +14,9 @@
 // lain SAMA PERSIS dgn sblmnya (hanya VERSI.txt/files.json yg beda, isinya cuma stempel waktu build) — jadi hash
 // mesin (IA, df5604660f) SENGAJA TIDAK diubah & folder ia/ TIDAK diunggah ulang di deploy ini. NAVV/nav/
 // (kalkulator Navigasi Anjungan, berkas terpisah) juga tidak berubah.
-const V = 'idnavy-app-a19b2fe92091', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+const V = 'idnavy-app-c957b277c962', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
 const NAVV = '3ef5361b719f', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const HOLOV = '5520c0693f22', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';
 const IOS = /iPhone|iPad|iPod/.test((self.navigator && self.navigator.userAgent) || '');
@@ -29,9 +30,10 @@ self.addEventListener('install', e => { e.waitUntil((async () => {
   await c.add(new Request(BASE, { cache: 'reload' }));                                                              // wajib: bila gagal, pemasangan batal dan versi lama tetap dipakai
   await Promise.all(SHELL.map(u => (u.startsWith('ia/') ? ia : c).add(new Request(BASE + u, { cache: 'reload' })).catch(() => {})));   // pelengkap: tidak boleh menggagalkan pemasangan
   { const n = await caches.open(NAV); await Promise.all(NAVF.map(async u => { try { if (!(await n.match(BASE + u))) await n.add(new Request(BASE + u, { cache: 'reload' })); } catch (_) {} })); }
+  { const n = await caches.open(HOLO); await Promise.all(HOLOF.map(async u => { try { if (!(await n.match(BASE + u))) await n.add(new Request(BASE + u, { cache: 'reload' })); } catch (_) {} })); }
   await self.skipWaiting();
 })()); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('idnavy-app-') && k !== V) || (k.startsWith('idnavy-ia-') && k !== IA) || (k.startsWith('idnavy-nav-') && k !== NAV) || /^idnavy-[0-9a-f]{12}$/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('idnavy-app-') && k !== V) || (k.startsWith('idnavy-ia-') && k !== IA) || (k.startsWith('idnavy-nav-') && k !== NAV) || (k.startsWith('idnavy-holo-') && k !== HOLO) || /^idnavy-[0-9a-f]{12}$/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(BASE) || NEVER(u.pathname)) return;
@@ -51,6 +53,16 @@ self.addEventListener('fetch', e => {
       if (hit) return ISO(hit);
       const res = await fetch(r);
       if (res && res.ok && res.status === 200 && res.type === 'basic') { try { await c.put(r.url, res.clone()); } catch (_) {} }   // kuota penuh: tetap dilayani, hanya tidak disimpan
+      return ISO(res);
+    })());
+    return;
+  }
+  if (u.pathname.startsWith(BASE + 'holo/')) {                                                                        // hologram: cache-dulu, kunci memuat ?v=
+    e.respondWith((async () => {
+      const c = await caches.open(HOLO), hit = await c.match(r.url);
+      if (hit) return ISO(hit);
+      const res = await fetch(r);
+      if (res && res.ok && res.status === 200 && u.search === '?v=' + HOLOV) { try { await c.put(r.url, res.clone()); } catch (_) {} }
       return ISO(res);
     })());
     return;

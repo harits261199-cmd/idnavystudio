@@ -1,0 +1,19 @@
+HOLOGRAM ID NAVY
+Folder ini berisi wajah humanoid hologram (JARVIS dan FRIDAY) dan gaya tampilannya. Hanya tampilan: otak AI, pengenal ucapan, mesin suara, dan widget tidak diubah.
+
+SESUDAH index.html ATAU sw.js DIBANGUN ULANG
+Hologram tersambung lewat sedikit baris di kedua berkas itu. Bila salah satunya diganti dengan hasil bangun baru, sambungannya hilang dan reaktor klasik tampil lagi. Pasang ulang dari akar repositori dengan:
+    node holo/pasang.mjs
+Perintah ini menambah dua baris skrip sebelum </body>, satu baris di Pengaturan > Umum > Tampilan, bagian penyimpanan luring di sw.js, lalu menghitung ulang versi aplikasi. Aman dijalankan berulang kali.
+
+ISI
+hologram.js    mesin gambar 3D (WebGL 1, tanpa pustaka luar)
+tampilan.js    sambungan ke aplikasi dan gaya layar
+model.*, *.webp    bentuk wajah, tekstur, dan gambar cadangan untuk perangkat tanpa 3D
+f5, f6.woff2    huruf Saira
+
+MEMATIKAN
+Pengaturan > Umum > Tampilan > Wajah asisten > Reaktor klasik (per perangkat). Tema terang selalu memakai reaktor klasik.
+
+LISENSI
+Bentuk wajah dari ICT-FaceKit (USC ICT), lisensi MIT: LISENSI-WAJAH.txt. Huruf Saira, SIL Open Font License: LISENSI-HURUF.txt.

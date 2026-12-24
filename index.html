@@ -18448,6 +18448,7 @@ function buildSettings() {
 
   raw.append(U.sec('Tampilan'),
     U.row('Tema', U.seg([['auto', 'Otomatis'], ['dark', 'Gelap'], ['light', 'Terang']], st.get('theme'), v => { st.set('theme', v); a.applyTheme(); rerender(); }, 'theme')),
+    ...(NK.holo ? [NK.holo.row(rerender)] : []),
     U.row('HUD Mengambang', U.sw(st.get('dynamicIsland') === true, v => { st.set('dynamicIsland', v); NK.island && NK.island.update(); rerender(); }, 'HUD Mengambang', 'di-sw'), 'Pil status mengambang opsional di puncak layar untuk kontrol cepat Bicara, Senter, Remote, LiDAR, dan Keamanan. Mati secara bawaan (banyak perangkat sudah punya Dynamic Island asli perangkat keras).'));
 
   raw.append(U.sec('Otak & belajar mandiri'),
@@ -23262,5 +23263,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })(globalThis.NK = globalThis.NK || {});
 
 </script>
+<script src="holo/hologram.js?v=5520c0693f22"></script>
+<script src="holo/tampilan.js?v=5520c0693f22"></script>
 </body>
 </html>

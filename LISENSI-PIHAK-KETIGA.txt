@@ -1724,3 +1724,11 @@ MODEL AI YANG DIUNDUH PERANGKAT (tidak ikut dalam paket ini; diunduh langsung da
 - Suara Piper (rhasspy/piper-voices di Hugging Face): lisensi TIAP SUARA ditentukan pembuat datasetnya dan tertulis di berkas MODEL_CARD suara itu (ada yang CC BY, CC0, MIT, dan seterusnya); periksa sebelum membagikan ulang. Suara tidak ikut dalam paket; diunduh pengguna sendiri ke perangkatnya.
 - Kredit suara: "Jenny (Dioco)" (en_GB-jenny_dioco-medium) — dicantumkan sesuai syarat atribusi pembuat datasetnya (lihat MODEL_CARD suara itu).
 Setiap model punya kartu lisensi sendiri di halaman modelnya; pemakaian model tunduk pada lisensi tersebut.
+
+========================================================================
+WAJAH HOLOGRAM (folder holo/)
+========================================================================
+
+- Bentuk wajah dan ekspresi: ICT-FaceKit, Copyright (c) 2020 USC Institute for Creative Technologies, MIT License (teks lengkap: holo/LISENSI-WAJAH.txt).
+  https://github.com/ICT-VGL/ICT-FaceKit
+- Huruf Saira Semi Condensed: SIL Open Font License 1.1 (teks lengkap: holo/LISENSI-HURUF.txt).
