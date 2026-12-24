@@ -888,6 +888,11 @@ NK.makeChunker = function (o) {
     while (j < s.length && /\s/.test(s[j])) j++;
     return j;
   }
+  /* kalimat lebih panjang dari batas: potong setelah koma/titik koma/titik dua terakhir, lalu spasi, baru paksa */
+  function softCut(s) {
+    const w = s.slice(0, o.max); let k = -1; for (const m of w.matchAll(/[,;:]\s/g)) k = m.index + 1; if (k >= o.max * 0.35) return k;
+    k = w.lastIndexOf(' '); return k < o.max * 0.5 ? Math.min(o.max, s.length) : k;
+  }
   function drain(final) {
     const out = [];
     for (let guard = 0; guard < 200; guard++) {
@@ -896,7 +901,7 @@ NK.makeChunker = function (o) {
       if (final) cut = buf.length;
       if (cut <= 0) {
         if (buf.length > o.max) {
-          let k = buf.lastIndexOf(' ', o.max); if (k < o.max * 0.5) k = o.max;
+          const k = softCut(buf);
           out.push(buf.slice(0, k).trim()); buf = buf.slice(k); emitted++; continue;
         }
         break;
@@ -905,7 +910,7 @@ NK.makeChunker = function (o) {
       if (!final && part.trim().length < (emitted === 0 ? o.firstMin : o.nextMin)) break;
       if (part.length > o.max) {
         const sub = part.slice(0, o.max); let k = lastBoundary(sub);
-        if (k <= 0) { k = sub.lastIndexOf(' '); if (k < o.max * 0.5) k = o.max; }
+        if (k <= 0) k = softCut(sub);
         part = part.slice(0, k); cut = k;
       }
       const t = part.trim(); if (t) { out.push(t); emitted++; }
@@ -6923,7 +6928,7 @@ NK.sync = {
 const H = {};
 const V = {
   tts: null, dict: null, kind: 'none', owns: false, soundOn: null, langs: null,
-  state: 'idle', lastReason: null, heard: false, pending: 0, bq: 0, qEnd: 0, wd: { min: 8000, perChar: 130, slack: 8000 },       // wd: pengawas suara macet (md); uji boleh memperpendek
+  state: 'idle', lastReason: null, heard: false, pending: 0, bq: 0, qEnd: 0, gen: 0, live: null, wd: { min: 8000, perChar: 130, slack: 8000, start: 3800 },       // wd: pengawas suara macet (md); uji boleh memperpendek
   dState: 'idle', dReason: null, notGranted: false, browserVoices: 0,
   dKind: 'none', dBlocked: false, dLang: 'id-ID'
 };
@@ -7015,6 +7020,46 @@ function browserSay(text, o) {
     } catch (e) { if (queued) { V.bq = Math.max(0, V.bq - 1); if (!V.bq) browserSetState('idle', 'stopped'); } res({ ok: false, code: 'error', message: e && e.message }); }
   });
 }
+/* suara sistem untuk versi mandiri: SATU potongan pada satu waktu (urutan dijaga NK.mouth), tahan terhadap kebiasaan iOS:
+   • ucapan tidak pernah mulai → batalkan lalu ucapkan ulang;  • selesai tetapi onend tidak datang → dikenali dari speaking=false;
+   • berhenti di tengah → lanjutkan dari kata terakhir yang terdengar;  • benar-benar mati → {ok:false, code:'timeout'} setelah tiga percobaan, tanpa macet di "berbicara". */
+function systemSpeak(text, o) {
+  return new Promise(res => {
+    if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return res({ ok: false, code: 'no_tts' });
+    const ss = speechSynthesis, gen = V.gen, persona = o.persona === 'friday' ? 'friday' : 'jarvis', want = pickLang(o.lang, text, o.hint) || 'id';
+    const v = pickVoice(want, persona, voiceSetting(persona)); if (!v && !allowOnline() && V.browserVoices && !V.noVoiceNoted) { V.noVoiceNoted = true; emit('no-voice', { lang: want }); }
+    const pr = prosodyFor(persona, v, want); let ur = 1; try { const r = +NK.store.get(persona === 'friday' ? 'rateFriday' : 'rateJarvis'); if (r > 0.5 && r < 2) ur = r; } catch (_) {}
+    const rate = NK.clamp((o.rate || 1) * pr.rate * ur, 0.6, 1.6);
+    let rest = String(NK.stripMd(text)).trim(), u = null, tries = 0, fin = false, timer = 0, at = 0, begun = 0, last = 0, idx = 0, quiet = 0; if (!rest) return res({ ok: true });
+    const end = r => { if (fin) return; fin = true; clearInterval(timer); u = null; V.live = null; V.bq = Math.max(0, V.bq - 1); res(r); };
+    const hush = () => { u = null; try { ss.cancel(); } catch (_) {} };
+    const again = why => {
+      const left = begun && idx > 0 ? rest.slice(idx).trim() : rest;
+      if (begun && last && left.length < 12) { hush(); return end({ ok: true }); }                  // tinggal satu kata terakhir: anggap selesai
+      hush(); if (++tries > 2) return end({ ok: false, code: why }); rest = left; at = Date.now(); begun = 0;
+      setTimeout(() => { if (fin) return; if (V.gen !== gen) return end({ ok: false, code: 'stopped' }); go(); }, 120);
+    };
+    function go() {
+      const me = u = V.live = new SpeechSynthesisUtterance(rest);                                   // V.live: pegang rujukannya, kalau tidak peramban bisa membuang objek ini sebelum onend
+      if (v) me.voice = v; me.lang = v ? v.lang : (want === 'en' ? 'en-GB' : (NK.lang ? NK.lang.locale(want) : 'id-ID')); me.rate = rate; me.pitch = pr.pitch; at = Date.now(); begun = last = idx = quiet = 0;
+      const start = () => { if (u !== me || begun) return; begun = Date.now(); V.heard = true; if (o.started) o.started(); pulseLevel(); };
+      me.onstart = start; me.onboundary = e => { if (u !== me) return; start(); last = Date.now(); if (e && e.charIndex >= 0) idx = e.charIndex; pulseLevel(); };
+      me.onend = () => { if (u === me) end({ ok: true }); };
+      me.onerror = e => { if (u !== me) return; const c = String((e && e.error) || 'error'); if (V.gen !== gen) return end({ ok: false, code: 'stopped' }); if (c === 'not-allowed') return end({ ok: false, code: 'no_gesture' }); again(/cancel|interrupt/i.test(c) ? 'timeout' : c); };
+      try { if (ss.paused && ss.resume) ss.resume(); ss.speak(me); } catch (e) { end({ ok: false, code: 'error', message: e && e.message }); }
+    }
+    V.bq++; go();
+    timer = setInterval(() => {
+      if (fin) return; if (V.gen !== gen) return end({ ok: false, code: 'stopped' }); if (!u) return; const now = Date.now();
+      if (globalThis.document && globalThis.document.hidden) { at = now; if (last) last = now; return; }                                                          // aplikasi di latar: jangan menghitung waktu
+      if (ss.paused && ss.resume) { try { ss.resume(); } catch (_) {} }
+      if (!begun) { if (now - at > (V.wd.start || 3800)) again('timeout'); return; } pulseLevel();
+      if (ss.speaking === false && !ss.pending) { if (++quiet >= 3) { const full = last ? idx >= rest.length * 0.7 && rest.slice(idx).trim().length < 40 : now - begun > rest.length * 40 / rate; if (full) end({ ok: true }); else again('timeout'); } return; } quiet = 0;
+      if (last && now - last > 4500) return again('timeout');
+      if (!last && now - begun > rest.length * V.wd.perChar / rate + 4000) { hush(); end({ ok: true, late: true }); }                     // tanpa penanda kata: sudah lewat dari lama wajarnya
+    }, 250);
+  });
+}
 function unlockBrowser() {
   if (bUnlocked || (V.kind !== 'browser' && V.kind !== 'device')) return; bUnlocked = true;
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (_) {}
@@ -7043,7 +7088,16 @@ function userPickedSystem(persona, lang) {
   const v = pickVoice(lang, persona, pref); return !!(v && (v.voiceURI === pref || v.name === pref));
 }
 /* urutan mesin untuk satu ucapan: neural Piper (puluhan bahasa, unduh sekali) → neural Kokoro (Inggris) → suara sistem. Bahasa dikunci per giliran supaya karakter suara tidak berganti-ganti. */
+/* teks panjang → potongan per kalimat (±200 huruf): suara mulai lebih cepat, tidak ada yang terpotong batas panjang mesin, dan satu gangguan tidak menghabiskan seluruh laporan */
+function splitSay(text) {
+  if (text.length <= 220 || !NK.makeChunker) return [text]; const c = NK.makeChunker({ max: 200 }), t = NK.stripMd(NK.stripCode(text)).trim(), out = [...c.push(t + ' '), ...c.flush()].filter(x => /[\p{L}\p{N}]/u.test(x)); return out.length ? out : [text];
+}
 function deviceSay(text, o) {
+  const parts = splitSay(text); if (parts.length < 2) return deviceSayPart(text, o);
+  const L = NK.lang, lang = L ? L.norm(!o.lang || o.lang === 'auto' ? (L.detect(text, o.hint) || o.hint || 'id') : o.lang) : o.lang;                          // satu bahasa untuk seluruh teks
+  return Promise.all(parts.map(p => deviceSayPart(p, Object.assign({}, o, { lang })))).then(rs => rs.find(r => !r.ok) || { ok: true, ms: rs.reduce((n, r) => n + (r.ms || 0), 0) });
+}
+function deviceSayPart(text, o) {
   const persona = o.persona === 'friday' ? 'friday' : 'jarvis', PR = NK.prosody, L = NK.lang;
   const lang = L ? L.norm(!o.lang || o.lang === 'auto' ? (L.detect(text, o.hint) || o.hint || 'id') : o.lang) : (o.lang === 'en' ? 'en' : 'id');
   const idLike = lang === 'id' || lang === 'ms' || lang === 'jv' || lang === 'su';
@@ -7051,18 +7105,19 @@ function deviceSay(text, o) {
   let spoken = idLike ? PR.normalize(text) : shown;
   try { if (NK.learn && NK.learn.pronounce) spoken = NK.learn.pronounce(spoken, lang); } catch (_) {}            // koreksi pelafalan yang diajarkan pengguna ("ucapkan X sebagai Y")
   if (!spoken) return Promise.resolve({ ok: true });
-  const sys = () => {
+  const gen = V.gen, sys = slot => {
+    if (V.gen !== gen) return Promise.resolve({ ok: false, code: 'stopped' }); if (V.sysDead === gen) return Promise.resolve({ ok: false, code: 'timeout' });       // suara sistem sudah terbukti mati di giliran ini: jangan menunggu lagi per potongan
     if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return Promise.resolve({ ok: false, code: 'no_tts' });
     emit('subtitle', { text: shown, ms: Math.round(shown.length * 68 / (NK.clamp(o.rate || 1, 0.6, 1.6))) });          // suara sistem tak punya garis waktu: perkirakan lama ucapan
-    return browserSay(spoken, { lang, rate: o.rate, persona });
+    return systemSpeak(spoken, { lang, rate: o.rate, persona, started: slot && slot.started }).then(r => { if (!r.ok && r.code !== 'stopped') V.sysDead = gen; return r; });
   };
-  const neural = (engine, voice) => () => NK.mouth.say(spoken, { persona, shown, rate: o.rate, lang, engine, voice }).then(r => (r.ok || r.code === 'stopped' || r.code === 'empty') ? r : null);
   const PP = NK.ia && NK.ia.piper; let rt = null; try { rt = PP && NK.mouth && PP.route ? PP.route(persona, lang) : null; } catch (_) {}
-  const kok = lang === 'en' && kokoroReady() && !!NK.mouth, steps = [];
+  const kok = lang === 'en' && kokoroReady() && !!NK.mouth;
   const sysFirst = rt && rt.engine === 'piper' && ((rt.exact === false && sysGenderOk(persona, lang)) || userPickedSystem(persona, lang));
-  if (rt && rt.engine === 'piper' && !sysFirst) steps.push(neural('piper', rt.id));
-  if ((rt ? rt.engine === 'kokoro' || (rt.engine === 'piper' && !sysFirst) : true) && kok) steps.push(neural('kokoro'));
-  return (async () => { for (const st of steps) { const r = await st(); if (r) return r; } return sys(); })();
+  const say = (engine, voice, alt) => NK.mouth.say(spoken, { persona, shown, rate: o.rate, lang, engine, voice, alt, fallback: sys }).then(r => r.code === 'unavailable' ? sys() : r);
+  if (rt && rt.engine === 'piper' && !sysFirst) return say('piper', rt.id, kok ? 'kokoro' : undefined);
+  if ((rt ? rt.engine === 'kokoro' : true) && kok) return say('kokoro');
+  return NK.mouth && NK.mouth.slot ? NK.mouth.slot(sys) : sys();
 }
 
 /* ---------- dikte cadangan: pengenalan suara bawaan peramban ----------
@@ -7193,6 +7248,7 @@ NK.voice = {
     return Promise.resolve({ ok: false, code: 'unavailable' });
   },
   stopSpeaking() {
+    V.gen++;
     if (V.kind === 'device') { const wasB = V.bq > 0; try { NK.mouth.stop(); } catch (_) {} try { NK.perform && NK.perform.stop(); } catch (_) {} try { speechSynthesis.cancel(); } catch (_) {} V.bq = 0; if (wasB) browserSetState('idle', 'stopped'); return; }
     if (V.kind === 'claude' && V.tts) { try { const p = V.tts.stop(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
     if (V.kind === 'browser') { try { speechSynthesis.cancel(); } catch (_) {} V.bq = 0; if (V.state !== 'idle') browserSetState('idle', 'stopped'); }
@@ -7250,7 +7306,7 @@ const audio = NK.audio = {
 
 /* ---------- mulut ---------- */
 const H = {}; const emit = (e, p) => (H[e] || []).slice().forEach(fn => { try { fn(p); } catch (x) { NK.log('error', 'mouth ' + e, x && x.message); } });
-const Q = { items: [], next: 0, state: 'idle', chain: null, tick: 0, lvl: 0, cur: null, inflight: 0, wait: [] };
+const Q = { items: [], next: 0, state: 'idle', chain: null, tick: 0, lvl: 0, cur: null, inflight: 0, wait: [], slot: null, ct: 0, still: 0 };
 let an = null, gain = null, seq = 0;
 
 function setState(s, reason) { if (Q.state === s) return; Q.state = s; emit('state', { state: s, reason }); }
@@ -7264,15 +7320,19 @@ function measure() {
 function startTick() {
   if (Q.tick) return;
   Q.tick = setInterval(() => {
-    const c = audio.ctx(); if (!c) return; const now = c.currentTime;
+    const c = audio.ctx(); if (!c) { if (!Q.items.length || Q.items.every(i => i.done)) finish('completed'); return; } const now = c.currentTime;
+    /* iOS bisa membekukan konteks audio di tengah kalimat (telepon, sesi audio direbut): jam berhenti dan onended tidak pernah datang. Bangunkan; bila tetap beku, akhiri dengan jujur. */
+    const playing = !Q.slot && Q.items.some(i => i.scheduled && !i.done), hidden = !!(globalThis.document && globalThis.document.hidden);
+    if (playing && !hidden && now === Q.ct) { Q.still += 50; if (Q.still % 1000 === 0 && c.resume) { try { c.resume().catch(() => {}); } catch (_) {} } if (Q.still >= 8000) { Q.still = 0; for (const i of Q.items) { i.failed = 'suspended'; i.cancelled = true; i.done = true; try { i.src && i.src.stop(); } catch (_) {} } finish('error'); return; } } else Q.still = 0;
+    Q.ct = now;
     const cur = Q.items.find(i => i.scheduled && i.start <= now + 0.01 && now < i.end) || null;
     if (cur !== Q.cur) { Q.cur = cur; if (cur) { setState('speaking'); emit('text', { text: cur.shown, ms: Math.max(0, Math.round((cur.end - cur.start) * 1000)) }); } }
-    Q.lvl = cur ? Q.lvl * 0.5 + measure() * 0.5 : Q.lvl * 0.6; emit('level', Q.lvl);
+    if (!Q.slot) { Q.lvl = cur ? Q.lvl * 0.5 + measure() * 0.5 : Q.lvl * 0.6; emit('level', Q.lvl); }              // selama suara sistem berbicara, levelnya dikirim oleh 70-voice.js
     if (!Q.items.length || (Q.items.every(i => i.done) && now >= Q.next)) { finish('completed'); }
   }, 50);
 }
 function finish(reason) {
-  clearInterval(Q.tick); Q.tick = 0; Q.items = []; Q.cur = null; Q.lvl = 0; emit('level', 0); setState('idle', reason);
+  clearInterval(Q.tick); Q.tick = 0; Q.items = []; Q.cur = null; Q.slot = null; Q.lvl = 0; Q.still = 0; emit('level', 0); setState('idle', reason);
 }
 
 const sem = { max: 3, n: 0, q: [] };
@@ -7287,7 +7347,8 @@ async function fetchAudio(it) {
   try {
     if (it.cancelled) return null;
     if (!NK.ia || !NK.ia.synth) throw Object.assign(new Error('Suara neural belum tersedia'), { code: 'no_tts' });
-    const r = await NK.ia.synth(it.spoken, { persona: it.persona, speed: it.rate, lang: it.lang, engine: it.engine, voice: it.voice });
+    let r = await NK.ia.synth(it.spoken, { persona: it.persona, speed: it.rate, lang: it.lang, engine: it.engine, voice: it.voice });
+    if ((!r || (!r.ok && r.code !== 'empty')) && it.alt && !it.cancelled) r = await NK.ia.synth(it.spoken, { persona: it.persona, speed: it.rate, lang: it.lang, engine: it.alt });
     if (!r || !r.ok) throw Object.assign(new Error((r && r.message) || 'Suara neural belum siap'), { code: (r && r.code) || 'tts_error' });
     if (it.cancelled) return null;
     const c = audio.ctx(); if (!c) throw Object.assign(new Error('Audio tidak tersedia'), { code: 'unavailable' });
@@ -7295,7 +7356,7 @@ async function fetchAudio(it) {
   } finally { release(); }
 }
 function pump() {
-  const c = audio.ctx(); if (!c) return; chainNodes(c);
+  const c = audio.ctx(); if (!c) return; chainNodes(c); if (c.state !== 'running' && c.resume) { try { c.resume().catch(() => {}); } catch (_) {} }
   for (const it of Q.items) {
     if (it.scheduled) continue; if (!it.buf) break;                       // urutan dijaga: item belum siap menahan yang di belakangnya
     const when = Math.max(Q.next, c.currentTime + 0.04), src = c.createBufferSource(); src.buffer = it.buf; src.connect(gain);
@@ -7305,24 +7366,43 @@ function pump() {
   }
 }
 
+/* giliran suara sistem di antrean yang sama: tunggu semua potongan sebelumnya selesai, jalankan, lalu lanjutkan potongan sesudahnya. Tanpa ini suara sistem dan neural bisa berbunyi bersamaan atau tertukar urutannya. */
+async function runSlot(it, fn) {
+  it.hold = true; const before = () => { const i = Q.items.indexOf(it); return i <= 0 || Q.items.slice(0, i).every(x => x.done); };
+  while (!it.cancelled && !before()) await new Promise(r => setTimeout(r, 30));
+  let r = { ok: false, code: 'stopped' };
+  if (!it.cancelled) {
+    Q.slot = it; try { r = (await fn({ started() { if (!it.cancelled) { Q.cur = it; setState('speaking'); } } })) || { ok: true }; } catch (e) { r = { ok: false, code: 'error', message: e && e.message }; }
+    if (Q.slot === it) Q.slot = null;
+  }
+  it.done = true; it.scheduled = true; if (it.cancelled) return { ok: false, code: 'stopped' };
+  const c = audio.ctx(); Q.next = c ? c.currentTime : 0; if (Q.items.every(x => x.done)) finish(r.ok ? 'completed' : 'error'); else pump(); return r;
+}
+const mkItem = o => ({ id: ++seq, spoken: '', shown: '', persona: 'jarvis', rate: 1, ctl: new AbortController(), buf: null, scheduled: false, done: false, cancelled: false, start: 0, end: 0, ...o });
+
 const M = NK.mouth = {
   on(evt, fn) { (H[evt] = H[evt] || []).push(fn); },
   get speaking() { return Q.state !== 'idle'; },
   get level() { return Q.lvl; },
   get state() { return Q.state; },
-  /* spoken: teks siap-ucap; o.shown: teks tampil di subtitle; o.persona/rate; o.lang + o.engine ('piper'|'kokoro') + o.voice (id suara Piper) menentukan mesin. Selalu resolve. */
+  /* fn(slot) → Promise<{ok,code}>: ucapan dari mesin lain (suara sistem) pada gilirannya sendiri. Tanpa konteks audio pun tetap berurutan. */
+  slot(fn) { const it = mkItem({}); Q.items.push(it); setState(Q.state === 'idle' ? 'starting' : Q.state); startTick(); return runSlot(it, fn); },
+  /* o.alt: mesin neural kedua; o.fallback(slot): dipanggil pada giliran potongan ini bila neural tetap gagal.
+     spoken: teks siap-ucap; o.shown: teks tampil di subtitle; o.persona/rate; o.lang + o.engine ('piper'|'kokoro') + o.voice (id suara Piper) menentukan mesin. Selalu resolve. */
   say(spoken, o) {
     o = o || {}; spoken = String(spoken || '').trim(); if (!spoken) return Promise.resolve({ ok: true });
     const c = audio.ctx(); if (!c) return Promise.resolve({ ok: false, code: 'unavailable' });
     audio.unlock();
     const persona = o.persona === 'friday' ? 'friday' : 'jarvis';
-    const it = { id: ++seq, spoken, shown: o.shown || spoken, persona, rate: o.rate || 1, lang: o.lang, engine: o.engine, voice: o.voice, ctl: new AbortController(), buf: null, scheduled: false, done: false, cancelled: false, start: 0, end: 0 };
+    const it = mkItem({ spoken, shown: o.shown || spoken, persona, rate: o.rate || 1, lang: o.lang, engine: o.engine, voice: o.voice, alt: o.alt });
     Q.items.push(it); setState(Q.state === 'idle' ? 'starting' : Q.state); startTick();
     return fetchAudio(it).then(buf => {
       if (it.cancelled) return { ok: false, code: 'stopped' };
       it.buf = buf; pump();
-      return new Promise(res => { const t = setInterval(() => { if (it.done || it.cancelled) { clearInterval(t); res(it.cancelled ? { ok: false, code: 'stopped' } : { ok: true, ms: Math.round((it.end - it.start) * 1000) }); } }, 60); });
+      return new Promise(res => { const t = setInterval(() => { if (it.done || it.cancelled) { clearInterval(t); res(it.cancelled ? { ok: false, code: it.failed || 'stopped' } : { ok: true, ms: Math.round((it.end - it.start) * 1000) }); } }, 60); });
     }, e => {
+      if (!it.cancelled && e && e.code === 'empty') { it.done = true; it.scheduled = true; pump(); if (Q.items.every(x => x.done) && !Q.items.some(x => x.end)) finish('completed'); return { ok: true, empty: true }; }   // potongan tanpa kata (mis. hanya simbol): lewati
+      if (!it.cancelled && typeof o.fallback === 'function') return runSlot(it, s => o.fallback(s, e));
       const wasCancelled = it.cancelled;                              // stop() sudah membatalkan item ini (pengguna menyela): permintaan yang terputus BUKAN kegagalan suara
       it.done = true; it.cancelled = true; Q.items = Q.items.filter(x => x !== it);
       if (wasCancelled) return { ok: false, code: 'stopped' };       // tanpa suara cadangan dan tanpa pemberitahuan galat
@@ -12278,7 +12358,12 @@ function diagnose(hw, plan, st) {
   if (eng.state === 'error') add('engine_error', 'bad', 'Mesin AI gagal dimuat', String(eng.lastError || 'Tidak diketahui').slice(0, 160), { id: 'reload_engine', label: 'Muat ulang mesin' });
   if (eng.tps > 0 && eng.tps < 2.5) add('engine_slow', 'warn', 'AI terlalu lambat di perangkat ini', `Terukur ±${eng.tps.toFixed(1)} token/dtk. Beralih ke model yang lebih ringan akan terasa jauh lebih lancar.`, { id: 'downgrade_model', label: 'Pakai model lebih ringan' });
   else if (eng.pre > 0 && eng.pre < 8 && eng.tps >= 2.5) add('engine_prefill_slow', 'info', 'Jeda sebelum mulai menjawab agak panjang', `Perangkat ini membaca prompt ±${eng.pre.toFixed(0)} token/dtk; aplikasi memangkas prompt dan memakai ulang ingatan percakapan untuk memperpendek jeda.`, null);
-  for (const b of activeBans(st.lessons, now)) add('ban:' + b.key, 'info', 'Mesin dilewati sementara', `${b.key.replace(':', ' via ')} baru gagal; dicoba lagi dalam ±${b.mins} menit.`, { id: 'clear_bans', label: 'Coba lagi sekarang' });
+  for (const b of activeBans(st.lessons, now)) {
+    const [mid, en] = b.key.split(':'), gpu = en === 'webllm' || en === 'webgpu', nama = mid === 'stt' ? 'Pengenal suara' : (LLM.find(m => m.id === mid) || {}).label || mid;
+    const f = ((st.lessons && st.lessons.fails) || []).filter(x => x.key === b.key || (x.kind === 'oom' && x.key && x.key.endsWith(':' + en))).pop(), sebab = f && { oom: 'memori habis', device_lost: 'GPU terputus', unsupported: 'tidak didukung' }[f.kind] || (f ? 'gagal dimuat' : 'baru gagal');
+    const lama = b.mins >= 90 ? '±' + Math.round(b.mins / 60) + ' jam' : '±' + b.mins + ' menit';
+    add('ban:' + b.key, 'info', `${nama} di ${gpu ? 'GPU' : 'CPU'} dilewati ${lama} (${sebab})`, (f && f.msg ? 'Pesan mesin: ' + f.msg + '. ' : '') + 'Dicoba lagi sendiri sesudahnya.', { id: 'clear_bans', label: 'Coba lagi sekarang' });
+  }
   /* suara masuk */
   if (mic.perm === 'denied') add('mic_denied', 'bad', 'Izin mikrofon ditolak', hw.ios ? 'Buka Pengaturan › Safari (atau aplikasi ini) › Mikrofon, lalu izinkan.' : 'Klik ikon gembok di bilah alamat › Mikrofon › Izinkan, lalu muat ulang.', null);
   else if (hw.mic.inputs === 0 && hw.mic.perm !== 'unknown') add('mic_none', 'bad', 'Tidak ada mikrofon terdeteksi', 'Sambungkan mikrofon atau pilih perangkat masukan di pengaturan sistem.', null);
@@ -14181,7 +14266,7 @@ function vrpc(msg, transfer, onProgress, opt) {
   const V = S.voice, w = voiceWorker(), id = ++V.seq, lim = opt && opt.idleMs > 0 ? opt.idleMs : 0;
   return new Promise((res, rej) => {
     let tm = 0; const clear = () => { if (tm) { clearTimeout(tm); tm = 0; } };
-    const arm = () => { if (!lim) return; clear(); tm = setTimeout(() => { tm = 0; if (V.pending.has(id)) dropVoiceWorker(Object.assign(new Error('Pengenal suara tidak menjawab selama ' + Math.round(lim / 1000) + ' detik.'), { code: 'timeout' }), w); }, lim); };
+    const arm = () => { if (!lim) return; clear(); tm = setTimeout(() => { tm = 0; if (V.pending.has(id)) dropVoiceWorker(Object.assign(new Error((/^(piper|tts)/.test(msg.op || '') ? 'Suara neural' : 'Pengenal suara') + ' tidak menjawab selama ' + Math.round(lim / 1000) + ' detik.'), { code: 'timeout' }), w); }, lim); };
     V.pending.set(id, { res: v => { clear(); res(v); }, rej: e => { clear(); rej(e); }, onProgress: m => { arm(); if (onProgress) onProgress(m); } });
     arm();
     try { w.postMessage(Object.assign({ id }, msg), transfer || []); } catch (e) { clear(); V.pending.delete(id); rej(e); }
@@ -14386,7 +14471,9 @@ async function preload() {
 }
 
 /* jembatan internal untuk 87-piper.js (suara neural multibahasa): hanya fungsi dan keadaan yang dibutuhkan */
-const INT = { S, vrpc, voiceInit, progress, endProgress, emit, L, short, PErr, baseUrl, kvSet, jget, saveInstalled, saveMeasured, assetsOk, assetsErr, init, replan, status };
+/* hanya bila tidak ada permintaan lain yang sedang berjalan (mis. pengenal suara) */
+function restartVoice() { if (S.voice.pending.size) return false; dropVoiceWorker(new Error('Pekerja suara dimulai ulang')); return true; }
+const INT = { S, vrpc, voiceInit, restartVoice, progress, endProgress, emit, L, short, PErr, baseUrl, kvSet, jget, saveInstalled, saveMeasured, assetsOk, assetsErr, init, replan, status };
 
 NK.ia = {
   _int: INT,
@@ -14484,6 +14571,8 @@ function route(persona, lang) {
   if (pl.ok && VX()) {
     const v = pick(persona, lang);
     if (v && hasId(v.id) && !slowLang(lang, v.id)) return { engine: 'piper', id: v.id, voice: v.voice, exact: v.exact };
+    /* suara pinjaman (Alan/Jenny) belum selesai diunduh tetapi suara neural Indonesia sudah ada: pakai dulu yang ada. Tanpa ini aplikasi diam-diam pindah ke suara sistem, yang di iPhone kadang macet. */
+    if (v && !hasId(v.id) && !getPref(persona, lang) && borrowsFor(VX(), lang)) { const w = VX().pickVoice(lang, persona, { prefer: '', has: [...P.have], lite: !!pl.lite }); if (w && hasId(w.id) && !slowLang(lang, w.id)) return { engine: 'piper', id: w.id, voice: w.voice, exact: false, interim: v.id }; }
   }
   return kokoroOk ? { engine: 'kokoro' } : { engine: 'system' };
 }
@@ -14613,9 +14702,14 @@ function synth(text, o) {
       const pr = NK.persona && NK.persona.prosody ? NK.persona.prosody(persona, lang) : { speed: persona === 'friday' ? 1.06 : 0.94, pitch: 1, noise: 0.667, noiseW: 0.8, pause: 1 };
       const mult = clamp((Number(o.speed) || baseRate(persona)) / baseRate(persona), 0.6, 1.7);
       const opt = { speed: clamp(pr.speed * mult, 0.5, 1.8), pitch: pr.pitch, noise: pr.noise, noiseW: pr.noiseW, pause: pr.pause };
-      const run = () => I.vrpc({ op: 'piper.run', voice: v.id, text: String(text || '').slice(0, MAX_CHARS), opt });
+      if (persona === 'jarvis' && v.voice && v.voice.g === 'f' && borrowsFor(VX(), lang)) opt.pitch = Math.min(opt.pitch, 0.72);      // JARVIS memakai suara wanita (sementara, atau dipilih sendiri): nadanya diturunkan
+      const say = String(text || '').slice(0, MAX_CHARS), run = () => I.vrpc({ op: 'piper.run', voice: v.id, text: say, opt }, null, null, { idleMs: 20000 + say.length * 150 });   // macet → pekerja dimulai ulang, bukan menunggu selamanya
       let r; try { r = await run(); }
-      catch (e) { if (!/belum dimuat|not.?loaded/i.test(String(e && e.message))) throw e; P.loaded.delete(v.id); await ensure(v.id); r = await run(); }   // mesin sudah melepas suara (batas memori atau pekerja dimulai ulang): muat lagi sekali
+      catch (e) {                                                                        // ulang SEKALI: suara sudah dilepas, pekerja mati, macet, atau memori habis
+        if (/^(offline|unsupported|bad_voice|storage_full|no_provider)$/.test(String(e && e.code))) throw e;
+        if (!/belum dimuat|not.?loaded/i.test(String(e && e.message))) { P.lastErr = I.short(e && e.message, 160); P.loaded.clear(); if (I.restartVoice) I.restartVoice(); }
+        P.loaded.delete(v.id); await ensure(v.id); r = await run();
+      }
       if (!r || !(r.audioMs > 0)) return { ok: false, code: 'empty', message: 'Tidak ada yang bisa diucapkan.' };
       touch(v.id); if (!o.voice) recordSpeed(v.id, lang, r);
       return { ok: true, wav: r.wav, sr: r.sr, ms: r.ms, audioMs: r.audioMs, engine: 'piper', voice: v.id };
@@ -22314,7 +22408,7 @@ function refreshState() {
   const micTxt = VO.canListen ? (L.active || hf ? (NK.ears && NK.ears.lockOn ? T('vLock') : micMode === 'webspeech' ? T('vFast') : T('vOffline')) : T('vReady')) : T('vOff');
   let hasNeural = false;
   if (VO.kind === 'device') {
-    try { hasNeural = !!(NK.ia && NK.ia.piper && NK.ia.piper.brief && (NK.ia.piper.brief().have || []).length > 0) || !!(VO.kokoroReady && VO.kokoroReady()); } catch (_) {}
+    try { const PP = NK.ia && NK.ia.piper, pl = ST.get('lang'), l = pl && pl !== 'auto' ? pl : lastLang || 'id'; hasNeural = !!(PP && PP.route && PP.route(persona(), l).engine !== 'system'); } catch (_) {}      // mesin yang BENAR-BENAR akan dipakai sekarang, bukan sekadar "pernah mengunduh suara"
   }
   U.setTelemetry({ mic: micTxt, voice: VO.kind === 'claude' ? 'CLAUDE' : VO.kind === 'device' ? (hasNeural ? 'NEURAL' : T('vSys')) : VO.kind === 'browser' ? 'WEB' : T('vText') });
   try { NK.island && NK.island.update && NK.island.update(); } catch (_) {}
@@ -22398,7 +22492,8 @@ function onSayFail(t, r) {
   if (t.speakFailed) return; t.speakFailed = true; t.speak = false; clearTimeout(t.wd);
   const code = String(r.code || ''), reason = String(r.reason || '');
   NK.log('warn', 'say gagal', code + (reason ? '/' + reason : ''));
-  if (code === 'no_gesture') U.toast('Suara perlu ketukan Anda dulu.', { kind: 'warn', ms: 9000, action: { label: 'Putar', fn: () => replay(lastReply) } });
+  if (/^(timeout|suspended|synthesis-failed|synthesis-unavailable|audio-busy)$/.test(code)) once('say:' + code, () => U.toast('Suara perangkat tidak merespons, jadi sisanya tampil sebagai teks. Ketuk Putar untuk mengulang.', { kind: 'warn', ms: 9000, action: { label: 'Putar', fn: () => replay(lastReply) } }));
+  else if (code === 'no_gesture') U.toast('Suara perlu ketukan Anda dulu.', { kind: 'warn', ms: 9000, action: { label: 'Putar', fn: () => replay(lastReply) } });
   else if (code === 'not_granted' || VS.notGranted) once('ng', () => U.toast('Izin suara belum diberikan — balasan tampil sebagai teks.', { kind: 'warn', ms: 8000 }));
   else if (/cancel|stop|interrupt|abort|dismiss/i.test(code + reason)) { /* dihentikan pemirsa */ }
   else once('say:' + code, () => U.toast('Suara tidak terputar (' + (code || 'galat') + '). Jawaban tetap tampil sebagai teks.', { kind: 'warn', ms: 8000 }));
@@ -22685,9 +22780,18 @@ function bootStandalone() {
 /* suara neural: unduh otomatis (sekali) untuk persona dan bahasa yang dipakai, lalu muat ke memori agar kalimat pertama tidak menunggu.
    Jalan di waktu senggang (setelah aplikasi tenang), tidak pernah saat hemat data/seluler, dan diulang saat persona atau bahasa berganti. Suara yang lambat → penjaga kecepatan 87-piper.js turun tingkat. */
 function startVoicePrep() {
-  const P = NK.ia && NK.ia.piper; if (!P || !P.prepare) return; let timer = 0, notified = false;
+  const P = NK.ia && NK.ia.piper; if (!P || !P.prepare) return; let timer = 0, notified = false, told = null, failTold = false; const said = new Set();
   const lang = () => { const p = ST.get('lang'); return p && p !== 'auto' && NK.lang.has(p) ? NK.lang.norm(p) : (NK.learn && NK.learn.dominantLang && NK.learn.dominantLang()) || lastLang || 'id'; };
-  const run = () => { timer = 0; const l = lang(), per = persona(); P.prepare({ lang: l, personas: [per] }).then(r => { if (r && r.ok) P.warm(per, l); }).catch(() => {}); };
+  const run = force => {
+    timer = 0; const l = lang(), per = persona(), want = P.pick(per, l), baru = want && !P.have(want.id), nama = per === 'friday' ? 'FRIDAY' : 'JARVIS', mb = want && want.voice && want.voice.mb;
+    if (baru) told = { id: want.id, text: 'Mengunduh suara ' + nama + (mb ? ' (±' + mb + ' MB)' : '') + '. Sampai selesai, dipakai suara sementara.' };
+    P.prepare({ lang: l, personas: [per], force: force === true }).then(r => {
+      told = null; if (r && r.ok) P.warm(per, l); if (!baru) return; refreshState();
+      if (P.have(want.id)) U.toast('Suara ' + nama + ' sudah siap.', { kind: 'ok' });
+      else if (r && !r.skipped && !failTold) { failTold = true; U.toast('Suara ' + nama + ' belum terunduh' + (r.message ? ': ' + r.message : '.'), { kind: 'warn', ms: 9000, action: { label: 'Coba lagi', fn: () => { failTold = false; run(true); } } }); }
+    }).catch(() => { told = null; });
+  };
+  if (NK.ia.on) NK.ia.on('progress', e => { if (told && e && e.kind === 'piper' && e.voice === told.id && !e.done && !said.has(told.id)) { said.add(told.id); U.toast(told.text, { kind: 'ok', ms: 6000 }); } });
   const later = ms => { clearTimeout(timer); timer = setTimeout(run, ms); };
   later(15000);
   ST.on('change', e => { if (e && e.kind === 'prefs' && !e.remote && (e.key === 'persona' || e.key === 'lang' || e.key === 'ttsMode' || e.key === 'autoVoice')) later(1500); });
