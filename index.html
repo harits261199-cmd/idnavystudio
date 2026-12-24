@@ -448,6 +448,15 @@ html[data-theme=dark] .mp-fr iframe{filter:invert(.92) hue-rotate(185deg) satura
 /* kamera */
 .cm-fr{position:relative;width:100%;aspect-ratio:3/4;max-height:min(46dvh,420px);border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#000;margin:0 auto}
 .cm-fr video,.cm-fr .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Tab dgn banyak kontrol DI BAWAH kotak kamera (Magnifier: zoom+kontras+senter+simpan; Ukur Jarak: garis panduan+2
+   input+hasil+simpan; Scan 3D cadangan foto: progres+hint+4 tombol) butuh kotak lebih pendek drpd bawaan (46dvh) —
+   di layar iPhone sungguhan, bareng header tetap app (jam, judul, baris FRIDAY/Model/Peran, orb) di atas panel
+   widget, 46dvh bisa menghabiskan nyaris seluruh sisa tinggi layar & menyembunyikan kontrol di baliknya tanpa
+   gulir yg kelihatan — itulah bug yg dilaporkan pengguna ("kamera nyala tapi fitur tak berfungsi"). */
+.cm-mag-fr,.cm-ukur-fr,.cm-scan-fr{max-height:min(28dvh,240px)}
+.cm-ukur-line{position:absolute;left:0;right:0;height:3px;background:#3ee6a0;box-shadow:0 0 6px rgba(62,230,160,.85);touch-action:none;cursor:ns-resize}
+.cm-ukur-handle{position:absolute;right:6px;top:50%;transform:translate(0,-50%);width:18px;height:18px;border-radius:50%;background:#3ee6a0;border:2px solid #04210f}
+.cm-ukur-lbl{position:absolute;left:8px;top:-21px;font-size:11px;color:#3ee6a0;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
 
 /* berkas, notifikasi, pengetahuan */
 .bk-pv{margin:8px 0}.bk-pv img{max-width:100%;max-height:30dvh;border-radius:12px;border:1px solid var(--line)}.bk-pv pre{margin:0;padding:10px;max-height:22dvh;overflow:auto;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 60%,transparent);font-size:12px;white-space:pre-wrap}
@@ -18065,10 +18074,12 @@ function magnifierSection(ctl) {
   const st = note('Ketuk "Buka Kamera" untuk mulai memperbesar.');
   let track = null, zoomCaps = null, torchOn = false;
   const zoomIn = h('input', { type: 'range', min: '1', max: '5', step: '0.05', value: '1', 'aria-label': 'Perbesaran' });
+  zoomIn.disabled = true; // dinyalakan setelah kamera benar2 siap — sebelumnya bisa digeser "tanpa efek" & disangka rusak
   const applyDigitalZoom = v => { vid.style.transform = 'scale(' + v + ')'; };
   const applyOpticalZoom = async v => { try { await track.applyConstraints({ advanced: [{ zoom: v }] }); } catch (_) { applyDigitalZoom(v); } };
   zoomIn.addEventListener('input', () => { const v = Number(zoomIn.value); if (zoomCaps) applyOpticalZoom(v); else applyDigitalZoom(v); });
   const contrastOn = h('input', { type: 'checkbox' });
+  contrastOn.disabled = true;
   const applyFilter = () => { vid.style.filter = contrastOn.checked ? 'brightness(1.3) contrast(1.35)' : 'none'; };
   contrastOn.addEventListener('change', applyFilter);
   const torchBtn = btn('💡 Nyalakan Cahaya', async () => {
@@ -18077,14 +18088,18 @@ function magnifierSection(ctl) {
     torchBtn.textContent = r.on ? '💡 Matikan Cahaya' : '💡 Nyalakan Cahaya';
     if (!r.on && torchOn) toast('Senter LED tidak tersedia — dipakai Senter Layar sebagai gantinya.', { kind: 'warn' });
   });
+  torchBtn.disabled = true;
   const openBtn = btn('🔍 Buka Kamera', async () => {
     try {
       await DV().cam.open('environment'); DV().cam.bind(vid);
       track = vid.srcObject && vid.srcObject.getVideoTracks()[0];
-      const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+      // getCapabilities() sendiri bisa melempar galat di sebagian Safari/iOS lama — dibungkus terpisah agar kamera
+      // yg sudah terlanjur menyala & terikat ke <video> tidak ikut dianggap "gagal dibuka" kalau baris ini saja yg gagal.
+      let caps = {}; try { caps = (track && track.getCapabilities) ? track.getCapabilities() : {}; } catch (_) { caps = {}; }
       zoomCaps = caps && caps.zoom ? caps.zoom : null;
       zoomIn.min = zoomCaps ? zoomCaps.min : 1; zoomIn.max = zoomCaps ? zoomCaps.max : 3; zoomIn.step = zoomCaps ? (zoomCaps.step || 0.1) : 0.1; zoomIn.value = zoomCaps ? zoomCaps.min : 1;
-      st.textContent = zoomCaps ? 'Kamera siap — zoom optik tersedia.' : 'Kamera siap — zoom digital (perangkat ini tidak mendukung zoom optik lewat peramban).';
+      zoomIn.disabled = false; contrastOn.disabled = false; torchBtn.disabled = false; snapBtn.disabled = false;
+      st.textContent = zoomCaps ? 'Kamera siap — zoom optik tersedia.' : 'Kamera siap — geser penggeser 🔍—🔆 di bawah utk memperbesar (zoom digital, bekerja di iPhone jg).';
     } catch (e) { st.textContent = (e && e.message) || 'Kamera tidak bisa dibuka.'; }
   }, 'pri');
   const snapBtn = btn('📸 Simpan Gambar', async () => {
@@ -18094,6 +18109,7 @@ function magnifierSection(ctl) {
       toast(saveResultMsg(how) || 'Gambar diambil.', { kind: how === 'failed' ? 'warn' : 'ok' });
     } catch (e) { toast((e && e.message) || 'Kamera belum siap.', { kind: 'warn' }); }
   });
+  snapBtn.disabled = true;
   ctl.destroy = () => { DV().cam.close(); if (torchOn) HP().flash.off(); };
   wrap.append(
     box,
@@ -18131,21 +18147,55 @@ function ukurSection(ctl) {
   return wrap;
 }
 
-/* ---- 3a. Estimasi Optik (tinggi objek acuan → perkiraan jarak); dipakai di mana saja, termasuk iPhone ---- */
+/* ---- 3a. Estimasi Optik (tinggi objek acuan → perkiraan jarak); dipakai di mana saja, termasuk iPhone ----
+   Kamera di sini OPSIONAL (dipakai sbg alat bantu bidik & lihat objek, bukan pengganti input manual): tanpanya
+   pengguna harus menebak buta berapa persen tinggi layar yg diisi objek — dgn kamera, cukup seret garis hijau
+   ke puncak objek (anggap dasarnya di tepi bawah bingkai) & persennya terisi + terhitung otomatis. */
 function optikMeasureUI(ctl) {
   const wrap = h('div');
+  const box = h('div', { class: 'cm-fr cm-ukur-fr' }), vid = h('video', { autoplay: true, playsinline: true, muted: true });
+  const guideLine = h('div', { class: 'cm-ukur-line', hidden: true });
+  const guideLbl = h('div', { class: 'cm-ukur-lbl', text: '50%' }), guideHandle = h('div', { class: 'cm-ukur-handle' });
+  guideLine.append(guideLbl, guideHandle);
+  box.append(vid, guideLine);
+  const camSt = note('Kamera opsional — bantu membidik objek sambil memperkirakan persentase tingginya di layar. Bisa dilewati & diisi manual di bawah.');
   const objCm = h('input', { class: 'sn-in', type: 'number', value: '170', min: '5', max: '5000', 'aria-label': 'Tinggi objek asli (cm)' });
   const pctIn = h('input', { class: 'sn-in', type: 'number', value: '50', min: '5', max: '100', 'aria-label': 'Persen tinggi objek di layar (%)' });
   const outDist = h('div', { class: 'wd-note' });
   let lastResult = null;
   const calc = () => { const r = HP().lidar.estimateDistance(objCm.value, pctIn.value, 64); lastResult = r; outDist.textContent = 'Estimasi jarak: ±' + r.m + ' meter (' + r.cm + ' cm).'; };
   objCm.addEventListener('input', calc); pctIn.addEventListener('input', calc); calc();
+  const syncLineFromPct = () => { const p = Math.max(5, Math.min(100, Number(pctIn.value) || 50)); guideLine.style.top = (100 - p) + '%'; guideLbl.textContent = Math.round(p) + '%'; };
+  syncLineFromPct();
+  let dragging = false;
+  const moveLineTo = clientY => {
+    const r = box.getBoundingClientRect(); if (!r.height) return;
+    const relTop = Math.max(0.03, Math.min(0.97, (clientY - r.top) / r.height));
+    const pct = Math.max(5, Math.min(100, Math.round((1 - relTop) * 100)));
+    pctIn.value = String(pct); guideLine.style.top = (100 - pct) + '%'; guideLbl.textContent = pct + '%';
+    calc();
+  };
+  guideLine.addEventListener('pointerdown', ev => { dragging = true; try { guideLine.setPointerCapture(ev.pointerId); } catch (_) {} moveLineTo(ev.clientY); });
+  guideLine.addEventListener('pointermove', ev => { if (dragging) moveLineTo(ev.clientY); });
+  guideLine.addEventListener('pointerup', () => { dragging = false; });
+  guideLine.addEventListener('pointercancel', () => { dragging = false; });
+  const openBtn = btn('📏 Buka Kamera', async () => {
+    try {
+      await DV().cam.open('environment'); DV().cam.bind(vid);
+      guideLine.hidden = false;
+      camSt.textContent = 'Seret garis hijau ke puncak objek (anggap dasar objek pas di tepi bawah bingkai) — persen & jarak terisi otomatis.';
+    } catch (e) { camSt.textContent = ((e && e.message) || 'Kamera tidak bisa dibuka') + ' — isi persen secara manual di bawah.'; }
+  }, 'pri');
+  ctl.destroy = () => { try { DV().cam.close(); } catch (_) {} };
   const saveBtn = btn('💾 Simpan Hasil', async () => {
     const txt = 'ID NAVY — Estimasi Jarak Optik\nTinggi objek acuan: ' + objCm.value + ' cm\nPersen tinggi di layar: ' + pctIn.value + '%\nEstimasi jarak: ' + (lastResult ? lastResult.m + ' m (' + lastResult.cm + ' cm)' : '—') + '\nWaktu: ' + new Date().toLocaleString('id-ID');
     const how = await saveBlob(new Blob([txt], { type: 'text/plain' }), 'idnavy-ukur-' + stamp() + '.txt', { title: 'Hasil Ukur ID NAVY' });
     toast(saveResultMsg(how) || 'Hasil disimpan.', { kind: how === 'failed' ? 'warn' : 'ok' });
   });
   wrap.append(
+    box,
+    h('div', { class: 'wd-act' }, openBtn),
+    camSt,
     h('p', { class: 'wd-p small', text: 'Tinggi asli objek acuan (cm, mis. orang=170, pintu=210) & perkiraan persentase tingginya di layar kamera (%):' }),
     h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }, objCm, pctIn),
     outDist,
@@ -18348,7 +18398,7 @@ function arScanUI(ctl) {
 function photoScanUI(ctl) {
   const wrap = h('div');
   const ANGLES = [['depan', '⬆ Depan'], ['kanan', '➡ Samping Kanan'], ['belakang', '⬇ Belakang'], ['kiri', '⬅ Samping Kiri'], ['atas', '⤒ Dari Atas (miring ke bawah)'], ['dekat', '🔎 Jarak Dekat (detail)']];
-  const box = h('div', { class: 'cm-fr' }), vid = h('video', { autoplay: true, playsinline: true, muted: true });
+  const box = h('div', { class: 'cm-fr cm-scan-fr' }), vid = h('video', { autoplay: true, playsinline: true, muted: true });
   box.append(vid);
   let shots = [], idx = 0, opened = false;
   const prog = h('div', { class: 'wd-note' });
@@ -18357,6 +18407,7 @@ function photoScanUI(ctl) {
     prog.textContent = 'Foto ' + Math.min(idx + 1, ANGLES.length) + ' / ' + ANGLES.length;
     hint.textContent = idx < ANGLES.length ? 'Ambil dari sudut: ' + ANGLES[idx][1] + ' — jaga objek tetap di tengah bingkai, lalu ketuk Ambil.' : 'Semua sudut terambil — tekan Simpan Set Foto.';
     snapBtn.hidden = idx >= ANGLES.length;
+    snapBtn.disabled = !opened; // sebelum kamera dibuka, tombol ini dulu terlihat aktif tapi selalu gagal diam2 lewat toast
     saveBtn.hidden = shots.length === 0;
   };
   const openBtn = btn('🎥 Buka Kamera', async () => {
@@ -18379,8 +18430,11 @@ function photoScanUI(ctl) {
   const resetBtn = btn('🔄 Ulangi', () => { shots = []; idx = 0; renderProg(); });
   ctl.destroy = () => DV().cam.close();
   renderProg();
+  // Progres & petunjuk DI ATAS kotak kamera (bukan di bawah spt semula) — di layar iPhone yg lebih pendek,
+  // kotak kamera+kontrol di bawahnya bisa melebihi tinggi panel & tersembunyi tanpa gulir yg kelihatan; info
+  // paling penting (sudah di foto ke berapa, sudut mana selanjutnya) tetap langsung terlihat di posisi ini.
   wrap.append(
-    box, prog, hint,
+    prog, hint, box,
     h('div', { class: 'wd-act' }, openBtn, snapBtn, saveBtn, resetBtn),
     note('Peramban web tidak bisa menyusun model 3D bertekstur dari foto di perangkat — foto-foto ini perlu diolah software fotogrametri terpisah (gratis: Meshroom, COLMAP). Di iPhone, app asli dgn akses LiDAR langsung (mis. Polycam, Scaniverse) bisa memindai 3D instan, tapi itu di luar app ini krn peramban iPhone tidak diberi akses sensor itu.', 'small')
   );
