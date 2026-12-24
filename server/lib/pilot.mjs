@@ -106,7 +106,9 @@ export function createPilot(env, o) {
   const sig = (a, app) => crypto.createHash('sha256').update(JSON.stringify([a.cmd, a.name || '', a.how || '', a.text || '', a.keys || '', app || ''])).digest('hex');
 
   async function screen() {
-    need(); const r = chk(await helper.call('screen', { skip: 'ID NAVY' })), b = blocked(r.app, r.title); track(r);
+    need(); let r = chk(await helper.call('screen', { skip: 'ID NAVY' })), b = blocked(r.app, r.title);
+    if (!b && (r.items || []).filter(i => i && !anon(i)).length < 6) { await new Promise(x => setTimeout(x, o.retryMs == null ? 900 : o.retryMs)); r = chk(await helper.call('screen', { skip: 'ID NAVY' })); b = blocked(r.app, r.title); }      // Chrome/Edge baru membuka daftar tombolnya sesudah pertanyaan pertama
+    track(r);
     if (b) { last = { id: ++sid, app: r.app, title: '', items: [], blocked: b, at: now() }; return { id: sid, app: r.app, title: '', items: [], blocked: b }; }
     const raw = (r.items || []).filter(i => i && !i.pw), named = raw.filter(i => !anon(i)), nameless = raw.length - named.length;
     if (o.ocrFill !== false && (named.length < 6 || nameless > 4)) { try { const oc = await helper.call('ocr', { skip: 'ID NAVY' }, 30000); if (oc && oc.boxes) r.items = fillNames((r.items || []).filter(Boolean), oc.boxes); } catch (_) {} }          // tombol tanpa nama: pakai tulisan yang tampak di layar (perlu izin Perekaman Layar di Mac)
