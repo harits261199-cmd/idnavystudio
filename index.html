@@ -23440,9 +23440,14 @@ function bootStandalone() {
   NK.telegram.on(() => { if (U.sheet && U.sheet.name === 'settings' && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) U.refreshSheet('settings'); }); NK.telegram.init(text => A.headless(text));
   /* dibuka dari menu ikon (#aksi=…) atau "Bagikan" dari aplikasi lain (Android/Windows/Mac). Teks yang dibagikan hanya mengisi kotak ketik; tidak pernah dijalankan sendiri */
   try {
-    const ak = /[#&]aksi=(agenda|ringkasan|pindai|navigasi)\b/.exec(location.hash), q = new URLSearchParams(location.search), sh = [q.get('judul'), q.get('bagikan'), q.get('tautan')].filter(Boolean).join(' ').slice(0, 4000);
-    if (ak || sh) history.replaceState(null, '', location.pathname); if (ak) setTimeout(() => { const k = ak[1]; if (k === 'ringkasan') submit('ringkasan hari ini'); else if (k === 'pindai') submit('pindai barcode'); else NK.widgets.show(k, {}); }, 900);
-    if (sh) setTimeout(() => { NK.widgets.setView('chat'); U.input = sh; U.toast('Teks yang dibagikan ada di kotak ketik. Tambahkan perintahnya, mis. “ringkas:”.', { ms: 7000 }); }, 900);
+    const SK = 'idnavy.masuk', q = new URLSearchParams(location.search), k0 = (/[#&]aksi=(agenda|ringkasan|pindai|navigasi)\b/.exec(location.hash) || [])[1] || '', s0 = [q.get('judul'), q.get('bagikan'), q.get('tautan')].filter(Boolean).join(' ').slice(0, 4000);
+    if (k0 || s0) { try { sessionStorage.setItem(SK, JSON.stringify({ k: k0, s: s0, t: Date.now() })); } catch (_) {} history.replaceState(null, '', location.pathname); }
+    /* disimpan sebentar: aplikasi bisa memuat ulang dirinya sesudah pembaruan, dan titipan ini tidak boleh hilang */
+    setTimeout(() => {
+      let d = null; try { d = JSON.parse(sessionStorage.getItem(SK) || 'null'); } catch (_) {} if (!d) d = k0 || s0 ? { k: k0, s: s0, t: Date.now() } : null; if (!d || Date.now() - d.t > 60000) return; setTimeout(() => { try { sessionStorage.removeItem(SK); } catch (_) {} }, 6000);
+      if (d.k === 'ringkasan') submit('ringkasan hari ini'); else if (d.k === 'pindai') submit('pindai barcode'); else if (/^(?:agenda|navigasi)$/.test(d.k)) NK.widgets.show(d.k, {});
+      if (d.s) { NK.widgets.setView('chat'); U.input = d.s; U.toast('Teks yang dibagikan ada di kotak ketik. Tambahkan perintahnya, mis. “ringkas:”.', { ms: 7000 }); }
+    }, 1200);
   } catch (e) { NK.log('warn', 'bagikan', e && e.message); }
   let escAt = 0; addEventListener('keydown', e => { if (e.key !== 'Escape' || !document.getElementById('pilotBar')) return; if (Date.now() - escAt < 700) cancelTurn(); escAt = Date.now(); });
   NK.core.refresh().then(coreStatus, coreStatus);

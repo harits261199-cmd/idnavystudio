@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi cbec9ad47a8d · mesin df5604660f
-// CATATAN: hash aplikasi (cbec9ad47a8d) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi d4ba39899e29 · mesin df5604660f
+// CATATAN: hash aplikasi (d4ba39899e29) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -21,7 +21,7 @@
 // 2026-12-24 malam (3): hologram lebih lancar (holo/): 60/30 bingkai per detik yang rata, pendar tanpa menyalin layar, bercak hitam di GPU Apple hilang, proyektor diam.
 // 2026-12-24 malam (4): Mac terbaca: nama chip dari Chrome dipakai, 62 model Mac (M1 sampai M6 dan Intel) + pilihan RAM, daftar iPad tidak lagi salah nama.
 // 2026-12-25: Pilot (beberapa langkah sekali ucap), alarm jam tertentu, agenda .ics, ringkasan pagi, Telegram opsional, Pilot laptop Windows/Mac lewat pendamping, buka aplikasi sesuai perangkat, menu ikon + bagikan.
-const V = 'idnavy-app-cbec9ad47a8d', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+const V = 'idnavy-app-d4ba39899e29', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
 const NAVV = '3ef5361b719f', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const HOLOV = '67b86cde5c2c', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
