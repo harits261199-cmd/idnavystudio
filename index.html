@@ -17532,9 +17532,20 @@ function makeNeural(canvas, renderer) {
   };
 }
 
+// Reaktor WebGL2 "neural orb" DITUNDA sementara atas permintaan Bapak (2026-12-24): muncul kotak
+// hitam kecil & stabil di tengah orb pada perangkat PC nyata, belum terpecahkan (tak tereproduksi
+// di sandbox tanpa GPU asli) meski 2 bug lain (tak center, tak ikut mengecil) sudah terbukti beres.
+// Kode neural-orb (92-orbstates.js, 93-neuralorb.js) TIDAK dihapus — cuma tak dipanggil dari sini.
+// Setel balik ke true kapan pun utk mengaktifkannya lagi (mis. stlh akar kotak-hitamnya ketemu, atau
+// Bapak berubah pikiran soal arah humanoid). Lihat juga: test/e2e-orb.mjs (uji² yg jadi tak berlaku
+// selagi ini false sengaja dibuat "dilewati", bukan dihapus/dipalsukan supaya tetap hijau).
+const NEURAL_ORB_ENABLED = false;
+
 /** Pabrik utama reaktor: coba neural orb WebGL2 dulu (persis permintaan "seperti OpenUltron"),
-    jatuh ke reaktor 2D klasik bila WebGL2/EXT_color_buffer_float tak tersedia di perangkat ini. */
+    jatuh ke reaktor 2D klasik bila WebGL2/EXT_color_buffer_float tak tersedia di perangkat ini —
+    atau, selagi NEURAL_ORB_ENABLED di atas false, reaktor 2D klasik langsung dipakai apa adanya. */
 function makeOrb(canvas) {
+  if (!NEURAL_ORB_ENABLED) return make2D(canvas);
   let renderer = null;
   try {
     const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
@@ -17544,6 +17555,7 @@ function makeOrb(canvas) {
 }
 
 NK.makeOrb = makeOrb;
+NK.NEURAL_ORB_ENABLED = NEURAL_ORB_ENABLED;   // dibaca test/e2e-orb.mjs utk melewati uji² yg jadi tak berlaku
 
 })(globalThis.NK = globalThis.NK || {});
 

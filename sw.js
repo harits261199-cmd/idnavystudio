@@ -1,14 +1,15 @@
-// ID NAVY service worker · aplikasi 4bf9514867da · mesin be2729f541
-// CATATAN: hash aplikasi (4bf9514867da) dihitung ULANG sha256(index.html+zxing_reader.wasm) persis spt build.mjs,
-// atas index.html baru = dist/mandiri.html — perbaikan laporan pengguna stlh deploy neural-orb sebelumnya
-// (hash 55b051149d15): (1) kanvas orb tak lagi nemplok pojok kiri-atas .orbbox, (2) kanvas ikut mengecil &
-// berpusat ulang saat dock/widget/obrolan membuka/menutup .orbbox (dulu: resize() mengukur dirinya sendiri yg
-// sudah persegi, bukan .orbbox, jadi tak pernah mendeteksi perubahan), (3) context WebGL yg hilang (reset
-// driver GPU/TDR, laptop bangun dr tidur — kandidat kuat laporan "kotak hitam" di PC, blm bisa dipastikan krn
-// tak tereproduksi di sandbox software-render) skrg otomatis PULIH (preventDefault() + bangun ulang semua
-// program/VAO/buffer GL dari nol) alih-alih macet hitam/beku selamanya. zxing_reader.wasm & ia/ (mesin
-// be2729f541) tidak berubah; NAVV/nav/ (kalkulator Navigasi Anjungan, berkas terpisah) juga tidak berubah.
-const V = 'idnavy-app-4bf9514867da', IA = 'idnavy-ia-be2729f541', BASE = new URL('./', self.registration.scope).pathname;
+// ID NAVY service worker · aplikasi f62cdac1ffc2 · mesin be2729f541
+// CATATAN: hash aplikasi (f62cdac1ffc2) dihitung ULANG sha256(index.html+zxing_reader.wasm) persis spt build.mjs,
+// atas index.html baru = dist/mandiri.html — permintaan pengguna (2026-12-24): kotak hitam di orb MASIH muncul
+// di PC nyata meski 2 bug lain (center, resize-on-dock, hash sblmnya 4bf9514867da) sudah terbukti beres, dan
+// akar masalah kotak-hitamnya sendiri blm ketemu (tak tereproduksi di sandbox tanpa GPU asli). Atas instruksi
+// langsung pengguna, reaktor DIKEMBALIKAN ke versi 2D klasik (make2D di src/94-orb.js) sbg satu²nya yg dipakai
+// — bukan dihapus: neural-orb (92-orbstates.js, 93-neuralorb.js, makeNeural) tetap ada di kode tapi nonaktif
+// lewat flag NEURAL_ORB_ENABLED=false, siap diaktifkan lagi kapan pun kalau akar masalahnya ketemu atau
+// pengguna berubah pikiran. Rancangan humanoid (contoh v1/v2 yg sempat dibuat) ikut ditunda, blm diintegrasikan.
+// zxing_reader.wasm & ia/ (mesin be2729f541) tidak berubah; NAVV/nav/ (kalkulator Navigasi Anjungan, berkas
+// terpisah) juga tidak berubah.
+const V = 'idnavy-app-f62cdac1ffc2', IA = 'idnavy-ia-be2729f541', BASE = new URL('./', self.registration.scope).pathname;
 const NAVV = '3ef5361b719f', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';
