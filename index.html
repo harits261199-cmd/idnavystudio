@@ -4793,13 +4793,15 @@ function parseSapaan(raw) {
 
 /* ---------- tempo dan nada suara per persona (dipakai Piper; pengali tambahan dari pengaturan tempo pengguna) ---------- */
 function prosody(persona, lang) {
-  const p = who(persona), id = NK.lang ? NK.lang.norm(lang) === 'id' || NK.lang.norm(lang) === 'ms' : false;
-  if (p === 'friday') return { speed: 1.05, pitch: id ? 1.04 : 1.02, noise: 0.70, noiseW: 0.84, pause: 0.88 };
-  // id/ms: satu2nya suara Piper & suara sistem Indonesia yg ada adalah perempuan (tak ada pilihan pria) —
-  // 0.86 (dulu) masih kedengaran spt perempuan bernada rendah, bukan pria; 0.72 menurunkan nada+formant
-  // sekaligus (lihat server/lib/piper.mjs: outSr=sr*pitch) ke kisaran yg lazim dipakai utk "suara pria" pd
-  // pengubah suara konsumer, tanpa sampai ke titik terdengar rusak/aneh (clamp skrg 0.55..1.4).
-  return { speed: 0.94, pitch: id ? 0.72 : 0.97, noise: 0.54, noiseW: 0.66, pause: 1.14 };
+  const p = who(persona);
+  // id/ms dulu dipaksa beda (nada diturunkan lebih dalam) krn satu2nya suara Piper/sistem Indonesia yg ada
+  // adalah Damayanti (perempuan) dan itu perlu dikompensasi. Sejak 2026-12-24, JARVIS/FRIDAY Indonesia pindah
+  // ke suara pinjaman en_GB-alan-medium/en_GB-jenny_dioco-medium (lihat BORROWED_ID_VOICE di 87-piper.js) —
+  // suara aslinya sendiri sudah berjenis kelamin yg benar, jadi tak perlu kompensasi khusus lagi: id/ms kini
+  // memakai nada yg sama dgn bahasa lain (parameter `lang` disisakan utk kompatibilitas pemanggil & kalau2
+  // suatu saat ada bahasa lain yg perlu penyesuaian serupa).
+  if (p === 'friday') return { speed: 1.05, pitch: 1.02, noise: 0.70, noiseW: 0.84, pause: 0.88 };
+  return { speed: 0.94, pitch: 0.97, noise: 0.54, noiseW: 0.66, pause: 1.14 };
 }
 
 NK.persona = { STYLE_BOOK, promptStyle, say, reply, fmtTime, fmtDate, fmtDur, prosody, parseSapaan, cleanSapaan, honorific: (persona, lang) => hon(persona, lang), banks: () => Object.keys(BANK), has: (kind, lang) => !!((BANK[bankOf(lang)] || {})[kind]) };
@@ -14426,11 +14428,22 @@ const getPref = (persona, lang) => P.pref[prefKey(persona, langOf(lang))] || '';
 function setPref(persona, lang, id) {
   const k = prefKey(persona, langOf(lang)); if (id) P.pref[k] = String(id); else delete P.pref[k]; savePref(); emitP();
 }
+/* Indonesia (+ Melayu/Jawa/Sunda via TTS_FALLBACK) belum punya suara pria resmi di Piper MAUPUN suara sistem manapun (satu2nya suara saraf Indonesia,
+   id_ID-news_tts, perempuan — dicek ulang thd katalog publik rhasspy/piper-voices). Permintaan Bapak (2026-12-24): berhenti memakai Damayanti sama sekali
+   utk JARVIS *maupun* FRIDAY, ganti karakter sungguhan, yg penting ada pria & wanita. Bawaan baru: PINJAM pasangan suara Inggris yg sudah ada & sudah pas
+   dgn tema JARVIS/FRIDAY (Iron Man/Avengers) — Alan (pria, Britania) & Jenny Dioco (wanita, Irlandia) — dipakai jg utk teks Indonesia (aksen asing, tapi
+   karakter sungguhan berbeda, bukan Damayanti yg nadanya cuma diubah). Damayanti TIDAK dihapus dari katalog: tetap bisa dipilih manual lewat Pengaturan
+   (lihat catalog() di bawah) bila Bapak berubah pikiran. */
+const BORROWED_ID_VOICE = { jarvis: 'en_GB-alan-medium', friday: 'en_GB-jenny_dioco-medium' };
+const borrowsFor = (V, lang) => lang === 'id' || (V.TTS_FALLBACK && V.TTS_FALLBACK[lang] === 'id');
 /* suara untuk persona + bahasa. {id, voice, exact, lang} atau null (bahasa tanpa suara Piper). Suara yang terbukti lambat → varian lebih ringan. */
 function pick(persona, lang) {
   const V = VX(); if (!V || !V.pickVoice) return null; persona = persona === 'friday' ? 'friday' : 'jarvis'; lang = langOf(lang);
   const pl = plan(); const pref = getPref(persona, lang);
   const slowNow = id => !!P.slow[id];
+  if (!pref && borrowsFor(V, lang) && BORROWED_ID_VOICE[persona]) {
+    const b = info(BORROWED_ID_VOICE[persona]); if (b && !slowNow(b.id)) return { id: b.id, voice: b, exact: true, lang };
+  }
   let r = V.pickVoice(lang, persona, { prefer: pref && !slowNow(pref) ? pref : '', has: [...P.have], lite: !!pl.lite });
   if (r && slowNow(r.id)) r = V.pickVoice(lang, persona, { prefer: '', has: [...P.have].filter(x => !slowNow(x)), lite: true });
   return r;
@@ -14606,6 +14619,10 @@ function catalog(lang, persona) {
   const V = VX(); if (!V) return []; lang = langOf(lang); persona = persona === 'friday' ? 'friday' : 'jarvis';
   const cur = pick(persona, lang), pref = getPref(persona, lang);
   const rows = V.listFor(V.voicesOf(lang).length ? lang : (V.TTS_FALLBACK && V.TTS_FALLBACK[lang]) || lang, persona).map(v => ({ id: v.id, name: v.name, title: v.title || v.name, quality: v.quality, mb: v.mb, g: v.g, note: v.note, credit: V.credit ? V.credit(v.id) : '', have: hasId(v.id), loaded: P.loaded.has(v.id), chosen: !!cur && cur.id === v.id && pref !== 'kokoro', rec: !!cur && cur.id === v.id && !pref }));
+  if (borrowsFor(V, lang) && BORROWED_ID_VOICE[persona] && !rows.some(r => r.id === BORROWED_ID_VOICE[persona])) {
+    const b = info(BORROWED_ID_VOICE[persona]);
+    if (b) rows.unshift({ id: b.id, name: b.name, title: b.title || b.name, quality: b.quality, mb: b.mb, g: b.g, note: (b.note ? b.note + ' — ' : '') + 'dipinjam, bawaan baru utk Indonesia (blm ada suara pria resmi)', credit: V.credit ? V.credit(b.id) : '', have: hasId(b.id), loaded: P.loaded.has(b.id), chosen: !!cur && cur.id === b.id && pref !== 'kokoro', rec: !!cur && cur.id === b.id && !pref });
+  }
   if (lang === 'en' && S.plan && S.plan.tts && S.plan.tts.kokoro) rows.push({ id: 'kokoro', name: persona === 'friday' ? 'Kokoro (Emma)' : 'Kokoro (George)', title: persona === 'friday' ? 'Kokoro (Emma)' : 'Kokoro (George)', quality: 'neural', mb: 95, g: persona === 'friday' ? 'f' : 'm', note: 'Mesin Kokoro (Inggris)', credit: '', have: !!(S.installed && S.installed.tts) || S.tts.state === 'ready', loaded: S.tts.state === 'ready', chosen: pref === 'kokoro', rec: false });
   return rows;
 }
@@ -18090,7 +18107,7 @@ function voiceBlock(root) {
       list.map(v => h('option', { value: v.uri, text: v.name + ' · ' + v.lang + (v.local ? '' : ' (online)'), selected: v.uri === cur })));
   };
   root.append(U.sec('Suara JARVIS (pria) dan FRIDAY (wanita)'),
-    hint('Bahasa Inggris: suara neural di perangkat (JARVIS = pria Inggris, FRIDAY = wanita Inggris). Bahasa Indonesia: belum ada suara neural ATAU suara sistem pria berbahasa Indonesia yang tersedia secara terbuka (iPhone hanya punya satu suara wanita, Damayanti) — jadi JARVIS tetap memakai suara dasar yang sama, nadanya diturunkan lebih dalam dari sebelumnya agar lebih terdengar seperti pria. Kalau masih kurang pas, beri tahu saya mau dibuat lebih dalam/lebih ringan lagi. Di Windows, pasang suara "Andika" (pria) lewat Pengaturan › Waktu & Bahasa › Ucapan agar JARVIS bersuara pria sungguhan.'),
+    hint('Daftar di bawah ini HANYA suara bawaan perangkat sendiri (bukan suara neural ID NAVY — itu diatur di bagian "Suara neural JARVIS dan FRIDAY" di atas, dan sejak Desember 2026 JARVIS/FRIDAY Indonesia di sana sudah memakai pasangan suara Inggris, bukan Damayanti lagi). Bahasa Indonesia: iPhone sendiri cuma menyediakan satu suara (Damayanti, wanita) — belum ada suara sistem pria berbahasa Indonesia yang tersedia secara terbuka — jadi daftar di bawah akan tetap menampilkan Damayanti untuk JARVIS maupun FRIDAY; ini batasan iOS sendiri, bukan ID NAVY. Suara ini baru dipakai bila mesin "Neural" di atas sedang tak bisa jalan atau mesin suara diatur ke "Suara sistem". Di Windows, pasang suara "Andika" (pria) lewat Pengaturan › Waktu & Bahasa › Ucapan agar daftar ini juga punya pilihan pria.'),
     U.row('JARVIS (Indonesia)', pick('jarvis', idv, 'devVoiceJarvis')), U.row('FRIDAY (Indonesia)', pick('friday', idv, 'devVoiceFriday')),
     U.row('Suara online', U.sw(st.get('onlineVoices') === true, v => { st.set('onlineVoices', v); rerender(); }, 'Izinkan suara online', 'onlinevoices'), 'Mati (disarankan): hanya suara di perangkat, tak ada teks yang keluar. Nyalakan bila perangkat tak punya suara Indonesia: sebagian suara "natural/Google" dibacakan lewat layanan peramban/sistem sehingga teks jawaban terkirim ke sana.'));
   if (!idv.length) root.append(hint('Belum ada suara Indonesia terpasang: ' + (/iPhone|iPad/.test(navigator.userAgent) ? 'Pengaturan › Aksesibilitas › Konten Lisan › Suara › Indonesia.' : 'Pengaturan Windows › Waktu & Bahasa › Bahasa › Indonesia › Ucapan.')));
@@ -18999,7 +19016,7 @@ function neuralBlock(root) {
   const P = PI(); if (!P || !P.brief) return; const b = P.brief(), lang = curLang(), st = ST();
   root.append(U.sec('Suara neural JARVIS dan FRIDAY'));
   if (!b.ok) { root.append(hint('Perangkat ini belum bisa menjalankan suara neural (butuh WebAssembly dan minimal 2 GB RAM). ID NAVY memakai suara sistem terbaik yang terpasang.')); return; }
-  root.append(hint('JARVIS memakai suara pria berlogat Inggris yang tenang dan FRIDAY suara wanita berlogat Irlandia, sedekat yang tersedia secara terbuka dengan film Iron Man; suara aktor aslinya tidak bisa ditiru. Bahasa Indonesia memakai suara pembaca berita (wanita) dengan penormalan angka, singkatan, dan tanda baca agar lancar; JARVIS menurunkan nada sedikit. Unduhan hanya sekali, lalu berjalan tanpa internet.'),
+  root.append(hint('JARVIS memakai suara pria berlogat Inggris yang tenang dan FRIDAY suara wanita berlogat Irlandia, sedekat yang tersedia secara terbuka dengan film Iron Man; suara aktor aslinya tidak bisa ditiru. Bahasa Indonesia belum punya suara neural pria/wanita resminya sendiri (satu-satunya yang ada, pembaca berita, perempuan) — jadi JARVIS dan FRIDAY berbahasa Indonesia kini memakai pasangan suara Inggris yang sama ini (logat asing saat membaca teks Indonesia, tapi karakter sungguhan berbeda, bukan suara wanita yang nadanya diubah), dengan penormalan angka, singkatan, dan tanda baca agar lancar. Suara pembaca berita Indonesia (perempuan) masih bisa dipilih manual di daftar di bawah bila Bapak lebih suka logat Indonesia asli. Unduhan hanya sekali, lalu berjalan tanpa internet.'),
     U.row('Atur suara untuk bahasa', h('select', { class: 'inp', 'aria-label': 'Bahasa yang diatur suaranya', 'data-k': 'voicelang', on: { change: e => { vlang = e.target.value; rerender(); } } },
       NK.lang.options(false).map(o => h('option', { value: o.code, text: o.label, selected: o.code === lang })))),
     voiceRow(P, 'jarvis', lang), voiceRow(P, 'friday', lang),
