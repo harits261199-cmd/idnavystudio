@@ -350,6 +350,7 @@ body[data-view=home] .stage{justify-content:flex-start;padding-bottom:6px}
 body[data-view=home] .orbbox{order:1;height:clamp(225px,37dvh,380px);margin:14px 0 40px;transition:height .4s var(--ease),margin .4s var(--ease)}
 body[data-view=home][data-dock] .orbbox{height:clamp(112px,16dvh,158px);margin:6px 0 30px}
 body[data-view=home][data-dock] .tele{display:none}
+@media (orientation:portrait){body[data-view=home][data-dock=anjungan] .orbbox{height:84px!important;margin:4px 0 6px!important}body[data-view=home][data-dock=anjungan] .statelbl{display:none}}
 html[data-target=standalone] .hud{order:0;justify-content:center;padding-top:16px}
 html[data-target=standalone] #subtitle{order:2}
 html[data-target=standalone] #homeQuick{order:3}
@@ -4989,6 +4990,7 @@ function matchOne(text) {
   if (/^(?:timer|alarm)(?: apa saja| yang aktif| saya| ku)?$|^(?:lihat|tampilkan|daftar|cek|sisa)(?: semua)?(?: waktu)? ?(?:timer|alarm)$|^sisa waktu(?: timer)?$|^berapa lama lagi(?: timernya)?$/.test(s)) return { type: 'timer_list' };
   const tm = matchTimer(s); if (tm) return tm;
 
+  if (NK.platform && NK.platform.standalone && NK.anjungan) { const an = NK.anjungan.match(s); if (an) return an; }   // gyro error, ETA, sholat, matahari, pasang surut, almanak (98-anjungan-ui)
   const sc = norm(raw, true);
   { const rc = NK.recent && NK.recent.matchIntent ? NK.recent.matchIntent(s, sc) : null; if (rc) return rc; }   // "Terbaru" & grup: sebelum catatan, karena "tambahkan catatan terakhir ke grup X" mirip perintah catat
   if ((m = /^(?:catat(?:kan)?|buat(?:kan)? catatan|tulis(?:kan)? catatan|tambah(?:kan)? catatan|simpan catatan)(?:\s+(?:bahwa|tentang|ini|berikut))?\s*[:,]?\s+(.+)$/i.exec(sc))) return { type: 'note_add', text: m[1].trim() };
@@ -16542,7 +16544,7 @@ const U = {
     }
     if ((ev.key === ' ' || ev.code === 'Space') && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !U.sheet && !U.confirmOpen) {
       const a = document.activeElement, tag = a && a.tagName;
-      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || tag === 'BUTTON' || (a && a.isContentEditable) || (a && a.getAttribute && a.getAttribute('role') === 'button')) return;
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || tag === 'BUTTON' || (a && a.isContentEditable) || (a && a.shadowRoot) || (a && a.getAttribute && a.getAttribute('role') === 'button')) return;
       ev.preventDefault(); U.emit('mic');
     }
   },
@@ -17179,6 +17181,7 @@ function buildSettings() {
         U.btn('📸 Kamera: Ukur, Scan 3D, Magnifier, Ukur Foto, Foto/Video', () => { U.closeSheet(); NK.widgets.show('kamera-pro', {}); }, 'pri'),
         U.btn('🌙 Mode Malam / IR', () => { U.closeSheet(); NK.widgets.show('infrared', {}); }),
         U.btn('🛡 Pusat Keamanan', () => { U.closeSheet(); NK.widgets.show('keamanan', {}); }),
+        U.btn('🧭 Navigasi Anjungan: Gyro Error, ETA, Sholat, Pasang Surut', () => { U.closeSheet(); NK.widgets.show('anjungan', {}); }, 'pri'),
         U.btn('⚓ Pusat Taktis Angkatan Laut', () => { U.closeSheet(); NK.widgets.show('taktis', {}); }, 'pri'),
         U.btn('📖 Referensi Navy: Isyarat, Kapal & Pangkat, Keselamatan', () => { U.closeSheet(); NK.widgets.show('navyref', {}); })
       ));
@@ -17871,7 +17874,8 @@ function mount() {
     ['qMedia', () => show('media', {})],
     ['qFlash', () => show('senter', {})],
     ['qSec', () => show('keamanan', {})],
-    ['qTaktis', () => show('taktis', {})]
+    ['qTaktis', () => show('taktis', {})],
+    ['Navigasi Anjungan', () => show('anjungan', {})]
   ];
   W.quick = h('div', { id: 'homeQuick', class: 'home-quick', 'aria-label': 'Perintah cepat' },
     qActions.map(([k, fn]) => h('button', { type: 'button', class: 'hq-btn', text: T(k), on: { click: () => { try { fn(); } catch (_) {} } } })));
@@ -20983,6 +20987,68 @@ W().register('taktis', taktisWidget, 'Pusat Taktis Angkatan Laut', { sticky: tru
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 98-anjungan-ui.js ===== */
+/* ID NAVY — 98-anjungan-ui: widget Navigasi Anjungan (kode & data di folder nav/, dimuat hanya saat dipakai) + pemeriksa versi baru dari GitHub Pages. */
+(function (NK) {
+'use strict';
+const NAV_V = '3ef5361b719f', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
+let ready = null;
+const script = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'nav/' + f + '?v=' + NAV_V; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Berkas navigasi belum tersimpan di perangkat. Sambungkan internet sekali, lalu buka lagi.')); }; document.head.append(s); });
+function load() { return ready || (ready = script('astronomy.js').then(() => script('tide.js')).then(() => script('magnet.js')).then(() => script('navigasi.js')).then(() => NK.navkalk).catch(e => { ready = null; throw e; })); }
+const VIEWS = ['gyro', 'eta', 'matahari', 'sholat', 'kiblat', 'pasut', 'almanak', 'tata-surya'];
+function anjunganWidget(d, ctl) {
+  const box = h('div'), st = h('div', { class: 'wd-note', text: 'Menyiapkan kalkulator navigasi…' }), f = h('div', { class: 'hw-w' }, st, box); let app = null, gone = false;
+  ctl.destroy = () => { gone = true; if (app) app.destroy(); };
+  load().then(k => {
+    if (gone) return; st.remove(); const cs = () => { box.style.colorScheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; }; cs();
+    app = k.mount(box, { view: VIEWS.includes(d.view) ? d.view : 'gyro' });
+  }).catch(e => { st.textContent = (e && e.message) || 'Kalkulator navigasi gagal dimuat.'; st.classList.add('warn'); NK.log('error', 'anjungan', e && e.message); });
+  return f;
+}
+W().register('anjungan', anjunganWidget, 'Navigasi Anjungan', { sticky: true });
+
+/* perintah suara/teks: buka panel pada bagian yang diminta, dan jawab langsung bila bisa dihitung dari posisi */
+const NAMES = { gyro: 'gyro error', eta: 'ETA', matahari: 'terbit dan terbenam matahari', sholat: 'waktu sholat', kiblat: 'kompas kiblat', pasut: 'pasang surut', almanak: 'almanak', 'tata-surya': 'tata surya' };
+const WH = { subuh: 'Subuh', shubuh: 'Subuh', dzuhur: 'Dzuhur', zuhur: 'Dzuhur', dhuhur: 'Dzuhur', lohor: 'Dzuhur', ashar: 'Ashar', asar: 'Ashar', maghrib: 'Maghrib', magrib: 'Maghrib', isya: 'Isya', imsak: 'Imsak' };
+function match(s) {
+  let m; const P = '^(?:(?:buka|tampilkan|lihat|cek|hitung|hitungkan|kalkulator|jadwal|info|panel|berapa|kapan|jam berapa) )*';
+  const T = '(?: (?:jam berapa|pukul berapa|kapan|hari ini|sekarang|saat ini|di sini|disini|saya|kapal|air laut|laut))*$';
+  if ((m = new RegExp(P + '(?:waktu |jam |sholat |salat |shalat |solat |adzan |azan )*(subuh|shubuh|dzuhur|zuhur|dhuhur|lohor|ashar|asar|maghrib|magrib|isya|imsak)(?: jam berapa| pukul berapa| kapan)?' + T).exec(s))) return { type: 'anjungan', view: 'sholat', ask: 'sholat', which: WH[m[1]] };
+  if (new RegExp(P + '(?:waktu |jam |jadwal )*(?:sholat|salat|shalat|solat)(?: berikutnya| selanjutnya)?' + T).test(s)) return { type: 'anjungan', view: 'sholat', ask: 'sholat' };
+  if (new RegExp(P + '(?:arah |kompas )*(?:kiblat|qiblat)(?: ke mana| di mana)?' + T).test(s) || /^(?:ke mana|di mana) arah kiblat$/.test(s)) return { type: 'anjungan', view: 'kiblat', ask: 'kiblat' };
+  if (new RegExp(P + '(?:waktu |jam )?(?:matahari )?(?:terbit|terbenam|sunrise|sunset|tenggelam)(?: (?:dan|atau) (?:terbit|terbenam|tenggelam|sunset))?(?:nya)?(?: matahari)?' + T).test(s)) return { type: 'anjungan', view: 'matahari', ask: 'matahari' };
+  if (new RegExp(P + '(?:tinggi )?(?:pasang surut|pasut|air pasang|air surut|pasang)(?: berikutnya)?' + T).test(s)) return { type: 'anjungan', view: 'pasut', ask: 'pasut' };
+  if (new RegExp(P + '(?:gyro ?error|giro ?error|gairo ?error|galat gyro|kesalahan gyro|kesalahan kompas gyro|azimut matahari|amplitudo matahari)' + T).test(s)) return { type: 'anjungan', view: 'gyro' };
+  if (new RegExp(P + '(?:eta|e t a|kalkulator eta|perkiraan tiba)' + T).test(s)) return { type: 'anjungan', view: 'eta' };
+  if (new RegExp(P + '(?:almanak|almanac|nautical almanac)(?: nautika)?' + T).test(s)) return { type: 'anjungan', view: 'almanak' };
+  if (new RegExp(P + '(?:animasi |orbit )*(?:tata surya|solar system)' + T).test(s)) return { type: 'anjungan', view: 'tata-surya' };
+  if (new RegExp(P + '(?:navigasi anjungan|kalkulator navigasi|navigasi kapal|panel anjungan)' + T).test(s)) return { type: 'anjungan', view: 'gyro' };
+  return null;
+}
+async function act(m) {
+  const open = { shown: 'Panel ' + NAMES[m.view] + ' dibuka.', spoken: 'Panel ' + NAMES[m.view] + ' saya buka.', tag: 'Navigasi' };
+  W().show('anjungan', { view: m.view }); if (!m.ask) return open;
+  let k, p; try { k = await load(); } catch (e) { const t = (e && e.message) || 'Kalkulator navigasi gagal dimuat.'; return { shown: t, spoken: t, tag: 'Navigasi' }; }
+  try { p = await NK.device.locate(); } catch (e) { return { shown: open.shown + ' ' + ((e && e.message) || 'Lokasi belum tersedia.'), spoken: open.spoken + ' Lokasi belum tersedia, jadi isi posisi secara manual.', tag: 'Navigasi' }; }
+  const r = k.answer(m.ask, { lat: p.lat, lon: p.lon, which: m.which }); if (!r) return open;
+  return { shown: r.shown + (p.cached ? '\nDihitung dari posisi terakhir yang tersimpan.' : ''), spoken: r.spoken + (p.cached ? ' Ini memakai posisi terakhir yang tersimpan.' : ''), tag: 'Navigasi' };
+}
+NK.anjungan = { match, act, load, version: NAV_V };
+
+/* pembaruan otomatis: service worker memeriksa versi baru di GitHub Pages saat aplikasi dibuka kembali. Tidak memuat ulang paksa, karena otak AI yang sedang di memori akan hilang. */
+(function () {
+  const sw = globalThis.navigator && navigator.serviceWorker; if (!sw || !(NK.platform && NK.platform.link && NK.platform.link.origin === 'static')) return;
+  let had = !!sw.controller, last = Date.now(), told = false;
+  const check = async () => { if (document.visibilityState !== 'visible' || navigator.onLine === false || Date.now() - last < 6e5) return; if (NK.core && NK.core.mode && NK.core.mode() === 'offline') return; last = Date.now(); try { const r = await sw.getRegistration(); if (r) await r.update(); } catch (_) {} };
+  document.addEventListener('visibilitychange', check); setInterval(check, 18e5);
+  sw.addEventListener('controllerchange', () => {
+    if (!had) { had = true; return; } if (told) return; told = true;
+    try { U().toast('Versi baru ID NAVY sudah terunduh. Tutup lalu buka lagi aplikasinya, atau ketuk Perbarui.', { kind: 'ok', ms: 20000, action: { label: 'Perbarui', fn: () => location.reload() } }); } catch (_) {}
+  });
+})();
+
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 99-main.js ===== */
 /* ID NAVY — 99-main: boot, kemampuan (capabilities), giliran bicara, dikte, timer, desktop */
 (function (NK) {
@@ -21155,7 +21221,7 @@ A.testVoice = async () => {
 /* =====================================================================
    Perintah perangkat (hanya versi iPhone mandiri)
    ===================================================================== */
-const DEVICE_TYPES = new Set(['weather', 'location', 'map', 'camera', 'file', 'notify', 'shortcut', 'app', 'sing', 'beatbox', 'panel_close', 'voice_lock', 'install', 'setup', 'self', 'listen', 'song', 'scan', 'see']);
+const DEVICE_TYPES = new Set(['weather', 'location', 'map', 'camera', 'file', 'notify', 'shortcut', 'app', 'sing', 'beatbox', 'panel_close', 'voice_lock', 'install', 'setup', 'self', 'listen', 'song', 'scan', 'see', 'anjungan']);
 const AI_CODES = new Set(['not_installed', 'no_provider', 'engine_failed', 'offline', 'storage_full', 'stt_failed', 'unavailable', 'bad_engine']);
 function deviceErr(e, lang) {
   const c = e && e.code, m = (e && e.message) || '';
@@ -21232,6 +21298,7 @@ async function selfAction(m, t, same) {
 async function deviceAction(m, t) {
   const D = NK.device, W = NK.widgets, ok = ackId(), same = s => ({ shown: s, spoken: s });
   switch (m.type) {
+    case 'anjungan': return NK.anjungan.act(m);
     case 'weather': { const d = await D.weather({ q: m.q }); W.show('cuaca', d); return { shown: (d.place ? '**' + d.place + '**\n' : '') + d.shown + '\n' + d.spoken, spoken: d.spoken, tag: 'Cuaca' }; }
     case 'location': {
       const p = await D.locate(), name = await D.placeName(p.lat, p.lon), cs = p.lat.toFixed(4) + ', ' + p.lon.toFixed(4); W.show('lokasi', Object.assign({ name }, p));
