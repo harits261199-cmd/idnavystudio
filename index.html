@@ -457,25 +457,24 @@ html[data-theme=dark] .mp-fr iframe{filter:invert(.92) hue-rotate(185deg) satura
 /* Mode "Bidik Dasar": kamera cuma bantu arah (jarak dihitung dari sensor, bukan isi gambar) — kotak lebih pendek drpd
    di atas spy tombol2 di bawahnya (Aktifkan Sensor dst) tak terdorong keluar layar tanpa gulir di layar standar. */
 .cm-bidik-fr{max-height:min(16dvh,130px)}
-.cm-ukur-line{position:absolute;left:0;right:0;height:3px;background:#3ee6a0;box-shadow:0 0 6px rgba(62,230,160,.85);touch-action:none;cursor:ns-resize}
-.cm-ukur-handle{position:absolute;right:6px;top:50%;transform:translate(0,-50%);width:18px;height:18px;border-radius:50%;background:#3ee6a0;border:2px solid #04210f}
-.cm-ukur-lbl{position:absolute;left:8px;top:-21px;font-size:11px;color:#3ee6a0;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
-/* Garis DASAR objek (mode Tinggi Acuan, 2 titik) — warna beda (kuning) dari garis PUNCAK (hijau) di atas, agar
-   pengguna tak keliru mana menandai puncak & mana dasar objek saat menyeret keduanya. */
-.cm-ukur-line-base{background:#ffb648;box-shadow:0 0 6px rgba(255,182,72,.85)}
-.cm-ukur-line-base .cm-ukur-handle{background:#ffb648}
-.cm-ukur-line-base .cm-ukur-lbl{color:#ffb648}
 /* Target bidik di tengah bingkai (mode Bidik Dasar) — murni dekoratif, menunjukkan ke mana HP harus diarahkan. */
 .cm-ukur-cross{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);border:2px solid #3ee6a0;border-radius:50%;pointer-events:none}
 .cm-ukur-cross::before,.cm-ukur-cross::after{content:'';position:absolute;left:50%;background:#3ee6a0}
 .cm-ukur-cross::before{top:-8px;width:2px;height:8px;transform:translateX(-50%)}
 .cm-ukur-cross::after{bottom:-8px;width:2px;height:8px;transform:translateX(-50%)}
 
-/* Kotak seret utk mode ukur Panjang/Lebar di Magnifier — pojok kiri-atas tetap, pojok kanan-bawah (gagang bulat)
-   diseret utk membingkai objek; kotak sendiri tak menangkap sentuhan (video di baliknya tak perlu diketuk), hanya
-   gagangnya yg interaktif. */
-.cm-mag-rect{position:absolute;border:2px dashed #3ee6a0;border-radius:4px;pointer-events:none}
-.cm-mag-rect-handle{position:absolute;right:-11px;bottom:-11px;width:22px;height:22px;border-radius:50%;background:#3ee6a0;border:2px solid #04210f;pointer-events:auto;touch-action:none;cursor:nwse-resize}
+/* Alat ukur "ketuk 2 titik" generik (mountTapRuler di 98-camera-ui.js) — dipakai Ukur Jarak (Tinggi Acuan) &
+   Magnifier (Panjang/Lebar). SVG cuma utk garis penghubung (non-scaling-stroke spy ketebalan tak melar krn
+   viewBox diregangkan tak proporsional); titik berupa <div> bulat terpisah spy bentuknya tetap bundar sempurna
+   walau kotak kameranya tak persegi. Variant "a" (hijau) = ruler pertama/satu-satunya; "b" (jingga) = ruler kedua
+   (cuma dipakai Magnifier utk Lebar, berdampingan dgn "a" utk Panjang). */
+.cm-tap-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cm-tap-line{stroke-width:2.5}
+.cm-tap-a{stroke:#3ee6a0}
+.cm-tap-b{stroke:#ffb648}
+.cm-tap-dot{position:absolute;width:22px;height:22px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #04210f;touch-action:none}
+div.cm-tap-a{background:#3ee6a0}
+div.cm-tap-b{background:#ffb648}
 
 /* Pratinjau "cincin foto" berputar utk hasil Scan 3D (Set Foto, iPhone/non-WebXR) — CSS 3D murni (tanpa
    WebGL/Three.js, konsisten dgn drawPointCloud yg jg sengaja hindari WebGL demi kesederhanaan & kompatibilitas
@@ -18119,14 +18118,71 @@ function fotoVideoSection(ctl) {
 /* =====================================================================
    2. MODE MAGNIFIER (perbesar + terangkan tampilan kamera, seperti app Magnifier)
    ===================================================================== */
+/* =====================================================================
+   Alat ukur "ketuk 2 titik" generik — dipakai Magnifier (Panjang/Lebar) & Ukur Jarak (Tinggi Acuan), sesuai
+   contoh video pengguna (app "Measure" bawaan iPhone): ketuk titik pertama, ketuk titik kedua → garis & jarak
+   muncul; ketuk lg di tempat lain → mulai pasangan baru; seret salah satu titik yg sudah ada utk menggeser.
+   JUJUR beda dr app "Measure": titik di sini TIDAK nempel ke dunia nyata bila kamera digeser (cuma overlay 2D
+   di atas framing SAAT INI) — peramban web sama sekali tak diberi akses pelacakan AR/kedalaman kamera (ARKit)
+   oleh Apple, beda dgn app asli. onChange(framePercent|null) dipanggil tiap rentang 2 titik berubah;
+   framePercent = jarak piksel antar titik dibagi LEBAR kotak kamera (acuan sama spt estimateDistance/Size lain).
+   `isActive()` menentukan apakah ruler INI yg menanggapi ketuk/seret SEKARANG (dipakai Magnifier utk pilih mana
+   dari 2 ruler — Panjang/Lebar — yg sedang aktif, krn keduanya berbagi kotak kamera yg sama). */
+function mountTapRuler(box, variant, isActive, onChange) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('class', 'cm-tap-svg');
+  const line = document.createElementNS(NS, 'line');
+  line.setAttribute('class', 'cm-tap-line cm-tap-' + variant); line.setAttribute('vector-effect', 'non-scaling-stroke'); line.style.display = 'none';
+  svg.appendChild(line);
+  const d1 = h('div', { class: 'cm-tap-dot cm-tap-' + variant }), d2 = h('div', { class: 'cm-tap-dot cm-tap-' + variant });
+  d1.hidden = true; d2.hidden = true;
+  box.append(svg, d1, d2);
+  let pts = [], dragIdx = -1;
+  const place = (el, p) => { el.style.left = p.x + '%'; el.style.top = p.y + '%'; el.hidden = false; };
+  const render = () => {
+    if (pts[0]) place(d1, pts[0]); else d1.hidden = true;
+    if (pts[1]) place(d2, pts[1]); else d2.hidden = true;
+    if (pts[0] && pts[1]) {
+      line.setAttribute('x1', pts[0].x); line.setAttribute('y1', pts[0].y);
+      line.setAttribute('x2', pts[1].x); line.setAttribute('y2', pts[1].y);
+      line.style.display = '';
+      const r = box.getBoundingClientRect();
+      const dxPx = (pts[1].x - pts[0].x) / 100 * r.width, dyPx = (pts[1].y - pts[0].y) / 100 * r.height;
+      onChange(r.width ? (Math.hypot(dxPx, dyPx) / r.width) * 100 : 0);
+    } else { line.style.display = 'none'; onChange(null); }
+  };
+  const toPct = ev => {
+    const r = box.getBoundingClientRect();
+    return { x: Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100)), y: Math.max(0, Math.min(100, (ev.clientY - r.top) / r.height * 100)) };
+  };
+  const hitTest = p => pts.findIndex(q => q && Math.hypot(q.x - p.x, q.y - p.y) < 9); // toleransi ketuk ~9% lebar kotak
+  const onDown = ev => {
+    if (!isActive()) return;
+    const p = toPct(ev), hit = hitTest(p);
+    if (hit >= 0) { dragIdx = hit; ev.preventDefault(); return; } // kena titik yg sudah ada → geser, bukan titik baru
+    pts = pts.length >= 2 ? [p] : [...pts, p]; // sudah 2 titik & ketuk di tempat lain → mulai pasangan baru
+    render();
+  };
+  const onMove = ev => { if (!isActive() || dragIdx < 0) return; pts[dragIdx] = toPct(ev); render(); ev.preventDefault(); };
+  const onUp = () => { dragIdx = -1; };
+  box.addEventListener('pointerdown', onDown);
+  box.addEventListener('pointermove', onMove);
+  box.addEventListener('pointerup', onUp);
+  box.addEventListener('pointercancel', onUp);
+  return {
+    destroy() {
+      box.removeEventListener('pointerdown', onDown); box.removeEventListener('pointermove', onMove);
+      box.removeEventListener('pointerup', onUp); box.removeEventListener('pointercancel', onUp);
+      svg.remove(); d1.remove(); d2.remove();
+    }
+  };
+}
+
 function magnifierSection(ctl) {
   const wrap = h('div', { class: 'cm-pane' });
   const box = h('div', { class: 'cm-fr cm-mag-fr' }), vid = h('video', { autoplay: true, playsinline: true, muted: true });
-  // Kotak seret utk mode ukur Panjang/Lebar (lihat lebih bawah) — pojok kiri-atas tetap pd 15%,15%; gagang di
-  // pojok kanan-bawah diseret utk membingkai objek. Disisipkan ke `box` yg sama agar sejajar persis dgn video.
-  const measureBox = h('div', { class: 'cm-mag-rect', hidden: true }), measureHandle = h('div', { class: 'cm-mag-rect-handle' });
-  measureBox.append(measureHandle);
-  box.append(vid, measureBox);
+  box.append(vid);
   const st = note('Ketuk "Buka Kamera" untuk mulai memperbesar.');
   let track = null, zoomCaps = null, torchOn = false;
   const zoomIn = h('input', { type: 'range', min: '1', max: '5', step: '0.05', value: '1', 'aria-label': 'Perbesaran' });
@@ -18167,46 +18223,40 @@ function magnifierSection(ctl) {
   });
   snapBtn.disabled = true;
   /* ---- Mode Ukur Panjang/Lebar (spt diminta pengguna: "aplikasi magnifier iphone ... bisa mengukur panjang
-     dan lebar") — kotak hijau diseret membingkai objek; dgn JARAK ke objek (meter, diisi sendiri — fisika dasar:
-     tanpa LiDAR/AR, ukuran asli HANYA bisa dihitung kalau jarak diketahui) & sudut pandang kamera ~64° (sama spt
-     dipakai mode Ukur Jarak), lebar & tinggi asli objek diestimasi dari persentase kotak thd bingkai kamera. */
-  const RECT_LEFT = 15, RECT_TOP = 15;
-  let measureOn = false, rectW = 55, rectH = 55;
+     dan lebar") — ketuk 2 titik di gambar utk Panjang, pilih "Lebar" lalu ketuk 2 titik lain utk lebarnya (dua
+     ruler independen, warna beda, berbagi kotak kamera yg sama — lihat mountTapRuler di atas utk cara kerja &
+     batasannya). Dgn JARAK ke objek (meter, diisi sendiri — fisika dasar: tanpa LiDAR/AR, ukuran asli HANYA bisa
+     dihitung kalau jarak diketahui) & sudut pandang kamera ~64° (sama spt dipakai mode Ukur Jarak), lebar &
+     panjang asli objek diestimasi dari rentang titik thd lebar bingkai kamera. */
+  let measureOn = false, curDim = 'panjang', panjangPct = null, lebarPct = null;
   const distIn = h('input', { class: 'sn-in', type: 'number', value: '1', min: '0.1', max: '2000', step: '0.1', 'aria-label': 'Jarak ke objek (m)' });
-  const sizeOut = h('div', { class: 'wd-note' });
-  const syncMeasure = () => {
-    measureBox.style.left = RECT_LEFT + '%'; measureBox.style.top = RECT_TOP + '%';
-    measureBox.style.width = rectW + '%'; measureBox.style.height = rectH + '%';
+  const dimsOut = h('div', { class: 'wd-note' });
+  const refreshDimsOut = () => {
     const distCm = Math.max(1, Number(distIn.value) || 1) * 100;
-    const w = HP().lidar.estimateSize(distCm, rectW, 64), ht = HP().lidar.estimateSize(distCm, rectH, 64);
-    sizeOut.textContent = 'Lebar: ~' + w.cm + ' cm — Tinggi: ~' + ht.cm + ' cm (pd jarak ' + distIn.value + ' m).';
+    const fmt = pct => pct == null ? '—' : '~' + HP().lidar.estimateSize(distCm, pct, 64).cm + ' cm';
+    dimsOut.textContent = 'Panjang: ' + fmt(panjangPct) + ' — Lebar: ' + fmt(lebarPct) + ' (pd jarak ' + distIn.value + ' m).';
   };
-  distIn.addEventListener('input', syncMeasure);
-  let dragRect = false;
-  measureHandle.addEventListener('pointerdown', ev => { dragRect = true; try { measureHandle.setPointerCapture(ev.pointerId); } catch (_) {} });
-  measureHandle.addEventListener('pointermove', ev => {
-    if (!dragRect) return;
-    const r = box.getBoundingClientRect(); if (!r.width || !r.height) return;
-    const relX = (ev.clientX - r.left) / r.width * 100, relY = (ev.clientY - r.top) / r.height * 100;
-    rectW = Math.max(8, Math.min(100 - RECT_LEFT, relX - RECT_LEFT));
-    rectH = Math.max(8, Math.min(100 - RECT_TOP, relY - RECT_TOP));
-    syncMeasure();
-  });
-  measureHandle.addEventListener('pointerup', () => { dragRect = false; });
-  measureHandle.addEventListener('pointercancel', () => { dragRect = false; });
+  distIn.addEventListener('input', refreshDimsOut);
+  const dims = [['panjang', '🟩 Panjang'], ['lebar', '🟧 Lebar']];
+  const dimBar = h('div', { class: 'sn-modes' });
+  const renderDimBar = () => { dimBar.replaceChildren(...dims.map(([id, lb]) => h('button', { type: 'button', 'aria-pressed': String(curDim === id), text: lb, on: { click: () => { curDim = id; renderDimBar(); } } }))); };
+  renderDimBar();
+  const rulerPanjang = mountTapRuler(box, 'a', () => measureOn && curDim === 'panjang', fp => { panjangPct = fp; refreshDimsOut(); });
+  const rulerLebar = mountTapRuler(box, 'b', () => measureOn && curDim === 'lebar', fp => { lebarPct = fp; refreshDimsOut(); });
   const measureWrap = h('div', { hidden: true },
-    h('p', { class: 'wd-p small', text: 'Jarak ke objek (meter) — seret pojok kotak hijau di kamera di atas agar pas membingkai objek:' }),
-    distIn, sizeOut,
-    note('Estimasi — mengasumsikan sudut pandang kamera ~64° & jarak yg Anda isi akurat (tanpa LiDAR/AR, ukuran asli tak bisa dihitung tanpa tahu jaraknya). Makin jauh objek/makin miring sudut bidik, makin besar kemungkinan melesetnya.', 'small')
+    dimBar,
+    h('p', { class: 'wd-p small', text: 'Pilih Panjang/Lebar di atas, lalu ketuk 2 titik di gambar kamera (ketuk lg utk ulang; seret titik utk koreksi). Isi jarak ke objek (meter):' }),
+    distIn, dimsOut,
+    note('Estimasi — mengasumsikan sudut pandang kamera ~64° & jarak yg Anda isi akurat (tanpa LiDAR/AR, ukuran asli tak bisa dihitung tanpa tahu jaraknya). Beda dgn app "Measure" iPhone (ARKit): titik TIDAK nempel ke dunia nyata bila kamera digeser — ketuk ulang kalau framing berubah. Makin jauh objek/makin miring sudut bidik, makin besar kemungkinan melesetnya.', 'small')
   );
   const measureToggleBtn = btn('📐 Mode Ukur P×L', () => {
     measureOn = !measureOn;
-    measureBox.hidden = !measureOn; measureWrap.hidden = !measureOn;
+    measureWrap.hidden = !measureOn;
     measureToggleBtn.textContent = measureOn ? '📐 Tutup Mode Ukur' : '📐 Mode Ukur P×L';
-    if (measureOn) { if (lastKnownDistanceM != null) distIn.value = String(lastKnownDistanceM); syncMeasure(); }
+    if (measureOn && lastKnownDistanceM != null) { distIn.value = String(lastKnownDistanceM); refreshDimsOut(); }
   });
   measureToggleBtn.disabled = true;
-  ctl.destroy = () => { DV().cam.close(); if (torchOn) HP().flash.off(); };
+  ctl.destroy = () => { DV().cam.close(); if (torchOn) HP().flash.off(); rulerPanjang.destroy(); rulerLebar.destroy(); };
   wrap.append(
     box,
     h('div', { class: 'wd-act' }, openBtn, torchBtn),
@@ -18272,21 +18322,16 @@ function optikMeasureUI(ctl) {
   return wrap;
 }
 
-/* ---- 3b. Tinggi Acuan: tandai PUNCAK (hijau) & DASAR (kuning) objek langsung di layar + tinggi asli → jarak ----
+/* ---- 3b. Tinggi Acuan: tandai PUNCAK & DASAR objek langsung di layar (ketuk 2 titik) + tinggi asli → jarak ----
    Kamera di sini OPSIONAL (dipakai sbg alat bantu bidik & lihat objek, bukan pengganti input manual): tanpanya
-   pengguna harus menebak buta berapa persen layar yg diisi objek — dgn kamera, cukup seret garis HIJAU ke puncak
-   & garis KUNING ke dasar objek — rentang (%) & jarak terhitung otomatis dari keduanya. Berlaku utk objek apa
-   pun, TERMASUK yg lebih tinggi/rendah drpd posisi kaki pengguna (beda dgn mode "Bidik Dasar" di bawah). */
+   pengguna harus menebak buta berapa persen layar yg diisi objek — dgn kamera, cukup ketuk titik PUNCAK lalu
+   titik DASAR objek (gestur ketuk-2-titik, lihat mountTapRuler di atas) — rentang (%) & jarak terhitung otomatis
+   dari keduanya. Berlaku utk objek apa pun, TERMASUK yg lebih tinggi/rendah drpd posisi kaki pengguna (beda dgn
+   mode "Bidik Dasar" di bawah). */
 function heightRefUI(ctl) {
   const wrap = h('div');
   const box = h('div', { class: 'cm-fr cm-ukur-fr' }), vid = h('video', { autoplay: true, playsinline: true, muted: true });
-  const topLine = h('div', { class: 'cm-ukur-line', hidden: true });
-  const topLbl = h('div', { class: 'cm-ukur-lbl', text: 'Puncak' }), topHandle = h('div', { class: 'cm-ukur-handle' });
-  topLine.append(topLbl, topHandle);
-  const baseLine = h('div', { class: 'cm-ukur-line cm-ukur-line-base', hidden: true });
-  const baseLbl = h('div', { class: 'cm-ukur-lbl', text: 'Dasar' }), baseHandle = h('div', { class: 'cm-ukur-handle' });
-  baseLine.append(baseLbl, baseHandle);
-  box.append(vid, topLine, baseLine);
+  box.append(vid);
   const camSt = note('Kamera opsional — bantu membidik objek sambil menandai puncak & dasarnya. Bisa dilewati & diisi manual di bawah.');
   const objCm = h('input', { class: 'sn-in', type: 'number', value: '170', min: '5', max: '50000', 'aria-label': 'Tinggi objek asli (cm)' });
   const pctIn = h('input', { class: 'sn-in', type: 'number', value: '50', min: '2', max: '100', 'aria-label': 'Rentang objek di layar (%)' });
@@ -18298,36 +18343,20 @@ function heightRefUI(ctl) {
     outDist.textContent = 'Estimasi jarak: ±' + r.m + ' meter (' + r.cm + ' cm).';
   };
   objCm.addEventListener('input', calc); pctIn.addEventListener('input', calc); calc();
-  // % diukur dari tepi BAWAH bingkai (0=dasar bingkai, 100=puncak bingkai); default rentang 50% spy cocok dgn pctIn awal.
-  let topPct = 65, basePct = 15;
-  const syncPct = () => {
-    pctIn.value = String(Math.max(2, Math.round(Math.abs(topPct - basePct))));
-    topLine.style.top = (100 - topPct) + '%'; baseLine.style.top = (100 - basePct) + '%';
+  let camOpen = false;
+  const ruler = mountTapRuler(box, 'a', () => camOpen, framePercent => {
+    if (framePercent == null) return; // blm 2 titik — biarkan pctIn manual apa adanya
+    pctIn.value = String(Math.max(2, Math.round(framePercent)));
     calc();
-  };
-  let dragWhich = null;
-  const moveLineTo = (which, clientY) => {
-    const r = box.getBoundingClientRect(); if (!r.height) return;
-    const relTop = Math.max(0.02, Math.min(0.98, (clientY - r.top) / r.height));
-    const pct = Math.max(2, Math.min(100, Math.round((1 - relTop) * 100)));
-    if (which === 'top') topPct = pct; else basePct = pct;
-    syncPct();
-  };
-  const wireDrag = (el, which) => {
-    el.addEventListener('pointerdown', ev => { dragWhich = which; try { el.setPointerCapture(ev.pointerId); } catch (_) {} moveLineTo(which, ev.clientY); });
-    el.addEventListener('pointermove', ev => { if (dragWhich === which) moveLineTo(which, ev.clientY); });
-    el.addEventListener('pointerup', () => { dragWhich = null; });
-    el.addEventListener('pointercancel', () => { dragWhich = null; });
-  };
-  wireDrag(topLine, 'top'); wireDrag(baseLine, 'base');
+  });
   const openBtn = btn('📏 Buka Kamera', async () => {
     try {
       await DV().cam.open('environment'); DV().cam.bind(vid);
-      topLine.hidden = false; baseLine.hidden = false; syncPct();
-      camSt.textContent = 'Seret garis HIJAU ke puncak objek & garis KUNING ke dasarnya — rentang & jarak terisi otomatis.';
+      camOpen = true;
+      camSt.textContent = 'Ketuk titik PUNCAK objek, lalu titik DASARnya — rentang & jarak terisi otomatis. Ketuk lg utk ulang; seret titik utk koreksi.';
     } catch (e) { camSt.textContent = ((e && e.message) || 'Kamera tidak bisa dibuka') + ' — isi persen secara manual di bawah.'; }
   }, 'pri');
-  ctl.destroy = () => { try { DV().cam.close(); } catch (_) {} };
+  ctl.destroy = () => { try { DV().cam.close(); } catch (_) {} ruler.destroy(); };
   const saveBtn = btn('💾 Simpan Hasil', async () => {
     const txt = 'ID NAVY — Estimasi Jarak (Tinggi Acuan)\nTinggi objek acuan: ' + objCm.value + ' cm\nRentang objek di layar: ' + pctIn.value + '%\nEstimasi jarak: ' + (lastResult ? lastResult.m + ' m (' + lastResult.cm + ' cm)' : '—') + '\nWaktu: ' + new Date().toLocaleString('id-ID');
     const how = await saveBlob(new Blob([txt], { type: 'text/plain' }), 'idnavy-ukur-' + stamp() + '.txt', { title: 'Hasil Ukur ID NAVY' });
@@ -18337,7 +18366,7 @@ function heightRefUI(ctl) {
     box,
     h('div', { class: 'wd-act' }, openBtn),
     camSt,
-    h('p', { class: 'wd-p small', text: 'Tinggi asli objek acuan (cm, mis. orang=170, pintu=210) & rentang persentase puncak-dasarnya di layar (%) — bisa diisi langsung atau otomatis lewat seret garis di atas:' }),
+    h('p', { class: 'wd-p small', text: 'Tinggi asli objek acuan (cm, mis. orang=170, pintu=210) & rentang persentase puncak-dasarnya di layar (%) — bisa diisi langsung atau otomatis lewat ketuk 2 titik di atas:' }),
     h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }, objCm, pctIn),
     outDist,
     h('div', { class: 'wd-act' }, saveBtn),
