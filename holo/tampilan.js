@@ -60,7 +60,7 @@ var CSS = [
 /* tombol proyektor */
 '.hl-row,.hl-side,.hl-pane,.hl-call{display:none}',
 '& body[data-view=home]:not([data-dock]) .hl-row{order:3;display:flex;align-items:center;justify-content:center;gap:34px;flex:none;margin:10px 0 22px}',
-'.hl-mic{width:74px;height:74px;border-radius:50%;border:0;display:grid;place-items:center;color:var(--ink);background:radial-gradient(circle at 50% 42%,#fff,var(--a1) 62%);box-shadow:0 0 0 5px var(--bg),0 0 0 6px var(--a1),0 0 calc(24px + var(--hl,0)*34px) rgba(var(--hc),.75);transition:transform .2s}.hl-mic:active{transform:scale(.95)}.hl-mic svg{width:31px;height:31px}',
+'.hl-mic{width:74px;height:74px;border-radius:50%;border:0;display:grid;place-items:center;color:var(--ink);background:radial-gradient(circle at 50% 42%,#fff,var(--a1) 62%);box-shadow:0 0 0 5px var(--bg),0 0 0 6px var(--a1),0 0 24px rgba(var(--hc),.75);transition:transform .2s;position:relative}.hl-mic::after{content:"";position:absolute;inset:-34px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,transparent 60%,rgba(var(--hc),.62) 61%,transparent);opacity:var(--hl,0);will-change:opacity}.hl-mic:active{transform:scale(.95)}.hl-mic svg{width:31px;height:31px}',
 '.hl-b{width:52px;height:52px;border:0;display:grid;place-items:center;color:var(--text);background:linear-gradient(rgba(var(--hc),.14),rgba(var(--hc),.14)),var(--bg);-webkit-clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}.hl-b:hover{background:linear-gradient(rgba(var(--hc),.3),rgba(var(--hc),.3)),var(--bg)}.hl-b svg,.hl-mic svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.hl-b svg{width:23px;height:23px}',
 /* layar utama, tegak */
 '& #homeQuick{order:4}& #dock{order:5}',
@@ -136,7 +136,7 @@ function ukur() {
   if (!H || H.kind !== '3D') diam();
 }
 function frame(w, h) {
-  if (!S.m || performance.now() - S.mAt > 90) ukur(); var m = S.m, pad = Math.min(26, (m.base - m.top) * .05), top = m.top + pad, d = Math.max(50, m.base - top), k = Math.max(1.4, Math.min(d / (!H || H.kind !== '3D' ? 44.8 : m.ada ? 43 : 37), m.bw / (m.ada ? 28 : 20), h / 34)), dasar = 14.8 - d / k;
+  if (!S.m || performance.now() - S.mAt > 180) ukur(); var m = S.m, pad = Math.min(26, (m.base - m.top) * .05), top = m.top + pad, d = Math.max(50, m.base - top), k = Math.max(1.4, Math.min(d / (!H || H.kind !== '3D' ? 44.8 : m.ada ? 43 : 37), m.bw / (m.ada ? 28 : 20), h / 34)), dasar = 14.8 - d / k;
   return { span: h / k, cy: 14.8 + top / k - h / k / 2, base: dasar, fade: Math.min(30, -dasar - 3) };
 }
 function diam() { if (!S.m) return; var F = frame(S.m.w, S.m.h), k = S.m.h / F.span; D.im.forEach(function (i) { i.style.width = i.style.height = 60 * k + 'px'; i.style.left = '50%'; i.style.top = S.m.h / 2 + (F.cy - 22) * k + 'px'; }); }
@@ -160,7 +160,7 @@ function label() {
 }
 var riwayat = [];
 function gelombang() {
-  if (!S.hidup || document.hidden || !D) return; S.lvl *= .72; D.app.style.setProperty('--hl', S.lvl.toFixed(2)); if (!lebar()) return;
+  if (!S.hidup || document.hidden || !D) return; S.lvl *= .72; var hl = S.lvl < .02 ? '0' : S.lvl.toFixed(2); if (hl !== S.hl) { S.hl = hl; D.mic.style.setProperty('--hl', hl); } if (!lebar()) return;       // di tombolnya saja: memasangnya di #app memaksa seluruh halaman dihitung ulang 16 kali per detik
   var c = D.wc, w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; var r = Math.min(2, window.devicePixelRatio || 1); if (c.width !== (w * r | 0) || c.height !== (h * r | 0)) { c.width = w * r | 0; c.height = h * r | 0; }
   var g = c.getContext('2d'), n = 46, b = c.width / n, col = getComputedStyle(document.body).getPropertyValue('--hc').trim() || '77,214,255'; riwayat.unshift(S.lvl); if (riwayat.length > n) riwayat.pop(); g.clearRect(0, 0, c.width, c.height);
   for (var i = 0; i < n; i++) { var y = Math.max(.02, (riwayat[i] || 0)) * c.height * .9; g.fillStyle = 'rgba(' + col + ',' + (1 - i / n * .8).toFixed(2) + ')'; g.fillRect(c.width - (i + 1) * b, (c.height - y) / 2, b * .5, y); }

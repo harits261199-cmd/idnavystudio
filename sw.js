@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi 166439e23dce · mesin df5604660f
-// CATATAN: hash aplikasi (166439e23dce) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi 520ea30b9cfe · mesin df5604660f
+// CATATAN: hash aplikasi (520ea30b9cfe) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -18,9 +18,10 @@
 // sehingga pengenal perangkat tidak ikut hilang. Folder ia/ tidak berubah.
 // 2026-12-24 malam (2): suara terputar seutuhnya (src/70-voice.js, 72-mouth.js, 87-piper.js): teks panjang dibagi per kalimat, suara sistem iPhone yang macet
 // dipulihkan sendiri, neural gagal diulang sekali, dan suara neural lama dipakai sementara selama suara baru diunduh. Folder ia/ tidak berubah.
-const V = 'idnavy-app-166439e23dce', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+// 2026-12-24 malam (3): hologram lebih lancar (holo/): 60/30 bingkai per detik yang rata, pendar tanpa menyalin layar, bercak hitam di GPU Apple hilang, proyektor diam.
+const V = 'idnavy-app-520ea30b9cfe', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
 const NAVV = '3ef5361b719f', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const HOLOV = '327429b11011', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const HOLOV = '67b86cde5c2c', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';
 const IOS = /iPhone|iPad|iPod/.test((self.navigator && self.navigator.userAgent) || '');

@@ -26,7 +26,7 @@ var COMMON = [
 'vec4 holo(vec3 c,vec3 N,vec3 V,vec3 P,float a){float l=1.-exp(-dot(c,vec3(.34,.50,.16))*uGain);float fr=pw(1.-min(abs(dot(N,V)),1.),2.4);vec3 hue=mix(uHue,vec3(1.,.22,.24),uRed),hi=mix(hue,vec3(1.),.72);',
 ' vec3 o=hue*(.030+l*.92)+hi*l*l*l*.55+hue*fr*.50;float w=mod(gl_FragCoord.y+uTime*7.*uPx,3.*uPx)/(3.*uPx);o*=.72+.42*smoothstep(.12,.5,w)*smoothstep(1.,.7,w);',
 ' float b=fract(P.y*.021-uTime*.085);o+=hue*(exp(-sq((b-.5)/.008))*.30+smoothstep(.30,.5,b)*step(b,.5)*.06);o*=uFlick;',
-' float e=uBuild-P.y-(vn(P*1.1)-.5)*4.;if(e<0.)discard;o+=hi*exp(-e*1.9)*1.0;float k=clamp(.34+.50*l+fr*.30,0.,.94)*a;return vec4(clamp(o,0.,3.)*a,k);}',
+' if(uBuild<39.){float e=uBuild-P.y-(vn(P*1.1)-.5)*4.;if(e<0.)discard;o+=hi*exp(-e*1.9);}float k=clamp(.34+.50*l+fr*.30,0.,.94)*a;return vec4(clamp(o,0.,3.)*a,k);}',
 'vec3 tone(vec3 c){c*=uExpo;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pw(clamp(c,0.,1.),vec3(1./2.2));}',
 'vec3 bump(vec3 p,vec3 n,float h,float s){\n#ifdef GL_OES_standard_derivatives\nvec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-s*g+n*1e-7);\n#else\nreturn n;\n#endif\n}',
 'float px(float w){\n#ifdef GL_OES_standard_derivatives\nreturn max(fwidth(w),1e-4);\n#else\nreturn .03;\n#endif\n}',
@@ -38,6 +38,7 @@ var SHELL = [ /* garis rambut di ruang acuan: >0 berarti berambut (cm dari tepi)
 'float shell(vec3 r){float e=edge(r.y),d=(edge(r.y+.05)-e)/.05;float s=(e-r.z)/sqrt(1.+d*d)+mix(.25,.75,uStyle)*smoothstep(5.,9.,r.y);float nape=(r.y+4.6-.05*r.x*r.x)*.9;s=min(s,nape);s=min(s,(r.y-5.0+.12*(r.z-.8)*(r.z-.8))*.8);float sb=min(min(mix(-.10,.95,smoothstep(1.4,5.2,r.y))-abs(r.z-3.2-.1*(r.y-3.)),r.y-1.6),6.4-r.y);return max(s,sb*.9-uStyle*9.);}',
 'float disc(vec3 r){return length(vec2(r.z+4.3,r.y-2.6))+50.*step(abs(r.x),4.);}',''].join('\n');
 var ROT = [
+'invariant gl_Position;',
 'uniform mat4 uVP; uniform vec3 uHead; uniform vec3 uSway; const vec3 PIV=vec3(0.,-7.,-1.);',
 'uniform float uTm,uGli,uZb;',
 'vec4 out_(vec3 p){float q=floor(p.y*.85+floor(uTm*11.)*3.7),h=fract(sin(q*12.9898)*43758.5453);p.x+=uGli*step(.80,h)*(fract(h*57.3)-.5)*7.;vec4 g=uVP*vec4(p,1.);g.z-=uZb*g.w;return g;}',
@@ -75,7 +76,7 @@ var SKIN_FS = HEAD + COMMON + SHELL + [
 ' float sp=(ggx(n,V,LK,ro,.028)*.75+ggx(n,V,LK,ro*.62,.028)*.30)*vis*2.7+ggx(n,V,LF,.5,.028)*.4*A.w;',
 ' cs+=sp*oil*(1.-hair*.6)*vec3(1.,.97,.93);cs+=ggx(n,V,LR,.42,.028)*RL*2.8*A.z+ggx(n,V,LL,.45,.028)*RL*1.5*A.x;',
 ' float fz=pw(1.-max(dot(N,V),0.),4.);cs+=al*fz*.30*mix(vec3(.6,.7,.9),uAcc,.5)*A.x;',
-' {float ns=vn(vR*vec3(5.,5.,5.))-.5,hb=smoothstep(-.15,.75,s+ns*.7);cs=mix(cs,uHair*(.35+1.1*max(kd,0.)*vis)*ao*1.2+cs*.10,hb*.90);}cs*=1.-.75*exp(-sq((rd-1.60)/.10));float js=vR.z-(3.9+.42*(vR.y-2.)+.05*pw(max(-vR.y+1.,0.),1.6));cs*=1.-.30*ln(js,.035)*smoothstep(1.9,.8,vR.y)*smoothstep(-6.4,-4.,vR.y)*step(4.,abs(vR.x))*(1.-ear);', /* celah gelap ke cangkang */
+' if(s>-.52){float ns=vn(vR*vec3(5.,5.,5.))-.5,hb=smoothstep(-.15,.75,s+ns*.7);cs=mix(cs,uHair*(.35+1.1*max(kd,0.)*vis)*ao*1.2+cs*.10,hb*.90);}cs*=1.-.75*exp(-sq((rd-1.60)/.10));float js=vR.z-(3.9+.42*(vR.y-2.)+.05*pw(max(-vR.y+1.,0.),1.6));cs*=1.-.30*ln(js,.035)*smoothstep(1.9,.8,vR.y)*smoothstep(-6.4,-4.,vR.y)*step(4.,abs(vR.x))*(1.-ear);', /* celah gelap ke cangkang */
 '}',
 'if(m>.001){', /* ------------- cangkang */
 ' float hh=-exp(-sq((rd-1.05)/.09))-exp(-sq((rd-.50)/.07))*.8;vec3 n=bump(vP,N,hh,.10);float dk=1.-smoothstep(1.02,1.07,rd);vec3 al=mix(uShB,uShA,dk);float ro=mix(.26,uShR,dk);',
@@ -157,6 +158,8 @@ var SUIT_FS = HEAD + COMMON + [
 'c+=uAcc2*uGlow*(ln(gA-.02,.035)*.9+exp(-sq(gA/.5))*.05)*step(6.,vU.x)*smoothstep(-27.,-19.,y);',
 'float a=smoothstep(-uFade,-uFade+8.,y);gl_FragColor=holo(c,N,V,vP,a);}'].join('\n');
 
+/* kedalaman saja: hanya bagian yang menentukan ada-tidaknya permukaan, tanpa pewarnaan */
+var DEPTH_FS = HEAD + 'float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}varying vec3 vP;uniform float uBuild,uCutZ;void main(){if(vP.y<uCutZ-.13*vP.z)discard;if(uBuild<39.&&uBuild-vP.y-(vn(vP*1.1)-.5)*4.<0.)discard;gl_FragColor=vec4(0.);}';
 /* rangka kawat, awan titik, jaring saraf, cincin, berkas proyektor, pendar */
 var WIRE_FS = HEAD + 'varying vec3 vP,vN,vR,vO;varying vec2 vU;varying vec4 vA;uniform vec3 uCam,uHue;uniform float uBuild,uWire,uRed,uCut,uTime;void main(){if(vP.y<uCut-.13*vP.z)discard;float e=uBuild-vP.y;if(e<-2.)discard;vec3 V=normalize(uCam-vP);float side=smoothstep(.95,.45,abs(dot(normalize(vN),V)));float face=smoothstep(5.5,9.5,vR.z)*smoothstep(-7.,-3.,vR.y)*smoothstep(9.,7.5,vR.y);float s=smoothstep(.985,1.,sin(vP.y*.32-uTime*1.6));float a=(.09+.20*side)*mix(1.,.30,face)+s*.22;a*=uWire;a+=smoothstep(4.,0.,abs(e))*.6;vec3 h=mix(uHue,vec3(1.,.22,.24),uRed);gl_FragColor=vec4(h*a,0.);}';
 var PT_VS = 'precision highp float;\n' + ROT + 'attribute vec3 aP,aN,aR;uniform float uRB,uBuild,uSc,uDot,uBase,uFar;varying float vK;float hh(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.7)))*43758.545);}void main(){vec3 r=aR*uRB;float s=hh(floor(r*61.));float w=smoothstep(-11.5,-3.5,r.y);vec3 p=rot(aP-PIV,uHead*w)+PIV+uSway*w,n=rot(aN,uHead*w);float e=uBuild-p.y,k=clamp(-e/16.+(s-.5)*.5,0.,1.);k=e>0.?0.:k*k*(3.-2.*k);float an=s*6.283+uTm*(1.+s)*1.6,rr=mix(12.,1.,k)*(.5+s);vec3 q=vec3(cos(an)*rr,mix(p.y-6.,uBase,k),sin(an)*rr);vK=(1.-k)*(e>0.?.55*(1.-.85*smoothstep(4.,8.,r.z)*smoothstep(-8.,-5.,r.y)):1.5);p=mix(p,q,k);float bk=smoothstep(-2.,8.,r.y)*smoothstep(8.5,1.,r.z);float sc=uSc*bk*(.25+.75*s);float t=uTm*(.5+s);p+=(n*(.6+s*5.5)+vec3(sin(t+s*40.),cos(t*.8+s*17.),sin(t*.7+s*9.))*1.3)*sc;p+=n*.25;vK*=.45+sc*1.5+.35*sin(uTm*3.+s*50.);gl_Position=out_(p);gl_PointSize=uDot*(.7+s*.9+sc*.8)*uFar/gl_Position.w;}';
@@ -178,7 +181,7 @@ var BEAM_FS = HEAD + 'varying vec2 vQ;uniform vec3 uCol;uniform float uTime,uAl,
 var Q_VS = 'attribute vec2 aP;varying vec2 v;void main(){v=aP*.5+.5;gl_Position=vec4(aP,0.,1.);}';
 var DOWN_FS = 'precision mediump float;varying vec2 v;uniform sampler2D uT;uniform vec2 uD;uniform float uTh;void main(){vec3 c=(texture2D(uT,v+uD*vec2(-1.,-1.)).rgb+texture2D(uT,v+uD*vec2(1.,-1.)).rgb+texture2D(uT,v+uD*vec2(-1.,1.)).rgb+texture2D(uT,v+uD).rgb)*.25;gl_FragColor=vec4(max(c-uTh,0.)*(1./(1.-uTh)),1.);}';
 var BLUR_FS = 'precision mediump float;varying vec2 v;uniform sampler2D uT;uniform vec2 uD;void main(){vec3 c=texture2D(uT,v).rgb*.227;c+=(texture2D(uT,v+uD*1.385).rgb+texture2D(uT,v-uD*1.385).rgb)*.316;c+=(texture2D(uT,v+uD*3.231).rgb+texture2D(uT,v-uD*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}';
-var ADD_FS = 'precision mediump float;varying vec2 v;uniform sampler2D uT;uniform float uAl;void main(){gl_FragColor=vec4(texture2D(uT,v).rgb*uAl,0.);}';
+var ADD_FS = 'precision mediump float;varying vec2 v;uniform sampler2D uT,uT2;uniform vec2 uAl;void main(){gl_FragColor=vec4(texture2D(uT,v).rgb*uAl.x+texture2D(uT2,v).rgb*uAl.y,0.);}';
 
 /* ------------------------------------------------------------------ data */
 var PERS = {
@@ -249,6 +252,7 @@ Engine.prototype.build = function () {
   gl.getExtension('OES_standard_derivatives'); this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   this.pSkin = this.prog(SKIN_VS, SKIN_FS, ['aP', 'aN', 'aR', 'aU', 'aA']); this.pLash = this.prog(SKIN_VS, LASH_FS, ['aP', 'aN', 'aR', 'aU', 'aA']);
   this.pHair = this.prog(HAIR_VS, HAIR_FS, ['aP', 'aN', 'aR', 'aX', 'aA']); this.pEye = this.prog(EYE_VS, EYE_FS, ['aP']); this.pSuit = this.prog(SUIT_VS, SUIT_FS, ['aP', 'aN', 'aU', 'aA']);
+  this.zSkin = this.prog(SKIN_VS, DEPTH_FS, ['aP', 'aN', 'aR', 'aU', 'aA']); this.zEye = this.prog(EYE_VS, DEPTH_FS, ['aP']); this.zSuit = this.prog(SUIT_VS, DEPTH_FS, ['aP', 'aN', 'aU', 'aA']); this.nG = 0;
   function vb(d, dyn) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); return b; }
   function ib(d) { var b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; }
   this.bDyn = vb(this.vbuf, 1); this.bRest = vb(pad3(new Int16Array(B, J.rest[0], J.rest[1]))); this.bUv = vb(new Uint16Array(B, J.uv[0], J.uv[1])); this.bIdx = ib(this.idx);
@@ -315,39 +319,54 @@ Engine.prototype.rings = function (f, al, front) {
   }
   // orbit miring yang melintas di depan dan belakang kepala
   R({ k: 5, r: 14.4 + open, w: .20, a: 1.1, s: -t * .11, t: [P2 - .30, .2, .16] }); R({ k: 5, r: 15.6 + open * 1.4, w: .13, a: 1.0, s: t * .15, t: [P2 + .22, -.4, -.24], c: sec }); R({ k: 2, r: 13.2, w: .32, a: .55, n: 24, s: t * .03, t: [P2 - .06, 0, 0], o: [0, -11.6, 0] });
-  // meja proyektor
-  R({ k: 4, r: .2, w: 10, a: 1, t: [P2, 0, 0], o: [0, y, 0] }); R({ k: 0, r: 5.4, w: .14, a: 1.2, t: [P2, 0, 0], o: [0, y, 0] }); R({ k: 1, r: 6.4, w: 1.5, a: 1, n: 90, s: t * .02, t: [P2, 0, 0], o: [0, y, 0] }); R({ k: 2, r: 8.9, w: .8, a: 1, n: 11, s: -t * .04, t: [P2, 0, 0], o: [0, y, 0] }); R({ k: 2, r: 11, w: .22, a: 1, n: 7, s: t * .05, t: [P2, 0, 0], o: [0, y, 0], c: sec });
-  for (var i = 0; i < 3; i++) { var u = (t * .22 + i / 3) % 1; R({ k: 0, r: 4 + u * 8, w: .12, a: (1 - u) * .55, t: [P2, 0, 0], o: [0, y + 1 + u * 15, 0] }); }
+  // meja proyektor: diam (permintaan pengguna), digambar sekali saja. 1.6 = pengganti kecerahan dua lapis yang dulu
+  if (!front) { al *= 1.6; R({ k: 4, r: .2, w: 10, a: 1, t: [P2, 0, 0], o: [0, y, 0] }); R({ k: 0, r: 5.4, w: .14, a: 1.2, t: [P2, 0, 0], o: [0, y, 0] }); R({ k: 1, r: 6.4, w: 1.5, a: 1, n: 90, s: 0, t: [P2, 0, 0], o: [0, y, 0] }); R({ k: 2, r: 8.9, w: .8, a: 1, n: 11, s: .02, t: [P2, 0, 0], o: [0, y, 0] }); R({ k: 2, r: 11, w: .22, a: 1, n: 7, s: .05, t: [P2, 0, 0], o: [0, y, 0], c: sec }); }
 };
-Engine.prototype.target = function (n, w, h) { var gl = this.gl, o = this.fb[n]; if (o && o.w === w && o.h === h) return o; if (o) { gl.deleteTexture(o.t); gl.deleteFramebuffer(o.f); } var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);[['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + x[0]], gl[x[1]]); }); var f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return this.fb[n] = { t: t, f: f, w: w, h: h }; };
+Engine.prototype.target = function (n, w, h) { var gl = this.gl, o = this.fb[n]; if (o && o.w === w && o.h === h) return o; if (o) { gl.deleteTexture(o.t); gl.deleteFramebuffer(o.f); if (o.z) gl.deleteRenderbuffer(o.z); } var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);[['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + x[0]], gl[x[1]]); }); var f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return this.fb[n] = { t: t, f: f, w: w, h: h }; };
 Engine.prototype.quad = function (P, u, src, dst) { var gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.f : null); gl.viewport(0, 0, dst ? dst.w : gl.drawingBufferWidth, dst ? dst.h : gl.drawingBufferHeight); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); this.use(P, { uT: 0 }); this.use(P, u); this.attr([[this.bQuad, 2, gl.FLOAT, false, 0, 0]]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
-Engine.prototype.bloom = function (k) {
-  var gl = this.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, a = this.target('a', W, H), w = Math.max(2, W >> 2), h = Math.max(2, H >> 2), b = this.target('b', w, h), c = this.target('c', w, h), d = this.target('d', w >> 2 || 1, h >> 2 || 1), e = this.target('e', w >> 2 || 1, h >> 2 || 1);
-  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, W, H);
-  this.quad(this.pDown, { uD: [1 / W, 1 / H], uTh: .42 }, a, b); this.quad(this.pBlur, { uD: [1 / w, 0] }, b, c); this.quad(this.pBlur, { uD: [0, 1 / h] }, c, b);
+/* Pendar dihitung SEBELUM layar digambar, dari gambar seperempat ukuran (tubuh + cincin). Menyalin layar penuh yang sudah dihaluskan tepinya memaksa GPU ponsel
+   menulis lalu membaca ulang seluruh penyangga tiap bingkai; itu penyebab utama FPS turun. */
+Engine.prototype.bloom = function (paint) {
+  var gl = this.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, w = Math.max(2, W >> 2), h = Math.max(2, H >> 2), a = this.target('a', w, h), b = this.target('b', w, h), c = this.target('c', w, h), d = this.target('d', w >> 2 || 1, h >> 2 || 1), e = this.target('e', w >> 2 || 1, h >> 2 || 1);
+  if (!a.z) { a.z = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, a.z); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, a.z); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.viewport(0, 0, w, h); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); paint();
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  this.quad(this.pDown, { uD: [.5 / w, .5 / h], uTh: .42 }, a, b); this.quad(this.pBlur, { uD: [1 / w, 0] }, b, c); this.quad(this.pBlur, { uD: [0, 1 / h] }, c, b);
   this.quad(this.pDown, { uD: [1 / w, 1 / h], uTh: 0 }, b, d); for (var i = 0; i < 2; i++) { this.quad(this.pBlur, { uD: [1 / d.w, 0] }, d, e); this.quad(this.pBlur, { uD: [0, 1 / d.h] }, e, d); }
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); this.quad(this.pAdd, { uAl: .30 * k }, b, null); this.quad(this.pAdd, { uAl: .42 * k }, d, null); gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.DEPTH_TEST);
 };
+Engine.prototype.glowOn = function (k) { var gl = this.gl; gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.fb.d.t); this.quad(this.pAdd, { uT2: 1, uAl: [.30 * k, .42 * k] }, this.fb.b, null); gl.enable(gl.DEPTH_TEST); };
 Engine.prototype.draw = function (f) {
   if (this.lost || this.gl.isContextLost()) return; var gl = this.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, C = PERS[f.per], G = this.P[f.per], J = this.M.J, S = this;
-  this.morph(f.per, f.w); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.colorMask(true, true, true, true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.depthFunc(gl.LEQUAL);
+  this.morph(f.per, f.w); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.colorMask(true, true, true, true); gl.depthFunc(gl.LEQUAL);
   var cam = view(f, W / H), hue = f.red > .5 ? [1, .25, .27] : f.hue; f.vp = cam.vp; this.last = { vp: cam.vp, head: f.head, sway: f.sway };
   var U = { uVP: cam.vp, uCam: cam.eye, uAcc: [.55, .75, 1], uAcc2: [1, 1, 1], uGlow: f.glow, uTime: f.t, uTm: f.t % 600, uExpo: 1, uHead: f.head, uSway: f.sway, uDetail: 0, uBreath: f.breath, uFade: f.fade, uHue: f.hue, uBuild: f.build, uPx: f.px, uFlick: f.flick, uGain: 1.0, uRed: f.red, uGli: f.gli, uZb: 0 };
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST);
-  this.use(this.pBeam, { uVP: cam.vp, uB: [f.base, f.base + 27, 1.2, 15], uCol: hue, uTime: f.t, uAl: .62 * f.rings, uLv: f.lvl }); this.attr([[this.bBeam, 2, gl.FLOAT, false, 0, 0]]); gl.drawArrays(gl.TRIANGLES, 0, this.nBeam);
-  this.rings(f, .62, false); gl.enable(gl.DEPTH_TEST);
+  function back() {
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST);
+    S.use(S.pBeam, { uVP: cam.vp, uB: [f.base, f.base + 27, 1.2, 15], uCol: hue, uTime: 4.2, uAl: .62 * f.rings, uLv: .15 }); S.attr([[S.bBeam, 2, gl.FLOAT, false, 0, 0]]); gl.drawArrays(gl.TRIANGLES, 0, S.nBeam);
+    S.rings(f, .62, false); gl.enable(gl.DEPTH_TEST);
+  }
   var A = [[this.bDyn, 3, gl.FLOAT, false, 24, 0], [this.bDyn, 3, gl.FLOAT, false, 24, 12], [this.bRest, 3, gl.SHORT, true, 8, 0], [this.bUv, 2, gl.UNSIGNED_SHORT, false, 0, 0], [G.ao, 4, gl.UNSIGNED_BYTE, true, 0, 0]], o = 0;
   this.use(this.pSkin, U); this.use(this.pSkin, { uAlb: 0, uMsk: 1, uBase: G.bcol, uHair: [.02, .02, .02], uStyle: C.style, uNeck: C.neck, uShA: C.shA, uShB: C.shB, uShR: C.shR, uMouth: f.mouth, uCut: C.cut, uRB: J.B });
   this.use(this.pEye, U); this.use(this.pSuit, U); this.use(this.pSuit, { uSuA: [.05, .05, .05], uSuB: [.14, .14, .14], uTrim: [.7, .7, .7] });
-  function body() {
-    S.use(S.pSuit, {}); S.attr([[G.sp, 3, gl.SHORT, true, 8, 0], [G.sn, 3, gl.BYTE, true, 4, 0], [G.su, 2, gl.FLOAT, false, 0, 0], [G.sa, 4, gl.UNSIGNED_BYTE, true, 0, 0]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.si); gl.drawElements(gl.TRIANGLES, G.sn_, gl.UNSIGNED_SHORT, 0);
-    S.use(S.pSkin, {}); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.alb); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.msk); S.attr(A); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, S.bIdx); o = 0; for (var g = 0; g < 4; g++) { S.use(S.pSkin, { uMat: g }); gl.drawElements(gl.TRIANGLES, J.grp[g], gl.UNSIGNED_SHORT, o * 2); o += J.grp[g]; }
-    S.use(S.pEye, {}); S.attr([[S.bEye, 3, gl.FLOAT, false, 0, 0]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, S.iEye);
-    for (var e = 0; e < 2; e++) { var gz = [f.gaze[0], f.gaze[1] + (e ? 1 : -1) * f.verge]; S.use(S.pEye, { uEye: G.eyes[e], uGaze: gz, uAx: rot3([1, 0, 0], gz, f.head), uAy: rot3([0, 1, 0], gz, f.head), uAz: rot3([0, 0, 1], gz, f.head), uIris: [.16, .16, .16], uPupil: f.pupil, uLid: f.lid, uSide: e ? 1 : -1 }); gl.drawElements(gl.TRIANGLES, S.nEye, gl.UNSIGNED_SHORT, 0); }
+  /* z: tahap kedalaman. Permukaannya didorong sedikit ke belakang supaya tahap warna selalu lolos: tanpa itu beda pembulatan antarprogram meninggalkan bercak bolong (tampak hitam) di GPU Apple. */
+  function body(z) {
+    var pU = z ? S.zSuit : S.pSuit, pK = z ? S.zSkin : S.pSkin, pE = z ? S.zEye : S.pEye;
+    if (z) { var Z = { uZb: -.0004, uCutZ: -1e6 }; S.use(pU, U); S.use(pU, Z); S.use(pE, U); S.use(pE, Z); S.use(pK, U); S.use(pK, { uZb: -.0004, uCutZ: C.cut, uRB: J.B, uStyle: C.style, uNeck: C.neck }); }
+    S.use(pU, {}); S.attr([[G.sp, 3, gl.SHORT, true, 8, 0], [G.sn, 3, gl.BYTE, true, 4, 0], [G.su, 2, gl.FLOAT, false, 0, 0], [G.sa, 4, gl.UNSIGNED_BYTE, true, 0, 0]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.si); gl.drawElements(gl.TRIANGLES, G.sn_, gl.UNSIGNED_SHORT, 0);
+    S.use(pK, {}); if (!z) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.alb); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.msk); } S.attr(A); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, S.bIdx); o = 0; for (var g = 0; g < 4; g++) { S.use(pK, z && g ? { uMat: g, uCutZ: -1e6 } : { uMat: g }); gl.drawElements(gl.TRIANGLES, J.grp[g], gl.UNSIGNED_SHORT, o * 2); o += J.grp[g]; }
+    S.use(pE, {}); S.attr([[S.bEye, 3, gl.FLOAT, false, 0, 0]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, S.iEye);
+    for (var e = 0; e < 2; e++) { var gz = [f.gaze[0], f.gaze[1] + (e ? 1 : -1) * f.verge]; S.use(pE, { uEye: G.eyes[e], uGaze: gz, uAx: rot3([1, 0, 0], gz, f.head), uAy: rot3([0, 1, 0], gz, f.head), uAz: rot3([0, 0, 1], gz, f.head), uIris: [.16, .16, .16], uPupil: f.pupil, uLid: f.lid, uSide: e ? 1 : -1 }); gl.drawElements(gl.TRIANGLES, S.nEye, gl.UNSIGNED_SHORT, 0); }
   }
-  gl.disable(gl.BLEND); gl.colorMask(false, false, false, false); body(); gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); body();
+  var pendar = this.detail && f.bloom > .02;
+  if (pendar && (!this.fb.b || this.fb.b.w !== Math.max(2, W >> 2) || this.fb.b.h !== Math.max(2, H >> 2) || this.nG++ % 2 === 0)) this.bloom(function () {          // pendar halus dan lambat: cukup diperbarui tiap dua bingkai
+    back(); var raster = { uPx: 1e6, uFlick: f.flick * 1.26 }; [S.pSkin, S.pEye, S.pSuit].forEach(function (x) { S.use(x, raster); });                                     // garis pindai lebih rapat dari piksel gambar kecil: pakai rata-ratanya
+    gl.disable(gl.BLEND); gl.depthMask(true); body(); raster = { uPx: f.px, uFlick: f.flick }; [S.pSkin, S.pEye, S.pSuit].forEach(function (x) { S.use(x, raster); }); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); S.rings(f, .75, true);
+  });
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); back();
+  gl.disable(gl.BLEND); gl.depthMask(true); gl.colorMask(false, false, false, false); body(1); gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); body();
   // rambut
-  var nl = C.style ? 5 : (this.detail ? 11 : 7), y; this.use(this.pHair, U); this.use(this.pHair, { uHair: C.style ? [.10, .10, .10] : [.05, .05, .05], uStyle: C.style, uRB: J.B, uBun: 0 }); this.attr([A[0], A[1], A[2], null, A[4]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.iHair); gl.depthMask(true);
+  var nl = C.style ? 5 : (this.detail ? (this.phone ? 7 : 11) : 5), y; this.use(this.pHair, U); this.use(this.pHair, { uHair: C.style ? [.10, .10, .10] : [.05, .05, .05], uStyle: C.style, uRB: J.B, uBun: 0 }); this.attr([A[0], A[1], A[2], null, A[4]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.iHair); gl.depthMask(true);
   for (y = 0; y < nl; y++) { if (!C.style && !y) continue; this.use(this.pHair, { uH: y / (nl - 1) }); gl.drawElements(gl.TRIANGLES, this.nHair, gl.UNSIGNED_SHORT, 0); gl.depthMask(false); }
   if (C.style) { this.attr([[this.bBun, 3, gl.FLOAT, false, 24, 0], [this.bBun, 3, gl.FLOAT, false, 24, 12], [this.bBun, 3, gl.FLOAT, false, 24, 0]]); gl.vertexAttrib4f(4, .8, .7, .8, .7); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.iBun); gl.depthMask(true); this.use(this.pHair, { uBun: 1, uH: 1 }); gl.drawElements(gl.TRIANGLES, this.nBun, gl.UNSIGNED_SHORT, 0); gl.depthMask(false); }
   this.use(this.pLash, U); this.use(this.pLash, { uRB: J.B, uMat: 4, uLashK: C.lash }); this.attr(A); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bIdx); gl.drawElements(gl.TRIANGLES, J.grp[4], gl.UNSIGNED_SHORT, o * 2);
@@ -355,7 +374,7 @@ Engine.prototype.draw = function (f) {
   gl.blendFunc(gl.ONE, gl.ONE); this.use(this.pWire, U); this.use(this.pWire, { uRB: J.B, uMat: 0, uNeck: C.neck, uStyle: C.style, uCut: C.cut, uWire: f.wire, uZb: .0006 }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.iWire); gl.drawElements(gl.LINES, this.nWire, gl.UNSIGNED_SHORT, 0);
   var far = 22 / Math.tan(11 * D2R), dt = f.px * 1.5 * clamp(H / f.px / f.span / 12, .6, 1.8); this.use(this.pPt, U); this.use(this.pPt, { uRB: J.B, uSc: f.scat, uDot: dt, uBase: f.base, uFar: cam.d, uZb: .0008 }); this.attr([A[0], A[1], A[2]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.iPt); gl.drawElements(gl.POINTS, this.nPt, gl.UNSIGNED_SHORT, 0);
   gl.disable(gl.DEPTH_TEST); if (f.net > .02) { this.use(this.pNet, U); this.use(this.pNet, { uNet: f.net, uDot: dt, uFar: cam.d, uHue: f.hue2 }); this.attr([[this.bNet, 4, gl.FLOAT, false, 0, 0]]); gl.drawArrays(gl.LINES, 0, this.nNet); gl.drawArrays(gl.POINTS, 0, this.nNet); } gl.enable(gl.DEPTH_TEST);
-  this.rings(f, .75, true); gl.depthMask(true); if (this.detail && f.bloom > .02) this.bloom(f.bloom);
+  this.rings(f, .75, true); if (pendar) this.glowOn(f.bloom); gl.depthMask(true);
 };
 /* titik 3D di kepala → posisi layar 0..1, untuk garis keterangan */
 Engine.prototype.project = function (p) { var L = this.last; if (!L) return null; var q = ry(rx(rz([p[0], p[1] + 7, p[2] + 1], L.head[2]), L.head[0]), L.head[1]); q = [q[0] + L.sway[0], q[1] - 7 + L.sway[1], q[2] - 1]; var m = L.vp, w = m[3] * q[0] + m[7] * q[1] + m[11] * q[2] + m[15]; return [(m[0] * q[0] + m[4] * q[1] + m[8] * q[2] + m[12]) / w * .5 + .5, .5 - (m[1] * q[0] + m[5] * q[1] + m[9] * q[2] + m[13]) / w * .5]; };
@@ -388,13 +407,19 @@ function create(canvas, opt) {
   var E = null, raf = 0, last = 0, t = 0, q = 0, slow = 0, good = 0, tries = 0, avg = 16, chk = null, lock = false, dead = false, gone = false, lite = false, kind = 'muat', say = null, sayT = 0, fr = 0, off = [], ro = null, rdt = .016;
   var W = {}, head = [0, 0, 0], gaze = [0, 0], glow = .7, pup = .36, look = [0, 0], sac = [0, 0], nextSac = 1, nextBlink = 1.8, bl = -1, az = 0, el = .02, azT = 0, elT = .02, span = 0, cy = 0, vowel = 'a', vT = 0, mouthL = 0;
   var build = null, sw = null, scat = 0, net = .1, open = 0, redK = 0, gli = 0, nextG = 3, hue = P.hue.slice(), hue2 = P.hue2.slice(), lv = 0, bloom = 1, red = false;
+  var top = 60, topAt = 0, topN = 0, act = 0, rs = 0, ck = 0;
   var QUAL = [2, 1.5, 1.15, .85, .65];                                            // skala ketajaman, dari penuh ke paling ringan
   var now_ = function () { return performance.now() / 1000; };
   function on(o, e, f, x) { o.addEventListener(e, f, x); off.push(function () { o.removeEventListener(e, f, x); }); }
   try { var mq = matchMedia('(prefers-reduced-motion: reduce)'); red = mq.matches; if (mq.addEventListener) on(mq, 'change', function (e) { red = e.matches; }); } catch (e) {}
 
-  /* Batas bingkai per detik. Saat AI berpikir, GPU dipakai otak bahasa: hologram sengaja mengalah. */
-  function cap() { return lite ? 24 : P.st === 'thinking' ? (phone ? 20 : 30) : phone ? (P.lvl > .05 || now_() - P.inAt < 2 ? 40 : 30) : 60; }
+  /* Batas bingkai per detik: 60 atau 30, supaya jatuhnya selalu pas dengan layar 60/120 Hz. Angka seperti 40 atau 24 membuat jarak antarbingkai tidak rata dan terasa tersendat.
+     60 selama ada kegiatan (bicara, mendengar, disentuh, menyusun diri); 30 saat AI berpikir (GPU dipakai otak bahasa) atau sudah lama diam (hemat baterai, tidak cepat panas). */
+  function cap() {
+    if (lite || P.st === 'thinking') return 30; if (!phone) return 60;
+    var n = now_(); if (P.st !== 'idle' || P.drag || sw || build < 40 || n - P.inAt < 3 || n - P.wakeAt < 6 || n - P.errAt < 4) act = n;
+    return n - act < 10 ? top : 30;
+  }
 
   function size() {
     var w0 = box.offsetWidth, h0 = box.offsetHeight, r = box.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, QUAL[q]);
@@ -474,21 +499,26 @@ function create(canvas, opt) {
   function loop(ms) {
     raf = 0; if (dead || document.hidden || !E) return;
     raf = requestAnimationFrame(loop); if (E.lost) return; if (E.dead) return fail('konteks grafis hilang');
-    var now = ms / 1000, d = last ? now - last : .016, gap = 1 / cap(); if (last && d < gap - .005) return; last = now;
+    var now = ms / 1000, d = last ? now - last : .016, gap = 1 / cap(); if (last && d < gap - .006) return; last = now; if (rs) { rs = 0; size(); }        // ganti ketajaman tepat sebelum menggambar: tidak ada bingkai kosong yang berkedip
     rdt = Math.min(d, .4); try { frame(Math.min(d, .06), now_()); } catch (e) { return fail(e && e.message); }
     tune(d, gap);
   }
   /* Mutu otomatis. Hanya menilai saat perangkat tenang: lambat karena AI sedang bekerja bukan berarti perangkatnya lemah. */
   function tune(d, gap) {
     if (++fr < 25 || d > .5) return;
-    if (P.st !== 'idle' && P.st !== 'listening') { slow = good = 0; avg = gap * 1000; return; }
-    avg += (Math.min(d * 1000, 200) - avg) * .06; var want = Math.max(phone ? 42 : 27, gap * 1350);
-    if (chk) { if (--chk.n > 0) return; if (avg > chk.a * .88 && avg < 45) { q = chk.q; lock = true; E.detail = q >= 3 ? 0 : 1; size(); } chk = null; slow = 0; return; }   // tidak membantu (mis. layar 30 Hz): kembalikan
+    if (P.st === 'thinking') { slow = good = 0; chk = null; avg = gap * 1000; ck = gap; return; }
+    if (gap !== ck) { ck = gap; avg = gap * 1000; slow = good = 0; if (chk) { q = chk.q; E.detail = q >= 3 ? 0 : 1; rs = 1; chk = null; } return; }                       // batasnya baru berganti: mulai menilai dari awal
+    avg += (Math.min(d * 1000, 200) - avg) * .06; var cepat = gap < .02, want = cepat ? 21 : Math.max(phone ? 40 : 27, gap * 1250);
+    if (cepat && chk === null && avg > want) {                                                                                                   // 60 tidak tercapai: coba sekali lebih ringan; bila tetap tidak, 30 yang RATA lebih enak dilihat daripada 60 yang naik turun
+      good = 0; if (++slow < 40) return; slow = 0; if (q < 2 && !lock && P.st !== 'speaking') { chk = { a: avg, q: q, n: 50, cepat: 1 }; q++; rs = 1; } else { top = 30; topAt = t; topN++; } return;
+    }
+    if (chk) { if (--chk.n > 0) return; if (chk.cepat ? avg > 19.5 : avg > chk.a * .88 && avg < 45) { q = chk.q; lock = !chk.cepat; E.detail = q >= 3 ? 0 : 1; rs = 1; if (chk.cepat) { top = 30; topAt = t; topN++; } } chk = null; slow = 0; return; }   // tidak membantu (mis. mode daya rendah, layar 30 Hz): kembalikan
+    if (top === 30 && topN < 3 && t - topAt > 90 && avg < gap * 1080) top = 60;                                                                   // mungkin tadi hanya sedang sibuk: coba lagi sesudah 90 detik, paling banyak dua kali
     if ((avg > want && q < 3 && !lock) || avg > 62) {
       good = 0; if (++slow < 45) return; slow = 0;
-      if (q < QUAL.length - 1) { chk = { a: avg, q: q, n: 60 }; q++; E.detail = q >= 3 ? 0 : 1; size(); }
+      if (q < QUAL.length - 1) { chk = { a: avg, q: q, n: 60 }; q++; E.detail = q >= 3 ? 0 : 1; rs = 1; }
       else if (avg > 95 && t > 20 && !opt.force) fail('perangkat terlalu lambat');
-    } else { slow = 0; if (q > (lite ? 3 : 0) && avg < gap * 1150 && tries < 2 && ++good > 400) { good = 0; tries++; q--; E.detail = q >= 3 ? 0 : 1; size(); } }     // sudah lancar lagi: naikkan
+    } else { slow = 0; if (q > (lite ? 3 : 0) && avg < gap * 1150 && tries < 2 && ++good > 400) { good = 0; tries++; q--; E.detail = q >= 3 ? 0 : 1; rs = 1; } }     // sudah lancar lagi: naikkan
   }
   /* gambar cadangan tetap "berbicara": dua gambar bergantian */
   function tick2() {
@@ -508,7 +538,7 @@ function create(canvas, opt) {
     try { gl = canvas.getContext('webgl', a) || canvas.getContext('experimental-webgl', a); } catch (e) {}
     if (!gl) return fail('WebGL tidak tersedia');
     Promise.all([load(base, ver), tex(P.per)]).then(function (r) {
-      if (gone) return; var tx = {}; tx[P.per] = r[1]; E = new Engine(canvas, gl, r[0], tx); api.engine = E; kind = '3D'; E.detail = lite ? 0 : 1; if (lite) q = 3;
+      if (gone) return; var tx = {}; tx[P.per] = r[1]; E = new Engine(canvas, gl, r[0], tx); api.engine = E; E.phone = phone; kind = '3D'; E.detail = lite ? 0 : 1; if (lite) q = 3;
       E.onlost = function (x) { show(!x); if (!x) kick(); };
       size(); frame(.016, now_()); show(true); if (opt.onkind) opt.onkind(kind); kick(); if (want) { var w = want; want = null; swap(w); }
     }).catch(function (e) { if (!gone) { fail((e && e.message) || String(e)); if (opt.onmissing) opt.onmissing(); } });
@@ -538,10 +568,10 @@ function create(canvas, opt) {
     wake: function () { P.wakeAt = now_(); }, error: function () { P.errAt = now_(); }, effort: function () {},
     /* teks yang sedang diucapkan + lamanya: bibir mengikuti kata */
     say: function (txt, ms) { say = visemes(txt); if (!say) return; if (ms > 200) { var f = ms / 1000 / say.dur; say.list.forEach(function (x) { x.t *= f; }); say.dur *= f; } sayT = 0; },
-    setLite: function (v) { v = !!v; if (v === lite) return; lite = v; if (E) { q = v ? 3 : 0; chk = null; lock = false; slow = 0; avg = 1000 / cap(); E.detail = v ? 0 : 1; size(); } },
+    setLite: function (v) { v = !!v; if (v === lite) return; lite = v; if (E) { q = v ? 3 : 0; chk = null; lock = false; slow = 0; avg = 1000 / cap(); E.detail = v ? 0 : 1; rs = 1; kick(); } },
     destroy: function () { gone = dead = true; if (raf) cancelAnimationFrame(raf); raf = 0; off.forEach(function (f) { f(); }); if (ro) ro.disconnect(); try { var x = E && E.gl.getExtension('WEBGL_lose_context'); if (E) E.onlost = null; if (x) x.loseContext(); } catch (e) {} E = api.engine = null; },
     again: again, get frames() { return fr; },
-    get state() { return P.st; }, get persona() { return P.per; }, get kind() { return kind; }, get lite() { return lite; }, get quality() { return q; }, get fps() { return Math.round(1000 / avg); }
+    get state() { return P.st; }, get persona() { return P.per; }, get kind() { return kind; }, get lite() { return lite; }, get quality() { return q; }, get batas() { return cap(); }, get fps() { return Math.round(1000 / avg); }
   };
   show(false); start(); return api;
 }
