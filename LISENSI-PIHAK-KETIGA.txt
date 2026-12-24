@@ -1709,6 +1709,7 @@ Data konstanta pasang surut (nav/tide.js, nav/pasut.json), dipilih, dibulatkan, 
 - Kartverket (Norwegian Mapping Authority, Hydrographic Service) — CC BY 4.0.
 - US National Oceanic and Atmospheric Administration — domain publik.
 - Canadian Hydrographic Service, melalui Neaps tide database.
+geomagnetism 0.2.0 (nav/magnet.js, dikemas ulang dan hanya memuat model WMM2025) — Copyright Brandon Reavis dan kontributor — Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0); model World Magnetic Model 2025: NOAA NCEI dan British Geological Survey, domain publik.
 Posisi 57 bintang navigasi dan Polaris: katalog Hipparcos melalui HYG Database (https://github.com/astronexus/HYG-Database, CC BY-SA 4.0).
 
 ========================================================================

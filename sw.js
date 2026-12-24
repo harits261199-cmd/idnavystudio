@@ -1,6 +1,6 @@
-// ID NAVY service worker · aplikasi 94ec3127b426 · mesin be2729f541
-const V = 'idnavy-app-94ec3127b426', IA = 'idnavy-ia-be2729f541', BASE = new URL('./', self.registration.scope).pathname;
-const NAVV = '40dfee16ff96', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+// ID NAVY service worker · aplikasi 39a5d4e4b71e · mesin be2729f541
+const V = 'idnavy-app-39a5d4e4b71e', IA = 'idnavy-ia-be2729f541', BASE = new URL('./', self.registration.scope).pathname;
+const NAVV = '3ef5361b719f', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';
 const IOS = /iPhone|iPad|iPod/.test((self.navigator && self.navigator.userAgent) || '');

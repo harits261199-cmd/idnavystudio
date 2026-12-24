@@ -20640,11 +20640,11 @@ W().register('taktis', taktisWidget, 'Pusat Taktis Angkatan Laut', { sticky: tru
 /* ID NAVY — 98-anjungan-ui: widget Navigasi Anjungan (kode & data di folder nav/, dimuat hanya saat dipakai) + pemeriksa versi baru dari GitHub Pages. */
 (function (NK) {
 'use strict';
-const NAV_V = '40dfee16ff96', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
+const NAV_V = '3ef5361b719f', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
 let ready = null;
 const script = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'nav/' + f + '?v=' + NAV_V; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Berkas navigasi belum tersimpan di perangkat. Sambungkan internet sekali, lalu buka lagi.')); }; document.head.append(s); });
-function load() { return ready || (ready = script('astronomy.js').then(() => script('tide.js')).then(() => script('navigasi.js')).then(() => NK.navkalk).catch(e => { ready = null; throw e; })); }
-const VIEWS = ['gyro', 'eta', 'matahari', 'sholat', 'pasut', 'almanak', 'tata-surya'];
+function load() { return ready || (ready = script('astronomy.js').then(() => script('tide.js')).then(() => script('magnet.js')).then(() => script('navigasi.js')).then(() => NK.navkalk).catch(e => { ready = null; throw e; })); }
+const VIEWS = ['gyro', 'eta', 'matahari', 'sholat', 'kiblat', 'pasut', 'almanak', 'tata-surya'];
 function anjunganWidget(d, ctl) {
   const box = h('div'), st = h('div', { class: 'wd-note', text: 'Menyiapkan kalkulator navigasi…' }), f = h('div', { class: 'hw-w' }, st, box); let app = null, gone = false;
   ctl.destroy = () => { gone = true; if (app) app.destroy(); };
@@ -20657,14 +20657,14 @@ function anjunganWidget(d, ctl) {
 W().register('anjungan', anjunganWidget, 'Navigasi Anjungan', { sticky: true });
 
 /* perintah suara/teks: buka panel pada bagian yang diminta, dan jawab langsung bila bisa dihitung dari posisi */
-const NAMES = { gyro: 'gyro error', eta: 'ETA', matahari: 'terbit dan terbenam matahari', sholat: 'waktu sholat dan arah kiblat', pasut: 'pasang surut', almanak: 'almanak', 'tata-surya': 'tata surya' };
+const NAMES = { gyro: 'gyro error', eta: 'ETA', matahari: 'terbit dan terbenam matahari', sholat: 'waktu sholat', kiblat: 'kompas kiblat', pasut: 'pasang surut', almanak: 'almanak', 'tata-surya': 'tata surya' };
 const WH = { subuh: 'Subuh', shubuh: 'Subuh', dzuhur: 'Dzuhur', zuhur: 'Dzuhur', dhuhur: 'Dzuhur', lohor: 'Dzuhur', ashar: 'Ashar', asar: 'Ashar', maghrib: 'Maghrib', magrib: 'Maghrib', isya: 'Isya', imsak: 'Imsak' };
 function match(s) {
   let m; const P = '^(?:(?:buka|tampilkan|lihat|cek|hitung|hitungkan|kalkulator|jadwal|info|panel|berapa|kapan|jam berapa) )*';
   const T = '(?: (?:jam berapa|pukul berapa|kapan|hari ini|sekarang|saat ini|di sini|disini|saya|kapal|air laut|laut))*$';
   if ((m = new RegExp(P + '(?:waktu |jam |sholat |salat |shalat |solat |adzan |azan )*(subuh|shubuh|dzuhur|zuhur|dhuhur|lohor|ashar|asar|maghrib|magrib|isya|imsak)(?: jam berapa| pukul berapa| kapan)?' + T).exec(s))) return { type: 'anjungan', view: 'sholat', ask: 'sholat', which: WH[m[1]] };
   if (new RegExp(P + '(?:waktu |jam |jadwal )*(?:sholat|salat|shalat|solat)(?: berikutnya| selanjutnya)?' + T).test(s)) return { type: 'anjungan', view: 'sholat', ask: 'sholat' };
-  if (new RegExp(P + '(?:arah )?(?:kiblat|qiblat)(?: ke mana| di mana)?' + T).test(s) || /^(?:ke mana|di mana) arah kiblat$/.test(s)) return { type: 'anjungan', view: 'sholat', ask: 'kiblat' };
+  if (new RegExp(P + '(?:arah |kompas )*(?:kiblat|qiblat)(?: ke mana| di mana)?' + T).test(s) || /^(?:ke mana|di mana) arah kiblat$/.test(s)) return { type: 'anjungan', view: 'kiblat', ask: 'kiblat' };
   if (new RegExp(P + '(?:waktu |jam )?(?:matahari )?(?:terbit|terbenam|sunrise|sunset|tenggelam)(?: (?:dan|atau) (?:terbit|terbenam|tenggelam|sunset))?(?:nya)?(?: matahari)?' + T).test(s)) return { type: 'anjungan', view: 'matahari', ask: 'matahari' };
   if (new RegExp(P + '(?:tinggi )?(?:pasang surut|pasut|air pasang|air surut|pasang)(?: berikutnya)?' + T).test(s)) return { type: 'anjungan', view: 'pasut', ask: 'pasut' };
   if (new RegExp(P + '(?:gyro ?error|giro ?error|gairo ?error|galat gyro|kesalahan gyro|kesalahan kompas gyro|azimut matahari|amplitudo matahari)' + T).test(s)) return { type: 'anjungan', view: 'gyro' };
