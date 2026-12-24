@@ -15,7 +15,24 @@ Add-Type -Namespace IdNavy -Name W -MemberDefinition @'
 [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
 [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, int d, IntPtr e);
-[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, IntPtr e);
+[DllImport("user32.dll")] static extern uint SendInput(uint n, INPUT[] i, int size);
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern short VkKeyScan(char c);
+[DllImport("user32.dll")] static extern uint MapVirtualKey(uint c, uint t);
+[StructLayout(LayoutKind.Sequential)] struct KI { public ushort vk; public ushort scan; public uint flags; public uint time; public IntPtr extra; }
+[StructLayout(LayoutKind.Sequential)] struct MI { public int dx; public int dy; public uint data; public uint flags; public uint time; public IntPtr extra; }
+[StructLayout(LayoutKind.Explicit)] struct UN { [FieldOffset(0)] public MI mi; [FieldOffset(0)] public KI ki; }
+[StructLayout(LayoutKind.Sequential)] struct INPUT { public uint type; public UN u; }
+static void Key(ushort vk, ushort scan, uint flags) { INPUT[] a = new INPUT[1]; a[0].type = 1; a[0].u.ki.vk = vk; a[0].u.ki.scan = scan; a[0].u.ki.flags = flags; SendInput(1, a, Marshal.SizeOf(typeof(INPUT))); }
+static void Vk(ushort vk, bool up) { uint f = up ? 2u : 0u; if ((vk >= 0x21 && vk <= 0x28) || vk == 0x2E) f |= 1; Key(vk, (ushort)MapVirtualKey(vk, 0), f); }
+public static void Combo(ushort[] ks) { for (int i = 0; i < ks.Length; i++) { Vk(ks[i], false); System.Threading.Thread.Sleep(15); } for (int i = ks.Length - 1; i >= 0; i--) { Vk(ks[i], true); System.Threading.Thread.Sleep(10); } }
+public static void TypeText(string s) {
+  foreach (char c in s) {
+    short k = char.IsLetter(c) ? (short)-1 : VkKeyScan(c); int sh = (k >> 8) & 0xFF;
+    if (k != -1 && (sh == 0 || sh == 1)) { if (sh == 1) Combo(new ushort[] { 0x10, (ushort)(k & 0xFF) }); else Combo(new ushort[] { (ushort)(k & 0xFF) }); }
+    else { Key(0, c, 4); Key(0, c, 6); }
+    System.Threading.Thread.Sleep(8);
+  }
+}
 [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
 [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L; public int T; public int R; public int B; }
@@ -73,13 +90,12 @@ function Click1($q) {
   for ($i = 0; $i -lt $n; $i++) { [IdNavy.W]::mouse_event($d, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 30; [IdNavy.W]::mouse_event($u, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60 }
   Start-Sleep -Milliseconds 250; @{ ok = $true; cur = (Cursor1) }
 }
-function Type1($q) { $t = [regex]::Replace([string]$q.text, '[+^%~(){}\[\]]', '{$0}'); [System.Windows.Forms.SendKeys]::SendWait($t); Start-Sleep -Milliseconds 120; @{ ok = $true; cur = (Cursor1) } }
-$SK = @{ enter = '{ENTER}'; escape = '{ESC}'; tab = '{TAB}'; space = ' '; backspace = '{BACKSPACE}'; delete = '{DELETE}'; up = '{UP}'; down = '{DOWN}'; left = '{LEFT}'; right = '{RIGHT}'; pageup = '{PGUP}'; pagedown = '{PGDN}'; home = '{HOME}'; end = '{END}' }
+# Mengetik dan menekan tombol lewat SendInput, bukan SendKeys: di formulir WinForms SendKeys kadang mengetik dua kali (terlihat pada uji di Windows sungguhan).
+function Type1($q) { [IdNavy.W]::TypeText([string]$q.text); Start-Sleep -Milliseconds 150; @{ ok = $true; cur = (Cursor1) } }
+$VK = @{ enter = 0x0D; escape = 0x1B; tab = 0x09; space = 0x20; backspace = 0x08; delete = 0x2E; up = 0x26; down = 0x28; left = 0x25; right = 0x27; pageup = 0x21; pagedown = 0x22; home = 0x24; end = 0x23; ctrl = 0x11; cmd = 0x11; shift = 0x10; alt = 0x12 }
 function Press1($q) {
-  $p = ([string]$q.keys).Split('+'); $k = $p[$p.Length - 1]; $m = ''
-  for ($i = 0; $i -lt $p.Length - 1; $i++) { switch ($p[$i]) { 'ctrl' { $m += '^' } 'cmd' { $m += '^' } 'shift' { $m += '+' } 'alt' { $m += '%' } } }
-  if ($SK.ContainsKey($k)) { $s = $SK[$k] } elseif ($k -match '^f\d+$') { $s = '{' + $k.ToUpper() + '}' } else { $s = $k }
-  [System.Windows.Forms.SendKeys]::SendWait($m + $s); Start-Sleep -Milliseconds 200; @{ ok = $true; cur = (Cursor1) }
+  [uint16[]]$ks = @(([string]$q.keys).Split('+') | ForEach-Object { if ($VK.ContainsKey($_)) { $VK[$_] } elseif ($_ -match '^f(\d+)$') { 0x6F + [int]$Matches[1] } else { [int][char]($_.ToUpper()) } })
+  [IdNavy.W]::Combo($ks); Start-Sleep -Milliseconds 200; @{ ok = $true; cur = (Cursor1) }
 }
 function Scroll1($q) { $d = -480; if ($q.dir -eq 'up') { $d = 480 }; [IdNavy.W]::mouse_event(0x0800, 0, 0, $d, [IntPtr]::Zero); Start-Sleep -Milliseconds 250; @{ ok = $true; cur = (Cursor1) } }
 function Open1($q) {
