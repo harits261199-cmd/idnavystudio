@@ -8,4 +8,4 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: node test/nyata-pilot.mjs
+      - run: node test/selidik.mjs
