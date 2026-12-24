@@ -90,7 +90,7 @@ function Click1($q) {
   for ($i = 0; $i -lt $n; $i++) { [IdNavy.W]::mouse_event($d, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 30; [IdNavy.W]::mouse_event($u, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60 }
   Start-Sleep -Milliseconds 250; @{ ok = $true; cur = (Cursor1) }
 }
-# Mengetik dan menekan tombol lewat SendInput, bukan SendKeys: di formulir WinForms SendKeys kadang mengetik dua kali (terlihat pada uji di Windows sungguhan).
+# Mengetik dan menekan tombol lewat SendInput: huruf apa pun diterima tanpa tanda khusus, dan tidak bergantung pada tata letak papan ketik.
 function Type1($q) { [IdNavy.W]::TypeText([string]$q.text); Start-Sleep -Milliseconds 150; @{ ok = $true; cur = (Cursor1) } }
 $VK = @{ enter = 0x0D; escape = 0x1B; tab = 0x09; space = 0x20; backspace = 0x08; delete = 0x2E; up = 0x26; down = 0x28; left = 0x25; right = 0x27; pageup = 0x21; pagedown = 0x22; home = 0x24; end = 0x23; ctrl = 0x11; cmd = 0x11; shift = 0x10; alt = 0x12 }
 function Press1($q) {
