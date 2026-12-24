@@ -13685,11 +13685,37 @@ const brainList = () => S.plan ? ['main', 'deep', 'reflex'].map(k => S.plan.brai
 
 /* ---------------------------------------------------------------- aset & modul ---------------------------------------------------------------- */
 function baseUrl() { if (S.base) return S.base; try { S.base = new URL('ia/', g.location.href).href; } catch (_) { S.base = 'ia/'; } return S.base; }
+/* Apakah paket ini memuat mesin AI (folder ia/)? S.assets: true = ada, false = server menjawab "tidak ada" (404/410), null = BELUM PASTI.
+   Jaringan putus, sinyal lemah, atau server sibuk (5xx) bukan bukti bahwa mesinnya tidak ada: dulu satu permintaan yang gagal membuat seluruh AI dan pengenal perangkat
+   hilang sampai aplikasi ditutup, dan membuka aplikasi tanpa internet SELALU gagal karena service worker tidak melayani HEAD. Maka: lihat simpanan perangkat dulu, baru bertanya ke server. */
+const ENGINE_FILES = ['webllm-worker.js', 'webllm.js', 'wllama.js', 'voice-worker.js'];
+async function probeAssets() {
+  for (const f of ENGINE_FILES) if (await hasCached(baseUrl() + f)) return true;
+  for (let i = 0; i < 3; i++) {
+    if (g.navigator && g.navigator.onLine === false) return null;
+    const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 6000) : 0;
+    try { const r = await fetch(baseUrl() + ENGINE_FILES[0], Object.assign({ method: 'HEAD', cache: 'no-store' }, ac ? { signal: ac.signal } : {})); if (r && r.ok) return true; if (r && (r.status === 404 || r.status === 410)) return false; } catch (_) {} finally { clearTimeout(tm); }
+    if (i < 2) await sleep(700 * (i + 1));
+  }
+  return null;
+}
 async function assetsOk() {
   if (S.injected) return true; if (S.assets !== null) return S.assets;
   if (!(NK.platform && NK.platform.standalone) || !L().device) return (S.assets = false);
-  try { const r = await fetch(baseUrl() + 'webllm-worker.js', { method: 'HEAD', cache: 'no-store' }); S.assets = !!(r && r.ok); } catch (_) { S.assets = false; }
-  return S.assets;
+  if (!S.assetsP) { const p = S.assetsP = probeAssets().then(v => { if (S.assetsP === p) { S.assetsP = null; if (!S.injected) S.assets = v; } return v === true; }); }
+  return S.assetsP;
+}
+/* galat yang jujur: "tidak ada" hanya bila memang terbukti tidak ada */
+const assetsErr = msg => S.assets === false ? PErr('no_provider', msg) : PErr('offline', 'Mesin AI belum bisa diambil: perangkat sedang luring atau sinyal terputus. Coba lagi setelah tersambung.');
+/* periksa ulang (tombol "Periksa lagi", kembali daring, atau aplikasi dibuka lagi) */
+async function recheckAssets() {
+  if (S.injected) return true; if (S.assets === false) S.assets = null;
+  const ok = await assetsOk(); S.assetsAt = Date.now(); if (ok) { try { await refreshCache(); } catch (_) {} } emit('ready', { assets: ok }); emit('state', status()); return ok;
+}
+function watchAssets() {
+  if (S.watch || !(NK.platform && NK.platform.standalone) || !g.addEventListener) return; S.watch = true;
+  const go = () => { if (S.assets === true || S.injected || Date.now() - (S.assetsAt || 0) < 8000) return; S.assetsAt = Date.now(); recheckAssets().catch(() => {}); };
+  g.addEventListener('online', () => { S.assetsAt = 0; go(); }); if (g.document && g.document.addEventListener) g.document.addEventListener('visibilitychange', () => { if (!g.document.hidden) go(); });
 }
 const impWebllm = () => S.injected && S.injected.webllm ? Promise.resolve(S.injected.webllm) : import(baseUrl() + 'webllm.js');
 const impWllama = () => S.injected && S.injected.wllama ? Promise.resolve(S.injected.wllama) : import(baseUrl() + 'wllama.js');
@@ -14017,7 +14043,7 @@ function resolveBrain(req, skip) {
   return inst[0] || (bs.main && !sk(bs.main) ? bs.main : plan[0]) || null;                // tak ada yang terpasang → otak rencana (akan meminta unduhan)
 }
 async function* chat(req, env, signal) {
-  if (!(await assetsOk())) throw PErr('no_provider', 'Mesin AI di perangkat belum terpasang di paket ini.');
+  if (!(await assetsOk())) throw assetsErr('Mesin AI di perangkat belum terpasang di paket ini.');
   if (!S.inited) await init(); if (!S.plan) replan();
   if (!S.plan || !S.plan.brains.main) throw PErr('no_provider', 'Perangkat ini belum punya model bahasa yang layak.');
   const skip = new Set(); let lastErr = null; const prio = req.background ? 0 : 10;
@@ -14072,7 +14098,7 @@ function register() {
 /* ---------------------------------------------------------------- pasang / hapus ---------------------------------------------------------------- */
 async function askPersist() { try { if (navigator.storage && navigator.storage.persist) { const ok = await navigator.storage.persist(); if (S.hw) S.hw.persisted = !!ok; if (NK.probe && NK.probe.raw) NK.probe.raw.persisted = !!ok; return !!ok; } } catch (_) {} return false; }
 async function installLlm(o) {
-  o = o || {}; await init(); if (!(await assetsOk())) throw PErr('no_provider', 'Mesin AI di perangkat tidak ada di paket ini.');
+  o = o || {}; await init(); if (!(await assetsOk())) throw assetsErr('Mesin AI di perangkat tidak ada di paket ini.');
   const slot = o.slot || 'main', targets = slot === 'all' ? ['main', 'deep', 'reflex'] : [slot], out = [];
   await askPersist();
   for (const k of targets) {
@@ -14179,7 +14205,7 @@ async function sttCached() {
 function sttEnsure(o) {
   o = o || {}; const T = S.stt; if (T.state === 'ready') return Promise.resolve(true); if (T.loading) return T.loading;
   T.loading = (async () => {
-    await init(); if (!(await assetsOk())) throw PErr('no_provider', 'Pengenal suara tidak ada di paket ini.');
+    await init(); if (!(await assetsOk())) throw assetsErr('Pengenal suara tidak ada di paket ini.');
     let pick = sttChoice(); const D = L().device, s = D.STT.find(x => x.id === pick.model); T.state = 'loading'; emit('state', status());
     kvSet('idnavy.ia.loading.stt', { model: s.id, t: Date.now() });
     let lastErr = null;
@@ -14230,7 +14256,7 @@ async function ttsCached() { const D = L().device; await voiceInit(); for (const
 function ttsEnsure() {
   const T = S.tts; if (T.state === 'ready') return Promise.resolve(true); if (T.loading) return T.loading;
   T.loading = (async () => {
-    await init(); if (!(await assetsOk())) throw PErr('no_provider', 'Suara neural tidak ada di paket ini.'); const D = L().device, p = S.plan.tts;
+    await init(); if (!(await assetsOk())) throw assetsErr('Suara neural tidak ada di paket ini.'); const D = L().device, p = S.plan.tts;
     if (!p.kokoro) throw PErr('unsupported', 'Perangkat ini tidak menjalankan suara neural.'); T.state = 'loading'; emit('state', status());
     let err = null;
     for (const dev of p.kokoroDevice === 'webgpu' ? ['webgpu', 'wasm'] : ['wasm']) for (const repo of D.KOKORO.repos) {
@@ -14301,7 +14327,7 @@ async function warmAssets(o) {
   o = o || {}; await init(); if (S.warming) return S.warming;
   S.warming = (async () => {
     const out = { ok: false, files: 0, fetched: 0, bytes: 0, missing: [], why: '' }, nav = g.navigator || {}, cn = nav.connection || {};
-    if (!(await assetsOk())) { out.why = 'no_assets'; return out; }
+    if (!(await assetsOk())) { out.why = S.assets === false ? 'no_assets' : 'offline'; return out; }
     if (nav.onLine === false) { out.why = 'offline'; return out; }
     if (!o.force && (cn.saveData || /^(slow-2g|2g)$/.test(cn.effectiveType || ''))) { out.why = 'metered'; return out; }
     if (nav.serviceWorker) {                                                                                                   // tanpa service worker yang mengendalikan halaman, berkas tidak akan tersimpan untuk luring
@@ -14348,7 +14374,7 @@ function init(o) {
     replan(); register();
     if (crashed) emit('heal', { kind: 'crash', banned: crashed.banned, from: crashed.model, to: S.plan && S.plan.brains.main && S.plan.brains.main.model });
     const sttCrash = jget('idnavy.ia.loading.stt', null); if (sttCrash && Date.now() - (sttCrash.t || 0) < 15 * 60000) { const ban = Object.assign({}, S.lessons.ban); ban['stt:webgpu'] = Date.now() + 24 * 3600000; S.lessons = Object.assign({}, S.lessons, { ban }); saveLessons(); try { NK.kv.del('idnavy.ia.loading.stt'); } catch (_) {} }
-    assetsOk().then(ok => { if (ok) refreshCache().catch(() => {}); emit('ready', { assets: ok }); });
+    watchAssets(); assetsOk().then(ok => { S.assetsAt = Date.now(); if (ok) refreshCache().catch(() => {}); emit('ready', { assets: ok }); if (!ok) emit('state', status()); });
     return S.plan;
   })();
   return S.inited;
@@ -14360,11 +14386,11 @@ async function preload() {
 }
 
 /* jembatan internal untuk 87-piper.js (suara neural multibahasa): hanya fungsi dan keadaan yang dibutuhkan */
-const INT = { S, vrpc, voiceInit, progress, endProgress, emit, L, short, PErr, baseUrl, kvSet, jget, saveInstalled, saveMeasured, assetsOk, init, replan, status };
+const INT = { S, vrpc, voiceInit, progress, endProgress, emit, L, short, PErr, baseUrl, kvSet, jget, saveInstalled, saveMeasured, assetsOk, assetsErr, init, replan, status };
 
 NK.ia = {
   _int: INT,
-  init, preload, status, register, replan, refreshCache, benchmark, warm, warmAssets, warmCheck, chat, engines,
+  init, preload, status, register, replan, refreshCache, recheckAssets, benchmark, warm, warmAssets, warmCheck, chat, engines,
   transcribe, synth, installLlm, removeLlm, clearUnusedModels, sttEnsure, ttsEnsure, askPersist,
   installStt: () => sttEnsure(), installTts: () => ttsEnsure(),
   get available() { return !!(NK.platform && NK.platform.standalone && L().device) && S.assets !== false; },
@@ -14380,9 +14406,9 @@ NK.ia = {
   recordFailure: fail, recordSuccess: succeed, estTok,
   on(e, fn) { (S.H[e] = S.H[e] || []).push(fn); },
   /* hanya untuk uji: mesin tiruan */
-  _inject(x) { S.injected = x; S.assets = x ? true : null; if (x) S.inited = null; },
+  _inject(x) { S.injected = x; S.assetsP = null; S.assets = x ? true : null; if (x) S.inited = null; },
   _tmo(o) { Object.assign(S.tmo, o || {}); return Object.assign({}, S.tmo); },
-  _reset() { S.tmo = { sttLoadIdle: 150000, sttRunBase: 45000, sttRunPerSec: 8000 }; S.gpu = newSlot('webllm'); S.cpu = newSlot('wllama'); S.inited = null; S.assets = null; S.injected = null; S.fixed = null; S.voice = { worker: null, init: null, seq: 0, pending: new Map() }; S.stt = Object.assign(S.stt, { state: 'idle', fails: 0, loading: null, q: Promise.resolve() }); S.tts = Object.assign(S.tts, { state: 'idle', loading: null, q: Promise.resolve() }); S.cache = { llm: {}, stt: null, tts: null, at: 0 }; S.loadQ = Promise.resolve(); }
+  _reset() { S.tmo = { sttLoadIdle: 150000, sttRunBase: 45000, sttRunPerSec: 8000 }; S.gpu = newSlot('webllm'); S.cpu = newSlot('wllama'); S.inited = null; S.assets = null; S.assetsP = null; S.assetsAt = 0; S.injected = null; S.fixed = null; S.voice = { worker: null, init: null, seq: 0, pending: new Map() }; S.stt = Object.assign(S.stt, { state: 'idle', fails: 0, loading: null, q: Promise.resolve() }); S.tts = Object.assign(S.tts, { state: 'idle', loading: null, q: Promise.resolve() }); S.cache = { llm: {}, stt: null, tts: null, at: 0 }; S.loadQ = Promise.resolve(); }
 };
 
 })(globalThis.NK = globalThis.NK || {});
@@ -14466,7 +14492,7 @@ const ready = (persona, lang) => route(persona, lang).engine === 'piper';
 
 /* ---------------------------------------------------------------- unduh / muat / lepas ---------------------------------------------------------------- */
 const online = () => { try { return !g.navigator || g.navigator.onLine !== false; } catch (_) { return true; } };
-async function worker() { await I.init(); if (!(await I.assetsOk())) throw I.PErr('no_provider', 'Mesin suara neural tidak ada di paket ini.'); await I.voiceInit(); }
+async function worker() { await I.init(); if (!(await I.assetsOk())) throw I.assetsErr('Mesin suara neural tidak ada di paket ini.'); await I.voiceInit(); }
 const urlsFor = id => { const U = PX() && PX().voiceUrls ? PX().voiceUrls(id) : null; if (!U) throw I.PErr('bad_voice', 'Suara tidak dikenal: ' + id); return U; };
 async function cached(id) {
   if (hasId(id)) return true; await worker(); const U = urlsFor(id);
@@ -18012,9 +18038,15 @@ function calibBlock(root) {
 
 /* ---------- blok utama ---------- */
 function blocks(root) {
-  const ia = IA(); if (!ia || !ia.available) { root.append(U.sec('AI di perangkat'), hint('Mesin AI di perangkat tidak ada di paket ini. Pakai paket "iPhone Mandiri" atau "Laptop Mandiri".')); return; }
+  const ia = IA(); if (!ia || !ia.available) {
+    const mandiri = !!(ia && ia.recheckAssets && NK.platform && NK.platform.standalone);
+    root.append(U.sec('AI di perangkat'), hint(mandiri ? 'Berkas mesin AI (folder ia/) tidak ditemukan di alamat ini, jadi perangkat belum bisa dikenali dan disesuaikan. Tekan "Periksa lagi"; bila tetap begini, unggah folder ia/ dari paket "iPhone Mandiri" atau "Laptop Mandiri".' : 'Mesin AI di perangkat tidak ada di paket ini. Pakai paket "iPhone Mandiri" atau "Laptop Mandiri".'));
+    if (mandiri) root.append(h('div', { class: 'btns' }, abtn('Periksa lagi', async () => { const ok = await ia.recheckAssets(); rerender(); U.toast(ok ? 'Mesin AI ditemukan. Perangkat dibaca ulang.' : 'Mesin AI belum ditemukan.', { kind: ok ? 'ok' : 'mid' }); }, 'pri', false, 'ia-recheck')));
+    return;
+  }
   const plan = ia.plan, st = ia.status(), hw = ia.hw || {};
   root.append(U.sec('AI di perangkat (tanpa kunci, tanpa server)'));
+  if (ia.state && ia.state.assets === null && ia.state.assetsAt) root.append(hint('Mesin AI belum bisa diambil karena sinyal terputus atau perangkat sedang luring. Diperiksa lagi otomatis begitu tersambung.'), h('div', { class: 'btns' }, abtn('Periksa lagi', async () => { const ok = await ia.recheckAssets(); rerender(); U.toast(ok ? 'Mesin AI tersambung.' : 'Belum tersambung. Periksa internet Anda.', { kind: ok ? 'ok' : 'mid' }); }, '', false, 'ia-recheck')));
   if (!plan) { root.append(hint('Membaca spek perangkat…')); ia.init().then(rerender, rerender); return; }
   const [sc, stext] = summaryState(st, plan);
   root.append(U.row('Status', chip(sc, stext), 'Semua pemrosesan (bahasa, suara masuk, suara keluar) berjalan di prosesor, GPU, dan RAM perangkat ini. Setelah unduhan sekali jalan, semuanya jalan tanpa internet dan tanpa batas pemakaian.'));
