@@ -17021,7 +17021,7 @@ function buildSettings() {
         U.btn('🔦 Flash / Senter & SOS', () => { U.closeSheet(); NK.widgets.show('senter', {}); }),
         U.btn('🎮 Remote Kontrol', () => { U.closeSheet(); NK.widgets.show('remote', {}); }),
         U.btn('📡 LiDAR & Kompas AR', () => { U.closeSheet(); NK.widgets.show('lidar', {}); }),
-        U.btn('📸 Kamera: Ukur, Scan 3D, Magnifier, Foto/Video', () => { U.closeSheet(); NK.widgets.show('kamera', {}); }, 'pri'),
+        U.btn('📸 Kamera: Ukur, Scan 3D, Magnifier, Foto/Video', () => { U.closeSheet(); NK.widgets.show('kamera-pro', {}); }, 'pri'),
         U.btn('🌙 Mode Malam / IR', () => { U.closeSheet(); NK.widgets.show('infrared', {}); }),
         U.btn('🛡 Pusat Keamanan', () => { U.closeSheet(); NK.widgets.show('keamanan', {}); }),
         U.btn('⚓ Pusat Taktis Angkatan Laut', () => { U.closeSheet(); NK.widgets.show('taktis', {}); }, 'pri'),
@@ -17791,7 +17791,7 @@ function show(kind, data, o) {
 }
 function hide(why, quiet) {
   clearTimeout(W.timer); if (W.destroy) { try { W.destroy(); } catch (_) {} W.destroy = null; }
-  if (W.kind === 'kamera' && NK.device) NK.device.cam.close();
+  if ((W.kind === 'kamera' || W.kind === 'kamera-pro') && NK.device) NK.device.cam.close();
   if (!W.dock) return false; const was = !W.dock.hidden; W.dock.hidden = true; W.dock.replaceChildren(); W.cur = null; W.kind = '';
   if (!quiet) { delete U().els.app.dataset.dock; delete document.body.dataset.dock; }
   return was;
@@ -18416,7 +18416,13 @@ function kameraWidget(d, ctl) {
   return f;
 }
 
-W().register('kamera', kameraWidget, 'Kamera: Ukur, Scan 3D, Magnifier, Foto/Video', { sticky: true });
+/* Kind 'kamera-pro' (BUKAN 'kamera'): 97-widgets.js sudah memakai 'kamera' sejak awal untuk widget dasar
+   (pratinjau + "foto & jelaskan", dipakai alat-AI/perintah-suara "buka kamera"/"ini apa" — lihat 77-device-tools.js
+   & 99-main.js, yang mengandalkan bentuk itu: kamera menyala otomatis saat dibuka, ctl.ready(), elemen .shot).
+   register() menolak mendaftar ulang nama yang sudah dipakai (lihat RENDER[kind] di 97-widgets.js), jadi memakai
+   nama 'kamera' di sini akan GAGAL DIAM-DIAM dan widget lengkap ini tidak akan pernah tampil — itulah yang
+   terjadi sebelum baris ini diperbaiki. Nama 'kamera-pro' dipakai supaya kedua widget hidup berdampingan. */
+W().register('kamera-pro', kameraWidget, 'Kamera: Ukur, Scan 3D, Magnifier, Foto/Video', { sticky: true });
 
 })(globalThis.NK = globalThis.NK || {});
 

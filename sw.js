@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi 102f5e0819f6 · mesin be2729f541
-const V = 'idnavy-app-102f5e0819f6', IA = 'idnavy-ia-be2729f541', BASE = new URL('./', self.registration.scope).pathname;
+// ID NAVY service worker · aplikasi 0bdb50256e71 · mesin be2729f541
+const V = 'idnavy-app-0bdb50256e71', IA = 'idnavy-ia-be2729f541', BASE = new URL('./', self.registration.scope).pathname;
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';
 const IOS = /iPhone|iPad|iPod/.test((self.navigator && self.navigator.userAgent) || '');
