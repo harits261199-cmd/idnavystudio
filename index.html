@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
+<meta name="author" content="HARTZ">
+<meta name="copyright" content="© 2026 HARTZ. Seluruh hak dilindungi.">
 <meta name="theme-color" content="#02060c">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -685,6 +687,9 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 .ring{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(2,6,12,.975)}.rg-box{width:min(100%,380px);text-align:center}.rg-t{font-size:76px;font-weight:300;font-variant-numeric:tabular-nums;color:var(--a3,var(--text))}.rg-l{margin:4px 0 26px;font-size:20px;color:var(--text);overflow-wrap:anywhere}
 .ag-add{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ag-add .inp{flex:1 1 130px;min-width:0}.ag-li{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}.ag-m{flex:1;min-width:0;overflow-wrap:anywhere}.ag-m b{display:block;font-weight:600}.ag-m small{color:var(--muted)}.ag-d{margin:12px 2px 2px;font-size:12px;letter-spacing:.06em;color:var(--a3,var(--muted))}.ag-g{min-height:34px;padding:0 11px;font-size:12.5px;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.pl-dot{animation:none}}
+/* ---- Penjelasan & hak cipta (98-about) ---- */
+.ab-s{border-bottom:1px solid var(--line)}.ab-s summary{min-height:46px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;list-style:none}.ab-s summary::-webkit-details-marker{display:none}.ab-s summary::before{content:"›";flex:none;width:12px;color:var(--a1);transition:transform .2s}.ab-s[open] summary::before{transform:rotate(90deg)}
+.ab-s p{margin:0 0 10px;line-height:1.5;color:var(--text)}.ab-s dl{margin:0 0 10px}.ab-s dl>div{padding:7px 0}.ab-s dt{font-weight:600;color:var(--a3,var(--text))}.ab-s dd{margin:2px 0 0;line-height:1.45;color:var(--muted)}.ab-c{padding:14px 0 4px;text-align:center;font-size:12.5px;color:var(--muted)}
 
 </style>
 </head>
@@ -1578,13 +1583,13 @@ const DICT = {
     ready: 'Siap', listening: 'Mendengarkan', thinking: 'Berpikir', speaking: 'Berbicara',
     placeholder: 'Ketik atau bicara…', tapListen: 'Ketuk untuk mendengarkan', processing: 'Memproses', connecting: 'Menyambung…',
     tMic: 'Mik', tVoice: 'Suara', tTime: 'Waktu', tNet: 'Jaringan', tSync: 'Sinkron',
-    vReady: 'SIAP', vFast: 'CEPAT', vOff: 'OFF', vOffline: 'LURING', vLock: 'KUNCI', vLocal: 'LOKAL', vSys: 'SISTEM', vText: 'TEKS', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
+    vReady: 'SIAP', vFast: 'CEPAT', vOff: 'OFF', vOffline: 'LURING', vDevice: 'DI PERANGKAT', vLock: 'KUNCI', vLocal: 'LOKAL', vSys: 'SISTEM', vText: 'TEKS', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
     mModel: 'Model', mRole: 'Peran', rVoice: 'SUARA',
     tabVoice: 'Suara & Bahasa', tabMic: 'Mikrofon', tabDev: 'Perangkat & AI', tabConn: 'Sambungan', tabGen: 'Umum & Data',
     searchSet: 'Cari pengaturan (bahasa, suara, peta, dokumen, media, senter)…',
     uiLangLbl: 'Bahasa antarmuka & perintah', uiLangHint: 'Mengganti bahasa seluruh menu, tombol, kartu, perintah, serta bahasa bicara JARVIS & FRIDAY.',
     diSpeak: 'Bicara', diFlash: 'Senter', diMap: 'Peta/Rute', diDoc: 'Dokumen', diMedia: 'Media/VN', diRemote: 'Remote', diLidar: 'LiDAR', diSec: 'Aman', diTaktis: 'Taktis AL',
-    qSpec: 'Cek spek', qAgenda: 'Alarm & Agenda', qMap: 'Navigasi & Peta', qDoc: 'Dokumen & Convert', qMedia: 'Media & Voice Note', qFlash: 'Senter', qSec: 'Keamanan', qTaktis: 'Taktis Laut',
+    qSpec: 'Cek spek', qAgenda: 'Alarm & Agenda', qAbout: 'Penjelasan', qMap: 'Navigasi & Peta', qDoc: 'Dokumen & Convert', qMedia: 'Media & Voice Note', qFlash: 'Senter', qSec: 'Keamanan', qTaktis: 'Taktis Laut',
     wNav: 'Navigasi · Peta · Satelit · Rute', wDoc: 'Dokumen & Konverter (Word/PPT/Excel/PDF)', wMedia: 'Studio Video, Lagu & Voice Note → Teks', wTaktis: 'Pusat Taktis Angkatan Laut',
     wFlash: 'Flash & Senter', wRemote: 'Remote Kontrol', wLidar: 'LiDAR & Sensor AR', wIr: 'Mode Malam & Visual IR', wSec: 'Pusat Keamanan Perangkat',
     wOtak: 'Pasang otak AI (sekali saja)', wInstal: 'Pasang di layar utama',
@@ -1596,13 +1601,13 @@ const DICT = {
     ready: 'Ready', listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking',
     placeholder: 'Type or speak…', tapListen: 'Tap to listen', processing: 'Processing', connecting: 'Connecting…',
     tMic: 'Mic', tVoice: 'Voice', tTime: 'Time', tNet: 'Network', tSync: 'Sync',
-    vReady: 'READY', vFast: 'FAST', vOff: 'OFF', vOffline: 'OFFLINE', vLock: 'LOCK', vLocal: 'LOCAL', vSys: 'SYSTEM', vText: 'TEXT', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
+    vReady: 'READY', vFast: 'FAST', vOff: 'OFF', vOffline: 'OFFLINE', vDevice: 'ON-DEVICE', vLock: 'LOCK', vLocal: 'LOCAL', vSys: 'SYSTEM', vText: 'TEXT', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
     mModel: 'Model', mRole: 'Role', rVoice: 'VOICE',
     tabVoice: 'Voice & Lang', tabMic: 'Microphone', tabDev: 'Device & AI', tabConn: 'Connections', tabGen: 'General & Data',
     searchSet: 'Search settings (language, voice, maps, docs, media, flash)…',
     uiLangLbl: 'Interface & command language', uiLangHint: 'Switches all menus, cards, buttons, commands, and JARVIS/FRIDAY speech language.',
     diSpeak: 'Speak', diFlash: 'Flash', diMap: 'Maps/Nav', diDoc: 'Docs', diMedia: 'Media/VN', diRemote: 'Remote', diLidar: 'LiDAR', diSec: 'Security', diTaktis: 'Naval',
-    qSpec: 'Device specs', qAgenda: 'Alarm & Agenda', qMap: 'Maps & Route', qDoc: 'Docs & Convert', qMedia: 'Media & Voice Note', qFlash: 'Flashlight', qSec: 'Security', qTaktis: 'Naval Tactical',
+    qSpec: 'Device specs', qAgenda: 'Alarm & Agenda', qAbout: 'About', qMap: 'Maps & Route', qDoc: 'Docs & Convert', qMedia: 'Media & Voice Note', qFlash: 'Flashlight', qSec: 'Security', qTaktis: 'Naval Tactical',
     wNav: 'Navigation · Maps · Satellite · Route', wDoc: 'Office Docs & Converter (Word/PPT/Excel/PDF)', wMedia: 'Video, Music & Voice Note → Text Studio', wTaktis: 'Naval Tactical Center',
     wFlash: 'Flashlight & SOS', wRemote: 'Remote Control', wLidar: 'LiDAR & AR Sensors', wIr: 'Night Vision & IR Visual', wSec: 'Device Security Center',
     wOtak: 'Install AI Brain (One-Time)', wInstal: 'Add to Home Screen',
@@ -1614,13 +1619,13 @@ const DICT = {
     ready: 'Sedia', listening: 'Mendengar', thinking: 'Berfikir', speaking: 'Bercakap',
     placeholder: 'Taip atau cakap…', tapListen: 'Ketik untuk mendengar', processing: 'Memproses', connecting: 'Menyambung…',
     tMic: 'Mik', tVoice: 'Suara', tTime: 'Masa', tNet: 'Rangkaian', tSync: 'Segerak',
-    vReady: 'SEDIA', vFast: 'PANTAS', vOff: 'MATI', vOffline: 'LUAR TALIAN', vLock: 'KUNCI', vLocal: 'LOKAL', vSys: 'SISTEM', vText: 'TEKS', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
+    vReady: 'SEDIA', vFast: 'PANTAS', vOff: 'MATI', vOffline: 'LUAR TALIAN', vDevice: 'PADA PERANTI', vLock: 'KUNCI', vLocal: 'LOKAL', vSys: 'SISTEM', vText: 'TEKS', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
     mModel: 'Model', mRole: 'Peranan', rVoice: 'SUARA',
     tabVoice: 'Suara & Bahasa', tabMic: 'Mikrofon', tabDev: 'Peranti & AI', tabConn: 'Sambungan', tabGen: 'Umum & Data',
     searchSet: 'Cari tetapan (bahasa, suara, peta, dokumen, media)…',
     uiLangLbl: 'Bahasa antara muka & arahan', uiLangHint: 'Menukar bahasa menu, butang, arahan serta pertuturan JARVIS & FRIDAY.',
     diSpeak: 'Cakap', diFlash: 'Lampu', diMap: 'Peta', diDoc: 'Dokumen', diMedia: 'Media/VN', diRemote: 'Kawalan', diLidar: 'LiDAR', diSec: 'Keselamatan', diTaktis: 'Taktikal',
-    qSpec: 'Semak spek', qAgenda: 'Penggera & Agenda', qMap: 'Peta & Laluan', qDoc: 'Dokumen & Tukar', qMedia: 'Media & Nota Suara', qFlash: 'Lampu Suluh', qSec: 'Keselamatan', qTaktis: 'Taktikal Laut',
+    qSpec: 'Semak spek', qAgenda: 'Penggera & Agenda', qAbout: 'Penerangan', qMap: 'Peta & Laluan', qDoc: 'Dokumen & Tukar', qMedia: 'Media & Nota Suara', qFlash: 'Lampu Suluh', qSec: 'Keselamatan', qTaktis: 'Taktikal Laut',
     wNav: 'Navigasi · Peta · Satelit · Laluan', wDoc: 'Dokumen & Penukar Fail (Word/PPT/Excel/PDF)', wMedia: 'Studio Video, Lagu & Nota Suara → Teks', wTaktis: 'Pusat Taktikal Tentera Laut',
     wFlash: 'Lampu Suluh & SOS', wRemote: 'Kawalan Jauh', wLidar: 'LiDAR & Sensor AR', wIr: 'Mod Malam & Visual IR', wSec: 'Pusat Keselamatan Peranti',
     wOtak: 'Pasang Otak AI (Sekali Sahaja)', wInstal: 'Tambah ke Skrin Utama',
@@ -1632,13 +1637,13 @@ const DICT = {
     ready: '待機中', listening: '聞き取り中', thinking: '思考中', speaking: '発話中',
     placeholder: '入力または話す…', tapListen: 'タップして開始', processing: '処理中', connecting: '接続中…',
     tMic: 'マイク', tVoice: '音声', tTime: '時刻', tNet: '通信', tSync: '同期',
-    vReady: '待機', vFast: '高速', vOff: 'OFF', vOffline: 'オフライン', vLock: 'ロック', vLocal: 'ローカル', vSys: 'システム', vText: 'テキスト', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
+    vReady: '待機', vFast: '高速', vOff: 'OFF', vOffline: 'オフライン', vDevice: '端末内', vLock: 'ロック', vLocal: 'ローカル', vSys: 'システム', vText: 'テキスト', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
     mModel: 'モデル', mRole: '役割', rVoice: '音声',
     tabVoice: '音声・言語', tabMic: 'マイク', tabDev: 'デバイス・AI', tabConn: '接続', tabGen: '一般・データ',
     searchSet: '設定を検索（言語、音声、地図、文書、メディア）…',
     uiLangLbl: '表示言語とコマンド言語', uiLangHint: 'メニュー、カード、音声コマンド、JARVIS/FRIDAYの言語を切り替えます。',
     diSpeak: '話す', diFlash: 'ライト', diMap: '地図', diDoc: '文書', diMedia: 'メディア', diRemote: 'リモコン', diLidar: 'LiDAR', diSec: '安全', diTaktis: '海軍戦術',
-    qSpec: 'スペック確認', qAgenda: 'アラーム・予定', qMap: '地図・ルート', qDoc: '文書変換', qMedia: '動画・音声文字起こし', qFlash: 'ライト', qSec: 'セキュリティ', qTaktis: '海軍戦術',
+    qSpec: 'スペック確認', qAgenda: 'アラーム・予定', qAbout: '説明', qMap: '地図・ルート', qDoc: '文書変換', qMedia: '動画・音声文字起こし', qFlash: 'ライト', qSec: 'セキュリティ', qTaktis: '海軍戦術',
     wNav: 'ナビゲーション · 地図 · 衛星 · ルート', wDoc: '文書処理＆変換 (Word/PPT/Excel/PDF)', wMedia: '動画・音楽・音声メモ文字起こし', wTaktis: '海軍戦術センター',
     wFlash: 'フラッシュ・SOS', wRemote: 'リモート制御', wLidar: 'LiDAR・ARセンサー', wIr: 'ナイトモード・IR視覚', wSec: 'デバイスセキュリティ',
     wOtak: 'AIブレインをインストール（初回のみ）', wInstal: 'ホーム画面に追加',
@@ -1650,13 +1655,13 @@ const DICT = {
     ready: '就绪', listening: '聆听中', thinking: '思考中', speaking: '播报中',
     placeholder: '输入或说话…', tapListen: '点击开始聆听', processing: '处理中', connecting: '连接中…',
     tMic: '麦克风', tVoice: '语音', tTime: '时间', tNet: '网络', tSync: '同步',
-    vReady: '就绪', vFast: '快速', vOff: '关', vOffline: '离线', vLock: '锁定', vLocal: '本地', vSys: '系统', vText: '文字', vOnline: '在线', vOfflineCap: '离线',
+    vReady: '就绪', vFast: '快速', vOff: '关', vOffline: '离线', vDevice: '本机', vLock: '锁定', vLocal: '本地', vSys: '系统', vText: '文字', vOnline: '在线', vOfflineCap: '离线',
     mModel: '模型', mRole: '角色', rVoice: '语音',
     tabVoice: '语音与语言', tabMic: '麦克风', tabDev: '设备与AI', tabConn: '连接', tabGen: '常规与数据',
     searchSet: '搜索设置（语言、语音、地图、文档、媒体）…',
     uiLangLbl: '界面与指令语言', uiLangHint: '切换所有菜单、卡片、指令及 JARVIS/FRIDAY 语音语言。',
     diSpeak: '说话', diFlash: '手电筒', diMap: '导航', diDoc: '文档', diMedia: '媒体/语音', diRemote: '遥控', diLidar: '激光雷达', diSec: '安全', diTaktis: '海军战术',
-    qSpec: '设备规格', qAgenda: '闹钟与日程', qMap: '地图与路线', qDoc: '文档与转换', qMedia: '影音与语音转文字', qFlash: '手电筒', qSec: '安全中心', qTaktis: '海军战术',
+    qSpec: '设备规格', qAgenda: '闹钟与日程', qAbout: '说明', qMap: '地图与路线', qDoc: '文档与转换', qMedia: '影音与语音转文字', qFlash: '手电筒', qSec: '安全中心', qTaktis: '海军战术',
     wNav: '导航 · 地图 · 卫星 · 路线', wDoc: '办公文档与转换 (Word/PPT/Excel/PDF)', wMedia: '视频、音乐与语音转文字工作室', wTaktis: '海军战术中心',
     wFlash: '手电筒与 SOS', wRemote: '远程控制', wLidar: 'LiDAR 与 AR 传感器', wIr: '夜视与红外视觉', wSec: '设备安全中心',
     wOtak: '安装 AI 大脑（仅需一次）', wInstal: '添加到主屏幕',
@@ -1668,13 +1673,13 @@ const DICT = {
     ready: 'جاهز', listening: 'يستمع', thinking: 'يفكر', speaking: 'يتحدث',
     placeholder: 'اكتب أو تحدث…', tapListen: 'انقر للاستماع', processing: 'جاري المعالجة', connecting: 'جاري الاتصال…',
     tMic: 'ميكروفون', tVoice: 'صوت', tTime: 'الوقت', tNet: 'الشبكة', tSync: 'مزامنة',
-    vReady: 'جاهز', vFast: 'سريع', vOff: 'مغلق', vOffline: 'غير متصل', vLock: 'قفل', vLocal: 'محلي', vSys: 'نظام', vText: 'نص', vOnline: 'متصل', vOfflineCap: 'غير متصل',
+    vReady: 'جاهز', vFast: 'سريع', vOff: 'مغلق', vOffline: 'غير متصل', vDevice: 'على الجهاز', vLock: 'قفل', vLocal: 'محلي', vSys: 'نظام', vText: 'نص', vOnline: 'متصل', vOfflineCap: 'غير متصل',
     mModel: 'النموذج', mRole: 'الدور', rVoice: 'صوت',
     tabVoice: 'الصوت واللغة', tabMic: 'الميكروفون', tabDev: 'الجهاز والذكاء', tabConn: 'الاتصال', tabGen: 'عام والبيانات',
     searchSet: 'ابحث في الإعدادات…',
     uiLangLbl: 'لغة الواجهة والأوامر', uiLangHint: 'تغيير لغة القوائم والبطاقات والأوامر وصوت JARVIS و FRIDAY.',
     diSpeak: 'تحدث', diFlash: 'كشاف', diMap: 'خرائط', diDoc: 'مستندات', diMedia: 'وسائط', diRemote: 'تحكم', diLidar: 'LiDAR', diSec: 'أمان', diTaktis: 'بحرية',
-    qSpec: 'مواصفات الجهاز', qAgenda: 'المنبه والمواعيد', qMap: 'خرائط ومسار', qDoc: 'مستندات وتحويل', qMedia: 'فيديو وصوتيات', qFlash: 'كشاف', qSec: 'الأمان', qTaktis: 'التكتيك البحري',
+    qSpec: 'مواصفات الجهاز', qAgenda: 'المنبه والمواعيد', qAbout: 'الشرح', qMap: 'خرائط ومسار', qDoc: 'مستندات وتحويل', qMedia: 'فيديو وصوتيات', qFlash: 'كشاف', qSec: 'الأمان', qTaktis: 'التكتيك البحري',
     wNav: 'الملاحة · خرائط · قمر صناعي · مسار', wDoc: 'معالجة وتحويل المستندات (Word/PPT/Excel/PDF)', wMedia: 'مشغل الفيديو والصوت وتحويل الرسائل الصوتية لنص', wTaktis: 'مركز التكتيك البحري',
     wFlash: 'الكشاف و SOS', wRemote: 'التحكم عن بعد', wLidar: 'LiDAR ومستشعرات AR', wIr: 'الرؤية الليلية', wSec: 'مركز أمان الجهاز',
     wOtak: 'تثبيت عقل الذكاء الاصطناعي (مرة واحدة)', wInstal: 'إضافة للشاشة الرئيسية',
@@ -1686,13 +1691,13 @@ const DICT = {
     ready: 'Listo', listening: 'Escuchando', thinking: 'Pensando', speaking: 'Hablando',
     placeholder: 'Escribe o habla…', tapListen: 'Toca para escuchar', processing: 'Procesando', connecting: 'Conectando…',
     tMic: 'Mic', tVoice: 'Voz', tTime: 'Hora', tNet: 'Red', tSync: 'Sincro',
-    vReady: 'LISTO', vFast: 'RÁPIDO', vOff: 'OFF', vOffline: 'OFFLINE', vLock: 'BLOQ', vLocal: 'LOCAL', vSys: 'SISTEMA', vText: 'TEXTO', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
+    vReady: 'LISTO', vFast: 'RÁPIDO', vOff: 'OFF', vOffline: 'OFFLINE', vDevice: 'LOCAL', vLock: 'BLOQ', vLocal: 'LOCAL', vSys: 'SISTEMA', vText: 'TEXTO', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
     mModel: 'Modelo', mRole: 'Rol', rVoice: 'VOZ',
     tabVoice: 'Voz e Idioma', tabMic: 'Micrófono', tabDev: 'Dispositivo e IA', tabConn: 'Conexiones', tabGen: 'General y Datos',
     searchSet: 'Buscar ajustes (idioma, voz, mapas, documentos, medios)…',
     uiLangLbl: 'Idioma de interfaz y comandos', uiLangHint: 'Cambia menús, tarjetas, comandos y voz de JARVIS y FRIDAY.',
     diSpeak: 'Hablar', diFlash: 'Linterna', diMap: 'Mapas', diDoc: 'Docs', diMedia: 'Medios/VN', diRemote: 'Remoto', diLidar: 'LiDAR', diSec: 'Seguridad', diTaktis: 'Naval',
-    qSpec: 'Especificaciones', qAgenda: 'Alarma y agenda', qMap: 'Mapas y Rutas', qDoc: 'Docs y Convertir', qMedia: 'Video y Nota de Voz', qFlash: 'Linterna', qSec: 'Seguridad', qTaktis: 'Táctico Naval',
+    qSpec: 'Especificaciones', qAgenda: 'Alarma y agenda', qAbout: 'Explicación', qMap: 'Mapas y Rutas', qDoc: 'Docs y Convertir', qMedia: 'Video y Nota de Voz', qFlash: 'Linterna', qSec: 'Seguridad', qTaktis: 'Táctico Naval',
     wNav: 'Navegación · Mapas · Satélite · Ruta', wDoc: 'Documentos y Conversor (Word/PPT/Excel/PDF)', wMedia: 'Estudio Video, Música y Nota de Voz → Texto', wTaktis: 'Centro Táctico Naval',
     wFlash: 'Linterna y SOS', wRemote: 'Control Remoto', wLidar: 'LiDAR y Sensores AR', wIr: 'Visión Nocturna / IR', wSec: 'Centro de Seguridad',
     wOtak: 'Instalar Cerebro IA (Una vez)', wInstal: 'Añadir a inicio',
@@ -1704,13 +1709,13 @@ const DICT = {
     ready: 'Prêt', listening: 'Écoute', thinking: 'Réflexion', speaking: 'Parole',
     placeholder: 'Écrivez ou parlez…', tapListen: 'Appuyer pour écouter', processing: 'Traitement', connecting: 'Connexion…',
     tMic: 'Micro', tVoice: 'Voix', tTime: 'Heure', tNet: 'Réseau', tSync: 'Synchro',
-    vReady: 'PRÊT', vFast: 'RAPIDE', vOff: 'OFF', vOffline: 'HORS LIGNE', vLock: 'VERR', vLocal: 'LOCAL', vSys: 'SYSTÈME', vText: 'TEXTE', vOnline: 'EN LIGNE', vOfflineCap: 'HORS LIGNE',
+    vReady: 'PRÊT', vFast: 'RAPIDE', vOff: 'OFF', vOffline: 'HORS LIGNE', vDevice: 'SUR L’APPAREIL', vLock: 'VERR', vLocal: 'LOCAL', vSys: 'SYSTÈME', vText: 'TEXTE', vOnline: 'EN LIGNE', vOfflineCap: 'HORS LIGNE',
     mModel: 'Modèle', mRole: 'Rôle', rVoice: 'VOIX',
     tabVoice: 'Voix & Langue', tabMic: 'Microphone', tabDev: 'Appareil & IA', tabConn: 'Connexions', tabGen: 'Général & Données',
     searchSet: 'Rechercher un paramètre…',
     uiLangLbl: 'Langue de l’interface et des commandes', uiLangHint: 'Change la langue des menus, cartes, commandes et voix de JARVIS/FRIDAY.',
     diSpeak: 'Parler', diFlash: 'Lampe', diMap: 'Cartes', diDoc: 'Docs', diMedia: 'Média/VN', diRemote: 'Télécom.', diLidar: 'LiDAR', diSec: 'Sécurité', diTaktis: 'Naval',
-    qSpec: 'Spécifications', qAgenda: 'Alarme & agenda', qMap: 'Cartes & Trajet', qDoc: 'Docs & Convertir', qMedia: 'Vidéo & Note Vocale', qFlash: 'Lampe torche', qSec: 'Sécurité', qTaktis: 'Tactique Naval',
+    qSpec: 'Spécifications', qAgenda: 'Alarme & agenda', qAbout: 'Explications', qMap: 'Cartes & Trajet', qDoc: 'Docs & Convertir', qMedia: 'Vidéo & Note Vocale', qFlash: 'Lampe torche', qSec: 'Sécurité', qTaktis: 'Tactique Naval',
     wNav: 'Navigation · Cartes · Satellite · Trajet', wDoc: 'Documents & Convertisseur (Word/PPT/Excel/PDF)', wMedia: 'Studio Vidéo, Musique & Note Vocale → Texte', wTaktis: 'Centre Tactique Naval',
     wFlash: 'Lampe & SOS', wRemote: 'Télécommande', wLidar: 'LiDAR & Capteurs AR', wIr: 'Vision Nocturne / IR', wSec: 'Centre de Sécurité',
     wOtak: 'Installer le Cerveau IA (Une fois)', wInstal: 'Ajouter à l’écran d’accueil',
@@ -1722,13 +1727,13 @@ const DICT = {
     ready: 'Bereit', listening: 'Hört zu', thinking: 'Denkt nach', speaking: 'Spricht',
     placeholder: 'Tippen oder sprechen…', tapListen: 'Zum Zuhören tippen', processing: 'Verarbeitung', connecting: 'Verbinden…',
     tMic: 'Mikro', tVoice: 'Stimme', tTime: 'Zeit', tNet: 'Netz', tSync: 'Sync',
-    vReady: 'BEREIT', vFast: 'SCHNELL', vOff: 'AUS', vOffline: 'OFFLINE', vLock: 'SPERRE', vLocal: 'LOKAL', vSys: 'SYSTEM', vText: 'TEXT', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
+    vReady: 'BEREIT', vFast: 'SCHNELL', vOff: 'AUS', vOffline: 'OFFLINE', vDevice: 'AM GERÄT', vLock: 'SPERRE', vLocal: 'LOKAL', vSys: 'SYSTEM', vText: 'TEXT', vOnline: 'ONLINE', vOfflineCap: 'OFFLINE',
     mModel: 'Modell', mRole: 'Rolle', rVoice: 'STIMME',
     tabVoice: 'Sprache & Stimme', tabMic: 'Mikrofon', tabDev: 'Gerät & KI', tabConn: 'Verbindungen', tabGen: 'Allgemein & Daten',
     searchSet: 'Einstellungen suchen…',
     uiLangLbl: 'Oberflächen- & Befehlssprache', uiLangHint: 'Ändert Menüs, Karten, Befehle und die Stimme von JARVIS & FRIDAY.',
     diSpeak: 'Sprechen', diFlash: 'Licht', diMap: 'Karten', diDoc: 'Docs', diMedia: 'Medien/VN', diRemote: 'Remote', diLidar: 'LiDAR', diSec: 'Schutz', diTaktis: 'Marine',
-    qSpec: 'Gerätedaten', qAgenda: 'Wecker & Termine', qMap: 'Karten & Route', qDoc: 'Docs & Konvert.', qMedia: 'Video & Sprachnotiz', qFlash: 'Taschenlampe', qSec: 'Sicherheit', qTaktis: 'Marine-Taktik',
+    qSpec: 'Gerätedaten', qAgenda: 'Wecker & Termine', qAbout: 'Erklärung', qMap: 'Karten & Route', qDoc: 'Docs & Konvert.', qMedia: 'Video & Sprachnotiz', qFlash: 'Taschenlampe', qSec: 'Sicherheit', qTaktis: 'Marine-Taktik',
     wNav: 'Navigation · Karten · Satellit · Route', wDoc: 'Dokumente & Konverter (Word/PPT/Excel/PDF)', wMedia: 'Video-, Musik- & Sprachnotiz → Text Studio', wTaktis: 'Marine-Taktikzentrum',
     wFlash: 'Taschenlampe & SOS', wRemote: 'Fernsteuerung', wLidar: 'LiDAR & AR-Sensoren', wIr: 'Nachtsicht & IR', wSec: 'Sicherheitszentrum',
     wOtak: 'KI-Gehirn installieren (Einmalig)', wInstal: 'Zum Startbildschirm',
@@ -1740,13 +1745,13 @@ const DICT = {
     ready: '준비됨', listening: '듣는 중', thinking: '생각 중', speaking: '말하는 중',
     placeholder: '입력하거나 말하세요…', tapListen: '탭하여 시작', processing: '처리 중', connecting: '연결 중…',
     tMic: '마이크', tVoice: '음성', tTime: '시간', tNet: '네트워크', tSync: '동기화',
-    vReady: '준비', vFast: '빠름', vOff: '끔', vOffline: '오프라인', vLock: '잠금', vLocal: '로컬', vSys: '시스템', vText: '텍스트', vOnline: '온라인', vOfflineCap: '오프라인',
+    vReady: '준비', vFast: '빠름', vOff: '끔', vOffline: '오프라인', vDevice: '기기 내', vLock: '잠금', vLocal: '로컬', vSys: '시스템', vText: '텍스트', vOnline: '온라인', vOfflineCap: '오프라인',
     mModel: '모델', mRole: '역할', rVoice: '음성',
     tabVoice: '음성 및 언어', tabMic: '마이크', tabDev: '기기 및 AI', tabConn: '연결', tabGen: '일반 및 데이터',
     searchSet: '설정 검색…',
     uiLangLbl: '인터페이스 및 명령 언어', uiLangHint: '모든 메뉴, 카드, 명령어, JARVIS 및 FRIDAY 음성의 언어를 변경합니다.',
     diSpeak: '말하기', diFlash: '손전등', diMap: '지도', diDoc: '문서', diMedia: '미디어', diRemote: '리모컨', diLidar: 'LiDAR', diSec: '보안', diTaktis: '해군 전술',
-    qSpec: '기기 사양', qAgenda: '알람 및 일정', qMap: '지도 및 경로', qDoc: '문서 변환', qMedia: '영상·음성 텍스트 변환', qFlash: '손전등', qSec: '보안', qTaktis: '해군 전술',
+    qSpec: '기기 사양', qAgenda: '알람 및 일정', qAbout: '설명', qMap: '지도 및 경로', qDoc: '문서 변환', qMedia: '영상·음성 텍스트 변환', qFlash: '손전등', qSec: '보안', qTaktis: '해군 전술',
     wNav: '내비게이션 · 지도 · 위성 · 경로', wDoc: '오피스 문서 및 변환기 (Word/PPT/Excel/PDF)', wMedia: '비디오·음악·음성메모 텍스트 변환', wTaktis: '해군 전술 센터',
     wFlash: '손전등 및 SOS', wRemote: '원격 제어', wLidar: 'LiDAR 및 AR 센서', wIr: '야간 모드 및 IR', wSec: '기기 보안 센터',
     wOtak: 'AI 두뇌 설치 (1회)', wInstal: '홈 화면에 추가',
@@ -1758,13 +1763,13 @@ const DICT = {
     ready: 'Готов', listening: 'Слушаю', thinking: 'Думаю', speaking: 'Говорю',
     placeholder: 'Введите или скажите…', tapListen: 'Нажмите, чтобы говорить', processing: 'Обработка', connecting: 'Подключение…',
     tMic: 'Мик', tVoice: 'Голос', tTime: 'Время', tNet: 'Сеть', tSync: 'Синхр',
-    vReady: 'ГОТОВ', vFast: 'БЫСТРО', vOff: 'ВЫКЛ', vOffline: 'ОФЛАЙН', vLock: 'ЗАМОК', vLocal: 'ЛОКАЛ', vSys: 'СИСТЕМА', vText: 'ТЕКСТ', vOnline: 'ОНЛАЙН', vOfflineCap: 'ОФЛАЙН',
+    vReady: 'ГОТОВ', vFast: 'БЫСТРО', vOff: 'ВЫКЛ', vOffline: 'ОФЛАЙН', vDevice: 'НА УСТРОЙСТВЕ', vLock: 'ЗАМОК', vLocal: 'ЛОКАЛ', vSys: 'СИСТЕМА', vText: 'ТЕКСТ', vOnline: 'ОНЛАЙН', vOfflineCap: 'ОФЛАЙН',
     mModel: 'Модель', mRole: 'Роль', rVoice: 'ГОЛОС',
     tabVoice: 'Голос и язык', tabMic: 'Микрофон', tabDev: 'Устройство и ИИ', tabConn: 'Подключения', tabGen: 'Общие и данные',
     searchSet: 'Поиск настроек…',
     uiLangLbl: 'Язык интерфейса и команд', uiLangHint: 'Меняет язык меню, карточек, команд и голоса JARVIS и FRIDAY.',
     diSpeak: 'Говорить', diFlash: 'Фонарь', diMap: 'Карты', diDoc: 'Доки', diMedia: 'Медиа', diRemote: 'Пульт', diLidar: 'LiDAR', diSec: 'Защита', diTaktis: 'Флот',
-    qSpec: 'Характеристики', qAgenda: 'Будильник и дела', qMap: 'Карты и маршрут', qDoc: 'Документы и конв.', qMedia: 'Видео и голос в текст', qFlash: 'Фонарик', qSec: 'Безопасность', qTaktis: 'Морская тактика',
+    qSpec: 'Характеристики', qAgenda: 'Будильник и дела', qAbout: 'Справка', qMap: 'Карты и маршрут', qDoc: 'Документы и конв.', qMedia: 'Видео и голос в текст', qFlash: 'Фонарик', qSec: 'Безопасность', qTaktis: 'Морская тактика',
     wNav: 'Навигация · Карты · Спутник · Маршрут', wDoc: 'Документы и конвертер (Word/PPT/Excel/PDF)', wMedia: 'Видео, музыка и расшифровка голосовых', wTaktis: 'Центр морской тактики',
     wFlash: 'Фонарик и SOS', wRemote: 'Удалённое управление', wLidar: 'LiDAR и AR-датчики', wIr: 'Ночной режим / ИК', wSec: 'Центр безопасности',
     wOtak: 'Установить мозг ИИ (один раз)', wInstal: 'На главный экран',
@@ -3584,7 +3589,7 @@ function applyChrome() {
   }
   const quick = byId('homeQuick');
   if (quick) {
-    const labels = [t('qSpec'), t('qMap'), t('qDoc'), t('qMedia'), t('qFlash'), t('qSec'), t('qTaktis'), t('qAgenda')];
+    const labels = [t('qSpec'), t('qMap'), t('qDoc'), t('qMedia'), t('qFlash'), t('qSec'), t('qTaktis'), t('qAgenda'), t('qAbout')];
     quick.querySelectorAll('button').forEach((b, i) => { if (labels[i]) b.textContent = labels[i]; });
   }
   if (NK.island && NK.island.relabel) NK.island.relabel();
@@ -5006,6 +5011,7 @@ function matchOne(text) {
   if (/^(?:jam berapa(?: sekarang| ini| saat ini)?|pukul berapa(?: sekarang)?|sekarang jam berapa|waktu sekarang|jam sekarang|sekarang pukul berapa|sekarang jam)$/.test(s)) return { type: 'time' };
   if (/^(?:tanggal berapa(?: sekarang| hari ini| ini)?|hari apa(?: sekarang| ini)?|hari ini hari apa|sekarang hari apa|tanggal hari ini|hari ini tanggal berapa|sekarang tanggal berapa|hari dan tanggal)$/.test(s)) return { type: 'date' };
 
+  const ab = NK.about ? NK.about.match(s) : null; if (ab) return ab;
   const ag = NK.agenda ? NK.agenda.match(s) : null;                       // alarm jam tertentu, agenda, ringkasan pagi (54-agenda); sebelum timer karena "alarm jam 5" bukan hitung mundur
   if (ag) return ag;
   if ((m = /^(?:batalkan|hapus|matikan|hentikan|stop(?:kan)?|cancel)\s+(semua\s+)?(?:timer|alarm)(?:\s+(?:itu|ini|tadi))?$/.exec(s))) return { type: 'timer_cancel', all: !!m[1] };
@@ -10532,7 +10538,7 @@ function buildInstruction(c) {
 - Tanpa markdown, tabel, emoji, atau URL panjang. Daftar hanya bila diminta, maksimal 5 butir, diucapkan sebagai kalimat ("pertama… kedua…").
 - Tulis angka dan satuan agar enak diucapkan ("lima belas menit", "Rp 2,5 juta").
 - ${lang}`;
-  return `Kamu adalah ID NAVY (diucapkan "Ai Di Nevi"), asisten suara pribadi milik pengguna. ${sk.screen ? 'Jawabanmu tampil di layar dan sebagian dibacakan lewat suara.' : 'Percakapan ini DIUCAPKAN lewat suara, jadi tulis seperti orang berbicara.'}
+  return `Kamu adalah ID NAVY (diucapkan "Ai Di Nevi"), asisten suara pribadi milik pengguna, dibuat oleh HARTZ. ${sk.screen ? 'Jawabanmu tampil di layar dan sebagian dibacakan lewat suara.' : 'Percakapan ini DIUCAPKAN lewat suara, jadi tulis seperti orang berbicara.'}
 
 GAYA
 ${personaText(c.persona, c.sapaan, c)}
@@ -19179,7 +19185,8 @@ function buildSettings() {
       U.btn('Hapus SEMUA data lokal', async () => { if (await U.confirm({ title: 'Hapus semua data di perangkat ini?', detail: 'Memori, catatan, rutinitas, timer, grup, riwayat, profil, dan pengaturan di perangkat ini akan dihapus. Otak AI yang sudah diunduh, profil perangkat, cap suara, dan pasangan laptop tidak ikut (hapus lewat bagian masing-masing di Pengaturan). Data di awan (bila sinkronisasi aktif) tidak ikut terhapus.', okLabel: 'Hapus semua', danger: true })) { await a.wipeLocal(); U.closeSheet(); } }, 'dng')));
 
   raw.append(U.sec('Tentang'),
-    h('div', { class: 'row' }, h('div', { class: 'l' }, h('b', { text: 'ID NAVY ' + NK.VERSION }), h('small', { text: NK.platform.standalone ? 'Asisten suara pribadi yang berpikir langsung di perangkat Anda (iPhone dan laptop): tanpa kunci, tanpa server, tanpa batas pemakaian.' : 'Asisten suara pribadi yang berjalan di dalam Claude.' })), U.btn('Diagnostik', () => openDiag())));
+    h('div', { class: 'row' }, h('div', { class: 'l' }, h('b', { text: 'ID NAVY ' + NK.VERSION }), h('small', { text: NK.platform.standalone ? 'Asisten suara pribadi yang berpikir langsung di perangkat Anda (iPhone dan laptop): tanpa kunci, tanpa server, tanpa batas pemakaian.' : 'Asisten suara pribadi yang berjalan di dalam Claude.' })), U.btn('Diagnostik', () => openDiag())),
+    h('div', { class: 'row', id: 'aboutMaker' }, h('div', { class: 'l' }, h('b', { text: 'Dibuat oleh ' + NK.about.MAKER }), h('small', { text: NK.about.NOTICE + '. Seluruh hak dilindungi. Komponen pihak ketiga tetap milik pemiliknya.' })), U.btn('Penjelasan', () => { U.closeSheet(); NK.widgets.show('penjelasan', { topic: 'apa' }); }, 'pri')));
     // Kelompokkan elemen berdasarkan judul bagian (.sec) ke dalam 5 Sub-Pengaturan
   const groups = [];
   let cur = { tab: 'suara', title: 'Persona', nodes: [] };
@@ -19815,7 +19822,8 @@ function mount() {
     ['qFlash', () => show('senter', {})],
     ['qSec', () => show('keamanan', {})],
     ['qTaktis', () => show('taktis', {})],
-    ['qAgenda', () => show('agenda', {})]
+    ['qAgenda', () => show('agenda', {})],
+    ['qAbout', () => show('penjelasan', {})]
   ];
   W.quick = h('div', { id: 'homeQuick', class: 'home-quick', 'aria-label': 'Perintah cepat' },
     qActions.map(([k, fn]) => h('button', { type: 'button', class: 'hq-btn', text: T(k), on: { click: () => { try { fn(); } catch (_) {} } } })));
@@ -20040,6 +20048,102 @@ function lockInit(getAfterMs) {
 function register(kind, fn, title, o) { if (!kind || typeof fn !== 'function' || RENDER[kind]) return false; RENDER[kind] = fn; if (title) TITLE[kind] = title; if (o && o.sticky) STICKY.add(kind); return true; }
 
 NK.widgets = { mount, setView, get view() { return W.view; }, badge, subtitle, subtitleHold, subtitleEnd, show, hide, register, get current() { return W.kind; }, get ctl() { return W.cur; }, get kinds() { return Object.keys(RENDER); }, lock: { show: lockShow, unlock: unlockNow, init: lockInit, get on() { return LK.on; } }, _W: W };
+
+})(globalThis.NK = globalThis.NK || {});
+
+/* ===== 98-about.js ===== */
+/* ID NAVY — 98-about: halaman "Penjelasan" (arti tulisan di layar, cara memakai, privasi, batasan) dan identitas pembuat + hak cipta.
+   Hak Cipta (c) 2026 HARTZ. Komponen pihak ketiga tetap milik pemiliknya masing-masing (LISENSI-PIHAK-KETIGA.txt). */
+(function (NK) {
+'use strict';
+
+const MAKER = 'HARTZ', YEAR = 2026, NOTICE = '© ' + YEAR + ' ' + MAKER;
+const lang = () => { let l = 'id'; try { l = String((NK.i18n && (NK.i18n.current ? NK.i18n.current() : NK.i18n.lang)) || (NK.store && NK.store.get('uiLang')) || NK.store.get('lang') || document.documentElement.lang || 'id'); } catch (_) {} return /^(?:id|ms)/.test(l) ? 'id' : 'en'; };
+const T = k => { try { return NK.i18n.t(k); } catch (_) { return k; } };
+
+/* tiap bagian: [kunci, judul, isi]; isi = kalimat, atau pasangan [istilah, arti] */
+const DOC = {
+  id: () => [
+    ['apa', 'Apa itu ID NAVY', ['Asisten suara yang berpikir, mendengar, dan berbicara langsung di perangkat Anda. Setelah otak AI dan suaranya diunduh sekali, tanya jawab bisa berjalan tanpa internet.']],
+    ['label', 'Arti tulisan di layar', [
+      ['Pendengaran / Mik', 'Cara suara Anda dikenali saat ini:'],
+      [T('vDevice'), 'Sedang mendengarkan, dan suara dikenali di perangkat ini. Tidak dikirim ke internet.'],
+      [T('vReady'), 'Mikrofon siap, belum mendengarkan. Ketuk tombol mikrofon untuk mulai.'],
+      [T('vFast'), 'Memakai pengenal suara milik peramban. Lebih cepat, tetapi peramban bisa memprosesnya lewat internet.'],
+      [T('vLock'), 'Kunci suara menyala: hanya menanggapi suara Anda.'],
+      [T('vOff'), 'Mikrofon tidak tersedia atau belum diizinkan.'],
+      ['Suara', 'NEURAL = suara AI di perangkat. ' + T('vSys') + ' = suara bawaan perangkat. ' + T('vText') + ' = jawaban tidak dibacakan.'],
+      ['Jaringan', 'Apakah perangkat tersambung internet. ID NAVY tetap bekerja saat terputus.'],
+      ['Sinkron ' + T('vLocal'), 'Data hanya tersimpan di perangkat ini.'],
+      ['Arah pandang, Suara %, fps', 'Arah kepala hologram, kerasnya suara yang terdengar, dan kelancaran gambarnya.']]],
+    ['pakai', 'Cara memakai', [
+      ['Bertanya', 'Ketuk mikrofon lalu bicara, atau ketik di kotak bawah.'],
+      ['Pilot', 'Beberapa perintah dalam satu kalimat, dipisah “lalu”: “cek cuaca Lampung lalu catat hasilnya lalu alarm jam 5 pagi”.'],
+      ['Alarm & agenda', '“Alarm jam 5 pagi”, “tambah agenda rapat besok jam 9”, “ringkasan pagi”.'],
+      ['Menghentikan', 'Katakan “stop” atau ketuk STOP.'],
+      ['Daftar lengkap', 'Katakan “bantuan”.']]],
+    ['laptop', 'Pilot laptop (Windows dan Mac)', ['Perlu program pendamping yang dinyalakan di laptop lewat NYALAKAN-PILOT, lalu dipasangkan di Pengaturan › Sambungan.', 'Awali perintahnya dengan “di laptop”: “di laptop, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Gerakkan mouse untuk menghentikannya. Jangan dinyalakan di laptop yang berisi data dinas.']],
+    ['privasi', 'Privasi', ['Percakapan, catatan, alarm, dan agenda tersimpan di perangkat ini.', 'Internet dipakai untuk mengunduh otak AI dan suara, serta untuk cuaca, peta, katalog lagu, dan kode produk.', 'Otak cadangan online, Telegram, dan tautan jarak jauh mati sejak awal. Bila Anda menyalakannya, sebagian pesan keluar dari perangkat ini.']],
+    ['batas', 'Yang perlu diingat', ['Otak AI bisa keliru atau mengarang jawaban. Periksa lagi untuk hal penting, terutama keselamatan, navigasi, dan kesehatan.', 'Alarm hanya berbunyi selama ID NAVY terbuka. Untuk yang wajib berbunyi, simpan ke Kalender.', 'Peta dan cuaca di sini bukan pengganti peta resmi dan peringatan resmi BMKG.']],
+    ['hak', 'Pembuat dan hak cipta', [
+      ['Pembuat', MAKER], ['Hak cipta', NOTICE + '. Seluruh hak dilindungi.'],
+      'Kode, desain, dan teks ID NAVY karya ' + MAKER + ' tidak boleh disalin, diubah, atau disebarkan tanpa izin ' + MAKER + '.',
+      'Pernyataan ini tidak mencakup komponen pihak ketiga, yang tetap milik pemiliknya dan mengikuti lisensinya: model AI dan suara, mesin AI, pembaca barcode, model wajah hologram, huruf, serta data peta dan cuaca. Nama JARVIS dan FRIDAY milik pemegang haknya.']]],
+  en: () => [
+    ['apa', 'What ID NAVY is', ['A voice assistant that thinks, listens and speaks directly on your device. Once the AI brain and voice are downloaded, it can answer without internet.']],
+    ['label', 'What the labels mean', [
+      ['Hearing / Mic', 'How your voice is being recognised right now:'],
+      [T('vDevice'), 'Listening, and your speech is recognised on this device. It is not sent to the internet.'],
+      [T('vReady'), 'The microphone is ready but not listening. Tap the microphone button to start.'],
+      [T('vFast'), 'Uses the browser’s own speech recognition. Faster, but the browser may process it online.'],
+      [T('vLock'), 'Voice lock is on: it responds to your voice only.'],
+      [T('vOff'), 'The microphone is unavailable or not allowed yet.'],
+      ['Voice', 'NEURAL = AI voice on this device. ' + T('vSys') + ' = the device’s built-in voice. ' + T('vText') + ' = answers are not read aloud.'],
+      ['Network', 'Whether the device is online. ID NAVY keeps working when it is not.'],
+      ['Sync ' + T('vLocal'), 'Your data is stored on this device only.'],
+      ['Facing, Voice %, fps', 'The hologram’s head direction, how loud the sound is, and how smooth the picture is.']]],
+    ['pakai', 'How to use it', [
+      ['Ask', 'Tap the microphone and speak, or type in the box at the bottom.'],
+      ['Pilot', 'Several commands in one sentence, joined with “lalu”: “cek cuaca Lampung lalu catat hasilnya lalu alarm jam 5 pagi”. Commands work best in Indonesian.'],
+      ['Alarm & agenda', '“Alarm jam 5 pagi”, “tambah agenda rapat besok jam 9”, “ringkasan pagi”.'],
+      ['Stop', 'Say “stop” or tap STOP.'],
+      ['Full list', 'Say “bantuan”.']]],
+    ['laptop', 'Laptop Pilot (Windows and Mac)', ['Needs the companion program, started on the laptop with NYALAKAN-PILOT and then paired in Settings › Connections.', 'Start the command with “di laptop”: “di laptop, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Move the mouse to stop it. Do not turn it on for a laptop that holds official data.']],
+    ['privasi', 'Privacy', ['Conversations, notes, alarms and agenda are stored on this device.', 'The internet is used to download the AI brain and voice, and for weather, maps, the song catalogue and product codes.', 'The online backup brain, Telegram and remote links are off by default. If you turn them on, some messages leave this device.']],
+    ['batas', 'Keep in mind', ['The AI brain can be wrong or make things up. Double-check anything important, especially safety, navigation and health.', 'Alarms only ring while ID NAVY is open. Save the ones that must ring to your Calendar.', 'Maps and weather here do not replace official charts or official BMKG warnings.']],
+    ['hak', 'Maker and copyright', [
+      ['Maker', MAKER], ['Copyright', NOTICE + '. All rights reserved.'],
+      'The ID NAVY code, design and text made by ' + MAKER + ' may not be copied, changed or distributed without permission from ' + MAKER + '.',
+      'This notice does not cover third-party components, which remain the property of their owners under their own licences: AI and voice models, AI engines, the barcode reader, the hologram face model, fonts, and map and weather data. The names JARVIS and FRIDAY belong to their rights holders.']]]
+};
+const doc = () => DOC[lang()]();
+
+function widget(d) {
+  const h = NK.ui.h, open = (d && d.topic) || 'label', root = h('div', { class: 'ab' });
+  for (const [k, title, body] of doc()) {
+    const det = h('details', { class: 'ab-s', 'data-k': k }, h('summary', { text: title }));
+    if (k === open) det.open = true;
+    let dl = null; for (const x of body) { if (Array.isArray(x)) { if (!dl) { dl = h('dl'); det.append(dl); } dl.append(h('div', null, h('dt', { text: x[0] }), h('dd', { text: x[1] }))); } else { dl = null; det.append(h('p', { text: x })); } }
+    if (k === 'hak' && NK.platform && NK.platform.standalone) det.append(h('div', { class: 'wd-act' }, h('a', { class: 'wd-btn', href: './LISENSI-PIHAK-KETIGA.txt', target: '_blank', rel: 'noopener noreferrer', text: lang() === 'id' ? 'Lisensi pihak ketiga' : 'Third-party licences' })));
+    root.append(det);
+  }
+  root.append(h('div', { class: 'ab-c', text: 'ID NAVY ' + (NK.VERSION || '') + ' · ' + NOTICE })); if (open !== 'label') setTimeout(() => { const e = root.querySelector('[data-k="' + open + '"]'); if (e && e.isConnected) e.scrollIntoView({ block: 'start' }); }, 60);
+  return root;
+}
+
+/* ucapan → halaman ini. Hanya tentang ID NAVY sendiri; "siapa pembuat Indonesia Raya" tetap ke otak AI */
+const ME = '(?:kamu|anda|dirimu|id navy|aplikasi ini|ai ini|asisten ini)';
+const RX_MAKER = new RegExp('^(?:(?:siapa|siapakah) (?:yang )?(?:membuat|menciptakan|bikin|mengembangkan|pembuat|pencipta|pengembang|maker)(?:nya)? ?' + ME + '|(?:siapa|siapakah) (?:pembuat|pencipta|pengembang|penciptanya|maker)(?:mu|nya)|kamu (?:dibuat|diciptakan|dikembangkan) (?:oleh )?siapa|' + ME + ' (?:buatan|ciptaan|karya) siapa|(?:siapa )?(?:pemilik )?hak cipta(?:nya)?(?: ' + ME + ')?|who (?:made|created|built|developed) (?:you|id navy|this app)|who is your (?:maker|creator|developer))$');
+const RX_LABEL = /^(?:(?:kenapa|mengapa|apa arti|apa maksud|arti|why is|what does) (?:the )?(?:tulisan |label |status )?(?:hearing|pendengaran|mik|mic|mikrofon)(?:nya| ?nya)?(?: (?:offline|luring|di perangkat|on-?device|mean|itu))*|(?:apa )?arti (?:tulisan|label|status)(?: (?:di|pada) layar)?)$/;
+const RX_DOC = new RegExp('^(?:(?:buka |tampilkan |lihat )?(?:halaman )?penjelasan(?: (?:' + ME + '|fitur|aplikasi))?|(?:jelaskan|ceritakan)(?: tentang)? ' + ME + '|tentang ' + ME + '|(?:apa|apakah) itu id navy|cara (?:pakai|memakai|menggunakan) ' + ME + '|about (?:you|id navy|this app)|explain (?:id navy|this app))$');
+function match(s) { s = String(s || '').replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim(); return RX_MAKER.test(s) ? { type: 'about', topic: 'hak' } : RX_LABEL.test(s) ? { type: 'about', topic: 'label' } : RX_DOC.test(s) ? { type: 'about', topic: 'apa' } : null; }
+function reply(m) {
+  if (m.topic === 'hak') return { shown: 'ID NAVY dibuat oleh **' + MAKER + '**. ' + NOTICE + '. Seluruh hak dilindungi.\nOtak AI, suara, dan beberapa komponennya milik pihak ketiga dengan lisensinya sendiri.', spoken: 'Saya ID NAVY, dibuat oleh Hartz. Hak ciptanya dipegang Hartz. Otak AI dan beberapa komponen saya milik pihak ketiga.', tag: 'Penjelasan' };
+  if (m.topic === 'label') return { shown: '“' + T('vDevice') + '” berarti saya sedang mendengarkan dan suara Anda dikenali langsung di perangkat ini, tanpa dikirim ke internet. Arti tulisan lainnya ada di halaman Penjelasan.', spoken: 'Artinya saya sedang mendengarkan, dan suara Anda dikenali langsung di perangkat ini, tanpa internet.', tag: 'Penjelasan' };
+  return { shown: 'ID NAVY adalah asisten suara yang berpikir, mendengar, dan berbicara langsung di perangkat Anda. Dibuat oleh ' + MAKER + '. Halaman Penjelasan memuat arti tulisan di layar, cara memakai, privasi, dan batasannya.', spoken: 'Saya ID NAVY, asisten suara yang bekerja langsung di perangkat Anda, dibuat oleh Hartz. Penjelasan lengkapnya saya tampilkan di layar.', tag: 'Penjelasan' };
+}
+if (NK.widgets && NK.widgets.register) NK.widgets.register('penjelasan', widget, 'Penjelasan', { sticky: true });
+NK.about = { MAKER, YEAR, NOTICE, match, reply, doc, lang, widget };
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -23074,7 +23178,7 @@ function refreshState() {
   U.setBusy(busy() || VO.speaking);
   U.setMic({ available: VO.canListen, on: L.active || hf });
   const micMode = NK.ears && NK.ears.stats ? NK.ears.stats().mode : '';
-  const micTxt = VO.canListen ? (L.active || hf ? (NK.ears && NK.ears.lockOn ? T('vLock') : micMode === 'webspeech' ? T('vFast') : T('vOffline')) : T('vReady')) : T('vOff');
+  const micTxt = VO.canListen ? (L.active || hf ? (NK.ears && NK.ears.lockOn ? T('vLock') : micMode === 'webspeech' ? T('vFast') : T('vDevice')) : T('vReady')) : T('vOff');
   let hasNeural = false;
   if (VO.kind === 'device') {
     try { const PP = NK.ia && NK.ia.piper, pl = ST.get('lang'), l = pl && pl !== 'auto' ? pl : lastLang || 'id'; hasNeural = !!(PP && PP.route && PP.route(persona(), l).engine !== 'system'); } catch (_) {}      // mesin yang BENAR-BENAR akan dipakai sekarang, bukan sekadar "pernah mengunduh suara"
@@ -23684,6 +23788,7 @@ async function runRecent(t, m) {
 /* =====================================================================
    Alarm, agenda, ringkasan pagi (54-agenda) · draf pesan · Pilot (83-pilot) · Pilot laptop
    ===================================================================== */
+const aboutAction = (m, t) => { if (SA && !t.quiet) NK.widgets.show('penjelasan', { topic: m.topic }); return NK.about.reply(m); };
 const AGENDA_TYPES = new Set(['alarm_add', 'alarm_del', 'alarm_list', 'alarm_snooze', 'agenda_add', 'agenda_list', 'brief', 'brief_set', 'compose']);
 const PC_TYPES = new Set(['pc_mode', 'pc_run', 'pc_status', 'pc_clip', 'screen_ask']);
 const G = NK.agenda;
@@ -23749,7 +23854,7 @@ async function pcAction(m, t) {
     return say(r.text + (r.log.length ? '\n' + r.log.slice(-12).map(l => (l.ok ? '✓ ' : '✕ ') + mdSafe(l.label)).join('\n') : ''), r.text, 'Pilot laptop');
   } finally { bd.end(2500); }
 }
-const execLocal = async (m, t) => AGENDA_TYPES.has(m.type) ? agendaAction(m, t) : PC_TYPES.has(m.type) ? pcAction(m, t) : RECENT_TYPES.has(m.type) ? recentAction(m, t) : SA && DEVICE_TYPES.has(m.type) ? deviceAction(m, t) : localReply(m, t.lang);
+const execLocal = async (m, t) => m.type === 'about' ? aboutAction(m, t) : AGENDA_TYPES.has(m.type) ? agendaAction(m, t) : PC_TYPES.has(m.type) ? pcAction(m, t) : RECENT_TYPES.has(m.type) ? recentAction(m, t) : SA && DEVICE_TYPES.has(m.type) ? deviceAction(m, t) : localReply(m, t.lang);
 async function runAsync(t, m, fn) {
   const ai = t.ai = U.addAssistant();
   try { const r = await fn(m, t); if (t.aborted) { abortedUI(t); return; } ai.done(r.shown, { tag: r.tag || 'Lokal', onReplay: replay }); lastReply = r.shown; ST.pushTurn('u', t.text); ST.pushTurn('a', r.shown); ST.bumpStats(); if (r.spoken && t.speak) sayChunk(t, r.spoken); }
@@ -23796,7 +23901,7 @@ function agendaTick(now) {
 let WL = null;
 A.wakeLock = async () => { const on = !!NK.kv.get('idnavy.wake'); if (!on) { try { WL && WL.release(); } catch (_) {} WL = null; return; } if (!navigator.wakeLock || document.hidden || (WL && !WL.released)) return; try { WL = await navigator.wakeLock.request('screen'); } catch (_) { WL = null; } };
 /* perintah tanpa layar (Telegram): hanya yang aman; tidak ada persetujuan, kamera, lokasi, berkas, atau laptop */
-const REMOTE_OK = new Set(['time', 'date', 'timer', 'timer_list', 'timer_cancel', 'alarm_add', 'alarm_list', 'alarm_del', 'agenda_add', 'agenda_list', 'note_add', 'note_list', 'calc', 'knowledge', 'help', 'device_spec', 'recent']);
+const REMOTE_OK = new Set(['time', 'date', 'timer', 'timer_list', 'timer_cancel', 'alarm_add', 'alarm_list', 'alarm_del', 'agenda_add', 'agenda_list', 'note_add', 'note_list', 'calc', 'knowledge', 'help', 'about', 'device_spec', 'recent']);
 A.headless = async text => {
   const m = NK.intents.match(text), t = Object.assign(newTurn(text, {}), { speak: false, quiet: true, lang: 'id' });
   if (m && m.type === 'weather') { if (!m.q) return 'Sebutkan kotanya, misalnya “cuaca Surabaya”. Lokasi perangkat tidak saya kirim lewat Telegram.'; const w = await NK.device.weather({ q: m.q }); return (w.place ? w.place + '\n' : '') + w.spoken; }
@@ -23805,6 +23910,7 @@ A.headless = async text => {
   if (m || NK.pilot.PC_PREFIX.test(text)) return 'Perintah itu hanya bisa dijalankan langsung di aplikasinya.'; try { return await askText(text, {}); } catch (e) { return brainErr(e); }
 };
 function runLocal(t, m) {
+  if (m.type === 'about') return runAsync(t, m, async (x, y) => aboutAction(x, y));
   if (AGENDA_TYPES.has(m.type)) return runAsync(t, m, agendaAction);
   if (PC_TYPES.has(m.type)) return runAsync(t, m, pcAction);
   if (RECENT_TYPES.has(m.type)) return runRecent(t, m);

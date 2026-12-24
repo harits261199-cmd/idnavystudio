@@ -1,0 +1,15 @@
+ID NAVY — HAK CIPTA
+
+Hak Cipta © 2026 HARTZ. Seluruh hak dilindungi.
+Copyright © 2026 HARTZ. All rights reserved.
+
+Pembuat (maker): HARTZ
+
+Kode, desain, dan teks ID NAVY karya HARTZ tidak boleh disalin, diubah, atau disebarkan tanpa izin tertulis dari HARTZ.
+
+Pernyataan ini TIDAK mencakup komponen pihak ketiga. Semuanya tetap milik pemiliknya dan mengikuti lisensinya masing-masing:
+  - mesin AI, model AI, model suara, dan pembaca barcode  : LISENSI-PIHAK-KETIGA.txt
+  - model wajah hologram                                  : holo/LISENSI-WAJAH.txt
+  - huruf Saira                                           : holo/LISENSI-HURUF.txt
+  - data peta dan cuaca                                   : penyedianya, seperti tertulis di aplikasi
+Nama JARVIS dan FRIDAY milik pemegang haknya.
