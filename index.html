@@ -16848,10 +16848,36 @@ class NeuralOrb {
     this.ringspin = 0;
     this.swirl = 0;
     this.lost = false;
+    this.nGrains = grains;
     this.pointData = new Float32Array(4 * 120000);
 
+    // GPU asli (driver reset/TDR — lumrah di GPU konsumer/terintegrasi Windows justru krn render
+    // multi-pass terus-menerus spt ini; laptop bangun dari tidur; tekanan memori) bisa membuat
+    // browser "mencabut" konteks WebGL kapan saja: semua objek GL (shader, program, VAO, buffer,
+    // tekstur/framebuffer) lama MATI PERMANEN sesudahnya, tapi objek `gl` sendiri tetap sama & bisa
+    // DIPULIHKAN oleh browser — ASALKAN handler 'webglcontextlost' memanggil preventDefault() (tanpa
+    // itu, defaultnya browser TAK PERNAH mencoba memulihkan). Tanpa preventDefault() di sini,
+    // kanvas akan macet di bingkai terakhir atau hitam polos SELAMANYA begitu kejadian ini terjadi —
+    // kandidat kuat utk laporan "muncul kotak hitam di animasinya" (tak bisa direproduksi di sandbox
+    // ini krn renderer software/SwiftShader-nya tak punya dinamika reset driver spt GPU sungguhan).
     var self = this;
-    canvas.addEventListener('webglcontextlost', function () { self.lost = true; });
+    canvas.addEventListener('webglcontextlost', function (ev) { ev.preventDefault(); self.lost = true; });
+    canvas.addEventListener('webglcontextrestored', function () {
+      try { self.reinit(); self.lost = false; }
+      catch (e) { try { NK.log && NK.log('warn', 'neuralorb', 'gagal bangun ulang GL stlh context dipulihkan: ' + (e && e.message)); } catch (_) {} }
+    });
+    this.reinit();
+  }
+
+  /** (Bangun ulang) semua program shader, VAO & buffer GPU dari nol — dipanggil sekali dari
+   *  constructor, dan sekali lagi tiap kali 'webglcontextrestored' menyala. this.targets sengaja
+   *  cuma dikosongkan (bukan dihapus satu per satu lewat gl.deleteFramebuffer/deleteTexture):
+   *  objeknya sudah mati bareng konteks lama (hapus di objek mati = no-op tapi percuma), dan
+   *  target() di render() akan membangunnya lagi otomatis persis saat dibutuhkan bingkai berikutnya. */
+  reinit() {
+    var gl = this.gl;
+    this.targets = {};
+    this.uni = new Map();
     this.grainProg = this.program(GRAIN_VS, ADD_FS);
     this.pointProg = this.program(POINT_VS, ADD_FS);
     this.copyProg = this.program(QUAD_VS, COPY_FS);
@@ -16860,7 +16886,7 @@ class NeuralOrb {
 
     var rnd = mulberry32(11);
     // grains: direction on the sphere, depth, brightness, lag, ring slot
-    this.nGrains = grains;
+    var grains = this.nGrains;
     var g = new Float32Array(grains * 12);
     for (var i = 0; i < grains; i++) {
       var x = gauss(rnd), y = gauss(rnd), z = gauss(rnd);
@@ -17421,14 +17447,23 @@ function makeNeural(canvas, renderer) {
   const params = new OS.OrbParams(0.32);
   try { const mq = matchMedia('(prefers-reduced-motion: reduce)'); reduced = mq.matches; if (mq.addEventListener) mq.addEventListener('change', ev => { reduced = ev.matches; kick(); }); } catch (_) {}
 
+  const box = canvas.closest('.orbbox') || canvas.parentElement || canvas;
   function resize() {
-    const r = canvas.getBoundingClientRect();
+    // Ukur dari .orbbox (box), BUKAN dari canvas sendiri: #orb bersifat position:absolute, jadi place-items:center
+    // milik .orbbox tidak berlaku padanya (anak position:absolute lepas dari flow grid/flex), dan sesudah baris di
+    // bawah menyempitkan canvas jadi persegi, getBoundingClientRect() milik CANVAS jadi memantul ke ukurannya
+    // sendiri yg sudah disetel (bukan ukuran box yg sesungguhnya) — dua alasan kenapa orb dulu nemplok di
+    // pojok kiri-atas & tak ikut mengecil saat dock/widget/obrolan terbuka (box menyusut via CSS, tapi canvas
+    // yang diukur ulang malah dirinya sendiri yg sudah persegi, jadi tak pernah terdeteksi berubah).
+    const r = box.getBoundingClientRect();
     const side = Math.max(1, Math.round(Math.min(r.width, r.height)));
     dpr = Math.min(3, window.devicePixelRatio || 1);
     while (side * side * dpr * dpr > 2.2e6 && dpr > 1) dpr = Math.max(1, dpr - 0.5);   // jaga memori & baterai di layar besar
     W = H = Math.round(side * dpr);
     canvas.width = W; canvas.height = H;
-    canvas.style.width = canvas.style.height = side + 'px';   // kanvas WebGL harus persegi; berpusat lewat CSS tata-letak yg ada
+    canvas.style.width = canvas.style.height = side + 'px';
+    canvas.style.left = Math.max(0, (r.width - side) / 2) + 'px';   // berpusat sungguhan: box boleh tak persegi, canvas harus
+    canvas.style.top = Math.max(0, (r.height - side) / 2) + 'px';
   }
   function colors() {
     try { const cs = getComputedStyle(document.body); P.accent = (cs.getPropertyValue('--a1') || '').trim() || P.accent; } catch (_) {}
@@ -17476,7 +17511,7 @@ function makeNeural(canvas, renderer) {
   }
 
   let fallback2D = null;
-  new ResizeObserver(() => { resize(); kick(); }).observe(canvas); resize(); colors();
+  new ResizeObserver(() => { resize(); kick(); }).observe(box); resize(); colors();   // amati box (.orbbox), bukan canvas
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
   kick();
 
