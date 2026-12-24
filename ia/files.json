@@ -1,5 +1,5 @@
 {
- "version": "be2729f541",
+ "version": "df5604660f",
  "files": [
   {
    "path": "VERSI.txt",
@@ -63,7 +63,7 @@
   },
   {
    "path": "voice-worker.js",
-   "bytes": 2307908,
+   "bytes": 2307909,
    "need": "voice"
   },
   {

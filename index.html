@@ -4795,7 +4795,11 @@ function parseSapaan(raw) {
 function prosody(persona, lang) {
   const p = who(persona), id = NK.lang ? NK.lang.norm(lang) === 'id' || NK.lang.norm(lang) === 'ms' : false;
   if (p === 'friday') return { speed: 1.05, pitch: id ? 1.04 : 1.02, noise: 0.70, noiseW: 0.84, pause: 0.88 };
-  return { speed: 0.94, pitch: id ? 0.86 : 0.97, noise: 0.54, noiseW: 0.66, pause: 1.14 };
+  // id/ms: satu2nya suara Piper & suara sistem Indonesia yg ada adalah perempuan (tak ada pilihan pria) —
+  // 0.86 (dulu) masih kedengaran spt perempuan bernada rendah, bukan pria; 0.72 menurunkan nada+formant
+  // sekaligus (lihat server/lib/piper.mjs: outSr=sr*pitch) ke kisaran yg lazim dipakai utk "suara pria" pd
+  // pengubah suara konsumer, tanpa sampai ke titik terdengar rusak/aneh (clamp skrg 0.55..1.4).
+  return { speed: 0.94, pitch: id ? 0.72 : 0.97, noise: 0.54, noiseW: 0.66, pause: 1.14 };
 }
 
 NK.persona = { STYLE_BOOK, promptStyle, say, reply, fmtTime, fmtDate, fmtDur, prosody, parseSapaan, cleanSapaan, honorific: (persona, lang) => hon(persona, lang), banks: () => Object.keys(BANK), has: (kind, lang) => !!((BANK[bankOf(lang)] || {})[kind]) };
@@ -13064,7 +13068,7 @@ function createPiperEngine(deps) {
         const rec = voices.get(id); if (!rec || !rec.sess) throw coded('not_loaded', 'Suara belum dimuat');
         rec.busy = true; rec.last = Date.now();
         try {
-          const t0 = now(), I = rec.cfg.inference, speed = clamp(+o.speed || 1, 0.5, 2), pitch = clamp(+o.pitch || 1, 0.7, 1.4);
+          const t0 = now(), I = rec.cfg.inference, speed = clamp(+o.speed || 1, 0.5, 2), pitch = clamp(+o.pitch || 1, 0.55, 1.4);   // batas bawah dilonggarkan dr 0.7: satu2nya suara Piper Indonesia (id_ID-news_tts) perempuan, JARVIS perlu nada jauh lebih turun drpd batas lama agar kedengaran pria
           const scales = Float32Array.from([o.noise != null ? o.noise : I.noise_scale, (I.length_scale || 1) / speed * pitch, o.noiseW != null ? o.noiseW : I.noise_w]);
           const chunks = chunkText(text, { max: o.maxChars || 200 }), parts = [], esp = (rec.cfg.espeak && rec.cfg.espeak.voice) || 'en';
           for (const ch of chunks) {
@@ -18086,7 +18090,7 @@ function voiceBlock(root) {
       list.map(v => h('option', { value: v.uri, text: v.name + ' · ' + v.lang + (v.local ? '' : ' (online)'), selected: v.uri === cur })));
   };
   root.append(U.sec('Suara JARVIS (pria) dan FRIDAY (wanita)'),
-    hint('Bahasa Inggris: suara neural di perangkat (JARVIS = pria Inggris, FRIDAY = wanita Inggris). Bahasa Indonesia: suara sistem terbaik yang terpasang. iPhone hanya punya suara wanita Indonesia (Damayanti), jadi JARVIS memakainya dengan nada lebih rendah; di Windows, pasang suara "Andika" (pria) lewat Pengaturan › Waktu & Bahasa › Ucapan agar JARVIS bersuara pria sungguhan.'),
+    hint('Bahasa Inggris: suara neural di perangkat (JARVIS = pria Inggris, FRIDAY = wanita Inggris). Bahasa Indonesia: belum ada suara neural ATAU suara sistem pria berbahasa Indonesia yang tersedia secara terbuka (iPhone hanya punya satu suara wanita, Damayanti) — jadi JARVIS tetap memakai suara dasar yang sama, nadanya diturunkan lebih dalam dari sebelumnya agar lebih terdengar seperti pria. Kalau masih kurang pas, beri tahu saya mau dibuat lebih dalam/lebih ringan lagi. Di Windows, pasang suara "Andika" (pria) lewat Pengaturan › Waktu & Bahasa › Ucapan agar JARVIS bersuara pria sungguhan.'),
     U.row('JARVIS (Indonesia)', pick('jarvis', idv, 'devVoiceJarvis')), U.row('FRIDAY (Indonesia)', pick('friday', idv, 'devVoiceFriday')),
     U.row('Suara online', U.sw(st.get('onlineVoices') === true, v => { st.set('onlineVoices', v); rerender(); }, 'Izinkan suara online', 'onlinevoices'), 'Mati (disarankan): hanya suara di perangkat, tak ada teks yang keluar. Nyalakan bila perangkat tak punya suara Indonesia: sebagian suara "natural/Google" dibacakan lewat layanan peramban/sistem sehingga teks jawaban terkirim ke sana.'));
   if (!idv.length) root.append(hint('Belum ada suara Indonesia terpasang: ' + (/iPhone|iPad/.test(navigator.userAgent) ? 'Pengaturan › Aksesibilitas › Konten Lisan › Suara › Indonesia.' : 'Pengaturan Windows › Waktu & Bahasa › Bahasa › Indonesia › Ucapan.')));

@@ -1,15 +1,15 @@
-// ID NAVY service worker · aplikasi f62cdac1ffc2 · mesin be2729f541
-// CATATAN: hash aplikasi (f62cdac1ffc2) dihitung ULANG sha256(index.html+zxing_reader.wasm) persis spt build.mjs,
-// atas index.html baru = dist/mandiri.html — permintaan pengguna (2026-12-24): kotak hitam di orb MASIH muncul
-// di PC nyata meski 2 bug lain (center, resize-on-dock, hash sblmnya 4bf9514867da) sudah terbukti beres, dan
-// akar masalah kotak-hitamnya sendiri blm ketemu (tak tereproduksi di sandbox tanpa GPU asli). Atas instruksi
-// langsung pengguna, reaktor DIKEMBALIKAN ke versi 2D klasik (make2D di src/94-orb.js) sbg satu²nya yg dipakai
-// — bukan dihapus: neural-orb (92-orbstates.js, 93-neuralorb.js, makeNeural) tetap ada di kode tapi nonaktif
-// lewat flag NEURAL_ORB_ENABLED=false, siap diaktifkan lagi kapan pun kalau akar masalahnya ketemu atau
-// pengguna berubah pikiran. Rancangan humanoid (contoh v1/v2 yg sempat dibuat) ikut ditunda, blm diintegrasikan.
-// zxing_reader.wasm & ia/ (mesin be2729f541) tidak berubah; NAVV/nav/ (kalkulator Navigasi Anjungan, berkas
-// terpisah) juga tidak berubah.
-const V = 'idnavy-app-f62cdac1ffc2', IA = 'idnavy-ia-be2729f541', BASE = new URL('./', self.registration.scope).pathname;
+// ID NAVY service worker · aplikasi db2abd91dad2 · mesin df5604660f
+// CATATAN: hash aplikasi (db2abd91dad2) & mesin (df5604660f) dihitung ULANG persis spt build.mjs — permintaan
+// pengguna (2026-12-24): suara JARVIS Indonesia kedengaran spt perempuan (satu²nya suara Piper & suara sistem
+// Indonesia yg ada memang perempuan, "id_ID-news_tts"/Damayanti — tak ada pilihan pria resmi di Piper maupun
+// iOS; sudah dicek, belum ada alternatif terbuka yg layak pakai). Nada JARVIS Indonesia diturunkan lbh dalam
+// (0,86 → 0,72×, src/17-persona.js) & batas aman kode dilonggarkan agar penurunan sebesar itu diizinkan
+// (server/lib/piper.mjs, clamp 0,7 → 0,55). Krn ini mengubah mesin suara (ia/voice-worker.js), bukan cuma
+// index.html, mesin AI ikut dibangun ulang (hash be2729f541 → df5604660f) — HANYA voice-worker.js, VERSI.txt,
+// files.json di dalam ia/ yg berubah; webllm/wllama/ort/piper-wasm/dict/devicedb.json/mic-worklet.js SAMA
+// persis dgn sblmnya (dicek byte-demi-byte). NAVV/nav/ (kalkulator Navigasi Anjungan, berkas terpisah) juga
+// tidak berubah.
+const V = 'idnavy-app-db2abd91dad2', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
 const NAVV = '3ef5361b719f', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';
