@@ -8,4 +8,5 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: node test/nyata-pilot.mjs
+      - run: cd paket && tar -xf ID-NAVY-Pendamping-Laptop.zip || unzip -q ID-NAVY-Pendamping-Laptop.zip
+      - run: node uji-paket.mjs
