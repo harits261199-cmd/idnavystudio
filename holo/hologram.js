@@ -387,7 +387,7 @@ function create(canvas, opt) {
   var P = { per: opt.persona || 'jarvis', st: 'idle', lvl: 0, inp: 0, inAt: -9, peak: .1, errAt: -9, wakeAt: -9, okAt: -9, hue: opt.hue || [.3, .84, 1], hue2: opt.hue2 || [1, .7, .3], w: 0, h: 0, drag: false };
   var E = null, raf = 0, last = 0, t = 0, q = 0, slow = 0, good = 0, tries = 0, avg = 16, chk = null, lock = false, dead = false, gone = false, lite = false, kind = 'muat', say = null, sayT = 0, fr = 0, off = [], ro = null, rdt = .016;
   var W = {}, head = [0, 0, 0], gaze = [0, 0], glow = .7, pup = .36, look = [0, 0], sac = [0, 0], nextSac = 1, nextBlink = 1.8, bl = -1, az = 0, el = .02, azT = 0, elT = .02, span = 0, cy = 0, vowel = 'a', vT = 0, mouthL = 0;
-  var build = -40, sw = null, scat = 0, net = .1, open = 0, redK = 0, gli = 0, nextG = 3, hue = P.hue.slice(), hue2 = P.hue2.slice(), lv = 0, bloom = 1, red = false;
+  var build = null, sw = null, scat = 0, net = .1, open = 0, redK = 0, gli = 0, nextG = 3, hue = P.hue.slice(), hue2 = P.hue2.slice(), lv = 0, bloom = 1, red = false;
   var QUAL = [2, 1.5, 1.15, .85, .65];                                            // skala ketajaman, dari penuh ke paling ringan
   var now_ = function () { return performance.now() / 1000; };
   function on(o, e, f, x) { o.addEventListener(e, f, x); off.push(function () { o.removeEventListener(e, f, x); }); }
@@ -454,7 +454,7 @@ function create(canvas, opt) {
     mouthL = clamp((W.jaw || 0) * 2.2 + (W.lower || 0) * .4 + (W.upper || 0) * .3, 0, 1);
 
     // menyusun diri dari bawah; bubar lalu terbentuk lagi saat persona berganti
-    if (build < -39) build = F.base;
+    if (build === null) build = F.base;
     if (sw) { build -= rdt * 95; if (build < F.base) { P.per = sw; sw = null; build = F.base; } }
     else if (build < 40) build += rdt * (red ? 400 : 36);
     if (build > 22) build = 40;
@@ -474,7 +474,7 @@ function create(canvas, opt) {
   function loop(ms) {
     raf = 0; if (dead || document.hidden || !E) return;
     raf = requestAnimationFrame(loop); if (E.lost) return; if (E.dead) return fail('konteks grafis hilang');
-    var now = ms / 1000, d = last ? now - last : .016, gap = 1 / cap(); if (d < gap - .005) return; last = now;
+    var now = ms / 1000, d = last ? now - last : .016, gap = 1 / cap(); if (last && d < gap - .005) return; last = now;
     rdt = Math.min(d, .4); try { frame(Math.min(d, .06), now_()); } catch (e) { return fail(e && e.message); }
     tune(d, gap);
   }
@@ -482,7 +482,7 @@ function create(canvas, opt) {
   function tune(d, gap) {
     if (++fr < 25 || d > .5) return;
     if (P.st !== 'idle' && P.st !== 'listening') { slow = good = 0; avg = gap * 1000; return; }
-    avg += (Math.min(d * 1000, 200) - avg) * .06; var want = Math.max(27, gap * 1350);
+    avg += (Math.min(d * 1000, 200) - avg) * .06; var want = Math.max(phone ? 42 : 27, gap * 1350);
     if (chk) { if (--chk.n > 0) return; if (avg > chk.a * .88 && avg < 45) { q = chk.q; lock = true; E.detail = q >= 3 ? 0 : 1; size(); } chk = null; slow = 0; return; }   // tidak membantu (mis. layar 30 Hz): kembalikan
     if ((avg > want && q < 3 && !lock) || avg > 62) {
       good = 0; if (++slow < 45) return; slow = 0;
@@ -496,6 +496,8 @@ function create(canvas, opt) {
     if (P.st === 'speaking') { if (now - P.inAt > .09) P.inp *= .5; P.peak = Math.max(.08, P.inp, P.peak * .97); m = clamp(P.inp / P.peak, 0, 1) * (.5 + .5 * Math.abs(Math.sin(now * 9))); }
     if (opt.mouth) opt.mouth(m); setTimeout(tick2, 70);
   }
+  /* iOS kadang membuang permintaan gambar saat aplikasi ditidurkan: mulai ulang dari nol begitu tampil lagi */
+  function again() { if (document.hidden) return; if (raf) { cancelAnimationFrame(raf); raf = 0; } kick(); }
   function kick() { if (!raf && !dead && E) { last = 0; raf = requestAnimationFrame(loop); } }
   function show(three) { canvas.style.opacity = three ? 1 : 0; if (still) still.style.opacity = three ? 0 : 1; }
   function fail(m) { if (dead) return; dead = true; if (raf) cancelAnimationFrame(raf); raf = 0; kind = 'gambar'; show(false); if (opt.onkind) opt.onkind(kind, m); tick2(); }
@@ -516,7 +518,7 @@ function create(canvas, opt) {
 
   function resized() { size(); if (E && !dead && !E.lost) { try { frame(.001, now_()); } catch (e) {} } }
   if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(resized); ro.observe(box); } else on(window, 'resize', resized);
-  on(document, 'visibilitychange', function () { if (!document.hidden) kick(); });
+  on(document, 'visibilitychange', again); on(window, 'pageshow', again); on(window, 'focus', again);
 
   // geser untuk memutar kepala; ketukan biasa tetap sampai ke aplikasi
   var dn = null;
@@ -538,6 +540,7 @@ function create(canvas, opt) {
     say: function (txt, ms) { say = visemes(txt); if (!say) return; if (ms > 200) { var f = ms / 1000 / say.dur; say.list.forEach(function (x) { x.t *= f; }); say.dur *= f; } sayT = 0; },
     setLite: function (v) { v = !!v; if (v === lite) return; lite = v; if (E) { q = v ? 3 : 0; chk = null; lock = false; slow = 0; avg = 1000 / cap(); E.detail = v ? 0 : 1; size(); } },
     destroy: function () { gone = dead = true; if (raf) cancelAnimationFrame(raf); raf = 0; off.forEach(function (f) { f(); }); if (ro) ro.disconnect(); try { var x = E && E.gl.getExtension('WEBGL_lose_context'); if (E) E.onlost = null; if (x) x.loseContext(); } catch (e) {} E = api.engine = null; },
+    again: again, get frames() { return fr; },
     get state() { return P.st; }, get persona() { return P.per; }, get kind() { return kind; }, get lite() { return lite; }, get quality() { return q; }, get fps() { return Math.round(1000 / avg); }
   };
   show(false); start(); return api;
