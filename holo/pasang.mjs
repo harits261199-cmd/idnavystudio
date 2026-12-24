@@ -1,8 +1,11 @@
 /* ID NAVY — memasang (atau memasang ulang) hologram ke index.html dan sw.js.
    Pakai:  node holo/pasang.mjs        dari akar repositori, sesudah index.html atau sw.js dibangun ulang.
-   Aman diulang: yang sudah terpasang hanya diperbarui versinya. Tidak menyentuh kode AI. */
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+   Aman diulang: yang sudah terpasang hanya diperbarui versinya. Tidak menyentuh kode AI.
+   PENJAGA: berhenti bila index.html yang baru KEHILANGAN bagian yang ada di versi tayang (git HEAD). Panel Navigasi Anjungan pernah hilang 24 Des 2026 karena index.html ditimpa
+   salinan yang belum memuatnya. Bila memang sengaja dihapus: node holo/pasang.mjs --izinkan-hilang */
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const HOLO = dirname(fileURLToPath(import.meta.url)), ROOT = dirname(HOLO), sha = (...b) => { const h = createHash('sha256'); b.forEach(x => h.update(x)); return h.digest('hex').slice(0, 12); };
@@ -10,6 +13,14 @@ const berkas = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.wof
 const ada = new Set(readdirSync(HOLO)); for (const f of berkas) if (!ada.has(f)) throw new Error('Berkas holo/' + f + ' tidak ada');
 const V = sha(...berkas.map(f => readFileSync(join(HOLO, f))));
 const ganti = (s, lama, baru, nama) => { if (s.split(lama).length !== 2) throw new Error('Titik sambung "' + nama + '" tidak ditemukan persis satu kali; pasang manual menurut holo/BACA.txt'); return s.replace(lama, () => baru); };
+
+/* 0. penjaga: modul (NN-nama.js), kartu (register), dan jenis perintah di versi tayang harus tetap ada */
+{
+  let lama = ''; try { lama = execFileSync('git', ['show', 'HEAD:index.html'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64e6 }); } catch (_) {}
+  const baru = readFileSync(join(ROOT, 'index.html'), 'utf8'), ambil = s => new Set([...[...s.matchAll(/^\/\* ===== (\d\d-[\w-]+\.js) =====/gm)].map(m => m[1]), ...[...s.matchAll(/\.register\('([\w-]+)'/g)].map(m => 'kartu ' + m[1]), ...[...s.matchAll(/return \{ type: '([\w-]+)'/g)].map(m => 'perintah ' + m[1])]);
+  const b = ambil(baru), hilang = [...ambil(lama)].filter(x => !b.has(x)); if (existsSync(join(ROOT, 'nav', 'navigasi.js')) && !b.has('98-anjungan-ui.js')) hilang.push('98-anjungan-ui.js (folder nav/ ada, penghubungnya tidak)');
+  if (hilang.length && !process.argv.includes('--izinkan-hilang')) { console.error('BERHENTI: index.html yang baru kehilangan ' + hilang.length + ' bagian dari versi tayang:\n  - ' + [...new Set(hilang)].join('\n  - ') + '\nGabungkan dulu bagian itu ke sumbernya. Tidak ada berkas yang diubah.'); process.exit(1); }
+}
 
 /* 1. index.html: dua skrip sebelum </body>, dan satu baris di Pengaturan > Umum > Tampilan */
 let h = readFileSync(join(ROOT, 'index.html'), 'utf8');
@@ -21,6 +32,7 @@ writeFileSync(join(ROOT, 'index.html'), h);
 
 /* 2. sw.js: simpan folder holo/ untuk mode luring, dan naikkan versi aplikasi */
 let s = readFileSync(join(ROOT, 'sw.js'), 'utf8');
+{ const m = /const NAV_V = '([0-9a-f]{12})'/.exec(h); if (m) s = s.replace(/^const NAVV = '[0-9a-f]{12}'/m, () => "const NAVV = '" + m[1] + "'"); }      // versi berkas nav/ di sw.js mengikuti index.html
 const konst = `const HOLOV = '${V}', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ${JSON.stringify(berkas).replace(/"/g, "'").replace(/,/g, ', ')}.map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah\n`;
 if (/^const HOLOV = .*\n/m.test(s)) s = s.replace(/^const HOLOV = .*\n/m, () => konst);
 else {

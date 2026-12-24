@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi d6d52598a9b0 · mesin df5604660f
-// CATATAN: hash aplikasi (d6d52598a9b0) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi 5e4523c87cc7 · mesin df5604660f
+// CATATAN: hash aplikasi (5e4523c87cc7) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -22,8 +22,9 @@
 // 2026-12-24 malam (4): Mac terbaca: nama chip dari Chrome dipakai, 62 model Mac (M1 sampai M6 dan Intel) + pilihan RAM, daftar iPad tidak lagi salah nama.
 // 2026-12-25: Pilot (beberapa langkah sekali ucap), alarm jam tertentu, agenda .ics, ringkasan pagi, Telegram opsional, Pilot laptop Windows/Mac lewat pendamping, buka aplikasi sesuai perangkat, menu ikon + bagikan.
 // 2026-12-25 (2): halaman Penjelasan, pembuat dan hak cipta (c) 2026 HARTZ, label pendengaran "DI PERANGKAT" menggantikan "OFFLINE".
-const V = 'idnavy-app-d6d52598a9b0', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
-const NAVV = '3ef5361b719f', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+// 2026-12-25 (3): panel Navigasi Anjungan dan pemberitahuan versi baru dikembalikan (tertimpa 24 Des 16.56), Pilot laptop: "buka kalkulator" langsung dikenali, hitungan ucapan, ucapan bersambung. holo/pasang.mjs kini menolak index.html yang kehilangan bagian.
+const V = 'idnavy-app-5e4523c87cc7', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+const NAVV = '02785ea50b6c', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const HOLOV = '67b86cde5c2c', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';

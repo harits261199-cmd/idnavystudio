@@ -690,6 +690,8 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 /* ---- Penjelasan & hak cipta (98-about) ---- */
 .ab-s{border-bottom:1px solid var(--line)}.ab-s summary{min-height:46px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;list-style:none}.ab-s summary::-webkit-details-marker{display:none}.ab-s summary::before{content:"›";flex:none;width:12px;color:var(--a1);transition:transform .2s}.ab-s[open] summary::before{transform:rotate(90deg)}
 .ab-s p{margin:0 0 10px;line-height:1.5;color:var(--text)}.ab-s dl{margin:0 0 10px}.ab-s dl>div{padding:7px 0}.ab-s dt{font-weight:600;color:var(--a3,var(--text))}.ab-s dd{margin:2px 0 0;line-height:1.45;color:var(--muted)}.ab-c{padding:14px 0 4px;text-align:center;font-size:12.5px;color:var(--muted)}
+/* ---- Navigasi Anjungan (98-anjungan-ui) ---- */
+@media (orientation:portrait){body[data-view=home][data-dock=anjungan] .orbbox{height:84px!important;margin:4px 0 6px!important}body[data-view=home][data-dock=anjungan] .statelbl{display:none}}
 
 </style>
 </head>
@@ -1589,7 +1591,7 @@ const DICT = {
     searchSet: 'Cari pengaturan (bahasa, suara, peta, dokumen, media, senter)…',
     uiLangLbl: 'Bahasa antarmuka & perintah', uiLangHint: 'Mengganti bahasa seluruh menu, tombol, kartu, perintah, serta bahasa bicara JARVIS & FRIDAY.',
     diSpeak: 'Bicara', diFlash: 'Senter', diMap: 'Peta/Rute', diDoc: 'Dokumen', diMedia: 'Media/VN', diRemote: 'Remote', diLidar: 'LiDAR', diSec: 'Aman', diTaktis: 'Taktis AL',
-    qSpec: 'Cek spek', qAgenda: 'Alarm & Agenda', qAbout: 'Penjelasan', qMap: 'Navigasi & Peta', qDoc: 'Dokumen & Convert', qMedia: 'Media & Voice Note', qFlash: 'Senter', qSec: 'Keamanan', qTaktis: 'Taktis Laut',
+    qSpec: 'Cek spek', qAnjungan: 'Navigasi Anjungan', qAgenda: 'Alarm & Agenda', qAbout: 'Penjelasan', qMap: 'Navigasi & Peta', qDoc: 'Dokumen & Convert', qMedia: 'Media & Voice Note', qFlash: 'Senter', qSec: 'Keamanan', qTaktis: 'Taktis Laut',
     wNav: 'Navigasi · Peta · Satelit · Rute', wDoc: 'Dokumen & Konverter (Word/PPT/Excel/PDF)', wMedia: 'Studio Video, Lagu & Voice Note → Teks', wTaktis: 'Pusat Taktis Angkatan Laut',
     wFlash: 'Flash & Senter', wRemote: 'Remote Kontrol', wLidar: 'LiDAR & Sensor AR', wIr: 'Mode Malam & Visual IR', wSec: 'Pusat Keamanan Perangkat',
     wOtak: 'Pasang otak AI (sekali saja)', wInstal: 'Pasang di layar utama',
@@ -1607,7 +1609,7 @@ const DICT = {
     searchSet: 'Search settings (language, voice, maps, docs, media, flash)…',
     uiLangLbl: 'Interface & command language', uiLangHint: 'Switches all menus, cards, buttons, commands, and JARVIS/FRIDAY speech language.',
     diSpeak: 'Speak', diFlash: 'Flash', diMap: 'Maps/Nav', diDoc: 'Docs', diMedia: 'Media/VN', diRemote: 'Remote', diLidar: 'LiDAR', diSec: 'Security', diTaktis: 'Naval',
-    qSpec: 'Device specs', qAgenda: 'Alarm & Agenda', qAbout: 'About', qMap: 'Maps & Route', qDoc: 'Docs & Convert', qMedia: 'Media & Voice Note', qFlash: 'Flashlight', qSec: 'Security', qTaktis: 'Naval Tactical',
+    qSpec: 'Device specs', qAnjungan: 'Bridge Navigation', qAgenda: 'Alarm & Agenda', qAbout: 'About', qMap: 'Maps & Route', qDoc: 'Docs & Convert', qMedia: 'Media & Voice Note', qFlash: 'Flashlight', qSec: 'Security', qTaktis: 'Naval Tactical',
     wNav: 'Navigation · Maps · Satellite · Route', wDoc: 'Office Docs & Converter (Word/PPT/Excel/PDF)', wMedia: 'Video, Music & Voice Note → Text Studio', wTaktis: 'Naval Tactical Center',
     wFlash: 'Flashlight & SOS', wRemote: 'Remote Control', wLidar: 'LiDAR & AR Sensors', wIr: 'Night Vision & IR Visual', wSec: 'Device Security Center',
     wOtak: 'Install AI Brain (One-Time)', wInstal: 'Add to Home Screen',
@@ -1625,7 +1627,7 @@ const DICT = {
     searchSet: 'Cari tetapan (bahasa, suara, peta, dokumen, media)…',
     uiLangLbl: 'Bahasa antara muka & arahan', uiLangHint: 'Menukar bahasa menu, butang, arahan serta pertuturan JARVIS & FRIDAY.',
     diSpeak: 'Cakap', diFlash: 'Lampu', diMap: 'Peta', diDoc: 'Dokumen', diMedia: 'Media/VN', diRemote: 'Kawalan', diLidar: 'LiDAR', diSec: 'Keselamatan', diTaktis: 'Taktikal',
-    qSpec: 'Semak spek', qAgenda: 'Penggera & Agenda', qAbout: 'Penerangan', qMap: 'Peta & Laluan', qDoc: 'Dokumen & Tukar', qMedia: 'Media & Nota Suara', qFlash: 'Lampu Suluh', qSec: 'Keselamatan', qTaktis: 'Taktikal Laut',
+    qSpec: 'Semak spek', qAnjungan: 'Navigasi Anjungan', qAgenda: 'Penggera & Agenda', qAbout: 'Penerangan', qMap: 'Peta & Laluan', qDoc: 'Dokumen & Tukar', qMedia: 'Media & Nota Suara', qFlash: 'Lampu Suluh', qSec: 'Keselamatan', qTaktis: 'Taktikal Laut',
     wNav: 'Navigasi · Peta · Satelit · Laluan', wDoc: 'Dokumen & Penukar Fail (Word/PPT/Excel/PDF)', wMedia: 'Studio Video, Lagu & Nota Suara → Teks', wTaktis: 'Pusat Taktikal Tentera Laut',
     wFlash: 'Lampu Suluh & SOS', wRemote: 'Kawalan Jauh', wLidar: 'LiDAR & Sensor AR', wIr: 'Mod Malam & Visual IR', wSec: 'Pusat Keselamatan Peranti',
     wOtak: 'Pasang Otak AI (Sekali Sahaja)', wInstal: 'Tambah ke Skrin Utama',
@@ -1643,7 +1645,7 @@ const DICT = {
     searchSet: '設定を検索（言語、音声、地図、文書、メディア）…',
     uiLangLbl: '表示言語とコマンド言語', uiLangHint: 'メニュー、カード、音声コマンド、JARVIS/FRIDAYの言語を切り替えます。',
     diSpeak: '話す', diFlash: 'ライト', diMap: '地図', diDoc: '文書', diMedia: 'メディア', diRemote: 'リモコン', diLidar: 'LiDAR', diSec: '安全', diTaktis: '海軍戦術',
-    qSpec: 'スペック確認', qAgenda: 'アラーム・予定', qAbout: '説明', qMap: '地図・ルート', qDoc: '文書変換', qMedia: '動画・音声文字起こし', qFlash: 'ライト', qSec: 'セキュリティ', qTaktis: '海軍戦術',
+    qSpec: 'スペック確認', qAnjungan: '船橋航法', qAgenda: 'アラーム・予定', qAbout: '説明', qMap: '地図・ルート', qDoc: '文書変換', qMedia: '動画・音声文字起こし', qFlash: 'ライト', qSec: 'セキュリティ', qTaktis: '海軍戦術',
     wNav: 'ナビゲーション · 地図 · 衛星 · ルート', wDoc: '文書処理＆変換 (Word/PPT/Excel/PDF)', wMedia: '動画・音楽・音声メモ文字起こし', wTaktis: '海軍戦術センター',
     wFlash: 'フラッシュ・SOS', wRemote: 'リモート制御', wLidar: 'LiDAR・ARセンサー', wIr: 'ナイトモード・IR視覚', wSec: 'デバイスセキュリティ',
     wOtak: 'AIブレインをインストール（初回のみ）', wInstal: 'ホーム画面に追加',
@@ -1661,7 +1663,7 @@ const DICT = {
     searchSet: '搜索设置（语言、语音、地图、文档、媒体）…',
     uiLangLbl: '界面与指令语言', uiLangHint: '切换所有菜单、卡片、指令及 JARVIS/FRIDAY 语音语言。',
     diSpeak: '说话', diFlash: '手电筒', diMap: '导航', diDoc: '文档', diMedia: '媒体/语音', diRemote: '遥控', diLidar: '激光雷达', diSec: '安全', diTaktis: '海军战术',
-    qSpec: '设备规格', qAgenda: '闹钟与日程', qAbout: '说明', qMap: '地图与路线', qDoc: '文档与转换', qMedia: '影音与语音转文字', qFlash: '手电筒', qSec: '安全中心', qTaktis: '海军战术',
+    qSpec: '设备规格', qAnjungan: '驾驶台导航', qAgenda: '闹钟与日程', qAbout: '说明', qMap: '地图与路线', qDoc: '文档与转换', qMedia: '影音与语音转文字', qFlash: '手电筒', qSec: '安全中心', qTaktis: '海军战术',
     wNav: '导航 · 地图 · 卫星 · 路线', wDoc: '办公文档与转换 (Word/PPT/Excel/PDF)', wMedia: '视频、音乐与语音转文字工作室', wTaktis: '海军战术中心',
     wFlash: '手电筒与 SOS', wRemote: '远程控制', wLidar: 'LiDAR 与 AR 传感器', wIr: '夜视与红外视觉', wSec: '设备安全中心',
     wOtak: '安装 AI 大脑（仅需一次）', wInstal: '添加到主屏幕',
@@ -1679,7 +1681,7 @@ const DICT = {
     searchSet: 'ابحث في الإعدادات…',
     uiLangLbl: 'لغة الواجهة والأوامر', uiLangHint: 'تغيير لغة القوائم والبطاقات والأوامر وصوت JARVIS و FRIDAY.',
     diSpeak: 'تحدث', diFlash: 'كشاف', diMap: 'خرائط', diDoc: 'مستندات', diMedia: 'وسائط', diRemote: 'تحكم', diLidar: 'LiDAR', diSec: 'أمان', diTaktis: 'بحرية',
-    qSpec: 'مواصفات الجهاز', qAgenda: 'المنبه والمواعيد', qAbout: 'الشرح', qMap: 'خرائط ومسار', qDoc: 'مستندات وتحويل', qMedia: 'فيديو وصوتيات', qFlash: 'كشاف', qSec: 'الأمان', qTaktis: 'التكتيك البحري',
+    qSpec: 'مواصفات الجهاز', qAnjungan: 'ملاحة برج القيادة', qAgenda: 'المنبه والمواعيد', qAbout: 'الشرح', qMap: 'خرائط ومسار', qDoc: 'مستندات وتحويل', qMedia: 'فيديو وصوتيات', qFlash: 'كشاف', qSec: 'الأمان', qTaktis: 'التكتيك البحري',
     wNav: 'الملاحة · خرائط · قمر صناعي · مسار', wDoc: 'معالجة وتحويل المستندات (Word/PPT/Excel/PDF)', wMedia: 'مشغل الفيديو والصوت وتحويل الرسائل الصوتية لنص', wTaktis: 'مركز التكتيك البحري',
     wFlash: 'الكشاف و SOS', wRemote: 'التحكم عن بعد', wLidar: 'LiDAR ومستشعرات AR', wIr: 'الرؤية الليلية', wSec: 'مركز أمان الجهاز',
     wOtak: 'تثبيت عقل الذكاء الاصطناعي (مرة واحدة)', wInstal: 'إضافة للشاشة الرئيسية',
@@ -1697,7 +1699,7 @@ const DICT = {
     searchSet: 'Buscar ajustes (idioma, voz, mapas, documentos, medios)…',
     uiLangLbl: 'Idioma de interfaz y comandos', uiLangHint: 'Cambia menús, tarjetas, comandos y voz de JARVIS y FRIDAY.',
     diSpeak: 'Hablar', diFlash: 'Linterna', diMap: 'Mapas', diDoc: 'Docs', diMedia: 'Medios/VN', diRemote: 'Remoto', diLidar: 'LiDAR', diSec: 'Seguridad', diTaktis: 'Naval',
-    qSpec: 'Especificaciones', qAgenda: 'Alarma y agenda', qAbout: 'Explicación', qMap: 'Mapas y Rutas', qDoc: 'Docs y Convertir', qMedia: 'Video y Nota de Voz', qFlash: 'Linterna', qSec: 'Seguridad', qTaktis: 'Táctico Naval',
+    qSpec: 'Especificaciones', qAnjungan: 'Navegación de puente', qAgenda: 'Alarma y agenda', qAbout: 'Explicación', qMap: 'Mapas y Rutas', qDoc: 'Docs y Convertir', qMedia: 'Video y Nota de Voz', qFlash: 'Linterna', qSec: 'Seguridad', qTaktis: 'Táctico Naval',
     wNav: 'Navegación · Mapas · Satélite · Ruta', wDoc: 'Documentos y Conversor (Word/PPT/Excel/PDF)', wMedia: 'Estudio Video, Música y Nota de Voz → Texto', wTaktis: 'Centro Táctico Naval',
     wFlash: 'Linterna y SOS', wRemote: 'Control Remoto', wLidar: 'LiDAR y Sensores AR', wIr: 'Visión Nocturna / IR', wSec: 'Centro de Seguridad',
     wOtak: 'Instalar Cerebro IA (Una vez)', wInstal: 'Añadir a inicio',
@@ -1715,7 +1717,7 @@ const DICT = {
     searchSet: 'Rechercher un paramètre…',
     uiLangLbl: 'Langue de l’interface et des commandes', uiLangHint: 'Change la langue des menus, cartes, commandes et voix de JARVIS/FRIDAY.',
     diSpeak: 'Parler', diFlash: 'Lampe', diMap: 'Cartes', diDoc: 'Docs', diMedia: 'Média/VN', diRemote: 'Télécom.', diLidar: 'LiDAR', diSec: 'Sécurité', diTaktis: 'Naval',
-    qSpec: 'Spécifications', qAgenda: 'Alarme & agenda', qAbout: 'Explications', qMap: 'Cartes & Trajet', qDoc: 'Docs & Convertir', qMedia: 'Vidéo & Note Vocale', qFlash: 'Lampe torche', qSec: 'Sécurité', qTaktis: 'Tactique Naval',
+    qSpec: 'Spécifications', qAnjungan: 'Navigation passerelle', qAgenda: 'Alarme & agenda', qAbout: 'Explications', qMap: 'Cartes & Trajet', qDoc: 'Docs & Convertir', qMedia: 'Vidéo & Note Vocale', qFlash: 'Lampe torche', qSec: 'Sécurité', qTaktis: 'Tactique Naval',
     wNav: 'Navigation · Cartes · Satellite · Trajet', wDoc: 'Documents & Convertisseur (Word/PPT/Excel/PDF)', wMedia: 'Studio Vidéo, Musique & Note Vocale → Texte', wTaktis: 'Centre Tactique Naval',
     wFlash: 'Lampe & SOS', wRemote: 'Télécommande', wLidar: 'LiDAR & Capteurs AR', wIr: 'Vision Nocturne / IR', wSec: 'Centre de Sécurité',
     wOtak: 'Installer le Cerveau IA (Une fois)', wInstal: 'Ajouter à l’écran d’accueil',
@@ -1733,7 +1735,7 @@ const DICT = {
     searchSet: 'Einstellungen suchen…',
     uiLangLbl: 'Oberflächen- & Befehlssprache', uiLangHint: 'Ändert Menüs, Karten, Befehle und die Stimme von JARVIS & FRIDAY.',
     diSpeak: 'Sprechen', diFlash: 'Licht', diMap: 'Karten', diDoc: 'Docs', diMedia: 'Medien/VN', diRemote: 'Remote', diLidar: 'LiDAR', diSec: 'Schutz', diTaktis: 'Marine',
-    qSpec: 'Gerätedaten', qAgenda: 'Wecker & Termine', qAbout: 'Erklärung', qMap: 'Karten & Route', qDoc: 'Docs & Konvert.', qMedia: 'Video & Sprachnotiz', qFlash: 'Taschenlampe', qSec: 'Sicherheit', qTaktis: 'Marine-Taktik',
+    qSpec: 'Gerätedaten', qAnjungan: 'Brückennavigation', qAgenda: 'Wecker & Termine', qAbout: 'Erklärung', qMap: 'Karten & Route', qDoc: 'Docs & Konvert.', qMedia: 'Video & Sprachnotiz', qFlash: 'Taschenlampe', qSec: 'Sicherheit', qTaktis: 'Marine-Taktik',
     wNav: 'Navigation · Karten · Satellit · Route', wDoc: 'Dokumente & Konverter (Word/PPT/Excel/PDF)', wMedia: 'Video-, Musik- & Sprachnotiz → Text Studio', wTaktis: 'Marine-Taktikzentrum',
     wFlash: 'Taschenlampe & SOS', wRemote: 'Fernsteuerung', wLidar: 'LiDAR & AR-Sensoren', wIr: 'Nachtsicht & IR', wSec: 'Sicherheitszentrum',
     wOtak: 'KI-Gehirn installieren (Einmalig)', wInstal: 'Zum Startbildschirm',
@@ -1751,7 +1753,7 @@ const DICT = {
     searchSet: '설정 검색…',
     uiLangLbl: '인터페이스 및 명령 언어', uiLangHint: '모든 메뉴, 카드, 명령어, JARVIS 및 FRIDAY 음성의 언어를 변경합니다.',
     diSpeak: '말하기', diFlash: '손전등', diMap: '지도', diDoc: '문서', diMedia: '미디어', diRemote: '리모컨', diLidar: 'LiDAR', diSec: '보안', diTaktis: '해군 전술',
-    qSpec: '기기 사양', qAgenda: '알람 및 일정', qAbout: '설명', qMap: '지도 및 경로', qDoc: '문서 변환', qMedia: '영상·음성 텍스트 변환', qFlash: '손전등', qSec: '보안', qTaktis: '해군 전술',
+    qSpec: '기기 사양', qAnjungan: '함교 항법', qAgenda: '알람 및 일정', qAbout: '설명', qMap: '지도 및 경로', qDoc: '문서 변환', qMedia: '영상·음성 텍스트 변환', qFlash: '손전등', qSec: '보안', qTaktis: '해군 전술',
     wNav: '내비게이션 · 지도 · 위성 · 경로', wDoc: '오피스 문서 및 변환기 (Word/PPT/Excel/PDF)', wMedia: '비디오·음악·음성메모 텍스트 변환', wTaktis: '해군 전술 센터',
     wFlash: '손전등 및 SOS', wRemote: '원격 제어', wLidar: 'LiDAR 및 AR 센서', wIr: '야간 모드 및 IR', wSec: '기기 보안 센터',
     wOtak: 'AI 두뇌 설치 (1회)', wInstal: '홈 화면에 추가',
@@ -1769,7 +1771,7 @@ const DICT = {
     searchSet: 'Поиск настроек…',
     uiLangLbl: 'Язык интерфейса и команд', uiLangHint: 'Меняет язык меню, карточек, команд и голоса JARVIS и FRIDAY.',
     diSpeak: 'Говорить', diFlash: 'Фонарь', diMap: 'Карты', diDoc: 'Доки', diMedia: 'Медиа', diRemote: 'Пульт', diLidar: 'LiDAR', diSec: 'Защита', diTaktis: 'Флот',
-    qSpec: 'Характеристики', qAgenda: 'Будильник и дела', qAbout: 'Справка', qMap: 'Карты и маршрут', qDoc: 'Документы и конв.', qMedia: 'Видео и голос в текст', qFlash: 'Фонарик', qSec: 'Безопасность', qTaktis: 'Морская тактика',
+    qSpec: 'Характеристики', qAnjungan: 'Навигация мостика', qAgenda: 'Будильник и дела', qAbout: 'Справка', qMap: 'Карты и маршрут', qDoc: 'Документы и конв.', qMedia: 'Видео и голос в текст', qFlash: 'Фонарик', qSec: 'Безопасность', qTaktis: 'Морская тактика',
     wNav: 'Навигация · Карты · Спутник · Маршрут', wDoc: 'Документы и конвертер (Word/PPT/Excel/PDF)', wMedia: 'Видео, музыка и расшифровка голосовых', wTaktis: 'Центр морской тактики',
     wFlash: 'Фонарик и SOS', wRemote: 'Удалённое управление', wLidar: 'LiDAR и AR-датчики', wIr: 'Ночной режим / ИК', wSec: 'Центр безопасности',
     wOtak: 'Установить мозг ИИ (один раз)', wInstal: 'На главный экран',
@@ -3589,7 +3591,7 @@ function applyChrome() {
   }
   const quick = byId('homeQuick');
   if (quick) {
-    const labels = [t('qSpec'), t('qMap'), t('qDoc'), t('qMedia'), t('qFlash'), t('qSec'), t('qTaktis'), t('qAgenda'), t('qAbout')];
+    const labels = [t('qSpec'), t('qMap'), t('qDoc'), t('qMedia'), t('qFlash'), t('qSec'), t('qTaktis'), t('qAnjungan'), t('qAgenda'), t('qAbout')];
     quick.querySelectorAll('button').forEach((b, i) => { if (labels[i]) b.textContent = labels[i]; });
   }
   if (NK.island && NK.island.relabel) NK.island.relabel();
@@ -5011,6 +5013,7 @@ function matchOne(text) {
   if (/^(?:jam berapa(?: sekarang| ini| saat ini)?|pukul berapa(?: sekarang)?|sekarang jam berapa|waktu sekarang|jam sekarang|sekarang pukul berapa|sekarang jam)$/.test(s)) return { type: 'time' };
   if (/^(?:tanggal berapa(?: sekarang| hari ini| ini)?|hari apa(?: sekarang| ini)?|hari ini hari apa|sekarang hari apa|tanggal hari ini|hari ini tanggal berapa|sekarang tanggal berapa|hari dan tanggal)$/.test(s)) return { type: 'date' };
 
+  if (NK.platform && NK.platform.standalone && NK.anjungan) { const an = NK.anjungan.match(s); if (an) return an; }   // gyro error, ETA, sholat, matahari, pasang surut, almanak (98-anjungan-ui)
   const ab = NK.about ? NK.about.match(s) : null; if (ab) return ab;
   const ag = NK.agenda ? NK.agenda.match(s) : null;                       // alarm jam tertentu, agenda, ringkasan pagi (54-agenda); sebelum timer karena "alarm jam 5" bukan hitung mundur
   if (ag) return ag;
@@ -5041,7 +5044,7 @@ function matchOne(text) {
   if ((m = /^(?:aktifkan |nyalakan |pakai |gunakan |beralih ke |ganti ke |ubah ke )?mode (luring|offline|daring|online)$/.exec(s)) || (m = /^(?:aktifkan |nyalakan |pakai |gunakan |beralih ke |ganti ke |ubah ke )(luring|offline|daring|online)$/.exec(s))) return { type: 'netmode', value: /^(luring|offline)$/.test(m[1]) ? 'offline' : 'online' };
   if (/^(?:aktifkan |nyalakan |pakai |gunakan |beralih ke |ganti ke |ubah ke )?(?:mode )?jaringan (?:otomatis|auto)$/.test(s)) return { type: 'netmode', value: 'auto' };
   if ((m = /^(mulai|aktifkan|nyalakan|hidupkan|matikan|nonaktifkan) mode percakapan$/.exec(s))) return { type: 'converse', on: !/^(matikan|nonaktifkan)/.test(m[1]) };
-  if (NK.pilot && NK.platform && NK.platform.standalone) { const pc = NK.pilot.matchPC(norm(raw, true), !!(NK.laptop && NK.laptop.pilotMode)); if (pc) return pc; const cp = /\b(?:whatsapp|wa|telegram|surel|email|e-mail|gmail|sms)$|^(?:siapkan|buat(?:kan)?|tulis(?:kan)?|kirim(?:kan)?)\s+(?:draf |draft )?(?:pesan|surel|email|sms)\b.*\b(?:whatsapp|wa|telegram|surel|email|gmail|sms|ke \S+@)/.test(s) && NK.pilot.compose(norm(raw, true)); if (cp && cp.text !== 'hasilnya') return cp; }
+  if (NK.pilot && NK.platform && NK.platform.standalone) { const pc = NK.pilot.matchPC(norm(raw, true), !!(NK.laptop && NK.laptop.pilotMode), !!(NK.device && NK.device.osKind && NK.device.osKind() === 'komputer')); if (pc) return pc; const cp = /\b(?:whatsapp|wa|telegram|surel|email|e-mail|gmail|sms)$|^(?:siapkan|buat(?:kan)?|tulis(?:kan)?|kirim(?:kan)?)\s+(?:draf |draft )?(?:pesan|surel|email|sms)\b.*\b(?:whatsapp|wa|telegram|surel|email|gmail|sms|ke \S+@)/.test(s) && NK.pilot.compose(norm(raw, true)); if (cp && cp.text !== 'hasilnya') return cp; }
   const dv = deviceMatch(s, raw); if (dv) return dv;                       // perintah perangkat (hanya versi iPhone mandiri)
   if (NK.knowledge) { const k = NK.knowledge.match(raw); if (k) return Object.assign({ type: 'knowledge' }, k); }   // tabel yang Anda kirim: model AI, alat AI, editor
   const SK = NK.skills;                               // model, daya pikir, peran, dan fokus bahasa kode (28-skills)
@@ -13767,13 +13770,22 @@ function keyCombo(s) {
   const p = String(s || '').toLowerCase().replace(/control/g, 'ctrl').replace(/command|⌘/g, 'cmd').replace(/option/g, 'alt').split(/\s*\+\s*|\s+/).filter(Boolean); if (!p.length || p.length > 4) return '';
   const k = p.pop(), key = KEYS[k] || (/^(?:[a-z0-9]|f(?:[1-9]|1[0-2]))$/.test(k) ? k : ''); if (!key || !p.every(x => /^(?:ctrl|shift|alt|cmd)$/.test(x))) return ''; return p.concat(key).join('+');
 }
+/* "12 tambah 30" → "12+30": hanya bila SELURUH teksnya hitungan dan ada kata/spasi hitung di dalamnya; tanggal dan nomor telepon tidak disentuh */
+function mathText(s) {
+  const t = String(s || '').trim().replace(/[.!]+$/, ''), eq = /\s*(?:sama dengan|=)$/i.test(t), b = t.replace(/\s*(?:sama dengan|=)$/i, ''); if (!NK.calc || !/\b(?:tambah|ditambah|plus|kurang|dikurangi|minus|kali|dikali|bagi|dibagi|x)\b|\d\s+[+\-*/×÷]\s+\d/i.test(b)) return s;
+  const e = NK.calc.fromWords(b); return e && /^[\d\s.+\-*/()]+$/.test(e) && /\d\s*[+\-*/]\s*\(?\d/.test(e) ? e.replace(/\s+/g, '') + (eq ? '=' : '') : s;
+}
+const BARE = /^(enter|escape|esc|tab)[.!]?$/i;
 const unq = s => String(s || '').trim().replace(/^["'“”]|["'“”]$/g, '').trim();
 /* satu baris perintah (dari model, bahasa mesin) atau satu potong ucapan (bahasa Indonesia) → tindakan */
 function parseCmd(line) {
   const s = String(line || '').replace(/^[\s\-*•]+/, '').replace(/^\d+[.)]\s+/, '').trim(); let m;
   if ((m = /^(?:open|buka(?:kan)?|jalankan)\s+(?:aplikasi\s+|app\s+|situs\s+|website\s+)?(.{1,120})$/i.exec(s))) return { cmd: 'open', name: unq(m[1]).replace(/\s+di (?:laptop|komputer|mac|windows)$/i, '') };
+  if ((m = /^(?:press|tekan|pencet)\s+(?:tombol\s+)?(enter|escape|esc|tab|spasi)[.!]?$/i.exec(s))) return { cmd: 'press', keys: keyCombo(m[1]) };
+  if (/^(?:press|tekan|pencet)\s+(?:tombol\s+)?sama dengan[.!]?$/i.test(s)) return { cmd: 'type', text: '=' };
   if ((m = /^(?:click|klik|tekan tombol|pilih)\s+(?:tombol\s+|menu\s+|pada\s+)?(?:#(\d+)|(.{1,120}?))(?:\s+(double|right|ganda|kanan))?$/i.exec(s))) return { cmd: 'click', n: m[1] ? +m[1] : null, name: m[2] ? unq(m[2]) : '', how: /double|ganda/i.test(m[3] || '') ? 'double' : /right|kanan/i.test(m[3] || '') ? 'right' : '' };
-  if ((m = /^(?:type|ketik(?:kan)?|tulis(?:kan)?)\s+([\s\S]{1,500})$/i.exec(s))) return { cmd: 'type', text: unq(m[1]) };
+  if ((m = /^(?:type|ketik(?:kan)?|tulis(?:kan)?)\s+([\s\S]{1,500})$/i.exec(s))) return { cmd: 'type', text: mathText(unq(m[1])) };
+  if ((m = BARE.exec(s))) return { cmd: 'press', keys: keyCombo(m[1]) };
   if ((m = /^(?:press|tekan|pencet)\s+(.{1,40})$/i.exec(s))) { const k = keyCombo(unq(m[1])); return k ? { cmd: 'press', keys: k } : null; }
   if ((m = /^(?:scroll|gulir(?:kan)?|geser)\s+(?:ke\s+)?(down|up|bawah|atas)(?:\s|$)/i.exec(s))) return { cmd: 'scroll', dir: /down|bawah/i.test(m[1]) ? 'down' : 'up' };
   if ((m = /^(?:wait|tunggu)\s+(\d{1,5})/i.exec(s))) return { cmd: 'wait', ms: Math.min(+m[1] < 20 ? +m[1] * 1000 : +m[1], 3000) };
@@ -13827,8 +13839,19 @@ async function runPC(goal, d) {
   return fin(false, 'Sudah ' + MAX_ROUNDS + ' layar dan tugasnya belum selesai. Katakan perintahnya lagi untuk melanjutkan dari sini.', { more: true });
 }
 /* ucapan → perintah Pilot laptop. Tanpa awalan "di laptop"/"pilot laptop", hanya klik/ketik/tekan/gulir selagi Pilot laptop dinyalakan */
-function matchPC(raw, on) {
+/* aplikasi komputer yang tidak mungkin berarti fitur ID NAVY sendiri; "buka kamera/peta/catatan/agenda" sengaja tidak termasuk */
+const DESK = /^(?:tolong )?(?:buka(?:kan)?|jalankan)\s+(?:aplikasi\s+)?(?:kalkulator|calculator|notepad|(?:microsoft )?(?:word|excel|power ?point|edge)|paint|(?:google )?chrome|firefox|safari|file explorer|penjelajah berkas|finder|text ?edit|vlc|keynote|(?:visual studio|vs) code)\b/i;
+const LEAD = /^(?:lalu|kemudian|terus|dan|setelah itu|sesudah itu|habis itu|selanjutnya)[\s,]+/i, TAIL = /(?:^|[\s,])(?:lalu|kemudian|terus|dan|setelah itu|sesudah itu|habis itu|selanjutnya|ketik(?:kan)?|tekan|klik|buka(?:kan)?|ke)$/i, CUT = s => String(s || '').trim().replace(/[\s.,;…]+$/, '');
+const bitsOf = g => CUT(g).split(SEP).flatMap(p => { const b = p.split(/\s+dan\s+|\s*,\s*/i).filter(Boolean); return b.length > 1 && b.every(x => parseCmd(x)) ? b : [p]; }).map(x => x.trim()).filter(Boolean);
+/* potongan yang wajar sebagai lanjutan perintah laptop: "lalu ketik 12+30", "tekan enter", "Enter" → tujuan bersih, atau '' */
+function follow(raw) { const s = CUT(String(raw || '').replace(LEAD, '')), b = bitsOf(s); return b.length && b.every(x => { const c = parseCmd(x); return c && (c.cmd !== 'open' || DESK.test(x)) && c.cmd !== 'say' && c.cmd !== 'done' && c.cmd !== 'wait'; }) ? s : ''; }
+/* ucapan yang mungkin belum selesai karena jeda bicara: 'buka' = jelas menggantung, 'bisa' = perintah Pilot yang boleh berlanjut, '' = selesai */
+function pending(raw, local, following) { const s = CUT(raw), pc = PC_PREFIX.test(s + ' x'), t = pc || PREFIX.test(s + ' x') || !!matchPC(s, following, local); if (/^(?:di|pilot) (?:laptop|komputer|mac|windows|pc)$/i.test(s)) return 'buka'; if (TAIL.test(s) && (t || SEP.test(s + ' x') || following)) return 'buka'; return t || (following && follow(s)) ? 'bisa' : ''; }
+/* sambung dua potong ucapan; null = potongan kedua adalah kalimat lain */
+function join(a, b, local) { const x = CUT(a), y = CUT(b); if (!y) return x; if (/^(?:di|pilot) (?:laptop|komputer|mac|windows|pc)$/i.test(x)) return x + ', ' + y; if (LEAD.test(y) || TAIL.test(x)) return x + ' ' + (LEAD.test(y) && /(?:lalu|kemudian|terus|dan|itu|selanjutnya)$/i.test(x) ? y.replace(LEAD, '') : y); return (PC_PREFIX.test(x) || matchPC(x, false, local)) && follow(y) ? x + ' lalu ' + y : null; }
+function matchPC(raw, on, local) {
   const s = String(raw || '').trim(); let m;
+  if (local && DESK.test(s) && bitsOf(s).every(x => parseCmd(x))) return { type: 'pc_run', goal: CUT(s) };
   if ((m = /^(?:tolong )?(nyalakan|aktifkan|hidupkan|matikan|nonaktifkan)\s+(?:mode )?pilot (?:di )?(?:laptop|komputer|pc|mac|windows)$/i.exec(s))) return { type: 'pc_mode', on: !/^(?:mati|non)/i.test(m[1]) };
   if (/^(?:apa (?:yang ada |isi )?(?:di )?layar(?:ku| saya| laptop| ini)?|baca(?:kan)? layar(?:ku| saya| laptop| ini)?|jelaskan (?:isi )?layar(?:ku| saya| laptop| ini)?|apa (?:isi|yang tampil di) layar(?: laptop| ini| saya)?)$/i.test(s)) return { type: 'screen_ask', q: '' };
   if ((m = /^(?:lihat|baca|dari) layar(?:ku| saya| laptop)?\s*[:,]?\s+(?:lalu\s+)?(.{3,300})$/i.exec(s))) return { type: 'screen_ask', q: m[1] };
@@ -13836,11 +13859,11 @@ function matchPC(raw, on) {
   if (/^(?:baca(?:kan)?|apa isi) (?:papan klip|clipboard)(?: laptop)?$/i.test(s)) return { type: 'pc_clip' };
   if ((m = /^(terang(?:kan)?|redup(?:kan)?) layar(?: laptop)?$|^(naik|turun)kan kecerahan(?: layar)?(?: laptop)?$/i.exec(s))) return { type: 'hw_remote_act', action: /^terang|^naik/i.test(m[1] || m[2]) ? 'bright_up' : 'bright_down' };
   if (PC_PREFIX.test(s)) { const g = s.replace(PC_PREFIX, '').trim(); if (g) return { type: 'pc_run', goal: g }; }
-  if (on && /^(?:klik|ketik|tekan|pencet|gulir)\b/i.test(s)) return { type: 'pc_run', goal: s };
+  if (on && (BARE.test(s) || /^(?:klik|ketik|tekan|pencet|gulir)\b/i.test(s))) return { type: 'pc_run', goal: s };
   return null;
 }
 
-NK.pilot = { MAX_STEPS, split, compose, draftUrl, bind, run, parsePlan, PLAN_SYS, plain, parseCmd, keyCombo, screenText, runPC, matchPC, PC_PREFIX, PREFIX };
+NK.pilot = { MAX_STEPS, split, compose, draftUrl, bind, run, parsePlan, PLAN_SYS, plain, parseCmd, keyCombo, screenText, runPC, matchPC, mathText, follow, pending, join, LEAD, PC_PREFIX, PREFIX };
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -18420,7 +18443,7 @@ const U = {
     }
     if ((ev.key === ' ' || ev.code === 'Space') && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !U.sheet && !U.confirmOpen) {
       const a = document.activeElement, tag = a && a.tagName;
-      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || tag === 'BUTTON' || (a && a.isContentEditable) || (a && a.getAttribute && a.getAttribute('role') === 'button')) return;
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || tag === 'BUTTON' || (a && a.isContentEditable) || (a && a.shadowRoot) || (a && a.getAttribute && a.getAttribute('role') === 'button')) return;
       ev.preventDefault(); U.emit('mic');
     }
   },
@@ -19116,6 +19139,7 @@ function buildSettings() {
     standaloneBlocks(raw, rerender);
     raw.append(U.sec('Fitur Perangkat Keras & Keamanan'),
       h('div', { class: 'btns' },
+        U.btn('🧭 Navigasi Anjungan: Gyro Error, ETA, Sholat, Pasang Surut', () => { U.closeSheet(); NK.widgets.show('anjungan', {}); }, 'pri'),
         U.btn('⏰ Alarm & Agenda', () => { U.closeSheet(); NK.widgets.show('agenda', {}); }, 'pri'),
         U.btn('🗺 Navigasi Maps / Earth / Waze', () => { U.closeSheet(); NK.widgets.show('navigasi', {}); }, 'pri'),
         U.btn('📄 Dokumen & Konverter (Office/PDF)', () => { U.closeSheet(); NK.widgets.show('dokumen', {}); }, 'pri'),
@@ -19822,6 +19846,7 @@ function mount() {
     ['qFlash', () => show('senter', {})],
     ['qSec', () => show('keamanan', {})],
     ['qTaktis', () => show('taktis', {})],
+    ['qAnjungan', () => show('anjungan', {})],
     ['qAgenda', () => show('agenda', {})],
     ['qAbout', () => show('penjelasan', {})]
   ];
@@ -20080,6 +20105,7 @@ const DOC = {
       ['Bertanya', 'Ketuk mikrofon lalu bicara, atau ketik di kotak bawah.'],
       ['Pilot', 'Beberapa perintah dalam satu kalimat, dipisah “lalu”: “cek cuaca Lampung lalu catat hasilnya lalu alarm jam 5 pagi”.'],
       ['Alarm & agenda', '“Alarm jam 5 pagi”, “tambah agenda rapat besok jam 9”, “ringkasan pagi”.'],
+      ['Navigasi Anjungan', 'Gyro error, ETA, matahari, waktu sholat, kiblat, pasang surut, almanak: tombolnya di layar utama, atau katakan “gyro error”, “jadwal sholat”, “pasang surut”.'],
       ['Menghentikan', 'Katakan “stop” atau ketuk STOP.'],
       ['Daftar lengkap', 'Katakan “bantuan”.']]],
     ['laptop', 'Pilot laptop (Windows dan Mac)', ['Perlu program pendamping yang dinyalakan di laptop lewat NYALAKAN-PILOT, lalu dipasangkan di Pengaturan › Sambungan.', 'Awali perintahnya dengan “di laptop”: “di laptop, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Gerakkan mouse untuk menghentikannya. Jangan dinyalakan di laptop yang berisi data dinas.']],
@@ -20106,6 +20132,7 @@ const DOC = {
       ['Ask', 'Tap the microphone and speak, or type in the box at the bottom.'],
       ['Pilot', 'Several commands in one sentence, joined with “lalu”: “cek cuaca Lampung lalu catat hasilnya lalu alarm jam 5 pagi”. Commands work best in Indonesian.'],
       ['Alarm & agenda', '“Alarm jam 5 pagi”, “tambah agenda rapat besok jam 9”, “ringkasan pagi”.'],
+      ['Bridge Navigation', 'Gyro error, ETA, sun, prayer times, qibla, tides, almanac: use its button on the home screen, or say “gyro error”, “jadwal sholat”, “pasang surut”.'],
       ['Stop', 'Say “stop” or tap STOP.'],
       ['Full list', 'Say “bantuan”.']]],
     ['laptop', 'Laptop Pilot (Windows and Mac)', ['Needs the companion program, started on the laptop with NYALAKAN-PILOT and then paired in Settings › Connections.', 'Start the command with “di laptop”: “di laptop, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Move the mouse to stop it. Do not turn it on for a laptop that holds official data.']],
@@ -20144,6 +20171,68 @@ function reply(m) {
 }
 if (NK.widgets && NK.widgets.register) NK.widgets.register('penjelasan', widget, 'Penjelasan', { sticky: true });
 NK.about = { MAKER, YEAR, NOTICE, match, reply, doc, lang, widget };
+
+})(globalThis.NK = globalThis.NK || {});
+
+/* ===== 98-anjungan-ui.js ===== */
+/* ID NAVY — 98-anjungan-ui: widget Navigasi Anjungan (kode & data di folder nav/, dimuat hanya saat dipakai) + pemeriksa versi baru dari GitHub Pages. */
+(function (NK) {
+'use strict';
+const NAV_V = '02785ea50b6c', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
+let ready = null;
+const script = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'nav/' + f + '?v=' + NAV_V; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Berkas navigasi belum tersimpan di perangkat. Sambungkan internet sekali, lalu buka lagi.')); }; document.head.append(s); });
+function load() { return ready || (ready = script('astronomy.js').then(() => script('tide.js')).then(() => script('magnet.js')).then(() => script('navigasi.js')).then(() => NK.navkalk).catch(e => { ready = null; throw e; })); }
+const VIEWS = ['gyro', 'eta', 'matahari', 'sholat', 'kiblat', 'pasut', 'almanak', 'tata-surya'];
+function anjunganWidget(d, ctl) {
+  const box = h('div'), st = h('div', { class: 'wd-note', text: 'Menyiapkan kalkulator navigasi…' }), f = h('div', { class: 'hw-w' }, st, box); let app = null, gone = false;
+  ctl.destroy = () => { gone = true; if (app) app.destroy(); };
+  load().then(k => {
+    if (gone) return; st.remove(); const cs = () => { box.style.colorScheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; }; cs();
+    app = k.mount(box, { view: VIEWS.includes(d.view) ? d.view : 'gyro' });
+  }).catch(e => { st.textContent = (e && e.message) || 'Kalkulator navigasi gagal dimuat.'; st.classList.add('warn'); NK.log('error', 'anjungan', e && e.message); });
+  return f;
+}
+W().register('anjungan', anjunganWidget, 'Navigasi Anjungan', { sticky: true });
+
+/* perintah suara/teks: buka panel pada bagian yang diminta, dan jawab langsung bila bisa dihitung dari posisi */
+const NAMES = { gyro: 'gyro error', eta: 'ETA', matahari: 'terbit dan terbenam matahari', sholat: 'waktu sholat', kiblat: 'kompas kiblat', pasut: 'pasang surut', almanak: 'almanak', 'tata-surya': 'tata surya' };
+const WH = { subuh: 'Subuh', shubuh: 'Subuh', dzuhur: 'Dzuhur', zuhur: 'Dzuhur', dhuhur: 'Dzuhur', lohor: 'Dzuhur', ashar: 'Ashar', asar: 'Ashar', maghrib: 'Maghrib', magrib: 'Maghrib', isya: 'Isya', imsak: 'Imsak' };
+function match(s) {
+  let m; const P = '^(?:(?:buka|tampilkan|lihat|cek|hitung|hitungkan|kalkulator|jadwal|info|panel|berapa|kapan|jam berapa) )*';
+  const T = '(?: (?:jam berapa|pukul berapa|kapan|hari ini|sekarang|saat ini|di sini|disini|saya|kapal|air laut|laut))*$';
+  if ((m = new RegExp(P + '(?:waktu |jam |sholat |salat |shalat |solat |adzan |azan )*(subuh|shubuh|dzuhur|zuhur|dhuhur|lohor|ashar|asar|maghrib|magrib|isya|imsak)(?: jam berapa| pukul berapa| kapan)?' + T).exec(s))) return { type: 'anjungan', view: 'sholat', ask: 'sholat', which: WH[m[1]] };
+  if (new RegExp(P + '(?:waktu |jam |jadwal )*(?:sholat|salat|shalat|solat)(?: berikutnya| selanjutnya)?' + T).test(s)) return { type: 'anjungan', view: 'sholat', ask: 'sholat' };
+  if (new RegExp(P + '(?:arah |kompas )*(?:kiblat|qiblat)(?: ke mana| di mana)?' + T).test(s) || /^(?:ke mana|di mana) arah kiblat$/.test(s)) return { type: 'anjungan', view: 'kiblat', ask: 'kiblat' };
+  if (new RegExp(P + '(?:waktu |jam )?(?:matahari )?(?:terbit|terbenam|sunrise|sunset|tenggelam)(?: (?:dan|atau) (?:terbit|terbenam|tenggelam|sunset))?(?:nya)?(?: matahari)?' + T).test(s)) return { type: 'anjungan', view: 'matahari', ask: 'matahari' };
+  if (new RegExp(P + '(?:tinggi )?(?:pasang surut|pasut|air pasang|air surut|pasang)(?: berikutnya)?' + T).test(s)) return { type: 'anjungan', view: 'pasut', ask: 'pasut' };
+  if (new RegExp(P + '(?:gyro ?error|giro ?error|gairo ?error|galat gyro|kesalahan gyro|kesalahan kompas gyro|azimut matahari|amplitudo matahari)' + T).test(s)) return { type: 'anjungan', view: 'gyro' };
+  if (new RegExp(P + '(?:eta|e t a|kalkulator eta|perkiraan tiba)' + T).test(s)) return { type: 'anjungan', view: 'eta' };
+  if (new RegExp(P + '(?:almanak|almanac|nautical almanac)(?: nautika)?' + T).test(s)) return { type: 'anjungan', view: 'almanak' };
+  if (new RegExp(P + '(?:animasi |orbit )*(?:tata surya|solar system)' + T).test(s)) return { type: 'anjungan', view: 'tata-surya' };
+  if (new RegExp(P + '(?:navigasi anjungan|kalkulator navigasi|navigasi kapal|panel anjungan)' + T).test(s)) return { type: 'anjungan', view: 'gyro' };
+  return null;
+}
+async function act(m) {
+  const open = { shown: 'Panel ' + NAMES[m.view] + ' dibuka.', spoken: 'Panel ' + NAMES[m.view] + ' saya buka.', tag: 'Navigasi' };
+  W().show('anjungan', { view: m.view }); if (!m.ask) return open;
+  let k, p; try { k = await load(); } catch (e) { const t = (e && e.message) || 'Kalkulator navigasi gagal dimuat.'; return { shown: t, spoken: t, tag: 'Navigasi' }; }
+  try { p = await NK.device.locate(); } catch (e) { return { shown: open.shown + ' ' + ((e && e.message) || 'Lokasi belum tersedia.'), spoken: open.spoken + ' Lokasi belum tersedia, jadi isi posisi secara manual.', tag: 'Navigasi' }; }
+  const r = k.answer(m.ask, { lat: p.lat, lon: p.lon, which: m.which }); if (!r) return open;
+  return { shown: r.shown + (p.cached ? '\nDihitung dari posisi terakhir yang tersimpan.' : ''), spoken: r.spoken + (p.cached ? ' Ini memakai posisi terakhir yang tersimpan.' : ''), tag: 'Navigasi' };
+}
+NK.anjungan = { match, act, load, version: NAV_V };
+
+/* pembaruan otomatis: service worker memeriksa versi baru di GitHub Pages saat aplikasi dibuka kembali. Tidak memuat ulang paksa, karena otak AI yang sedang di memori akan hilang. */
+(function () {
+  const sw = globalThis.navigator && navigator.serviceWorker; if (!sw || !(NK.platform && NK.platform.link && NK.platform.link.origin === 'static')) return;
+  let had = !!sw.controller, last = Date.now(), told = false;
+  const check = async () => { if (document.visibilityState !== 'visible' || navigator.onLine === false || Date.now() - last < 6e5) return; if (NK.core && NK.core.mode && NK.core.mode() === 'offline') return; last = Date.now(); try { const r = await sw.getRegistration(); if (r) await r.update(); } catch (_) {} };
+  document.addEventListener('visibilitychange', check); setInterval(check, 18e5);
+  sw.addEventListener('controllerchange', () => {
+    if (!had) { had = true; return; } if (told) return; told = true;
+    try { U().toast('Versi baru ID NAVY sudah terunduh. Tutup lalu buka lagi aplikasinya, atau ketuk Perbarui.', { kind: 'ok', ms: 20000, action: { label: 'Perbarui', fn: () => location.reload() } }); } catch (_) {}
+  });
+})();
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -23295,7 +23384,7 @@ A.testVoice = async () => {
 /* =====================================================================
    Perintah perangkat (hanya versi iPhone mandiri)
    ===================================================================== */
-const DEVICE_TYPES = new Set(['weather', 'location', 'map', 'camera', 'file', 'notify', 'shortcut', 'app', 'sing', 'beatbox', 'panel_close', 'voice_lock', 'install', 'setup', 'self', 'listen', 'song', 'scan', 'see']);
+const DEVICE_TYPES = new Set(['weather', 'location', 'map', 'camera', 'file', 'notify', 'shortcut', 'app', 'sing', 'beatbox', 'panel_close', 'voice_lock', 'install', 'setup', 'self', 'listen', 'song', 'scan', 'see', 'anjungan']);
 const AI_CODES = new Set(['not_installed', 'no_provider', 'engine_failed', 'offline', 'storage_full', 'stt_failed', 'unavailable', 'bad_engine']);
 function deviceErr(e, lang) {
   const c = e && e.code, m = (e && e.message) || '';
@@ -23402,6 +23491,7 @@ async function deviceAction(m, t) {
       const yes = await U.confirm({ title: 'Jalankan Pintasan?', detail: 'ID NAVY akan menjalankan pintasan “' + m.name + '” di iPhone Anda.', okLabel: 'Jalankan', signal: t.abort.signal });
       if (!yes) return same('Dibatalkan.'); D.launch(D.shortcutUrl(m.name)); return same(ok + ' Menjalankan pintasan ' + m.name + '.');
     }
+    case 'anjungan': return NK.anjungan.act(m);
     case 'app': {
       const lp = NK.laptop && NK.laptop.on(), key = lp && NK.laptop.S.pilot && NK.laptop.S.pilot.on && D.osKind() === 'komputer' ? m.name : ''; if (key) { try { const r = await NK.laptop.rpc('pilot.act', { cmd: 'open', name: key }); if (r && r.ok) return same(ok + ' Membuka ' + m.name + '.'); } catch (_) {} }
       const url = D.appUrl(D.findApp(m.key || m.name) || m); if (!url) return same(m.name + ' hanya ada di iPhone, jadi tidak bisa dibuka dari perangkat ini.');
@@ -23503,18 +23593,31 @@ function explainIgnored(reason, text, kind) {
   const why = ST.get('listenMode') === 'wake_only' ? 'mode “Bila dipanggil” aktif' : 'tidak ada panggilan';
   U.toast('Terdengar: “' + shown + '” — belum diproses (' + why + '). Awali dengan “Jarvis,” atau “ID NAVY,”, atau ketuk Proses.', { kind: 'warn', ms: 10000, action: { label: 'Proses', fn: () => { NK.hands.touch(); submit(t, { tag: 'suara', hands: true }); } } });
 }
+/* Ucapan bersambung: pengenal suara menutup kalimat setelah diam ±0,75 detik, jadi "di laptop, buka kalkulator … lalu ketik 12+30 … lalu tekan enter" datang sebagai beberapa potong.
+   Hanya kalimat berciri Pilot yang ditahan sebentar; pertanyaan biasa tetap langsung dijawab. */
+const J = { buf: '', o: null, tm: 0 }, onPC = () => !!(NK.device && NK.device.osKind() === 'komputer');
+function jFlush() { clearTimeout(J.tm); const b = J.buf, o = J.o; J.buf = ''; J.o = null; if (b) submit(b.replace(/[\s,]+(?:lalu|kemudian|terus|dan|setelah itu|sesudah itu|habis itu|selanjutnya)$/i, ''), o); }
+function whenIdle(fn) { const t0 = Date.now(), iv = setInterval(() => { if (!busy() || Date.now() - t0 > 60000) { clearInterval(iv); fn(); } }, 200); }
+function voiceSubmit(text, o) {
+  text = String(text || '').trim(); if (!text) return; const P = NK.pilot;
+  if (J.buf) { if (/^(?:stop|berhenti|batal|batalkan|jangan)[.!]?$/i.test(text)) { clearTimeout(J.tm); J.buf = ''; NK.widgets.subtitleEnd(); U.toast('Dibatalkan.', { ms: 2000 }); return; } const j = P.join(J.buf, text, onPC()); if (j == null) { jFlush(); whenIdle(() => submit(text, o)); return; } clearTimeout(J.tm); J.buf = ''; text = j; }
+  const p = P.pending(text, onPC(), Date.now() < (A.pcUntil || 0)); if (!p) return submit(text, o);
+  J.buf = text; J.o = o; NK.widgets.subtitle('“' + text + '” …', { hold: true, ms: 6000 }); clearTimeout(J.tm); J.tm = setTimeout(jFlush, p === 'buka' ? 5000 : 1200);
+}
+A.voiceSubmit = voiceSubmit;
 function bootStandalone() {
   A.caps.sample = NK.core.makeSample(); const sample = A.caps.sample; onSample(sample);
   VO.attach({ server: true }).then(() => { refreshState(); renderFoot(); renderEmpty(); U.refreshSheet('settings'); });
   onStorage(null, null);
   NK.hands.init({
-    submit: (text, o) => submit(text, o), speaking: () => VO.speaking || (NK.perform && NK.perform.playing), lastReply: () => lastReply,
+    submit: (text, o) => voiceSubmit(text, o), speaking: () => VO.speaking || (NK.perform && NK.perform.playing), lastReply: () => lastReply,
     ask: async p => { const r = await sample([{ role: 'user', content: String(p) }], { system: 'Jawab persis satu kata.', maxTokens: 8, modelTier: 'quick', tiny: true, background: true }); return r && r.text; },
     onLevel: l => { if (U.orb) U.orb.pulse(l * 0.22); }, onError: msg => U.toast(msg, { kind: 'warn', ms: 9000 }),
     onIgnored: (reason, text, kind) => { U.setTelemetry({ mic: 'ABAI' }); setTimeout(refreshState, 1200); explainIgnored(reason, text, kind); }
   });
   NK.hands.on('stage', e => { refreshState(); if (e && e.stage === 'processing') NK.widgets.subtitle('Memproses suara…', { hold: true, ms: 6000 }); });
-  NK.hands.on('speech', e => { if (e && e.start && !busy() && !VO.speaking) NK.widgets.subtitle('Mendengarkan ucapan…', { hold: true, ms: 5000 }); });
+  NK.hands.on('speech', e => { if (e && e.start && J.buf) { clearTimeout(J.tm); J.tm = setTimeout(jFlush, 9000); }                      // masih bicara: tunggu potongan berikutnya
+    if (e && e.start && !busy() && !VO.speaking) NK.widgets.subtitle('Mendengarkan ucapan…', { hold: true, ms: 5000 }); });
   NK.hands.on('partial', e => { if (e && e.text && !busy() && !VO.speaking) NK.widgets.subtitle('“' + e.text + '”', { hold: true, ms: 4000 }); });
   NK.hands.on('fallback', () => { U.toast('Beralih otomatis ke pengenal suara cepat agar perintah suara tetap langsung diproses.', { kind: 'ok', ms: 4500 }); refreshState(); });
   NK.hands.on('need-tap', () => { U.toast('Ketuk reaktor untuk melanjutkan mendengarkan.', { ms: 5000 }); refreshState(); renderFoot(); });
@@ -23847,19 +23950,19 @@ async function pcAction(m, t) {
     catch (e) { if (t.aborted) throw e; return say('Otak AI belum siap (' + brainErr(e) + '), jadi ini tulisan yang terbaca:\n' + mdSafe(s.text).slice(0, 1200), 'Otak AI belum siap, jadi saya tampilkan tulisan yang terbaca di layar.', 'Layar'); }
     return say(mdSafe(s.text).slice(0, 1200), 'Ini tulisan yang terbaca di layar.', 'Layar');
   }
-  const bd = NK.pilotui.board('Pilot laptop', [], () => cancelTurn());
+  t.pc = true; A.pcUntil = Date.now() + 60000; const bd = NK.pilotui.board('Pilot laptop', [], () => cancelTurn());
   try {
     const r = await NK.pilot.runPC(m.goal, { os: L2.S.platform, signal: t.abort.signal, rpc: (op, a) => L2.rpc(op, a, { timeout: 45000, signal: t.abort.signal }), confirm: o => U.confirm(Object.assign({ okLabel: 'Izinkan', signal: t.abort.signal }, o)), onStep: (l, s) => bd.live(l, s),
       ask: async (system, user, signal) => { try { return await askText(user, { system, signal, maxTokens: 160 }); } catch (e) { if (e && AI_CODES.has(e.code)) return null; throw e; } } });
     return say(r.text + (r.log.length ? '\n' + r.log.slice(-12).map(l => (l.ok ? '✓ ' : '✕ ') + mdSafe(l.label)).join('\n') : ''), r.text, 'Pilot laptop');
-  } finally { bd.end(2500); }
+  } finally { bd.end(2500); A.pcUntil = t.aborted ? 0 : Date.now() + 45000; if (t.aborted) A.pcQ = []; }
 }
 const execLocal = async (m, t) => m.type === 'about' ? aboutAction(m, t) : AGENDA_TYPES.has(m.type) ? agendaAction(m, t) : PC_TYPES.has(m.type) ? pcAction(m, t) : RECENT_TYPES.has(m.type) ? recentAction(m, t) : SA && DEVICE_TYPES.has(m.type) ? deviceAction(m, t) : localReply(m, t.lang);
 async function runAsync(t, m, fn) {
   const ai = t.ai = U.addAssistant();
   try { const r = await fn(m, t); if (t.aborted) { abortedUI(t); return; } ai.done(r.shown, { tag: r.tag || 'Lokal', onReplay: replay }); lastReply = r.shown; ST.pushTurn('u', t.text); ST.pushTurn('a', r.shown); ST.bumpStats(); if (r.spoken && t.speak) sayChunk(t, r.spoken); }
   catch (e) { if (t.aborted || (e && e.code === 'cancelled')) { abortedUI(t); return; } NK.log('warn', m.type, ((e && (e.code || e.message)) || '') + ''); const msg = deviceErr(e, t.lang); ai.fail(msg); if (t.speak) sayChunk(t, msg); }
-  finishTurn(t);
+  finishTurn(t); if (t.pc && A.pcQ && A.pcQ.length) submit(A.pcQ.splice(0).join(' lalu '), {});
 }
 /* menunggu suara satu langkah selesai (atau jeda pendek) agar langkah berikutnya tidak menimpa kartunya */
 async function settle(t, more) { if (!more) return; const t0 = Date.now(); await new Promise(r => setTimeout(r, 700)); while (!t.aborted && Date.now() - t0 < 14000 && t.speak && VO.speaking) await new Promise(r => setTimeout(r, 150)); }
@@ -24003,8 +24106,13 @@ async function runClaude(t) {
 async function submit(text, o) {
   o = o || {}; text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 6000); if (!text) return;
   if (RING && /^(?:stop|berhenti|diam|cukup|sudah|matikan|hentikan|matikan alarm(?:nya)?|iya|ya|bangun|sudah bangun)[.!]?$/i.test(text)) { ringStop(); U.input = ''; U.toast('Alarm dimatikan.', { kind: 'ok' }); return; }
-  const plan = (o.send || o.images || !SA) ? null : NK.pilot.split(text, NK.intents.match);
+  const free = SA && !(o.send || o.images), plan = free ? NK.pilot.split(text, NK.intents.match) : null;
   let m = (o.send || o.images || plan) ? null : NK.intents.match(text);
+  if (free && !plan && !(m && m.type !== 'pc_run')) {                                       // lanjutan perintah laptop yang baru saja berjalan ("tekan enter"), atau lanjutan langkah ("lalu catat hasilnya")
+    const fw = Date.now() < (A.pcUntil || 0) ? NK.pilot.follow(text) : '';
+    if (fw && turn && !turn.done && turn.pc) { (A.pcQ = A.pcQ || []).push(fw); U.input = ''; U.toast('“' + NK.truncate(fw, 60) + '” dijalankan setelah langkah ini.', { ms: 3000 }); return; }
+    if (fw) m = { type: 'pc_run', goal: fw }; else if (!m && NK.pilot.LEAD.test(text)) { const r = NK.intents.match(text.replace(NK.pilot.LEAD, '')); if (r && r.type !== 'stop') m = NK.pilot.bind(r, lastReply); }
+  }
   if (!(o.send || o.images) && NK.lex) { try { if (m) NK.lex.noteHit(text, m.type); else if (!plan) NK.lex.noteMiss(text); } catch (_) {} }
   if (NK.learn && !o.send) { try { NK.learn.noteTurn({ lang: turnInfo(text).sure ? turnLang(text) : '', type: plan ? 'pilot' : m ? m.type : 'ai' }); } catch (_) {} }            // hanya hitungan bahasa dan jenis perintah, tanpa isi ucapan          // belajar kosakata dari koreksi ucapan (lihat 17-lexicon)
   if (m && m.type === 'sing' && m.q && !(NK.perform && NK.perform.songByName(m.q))) m = null;   // lagu bebas → model menulis lirik orisinal lalu memanggil alat nyanyi
