@@ -453,7 +453,7 @@ html[data-theme=dark] .mp-fr iframe{filter:invert(.92) hue-rotate(185deg) satura
    di layar iPhone sungguhan, bareng header tetap app (jam, judul, baris FRIDAY/Model/Peran, orb) di atas panel
    widget, 46dvh bisa menghabiskan nyaris seluruh sisa tinggi layar & menyembunyikan kontrol di baliknya tanpa
    gulir yg kelihatan — itulah bug yg dilaporkan pengguna ("kamera nyala tapi fitur tak berfungsi"). */
-.cm-mag-fr,.cm-ukur-fr,.cm-scan-fr{max-height:min(28dvh,240px)}
+.cm-mag-fr,.cm-ukur-fr,.cm-scan-fr,.cm-fotoukur-fr{max-height:min(28dvh,240px)}
 /* Mode "Bidik Dasar": kamera cuma bantu arah (jarak dihitung dari sensor, bukan isi gambar) — kotak lebih pendek drpd
    di atas spy tombol2 di bawahnya (Aktifkan Sensor dst) tak terdorong keluar layar tanpa gulir di layar standar. */
 .cm-bidik-fr{max-height:min(16dvh,130px)}
@@ -8709,6 +8709,27 @@ function reprojectPoint(xPct, yPct, refOri, curOri, fovHDeg, fovVDeg, visMarginP
   return { x: s.x, y: s.y };
 }
 
+/* ---------- Ukur dari 1 foto diam + benda pembanding (skala referensi) ----------
+   Dipakai tab "Ukur Foto": pengguna menandai panjang BENDA PEMBANDING yg ukuran aslinya sudah diketahui
+   (mis. kartu ID 8,56cm, kertas A4) di SATU foto diam, lalu menandai bagian yg mau diukur di foto yg SAMA —
+   skala cm-per-piksel dari pembanding dipakai utk hitung ukuran asli bagian itu (rasio piksel sederhana,
+   BUKAN trigonometri sudut-pandang spt estimateSize/estimateDistance di atas, krn di sini TIDAK perlu tahu
+   jarak kamera ke objek sama sekali — cukup kedua bagian ada dlm 1 foto yg sama).
+   JUJUR soal batasnya: hanya akurat bila benda pembanding & bagian yg diukur SAMA-SAMA RATA (sebidang) &
+   kira2 SAMA JAUHNYA dr kamera, serta foto diambil kira2 TEGAK LURUS ke bidang itu (bkn miring/menyudut) —
+   kalau salah satunya lebih dekat/jauh drpd yg lain, atau fotonya menyudut, perspektif bikin rasio piksel
+   tak lg sebanding dgn ukuran asli (ini fisika proyeksi kamera, berlaku utk app ukur-dari-foto manapun, bkn
+   kekurangan kode di sini). Tidak cocok utk jarak 3D yg melintasi kedalaman berbeda (mis. lebar ruangan dr
+   sudut ke sudut) — utk itu pakai mode Ukur Jarak/Tinggi Acuan di tab sebelah. */
+function scaleFromReference(refPxLen, refRealCm, targetPxLen) {
+  const rp = Math.max(1e-6, Number(refPxLen) || 0);
+  const rc = Math.max(1e-6, Number(refRealCm) || 0);
+  const tp = Math.max(0, Number(targetPxLen) || 0);
+  const cmPerPx = rc / rp;
+  const cm = tp * cmPerPx;
+  return { cm: +cm.toFixed(1), m: +(cm / 100).toFixed(3), cmPerPx };
+}
+
 /* ---------- 3. REMOTE CONTROL HUB (Laptop + Smart IR/Local Webhook) ---------- */
 async function remoteLaptop(action) {
   if (!NK.laptop) throw new Error('Modul laptop belum aktif.');
@@ -8807,7 +8828,7 @@ function inspectUrl(raw) {
 NK.hwplus = {
   on(e, fn) { (H[e] = H[e] || []).push(fn); },
   flash: { on: flashOn, off: flashOff, toggle: opts => (FL.on ? flashOff() : flashOn(opts)), state: flashState },
-  lidar: { probe: probeLidar, estimateDistance, estimateSize, estimateGroundDistance, reprojectPoint, quatFromEuler, screenToDir, dirToScreen },
+  lidar: { probe: probeLidar, estimateDistance, estimateSize, estimateGroundDistance, reprojectPoint, quatFromEuler, screenToDir, dirToScreen, scaleFromReference },
   remote: { laptop: remoteLaptop, smart: triggerSmartRemote },
   security: { auditPosture, checkPasswordStrength, generatePassword, sha256Hex, inspectUrl }
 };
@@ -17155,7 +17176,7 @@ function buildSettings() {
         U.btn('🔦 Flash / Senter & SOS', () => { U.closeSheet(); NK.widgets.show('senter', {}); }),
         U.btn('🎮 Remote Kontrol', () => { U.closeSheet(); NK.widgets.show('remote', {}); }),
         U.btn('📡 LiDAR & Kompas AR', () => { U.closeSheet(); NK.widgets.show('lidar', {}); }),
-        U.btn('📸 Kamera: Ukur, Scan 3D, Magnifier, Foto/Video', () => { U.closeSheet(); NK.widgets.show('kamera-pro', {}); }, 'pri'),
+        U.btn('📸 Kamera: Ukur, Scan 3D, Magnifier, Ukur Foto, Foto/Video', () => { U.closeSheet(); NK.widgets.show('kamera-pro', {}); }, 'pri'),
         U.btn('🌙 Mode Malam / IR', () => { U.closeSheet(); NK.widgets.show('infrared', {}); }),
         U.btn('🛡 Pusat Keamanan', () => { U.closeSheet(); NK.widgets.show('keamanan', {}); }),
         U.btn('⚓ Pusat Taktis Angkatan Laut', () => { U.closeSheet(); NK.widgets.show('taktis', {}); }, 'pri'),
@@ -18888,11 +18909,179 @@ function photoScanUI(ctl) {
 }
 
 /* =====================================================================
+   4b. MODE UKUR FOTO — ukur dari 1 foto DIAM + benda pembanding (skala referensi, lihat scaleFromReference
+   di 79-hwplus.js utk rumus & batas jujurnya). Lahir dari permintaan pengguna: "penggaris" spt app Measure
+   bawaan iPhone (HP dibawa jalan antar 2 titik, angka cm berubah hidup) TIDAK BISA dibuat di web app APA PUN
+   di iPhone — Apple tidak membuka WebXR AR (world-tracking) ke Safari sama sekali (lihat 79-hwplus.js &
+   catatan di atas mountTapRuler utk rincian & bukti). Mode ini jalan tengah yg TETAP akurat tanpa itu: taruh
+   benda yg ukurannya sudah pasti diketahui (kartu ID, kertas A4) SEBINGKAI dgn bagian yg mau diukur, difoto
+   SEKALI (diam) — beda dr mode Ukur Jarak/Magnifier (kamera LIVE, titik ikut reproyeksi saat HP diputar):
+   di sini fotonya tak pernah bergerak stlh diambil/dipilih, jd titik yg ditandai TAK PERNAH perlu "ikut" apa
+   pun (tak ada sensor arah/reproyeksi sama sekali) — mountStillRuler di bawah sengaja versi SEDERHANA dr
+   mountTapRuler krn itu. */
+function mountStillRuler(box, variant, isActive, onChange) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('class', 'cm-tap-svg');
+  const line = document.createElementNS(NS, 'line');
+  line.setAttribute('class', 'cm-tap-line cm-tap-' + variant); line.setAttribute('vector-effect', 'non-scaling-stroke'); line.style.display = 'none';
+  svg.appendChild(line);
+  const d1 = h('div', { class: 'cm-tap-dot cm-tap-' + variant }), d2 = h('div', { class: 'cm-tap-dot cm-tap-' + variant });
+  d1.hidden = true; d2.hidden = true;
+  box.append(svg, d1, d2);
+  let pts = [], dragIdx = -1;
+  const place = (el, p) => { el.style.left = p.x + '%'; el.style.top = p.y + '%'; el.hidden = false; };
+  // Beda dr mountTapRuler: posisi TAMPIL = posisi ASLI selalu (tak ada dispCache/reproyeksi) — foto diam, jd
+  // tak ada "HP diputar" yg perlu disimulasikan scr visual sama sekali.
+  const render = () => {
+    const p1 = pts[0], p2 = pts[1];
+    if (p1) place(d1, p1); else d1.hidden = true;
+    if (p2) place(d2, p2); else d2.hidden = true;
+    if (p1 && p2) { line.setAttribute('x1', p1.x); line.setAttribute('y1', p1.y); line.setAttribute('x2', p2.x); line.setAttribute('y2', p2.y); line.style.display = ''; }
+    else line.style.display = 'none';
+    if (p1 && p2) {
+      const r = box.getBoundingClientRect();
+      const dxPx = (p2.x - p1.x) / 100 * r.width, dyPx = (p2.y - p1.y) / 100 * r.height;
+      onChange(r.width ? Math.hypot(dxPx, dyPx) : 0); // piksel KOTAK (bkn piksel asli foto) — tdk masalah: dipakai sbg RASIO antar 2 ruler yg berbagi kotak sama, jd faktor skala kotak habis terbagi
+    } else onChange(null);
+  };
+  const toPct = ev => {
+    const r = box.getBoundingClientRect();
+    return { x: Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100)), y: Math.max(0, Math.min(100, (ev.clientY - r.top) / r.height * 100)) };
+  };
+  const hitTest = p => pts.findIndex(q => q && Math.hypot(q.x - p.x, q.y - p.y) < 9);
+  const onDown = ev => {
+    if (!isActive()) return;
+    const p = toPct(ev), hit = hitTest(p);
+    if (hit >= 0) { dragIdx = hit; ev.preventDefault(); return; }
+    if (pts.length >= 2) pts = [];
+    pts[pts.length] = p;
+    render();
+  };
+  const onMove = ev => { if (!isActive() || dragIdx < 0) return; pts[dragIdx] = toPct(ev); render(); ev.preventDefault(); };
+  const onUp = () => { dragIdx = -1; };
+  box.addEventListener('pointerdown', onDown);
+  box.addEventListener('pointermove', onMove);
+  box.addEventListener('pointerup', onUp);
+  box.addEventListener('pointercancel', onUp);
+  return {
+    reset() { pts = []; dragIdx = -1; render(); }, // dipakai saat ganti foto, atau "ukur bagian lain" (reset ruler target saja, pembanding tetap)
+    destroy() {
+      box.removeEventListener('pointerdown', onDown); box.removeEventListener('pointermove', onMove);
+      box.removeEventListener('pointerup', onUp); box.removeEventListener('pointercancel', onUp);
+      svg.remove(); d1.remove(); d2.remove();
+    }
+  };
+}
+// Preset benda pembanding — HANYA ukuran yg standar internasional pasti (ISO/IEC 7810 kartu ID & ISO 216
+// kertas A4), supaya tak ada risiko salah angka acuan (beda dgn mis. koin/uang kertas yg ukurannya bervariasi
+// & tak dicek di sini) — "Custom" menutup kebutuhan benda lain, asal ukurannya sudah pasti diketahui pengguna
+// (mis. diukur dgn penggaris sungguhan dulu).
+const REF_PRESETS = [
+  ['kartu', 'Kartu ID (KTP/SIM/ATM)', 8.56],
+  ['a4p', 'Kertas A4 — sisi panjang', 29.7],
+  ['a4l', 'Kertas A4 — sisi pendek', 21],
+  ['custom', 'Custom (isi cm)', null]
+];
+function fotoUkurSection(ctl) {
+  const wrap = h('div', { class: 'cm-pane' });
+  const box = h('div', { class: 'cm-fr cm-fotoukur-fr' });
+  const vid = h('video', { autoplay: true, playsinline: true, muted: true, hidden: true });
+  const img = h('img', { class: 'shot', alt: 'Foto yang diukur', hidden: true });
+  box.append(vid, img);
+  const st = note('Ambil atau pilih 1 foto yang memuat BENDA PEMBANDING (mis. kartu ID) sekaligus bagian yang mau diukur, dalam satu bingkai yang sama.');
+
+  let photoReady = false, camOpened = false, curRole = 'ref', refPresetIdx = 0, refPx = null, targetPx = null, measurements = [];
+
+  const fileIn = h('input', { type: 'file', accept: 'image/*', class: 'sr', tabindex: '-1', on: { change: () => { const f = fileIn.files && fileIn.files[0]; fileIn.value = ''; if (f) loadFromFile(f); } } });
+  const openBtn = btn('📷 Ambil Foto', async () => {
+    try { await DV().cam.open('environment'); DV().cam.bind(vid); camOpened = true; vid.hidden = false; st.textContent = 'Arahkan ke benda pembanding + bagian yang diukur dalam satu bingkai, lalu ketuk Jepret.'; renderAll(); }
+    catch (e) { st.textContent = (e && e.message) || 'Kamera tidak bisa dibuka.'; }
+  }, 'pri');
+  const snapBtn = btn('📸 Jepret', () => {
+    try { const shot = DV().cam.snap(1600); try { DV().cam.close(); } catch (_) {} camOpened = false; usePhoto(shot.dataUrl); }
+    catch (e) { toast((e && e.message) || 'Kamera belum siap.', { kind: 'warn' }); }
+  }, 'pri');
+  const galleryBtn = btn('🖼️ Pilih dari Galeri', () => fileIn.click());
+  async function loadFromFile(f) {
+    try { const info = await DV().readFile(f); if (info && info.dataUrl) usePhoto(info.dataUrl); else st.textContent = 'Foto ini tidak bisa dibaca.'; }
+    catch (e) { st.textContent = (e && e.message) || 'Foto gagal dibaca (coba JPG/PNG).'; }
+  }
+  function usePhoto(dataUrl) {
+    try { DV().cam.close(); } catch (_) {}
+    camOpened = false; vid.hidden = true; img.src = dataUrl; img.hidden = false; photoReady = true;
+    refPx = null; targetPx = null; measurements = []; curRole = 'ref';
+    rulerRef.reset(); rulerTarget.reset(); renderRoleBar(); refreshList();
+    st.textContent = 'Foto siap. Tandai benda pembanding dulu (🟩), lalu bagian yang diukur (🟧).';
+    renderAll(); refreshOut();
+  }
+
+  const roles = [['ref', '🟩 Pembanding'], ['target', '🟧 Objek Diukur']];
+  const roleBar = h('div', { class: 'sn-modes' });
+  const renderRoleBar = () => { roleBar.replaceChildren(...roles.map(([id, lb]) => h('button', { type: 'button', 'aria-pressed': String(curRole === id), text: lb, on: { click: () => { curRole = id; renderRoleBar(); } } }))); };
+  renderRoleBar();
+
+  const presetBar = h('div', { class: 'sn-modes' });
+  const customIn = h('input', { class: 'sn-in', type: 'number', value: '10', min: '0.1', max: '500', step: '0.01', 'aria-label': 'Panjang benda pembanding custom (cm)' });
+  customIn.hidden = true;
+  const renderPresetBar = () => { presetBar.replaceChildren(...REF_PRESETS.map((p, i) => h('button', { type: 'button', 'aria-pressed': String(refPresetIdx === i), text: p[1] + (p[2] != null ? ' (' + p[2] + ' cm)' : ''), on: { click: () => { refPresetIdx = i; renderPresetBar(); customIn.hidden = p[2] != null; refreshOut(); } } }))); };
+  renderPresetBar();
+  customIn.addEventListener('input', refreshOut);
+  const curRefCm = () => { const p = REF_PRESETS[refPresetIdx]; return p[2] != null ? p[2] : Math.max(0.1, Number(customIn.value) || 0); };
+
+  const out = h('div', { class: 'wd-note' }), listOut = h('div', { class: 'wd-note' });
+  function refreshOut() {
+    if (refPx == null) { out.textContent = 'Tandai 2 titik di ujung-ujung benda pembanding (🟩) dulu.'; return; }
+    if (targetPx == null) { out.textContent = 'Pembanding siap (' + curRefCm() + ' cm). Ganti ke 🟧 Objek Diukur, lalu ketuk 2 titik bagian yang diukur.'; return; }
+    out.textContent = 'Hasil: ~' + HP().lidar.scaleFromReference(refPx, curRefCm(), targetPx).cm + ' cm.';
+  }
+  function refreshList() { listOut.replaceChildren(...measurements.map((m, i) => h('div', { text: (i + 1) + '. ' + m.label + ': ~' + m.cm + ' cm' }))); }
+
+  const rulerRef = mountStillRuler(box, 'a', () => photoReady && curRole === 'ref', px => { refPx = px; refreshOut(); });
+  const rulerTarget = mountStillRuler(box, 'b', () => photoReady && curRole === 'target', px => { targetPx = px; refreshOut(); });
+
+  const addMoreBtn = btn('➕ Ukur Bagian Lain di Foto Ini', () => {
+    if (refPx == null || targetPx == null) { toast('Tandai pembanding & objek dulu sebelum menyimpan hasil ini.', { kind: 'warn' }); return; }
+    measurements.push({ label: 'Ukuran ' + (measurements.length + 1), cm: HP().lidar.scaleFromReference(refPx, curRefCm(), targetPx).cm });
+    refreshList();
+    targetPx = null; rulerTarget.reset(); curRole = 'target'; renderRoleBar(); refreshOut();
+  });
+  const newPhotoBtn = btn('🔄 Foto Baru', () => {
+    photoReady = false; img.hidden = true; img.src = ''; vid.hidden = true;
+    refPx = null; targetPx = null; measurements = []; curRole = 'ref';
+    rulerRef.reset(); rulerTarget.reset(); renderRoleBar(); refreshList(); refreshOut();
+    st.textContent = 'Ambil atau pilih 1 foto yang memuat BENDA PEMBANDING (mis. kartu ID) sekaligus bagian yang mau diukur, dalam satu bingkai yang sama.';
+    renderAll();
+  });
+
+  const measureWrap = h('div', { hidden: true },
+    h('p', { class: 'wd-p small', text: '1) Pilih jenis benda pembanding, lalu ketuk 2 ujungnya di foto (seret titik utk koreksi):' }),
+    presetBar, customIn,
+    h('p', { class: 'wd-p small', text: '2) Ganti ke "Objek Diukur" di bawah, lalu ketuk 2 titik bagian yang mau diukur:' }),
+    roleBar, out,
+    h('div', { class: 'wd-act' }, addMoreBtn, newPhotoBtn),
+    listOut
+  );
+  const captureWrap = h('div', { class: 'wd-act' }, openBtn, snapBtn, galleryBtn);
+  function renderAll() {
+    openBtn.hidden = camOpened || photoReady; galleryBtn.hidden = camOpened || photoReady; snapBtn.hidden = !camOpened;
+    measureWrap.hidden = !photoReady;
+  }
+  renderAll();
+  ctl.destroy = () => { try { DV().cam.close(); } catch (_) {} rulerRef.destroy(); rulerTarget.destroy(); };
+  wrap.append(
+    box, fileIn, captureWrap, st, measureWrap,
+    note('Akurat bila benda pembanding & bagian yang diukur sama-sama RATA (sebidang) & kira-kira sama jauhnya dari kamera, serta foto diambil kira-kira TEGAK LURUS ke bidang itu (hindari foto menyudut/miring). Tidak cocok utk jarak 3D yang melintasi kedalaman berbeda (mis. lebar ruangan dari sudut ke sudut) — pakai tab Ukur Jarak utk itu. Foto diproses di perangkat ini saja, tidak pernah dikirim ke server mana pun.', 'small')
+  );
+  return wrap;
+}
+
+/* =====================================================================
    WIDGET UTAMA: KAMERA
    ===================================================================== */
 function kameraWidget(d, ctl) {
   const f = h('div', { class: 'hw-w' });
-  const tabs = [['foto', 'Foto/Video'], ['ukur', 'Ukur Jarak'], ['mag', 'Magnifier'], ['scan', 'Scan 3D']];
+  const tabs = [['foto', 'Foto/Video'], ['ukur', 'Ukur Jarak'], ['mag', 'Magnifier'], ['scan', 'Scan 3D'], ['fotoukur', 'Ukur Foto']];
   let cur = 'foto';
   const bar = h('div', { class: 'sn-modes' });
   const body = h('div');
@@ -18905,6 +19094,7 @@ function kameraWidget(d, ctl) {
     if (cur === 'foto') body.append(fotoVideoSection(subCtl));
     else if (cur === 'ukur') body.append(ukurSection(subCtl));
     else if (cur === 'scan') body.append(scan3DSection(subCtl));
+    else if (cur === 'fotoukur') body.append(fotoUkurSection(subCtl));
     else body.append(magnifierSection(subCtl));
   };
   ctl.destroy = () => { if (subCtl.destroy) { try { subCtl.destroy(); } catch (_) {} } };
@@ -18922,7 +19112,7 @@ function kameraWidget(d, ctl) {
    register() menolak mendaftar ulang nama yang sudah dipakai (lihat RENDER[kind] di 97-widgets.js), jadi memakai
    nama 'kamera' di sini akan GAGAL DIAM-DIAM dan widget lengkap ini tidak akan pernah tampil — itulah yang
    terjadi sebelum baris ini diperbaiki. Nama 'kamera-pro' dipakai supaya kedua widget hidup berdampingan. */
-W().register('kamera-pro', kameraWidget, 'Kamera: Ukur, Scan 3D, Magnifier, Foto/Video', { sticky: true });
+W().register('kamera-pro', kameraWidget, 'Kamera: Ukur, Scan 3D, Magnifier, Ukur Foto, Foto/Video', { sticky: true });
 
 })(globalThis.NK = globalThis.NK || {});
 
