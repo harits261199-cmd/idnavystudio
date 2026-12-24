@@ -3,6 +3,8 @@
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
+# aplikasi lama (Win32/WinForms) tanpa penerjemah ini hanya terbaca sebagai kotak tanpa nama
+try { Add-Type -AssemblyName UIAutomationClientsideProviders; [System.Windows.Automation.ClientSettings]::RegisterClientSideProviderAssembly([UIAutomationClientsideProviders.UIAutomationClientSideProviders].Assembly.GetName()) } catch { }
 Add-Type -Namespace IdNavy -Name W -MemberDefinition @'
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint c);
@@ -103,7 +105,15 @@ function Ocr1($q) {
     try {
       $dec = Await1 ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($st)) ([Windows.Graphics.Imaging.BitmapDecoder]); $sb = Await1 ($dec.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
       $eng = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages(); if (-not $eng) { throw 'Windows belum punya paket pembaca teks (OCR)' }
-      $res = Await1 ($eng.RecognizeAsync($sb)) ([Windows.Media.Ocr.OcrResult]); @{ text = (($res.Lines | ForEach-Object { $_.Text }) -join "`n") }
+      $res = Await1 ($eng.RecognizeAsync($sb)) ([Windows.Media.Ocr.OcrResult]); 
+      $boxes = New-Object System.Collections.ArrayList
+      foreach ($ln in $res.Lines) {                                   # satu baris bisa memuat beberapa tombol berjajar: pecah pada celah lebar
+        $cx = $null; foreach ($wd in $ln.Words) { $b = $wd.BoundingRect
+          if ($cx -and ($b.X - ($cx.x + $cx.w)) -lt ($b.Height * 0.9)) { $cx.t += ' ' + $wd.Text; $cx.w = [int]($b.X + $b.Width) - $cx.x; $cx.h = [Math]::Max($cx.h, [int]$b.Height) }
+          else { $cx = @{ t = [string]$wd.Text; x = [int]$b.X; y = [int]$b.Y; w = [int]$b.Width; h = [int]$b.Height }; [void]$boxes.Add($cx) } }
+      }
+      foreach ($c in $boxes) { $c.x += $x; $c.y += $y }
+      @{ text = (($res.Lines | ForEach-Object { $_.Text }) -join "`n"); boxes = @($boxes) }
     } finally { $st.Dispose() }
   } finally { $g.Dispose(); $bmp.Dispose(); Remove-Item $f -ErrorAction SilentlyContinue }
 }

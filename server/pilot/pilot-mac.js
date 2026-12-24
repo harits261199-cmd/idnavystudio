@@ -50,7 +50,7 @@ function ocr1(q) {
   try {
     if (shell('/usr/sbin/screencapture', ['-x', '-o', '-l' + w.kCGWindowNumber, p]) !== 0 || !$.NSFileManager.defaultManager.fileExistsAtPath(p)) { var er = new Error('tanpa izin Perekaman Layar'); er.kode = 'no_access'; throw er; }
     var rq = $.VNRecognizeTextRequest.alloc.init, h = $.VNImageRequestHandler.alloc.initWithURLOptions($.NSURL.fileURLWithPath(p), $({})); h.performRequestsError($([rq]), null);
-    var o = rq.results, L = []; for (var i = 0; i < Number(o.count); i++) L.push(ObjC.unwrap(o.objectAtIndex(i).topCandidates(1).objectAtIndex(0).string)); return { text: L.join('\n') };
+    var o = rq.results, L = [], B = [], b = w.kCGWindowBounds; for (var i = 0; i < Number(o.count); i++) { var ob = o.objectAtIndex(i), s = ObjC.unwrap(ob.topCandidates(1).objectAtIndex(0).string), r = ob.boundingBox; L.push(s); B.push({ t: s, x: Math.round(b.X + r.origin.x * b.Width), y: Math.round(b.Y + (1 - r.origin.y - r.size.height) * b.Height), w: Math.round(r.size.width * b.Width), h: Math.round(r.size.height * b.Height) }); } return { text: L.join('\n'), boxes: B };
   } finally { $.NSFileManager.defaultManager.removeItemAtPathError(p, null); }
 }
 function clip1() { var s = $.NSPasteboard.generalPasteboard.stringForType($.NSPasteboardTypeString); return { text: ObjC.unwrap(s) || '' }; }

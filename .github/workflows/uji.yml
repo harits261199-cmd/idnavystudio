@@ -3,9 +3,9 @@ on: { push: { branches: [uji-pilot] } }
 permissions: { contents: read }
 jobs:
   nyata:
-    strategy: { fail-fast: false, matrix: { os: [windows-latest, macos-latest] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, macos-latest, macos-15] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: node test/selidik.mjs
+      - run: node test/nyata-pilot.mjs

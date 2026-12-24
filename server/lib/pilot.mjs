@@ -49,6 +49,13 @@ export function pickItem(items, name) {
   for (const i of items || []) { const n = String(i.name || '').toLowerCase().replace(/["“”.…&]/g, '').trim(); if (!n) continue; const s = (n === q ? 0 : n.startsWith(q) ? 1 : new RegExp('(?:^|\\W)' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|\\W)').test(n) ? 2 : q.length > 3 && n.includes(q) ? 3 : 50) + act(i); if (s < bs) { bs = s; best = i; } }
   return bs < 40 ? best : null;
 }
+const anon = i => !String(i.name || '').trim() || /^(?:button|tombol|image|gambar|group|text|link|unlabeled|check ?box|pop up button|menu button)$/i.test(String(i.name).trim());
+/* tempelkan tulisan hasil OCR ke tombol tanpa nama yang menaunginya; tulisan lain jadi butir teks yang bisa diklik */
+export function fillNames(items, boxes) {
+  const out = items.map(i => Object.assign({}, i)), inside = (b, i) => { const x = b.x + b.w / 2, y = b.y + b.h / 2; return x >= i.x && x <= i.x + i.w && y >= i.y && y <= i.y + i.h; };
+  for (const b of boxes || []) { const t = String(b.t || '').trim(); if (!t) continue; const hit = out.filter(i => inside(b, i)).sort((p, q) => p.w * p.h - q.w * q.h)[0]; if (hit && hit.pw) continue; if (hit && anon(hit)) hit.name = t; else if (!hit || !String(hit.name || '').toLowerCase().includes(t.toLowerCase())) out.push({ k: 'text', name: t, x: b.x, y: b.y, w: b.w, h: b.h }); }
+  return out;
+}
 const KEYSET = /^(?:(?:ctrl|shift|alt|cmd)\+){0,3}(?:enter|escape|tab|space|backspace|delete|up|down|left|right|pageup|pagedown|home|end|f(?:[1-9]|1[0-2])|[a-z0-9])$/;
 const K_NO = /^(?:(?:ctrl|alt|cmd|shift)\+)*(?:ctrl\+alt\+delete|cmd\+ctrl\+q|alt\+ctrl\+t|ctrl\+alt\+t)$/, K_RISK = /^(?:alt\+f4|cmd\+q|cmd\+w|ctrl\+w|(?:cmd|ctrl)\+(?:enter|backspace)|(?:shift\+)?delete|shift\+cmd\+(?:backspace|q)|cmd\+shift\+(?:backspace|q))$/;
 /* apakah tindakan ini perlu izin? → {what, why} | null */
@@ -101,7 +108,9 @@ export function createPilot(env, o) {
   async function screen() {
     need(); const r = chk(await helper.call('screen', { skip: 'ID NAVY' })), b = blocked(r.app, r.title); track(r);
     if (b) { last = { id: ++sid, app: r.app, title: '', items: [], blocked: b, at: now() }; return { id: sid, app: r.app, title: '', items: [], blocked: b }; }
-    const items = (r.items || []).filter(i => i && !i.pw && (i.name || i.value)).map((i, k) => ({ n: k + 1, k: i.k || 'other', name: scrub(i.name).slice(0, 120), value: i.value ? scrub(i.value).slice(0, 200) : '', x: +i.x, y: +i.y, w: +i.w, h: +i.h }));
+    const raw = (r.items || []).filter(i => i && !i.pw), named = raw.filter(i => !anon(i)), nameless = raw.length - named.length;
+    if (o.ocrFill !== false && (named.length < 6 || nameless > 4)) { try { const oc = await helper.call('ocr', { skip: 'ID NAVY' }, 30000); if (oc && oc.boxes) r.items = fillNames(raw, oc.boxes); } catch (_) {} }          // tombol tanpa nama: pakai tulisan yang tampak di layar (perlu izin Perekaman Layar di Mac)
+    const items = (r.items || []).filter(i => i && !i.pw && !(anon(i) && !i.value)).map((i, k) => ({ n: k + 1, k: i.k || 'other', name: scrub(i.name).slice(0, 120), value: i.value ? scrub(i.value).slice(0, 200) : '', x: +i.x, y: +i.y, w: +i.w, h: +i.h }));
     last = { id: ++sid, app: r.app, title: r.title, wid: r.wid, items, at: now() };
     return { id: sid, app: r.app, title: scrub(r.title).slice(0, 160), items: items.slice(0, 120).map(({ n, k, name, value }) => ({ n, k, name, value })), more: Math.max(0, items.length - 120) };
   }
