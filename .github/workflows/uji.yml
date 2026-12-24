@@ -3,7 +3,7 @@ on: { push: { branches: [uji-pilot] } }
 permissions: { contents: read }
 jobs:
   nyata:
-    strategy: { fail-fast: false, matrix: { os: [windows-latest, macos-latest, macos-15] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, macos-latest] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:

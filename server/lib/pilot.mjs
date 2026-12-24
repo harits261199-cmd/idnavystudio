@@ -109,7 +109,7 @@ export function createPilot(env, o) {
     need(); const r = chk(await helper.call('screen', { skip: 'ID NAVY' })), b = blocked(r.app, r.title); track(r);
     if (b) { last = { id: ++sid, app: r.app, title: '', items: [], blocked: b, at: now() }; return { id: sid, app: r.app, title: '', items: [], blocked: b }; }
     const raw = (r.items || []).filter(i => i && !i.pw), named = raw.filter(i => !anon(i)), nameless = raw.length - named.length;
-    if (o.ocrFill !== false && (named.length < 6 || nameless > 4)) { try { const oc = await helper.call('ocr', { skip: 'ID NAVY' }, 30000); if (oc && oc.boxes) r.items = fillNames(raw, oc.boxes); } catch (_) {} }          // tombol tanpa nama: pakai tulisan yang tampak di layar (perlu izin Perekaman Layar di Mac)
+    if (o.ocrFill !== false && (named.length < 6 || nameless > 4)) { try { const oc = await helper.call('ocr', { skip: 'ID NAVY' }, 30000); if (oc && oc.boxes) r.items = fillNames((r.items || []).filter(Boolean), oc.boxes); } catch (_) {} }          // tombol tanpa nama: pakai tulisan yang tampak di layar (perlu izin Perekaman Layar di Mac)
     const items = (r.items || []).filter(i => i && !i.pw && !(anon(i) && !i.value)).map((i, k) => ({ n: k + 1, k: i.k || 'other', name: scrub(i.name).slice(0, 120), value: i.value ? scrub(i.value).slice(0, 200) : '', x: +i.x, y: +i.y, w: +i.w, h: +i.h }));
     last = { id: ++sid, app: r.app, title: r.title, wid: r.wid, items, at: now() };
     return { id: sid, app: r.app, title: scrub(r.title).slice(0, 160), items: items.slice(0, 120).map(({ n, k, name, value }) => ({ n, k, name, value })), more: Math.max(0, items.length - 120) };
