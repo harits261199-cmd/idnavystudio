@@ -8631,6 +8631,83 @@ function estimateGroundDistance(heightM, downAngleDeg) {
   const distM = H / Math.tan(a * Math.PI / 180);
   return { m: +distM.toFixed(2), cm: Math.round(distM * 100), valid: true };
 }
+/* ---------- Reproyeksi titik ukur saat HP diputar/ditilt (Magnifier P×L & Ukur Jarak "ketuk 2 titik") ----------
+   Titik yg diketuk scr default TETAP SAJA di layar (cuma overlay 2D statis) — beda dr app "Measure" iPhone yg
+   titiknya "nempel" ke dunia nyata krn ARKit (world-tracking sungguhan). Web TIDAK diberi akses ARKit sama sekali
+   oleh Apple (lihat catatan jujur di 98-camera-ui.js), jadi "nempel ke dunia nyata" saat HP dibawa JALAN/geser
+   posisi tetap mustahil scr fundamental — bukan celah kode. TAPI selama HP cuma diputar/ditilt DI TEMPAT yg SAMA
+   (tak berpindah posisi sama sekali) — kasus paling umum saat "memiringkan HP dikit utk lihat semua bagian objek
+   besar" — efeknya BISA didekati: lacak arah hadap HP (deviceorientation) & geser-ulang (reproyeksi) titik di
+   layar scr matematis, spy TERASA ikut nempel. Ini APROKSIMASI ROTASI-MURNI (asumsi kamera cuma berputar di
+   tempat, titik dunia & jarak kamera-ke-titik dianggap tetap) — BUKAN SLAM/world-tracking sungguhan & TAK
+   memberi sensor kedalaman apapun: angka ukur (cm/m) TETAP dibekukan dari geometri ketukan asli, sengaja TIDAK
+   dihitung ulang dari posisi hasil reproyeksi (lihat mountTapRuler di 98-camera-ui.js) — spy angka tak "jitter"
+   hanya krn HP diputar, walau benda sungguhan tak berubah ukuran.
+   Pakai KUATERNION (bukan selisih sudut Euler/alpha-beta-gamma scr naif) krn pose paling umum pengukuran (HP
+   TEGAK menghadap depan, spt memotret biasa) justru persis di zona "gimbal lock" utk parametrisasi alpha-beta-
+   gamma (beta≈90°) — di situ alpha & gamma scr matematis bisa jd tak stabil/meloncat walau HP nyaris tak
+   bergerak; kuaternion menghindari masalah REPRESENTASI itu (sensor itu sendiri tetap bisa sedikit berisik tepat
+   di pose itu — itu batas fisik perangkat/sensor, bukan sesuatu yg bisa diperbaiki lewat pilihan math manapun). */
+// Formula standar W3C utk device orientation (urutan rotasi intrinsik Z-X'-Y''), lihat w3c.github.io/deviceorientation
+// bagian "worked example" — dipakai scr luas di proyek AR berbasis web. Derajat masuk, kuaternion satuan [w,x,y,z] keluar.
+function quatFromEuler(alphaDeg, betaDeg, gammaDeg) {
+  const z = (alphaDeg || 0) * Math.PI / 360, x = (betaDeg || 0) * Math.PI / 360, y = (gammaDeg || 0) * Math.PI / 360;
+  const cz = Math.cos(z), sz = Math.sin(z), cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y);
+  return [
+    cx * cy * cz - sx * sy * sz, // w
+    sx * cy * cz - cx * sy * sz, // x
+    cx * sy * cz + sx * cy * sz, // y
+    cx * cy * sz + sx * sy * cz  // z
+  ];
+}
+function quatConjugate(q) { return [q[0], -q[1], -q[2], -q[3]]; }
+// Rotasi vektor 3D oleh kuaternion satuan — bentuk cepat (setara v' = q·v·conj(q) tanpa 2x perkalian kuaternion penuh):
+// t = 2(q.xyz × v); v' = v + q.w·t + (q.xyz × t).
+function rotateVecByQuat(v, q) {
+  const qx = q[1], qy = q[2], qz = q[3], qw = q[0];
+  const tx = 2 * (qy * v[2] - qz * v[1]), ty = 2 * (qz * v[0] - qx * v[2]), tz = 2 * (qx * v[1] - qy * v[0]);
+  return [
+    v[0] + qw * tx + (qy * tz - qz * ty),
+    v[1] + qw * ty + (qz * tx - qx * tz),
+    v[2] + qw * tz + (qx * ty - qy * tx)
+  ];
+}
+// Layar (persen 0-100, (50,50)=tengah kotak) → arah 3D satuan di ruang HP (X=kanan,Y=atas,Z=ke belakang; kamera
+// menghadap -Z, spt konvensi "mata" OpenGL). fovH/fovV dlm derajat (vertikal diturunkan pemanggil dr horizontal
+// × rasio tinggi:lebar kotak, spy sudut per piksel konsisten di kedua sumbu). Proyeksi BIDANG-TANGEN (rectilinear,
+// spt lensa kamera sungguhan — BUKAN sin() per sumbu scr naif, yg terdistorsi & tak invers-eksak di sudut besar).
+function screenToDir(xPct, yPct, fovHDeg, fovVDeg) {
+  const nx = Math.tan((xPct - 50) / 100 * fovHDeg * Math.PI / 180), ny = Math.tan((yPct - 50) / 100 * fovVDeg * Math.PI / 180);
+  const v = [nx, -ny, -1];
+  const n = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0] / n, v[1] / n, v[2] / n];
+}
+// Kebalikan screenToDir (invers EKSAK, bukan aproksimasi) — arah 3D → posisi layar (persen) + apakah masih di
+// depan kamera (bukan di belakang HP, yg berarti titik itu skrg mustahil terlihat berapa pun fov-nya).
+function dirToScreen(dir, fovHDeg, fovVDeg) {
+  const inFront = dir[2] < -1e-6;
+  if (!inFront) return { x: NaN, y: NaN, inFront };
+  const ax = Math.atan(-dir[0] / dir[2]) * 180 / Math.PI, ay = Math.atan(dir[1] / dir[2]) * 180 / Math.PI;
+  return { x: 50 + (ax / fovHDeg) * 100, y: 50 + (ay / fovVDeg) * 100, inFront };
+}
+/* API utama: titik yg diketuk pd orientasi REF (saat ketuk/seret), mau ditampilkan pd orientasi SKRG (sensor
+   terbaru) — kembalikan posisi layar baru (persen) atau null bila HP sudah berputar terlalu jauh dr arah titik
+   itu (titik "keluar" bidang pandang). refOri/curOri: {alpha,beta,gamma} drjt mentah dr deviceorientation.
+   visMarginPct: toleransi keluar sedikit dr 0-100 sblm dianggap "hilang" (titik dekat tepi kotak kamera, yg
+   biasanya overflow:hidden, jd tetap natural terlihat terpotong sesaat drpd tiba2 lenyap tepat di 0/100). */
+function reprojectPoint(xPct, yPct, refOri, curOri, fovHDeg, fovVDeg, visMarginPct) {
+  const margin = visMarginPct == null ? 15 : visMarginPct;
+  const dirAtRef = screenToDir(xPct, yPct, fovHDeg, fovVDeg);
+  const qRef = quatFromEuler(refOri.alpha, refOri.beta, refOri.gamma);
+  const qCur = quatFromEuler(curOri.alpha, curOri.beta, curOri.gamma);
+  // dunia = putar arah (relatif HP saat REF) oleh qRef; lalu "buka-putar" oleh kebalikan qCur → arah dunia yg
+  // SAMA itu, dinyatakan relatif HP SAAT INI (yakni: ke mana layar HARUS mengarah SKRG spy lihat arah yg sama).
+  const dirWorld = rotateVecByQuat(dirAtRef, qRef);
+  const dirNow = rotateVecByQuat(dirWorld, quatConjugate(qCur));
+  const s = dirToScreen(dirNow, fovHDeg, fovVDeg);
+  if (!s.inFront || s.x < -margin || s.x > 100 + margin || s.y < -margin || s.y > 100 + margin) return null;
+  return { x: s.x, y: s.y };
+}
 
 /* ---------- 3. REMOTE CONTROL HUB (Laptop + Smart IR/Local Webhook) ---------- */
 async function remoteLaptop(action) {
@@ -8730,7 +8807,7 @@ function inspectUrl(raw) {
 NK.hwplus = {
   on(e, fn) { (H[e] = H[e] || []).push(fn); },
   flash: { on: flashOn, off: flashOff, toggle: opts => (FL.on ? flashOff() : flashOn(opts)), state: flashState },
-  lidar: { probe: probeLidar, estimateDistance, estimateSize, estimateGroundDistance },
+  lidar: { probe: probeLidar, estimateDistance, estimateSize, estimateGroundDistance, reprojectPoint, quatFromEuler, screenToDir, dirToScreen },
   remote: { laptop: remoteLaptop, smart: triggerSmartRemote },
   security: { auditPosture, checkPasswordStrength, generatePassword, sha256Hex, inspectUrl }
 };
@@ -18128,7 +18205,49 @@ function fotoVideoSection(ctl) {
    framePercent = jarak piksel antar titik dibagi LEBAR kotak kamera (acuan sama spt estimateDistance/Size lain).
    `isActive()` menentukan apakah ruler INI yg menanggapi ketuk/seret SEKARANG (dipakai Magnifier utk pilih mana
    dari 2 ruler — Panjang/Lebar — yg sedang aktif, krn keduanya berbagi kotak kamera yg sama). */
-function mountTapRuler(box, variant, isActive, onChange) {
+/* ---------- Pelacak orientasi BERSAMA (satu per halaman) utk reproyeksi visual titik tap-ruler ----------
+   Dipakai mountTapRuler (Magnifier P×L & Ukur Jarak "Tinggi Acuan") spy titik yg diketuk TERLIHAT ikut nempel
+   saat HP diputar/ditilt DI TEMPAT — lihat reprojectPoint di 79-hwplus.js utk matematika & batas jujurnya
+   (APROKSIMASI rotasi-murni, BUKAN AR/world-tracking sungguhan spt app "Measure" iPhone/ARKit — itu memang tak
+   bisa diakses web sama sekali di iOS, lihat catatan di atas). Izin sensor gerak (wajib diminta eksplisit di
+   iOS) dipicu oleh KETUKAN PERTAMA di ruler manapun (gestur pengguna asli, bukan tombol terpisah) — krn ini
+   cuma penyempurnaan OPSIONAL: mode ukur tetap berfungsi PENUH & akurat walau izin ditolak/tak tersedia, cuma
+   titiknya tak ikut "nempel" saat HP diputar (persis spt perilaku sblm fitur ini ada). Status & listener dibagi
+   ke SEMUA instance mountTapRuler yg aktif (closure modul ini, idempoten — diminta sekali sj per halaman). Pola
+   izinnya sama spt groundAimUI di bawah. */
+const oriTracker = (() => {
+  let cur = null, state = 'belum', subs = []; // state: belum|diminta|aktif|ditolak|tak-tersedia
+  const notify = () => subs.slice().forEach(fn => { try { fn(state); } catch (_) {} });
+  const onOri = ev => { if (ev.alpha != null || ev.beta != null || ev.gamma != null) cur = { alpha: ev.alpha, beta: ev.beta, gamma: ev.gamma }; };
+  async function ensureStarted() {
+    if (state !== 'belum') return state; // 'ditolak' di iOS tak bisa diminta ulang tanpa muat-ulang halaman — tak diulang
+    state = 'diminta'; notify();
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const p = await DeviceOrientationEvent.requestPermission();
+        if (p !== 'granted') { state = 'ditolak'; notify(); return state; }
+      }
+      window.addEventListener('deviceorientation', onOri, true);
+      state = 'aktif'; notify();
+    } catch (_) { state = 'tak-tersedia'; notify(); }
+    return state;
+  }
+  return {
+    ensureStarted, get: () => cur, state: () => state,
+    onStatus(fn) { subs.push(fn); return () => { subs = subs.filter(x => x !== fn); }; }
+  };
+})();
+function oriStatusText(state) {
+  return state === 'diminta' ? 'Meminta izin sensor arah…'
+    : state === 'aktif' ? 'Sensor arah aktif — titik ikut tampil saat HP diputar/ditilt DI TEMPAT (BUKAN saat HP dibawa jalan/digeser posisi — lihat catatan di atas).'
+    : state === 'ditolak' ? 'Izin sensor arah ditolak — titik tetap diam di layar spt biasa (mode ukur tetap berfungsi normal).'
+    : state === 'tak-tersedia' ? 'Sensor arah tak tersedia di perangkat/peramban ini — titik tetap diam di layar spt biasa (mode ukur tetap berfungsi normal).'
+    : '';
+}
+// onSensorStatus (opsional): dipanggil tiap status oriTracker berubah (termasuk sekali di awal dgn status SAAT
+// INI) — dipakai pemanggil utk tampilkan catatan jujur soal sensor (lihat oriStatusText). Beberapa instance
+// ruler boleh pakai callback yg sama (Magnifier: 2 ruler berbagi 1 catatan status) — aman, idempoten.
+function mountTapRuler(box, variant, isActive, onChange, onSensorStatus) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('class', 'cm-tap-svg');
@@ -18138,33 +18257,68 @@ function mountTapRuler(box, variant, isActive, onChange) {
   const d1 = h('div', { class: 'cm-tap-dot cm-tap-' + variant }), d2 = h('div', { class: 'cm-tap-dot cm-tap-' + variant });
   d1.hidden = true; d2.hidden = true;
   box.append(svg, d1, d2);
-  let pts = [], dragIdx = -1;
+  let pts = [], dispCache = [], dragIdx = -1, raf = 0;
+  const unsub = onSensorStatus ? oriTracker.onStatus(onSensorStatus) : null;
+  if (onSensorStatus) onSensorStatus(oriTracker.state()); // laporkan status SAAT INI jg (mis. sdh 'aktif' dr ruler lain sblmnya)
   const place = (el, p) => { el.style.left = p.x + '%'; el.style.top = p.y + '%'; el.hidden = false; };
-  const render = () => {
-    if (pts[0]) place(d1, pts[0]); else d1.hidden = true;
-    if (pts[1]) place(d2, pts[1]); else d2.hidden = true;
+  // Perkiraan FOV vertikal dr rasio tinggi:lebar kotak kamera, konsisten dgn fovDeg=64 (horizontal) yg sudah
+  // dipakai estimateDistance/estimateSize di tempat lain — spy sudut per piksel konsisten di kedua sumbu.
+  const fovOf = () => { const r = box.getBoundingClientRect(); const asp = (r.width && r.height) ? r.height / r.width : 0.5625; return { h: 64, v: Math.max(20, Math.min(120, 64 * asp)) }; };
+  // Posisi TAMPIL titik ke-i (beda dr posisi ASLI pts[i].x/y bila sensor aktif — lihat komentar di atas
+  // mountTapRuler). Dibekukan pd posisi tampil TERAKHIR yg berhasil bila titik berputar keluar bidang pandang
+  // (drpd melompat balik ke posisi asli atau tiba2 lenyap — lbh wajar dilihat saat HP terus diputar jauh).
+  const dispOf = (i, fov, live) => {
+    const p = pts[i]; if (!p) return null;
+    if (!dispCache[i]) dispCache[i] = { x: p.x, y: p.y };
+    if (!p.ori && live) p.ori = live; // sensor baru siap STLH titik ini ditaruh (mis. titik PERTAMA yg memicu izin) — pakai bacaan pertama yg ada sbg acuan, drpd titik ini selamanya tak ikut nempel
+    if (p.ori && live) {
+      const rp = HP().lidar.reprojectPoint(p.x, p.y, p.ori, live, fov.h, fov.v);
+      if (rp) dispCache[i] = rp;
+    }
+    return dispCache[i];
+  };
+  const renderVisual = () => {
+    const fov = fovOf(), live = oriTracker.get();
+    const v1 = dispOf(0, fov, live), v2 = dispOf(1, fov, live);
+    if (v1) place(d1, v1); else d1.hidden = true;
+    if (v2) place(d2, v2); else d2.hidden = true;
+    if (v1 && v2) { line.setAttribute('x1', v1.x); line.setAttribute('y1', v1.y); line.setAttribute('x2', v2.x); line.setAttribute('y2', v2.y); line.style.display = ''; }
+    else line.style.display = 'none';
+  };
+  // Angka ukur (onChange) SENGAJA dihitung HANYA dr geometri ketukan/seret ASLI (pts[i].x/y) — TAK PERNAH dr
+  // posisi tampil hasil reproyeksi — spy angkanya tak "jitter"/berubah cuma krn HP diputar, walau benda
+  // sungguhan tak berubah ukuran (lihat jg catatan di 79-hwplus.js).
+  const renderMeasure = () => {
     if (pts[0] && pts[1]) {
-      line.setAttribute('x1', pts[0].x); line.setAttribute('y1', pts[0].y);
-      line.setAttribute('x2', pts[1].x); line.setAttribute('y2', pts[1].y);
-      line.style.display = '';
       const r = box.getBoundingClientRect();
       const dxPx = (pts[1].x - pts[0].x) / 100 * r.width, dyPx = (pts[1].y - pts[0].y) / 100 * r.height;
       onChange(r.width ? (Math.hypot(dxPx, dyPx) / r.width) * 100 : 0);
-    } else { line.style.display = 'none'; onChange(null); }
+    } else onChange(null);
   };
+  const render = () => { renderVisual(); renderMeasure(); };
+  const tick = () => {
+    raf = 0;
+    if (!pts.length) return; // tak ada titik — tak perlu loop (rAF jg otomatis terhenti bila tab disembunyikan)
+    renderVisual(); // HANYA tampilan yg diulang tiap bingkai — angka ukur TAK dihitung ulang di sini, lihat renderMeasure
+    raf = requestAnimationFrame(tick);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
   const toPct = ev => {
     const r = box.getBoundingClientRect();
     return { x: Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100)), y: Math.max(0, Math.min(100, (ev.clientY - r.top) / r.height * 100)) };
   };
   const hitTest = p => pts.findIndex(q => q && Math.hypot(q.x - p.x, q.y - p.y) < 9); // toleransi ketuk ~9% lebar kotak
+  const setPt = (i, p) => { pts[i] = { x: p.x, y: p.y, ori: oriTracker.get() }; dispCache[i] = null; };
   const onDown = ev => {
     if (!isActive()) return;
     const p = toPct(ev), hit = hitTest(p);
     if (hit >= 0) { dragIdx = hit; ev.preventDefault(); return; } // kena titik yg sudah ada → geser, bukan titik baru
-    pts = pts.length >= 2 ? [p] : [...pts, p]; // sudah 2 titik & ketuk di tempat lain → mulai pasangan baru
-    render();
+    oriTracker.ensureStarted(); // ketukan nyata pertama = gestur pengguna sah utk minta izin sensor (idempoten)
+    if (pts.length >= 2) { pts = []; dispCache = []; } // sudah 2 titik & ketuk di tempat lain → mulai pasangan baru
+    setPt(pts.length, p);
+    render(); kick();
   };
-  const onMove = ev => { if (!isActive() || dragIdx < 0) return; pts[dragIdx] = toPct(ev); render(); ev.preventDefault(); };
+  const onMove = ev => { if (!isActive() || dragIdx < 0) return; setPt(dragIdx, toPct(ev)); render(); ev.preventDefault(); };
   const onUp = () => { dragIdx = -1; };
   box.addEventListener('pointerdown', onDown);
   box.addEventListener('pointermove', onMove);
@@ -18174,6 +18328,8 @@ function mountTapRuler(box, variant, isActive, onChange) {
     destroy() {
       box.removeEventListener('pointerdown', onDown); box.removeEventListener('pointermove', onMove);
       box.removeEventListener('pointerup', onUp); box.removeEventListener('pointercancel', onUp);
+      if (raf) cancelAnimationFrame(raf);
+      if (unsub) unsub();
       svg.remove(); d1.remove(); d2.remove();
     }
   };
@@ -18241,13 +18397,16 @@ function magnifierSection(ctl) {
   const dimBar = h('div', { class: 'sn-modes' });
   const renderDimBar = () => { dimBar.replaceChildren(...dims.map(([id, lb]) => h('button', { type: 'button', 'aria-pressed': String(curDim === id), text: lb, on: { click: () => { curDim = id; renderDimBar(); } } }))); };
   renderDimBar();
-  const rulerPanjang = mountTapRuler(box, 'a', () => measureOn && curDim === 'panjang', fp => { panjangPct = fp; refreshDimsOut(); });
-  const rulerLebar = mountTapRuler(box, 'b', () => measureOn && curDim === 'lebar', fp => { lebarPct = fp; refreshDimsOut(); });
+  const sensorSt = note('');
+  const onSensorSt = st => { sensorSt.textContent = oriStatusText(st); };
+  const rulerPanjang = mountTapRuler(box, 'a', () => measureOn && curDim === 'panjang', fp => { panjangPct = fp; refreshDimsOut(); }, onSensorSt);
+  const rulerLebar = mountTapRuler(box, 'b', () => measureOn && curDim === 'lebar', fp => { lebarPct = fp; refreshDimsOut(); }, onSensorSt);
   const measureWrap = h('div', { hidden: true },
     dimBar,
     h('p', { class: 'wd-p small', text: 'Pilih Panjang/Lebar di atas, lalu ketuk 2 titik di gambar kamera (ketuk lg utk ulang; seret titik utk koreksi). Isi jarak ke objek (meter):' }),
     distIn, dimsOut,
-    note('Estimasi — mengasumsikan sudut pandang kamera ~64° & jarak yg Anda isi akurat (tanpa LiDAR/AR, ukuran asli tak bisa dihitung tanpa tahu jaraknya). Beda dgn app "Measure" iPhone (ARKit): titik TIDAK nempel ke dunia nyata bila kamera digeser — ketuk ulang kalau framing berubah. Makin jauh objek/makin miring sudut bidik, makin besar kemungkinan melesetnya.', 'small')
+    note('Estimasi — mengasumsikan sudut pandang kamera ~64° & jarak yg Anda isi akurat (tanpa LiDAR/AR, ukuran asli tak bisa dihitung tanpa tahu jaraknya). Beda dgn app "Measure" iPhone (ARKit): titik TIDAK nempel ke dunia nyata bila KAMERA DIGESER/dibawa jalan — ketuk ulang kalau framing berubah. Makin jauh objek/makin miring sudut bidik, makin besar kemungkinan melesetnya.', 'small'),
+    sensorSt
   );
   const measureToggleBtn = btn('📐 Mode Ukur P×L', () => {
     measureOn = !measureOn;
@@ -18344,11 +18503,12 @@ function heightRefUI(ctl) {
   };
   objCm.addEventListener('input', calc); pctIn.addEventListener('input', calc); calc();
   let camOpen = false;
+  const sensorSt = note('');
   const ruler = mountTapRuler(box, 'a', () => camOpen, framePercent => {
     if (framePercent == null) return; // blm 2 titik — biarkan pctIn manual apa adanya
     pctIn.value = String(Math.max(2, Math.round(framePercent)));
     calc();
-  });
+  }, st => { sensorSt.textContent = oriStatusText(st); });
   const openBtn = btn('📏 Buka Kamera', async () => {
     try {
       await DV().cam.open('environment'); DV().cam.bind(vid);
@@ -18370,7 +18530,8 @@ function heightRefUI(ctl) {
     h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }, objCm, pctIn),
     outDist,
     h('div', { class: 'wd-act' }, saveBtn),
-    note('Berlaku utk objek apa pun, termasuk yg lebih tinggi/rendah drpd posisi Anda (mis. kapal lain, bangunan di seberang, tiang).', 'small')
+    note('Berlaku utk objek apa pun, termasuk yg lebih tinggi/rendah drpd posisi Anda (mis. kapal lain, bangunan di seberang, tiang).', 'small'),
+    sensorSt
   );
   return wrap;
 }
