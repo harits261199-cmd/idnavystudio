@@ -1647,6 +1647,71 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ========================================================================
+NAVIGASI ANJUNGAN (folder nav/)
+========================================================================
+Astronomy Engine (nav/astronomy.js) — https://github.com/cosinekitty/astronomy
+
+MIT License
+
+Copyright (c) 2019-2023 Don Cross <cosinekitty@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+@neaps/tide-predictor dan @neaps/tide-database (nav/tide.js, nav/pasut.json) — https://github.com/openwatersio
+
+THE FOLLOWING LICENSE INFORMATION COVERS ONLY THE DOCUMENTATION AND ANY CODE
+NOT WITHIN THE "data" DIRECTORY. EACH DATA FILE HAS ITS OWN LICENSE INFORMATION.
+
+The MIT License (MIT)
+
+Copyright (c) 2019 Kevin Miller
+Copyright (c) 2025 Brandon Keepers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+Data konstanta pasang surut (nav/tide.js, nav/pasut.json), dipilih, dibulatkan, dan dikemas ulang:
+- TICON-4: Hart-Davis, M., Dettmering, D., Seitz, F. (2025), https://doi.org/10.17882/109129 — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Hanya stasiun berlisensi CC BY 4.0 yang disertakan.
+- Kartverket (Norwegian Mapping Authority, Hydrographic Service) — CC BY 4.0.
+- US National Oceanic and Atmospheric Administration — domain publik.
+- Canadian Hydrographic Service, melalui Neaps tide database.
+Posisi 57 bintang navigasi dan Polaris: katalog Hipparcos melalui HYG Database (https://github.com/astronexus/HYG-Database, CC BY-SA 4.0).
+
+========================================================================
 LISENSI MODEL
 ========================================================================
 
