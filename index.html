@@ -11031,7 +11031,12 @@ m3max|apple|Apple M3 Max|2023|400|14.2|18|36|
 m4|apple|Apple M4|2024|120|4.3|38|16|
 m4pro|apple|Apple M4 Pro|2024|273|9.2|38|24|
 m4max|apple|Apple M4 Max|2024|546|18.4|38|36|
+m3ultra|apple|Apple M3 Ultra|2025|819|28|36|96|
 m5|apple|Apple M5|2025|153|5|38|16|
+m5pro|apple|Apple M5 Pro|2026|307|10|38|24|
+m5max|apple|Apple M5 Max|2026|460|20|38|36|
+m5ultra|apple|Apple M5 Ultra|2026|1200|40|76|96|
+m6|apple|Apple M6|2026|170|6.5|76|16|
 sd8elite|qualcomm|Snapdragon 8 Elite|2024|85|5.5|45|12|adreno 830
 sd8s4|qualcomm|Snapdragon 8s Gen 4|2025|77|3.8|40|12|adreno 825
 sd8g3|qualcomm|Snapdragon 8 Gen 3|2023|77|4.3|45|12|adreno 750
@@ -11156,6 +11161,72 @@ iPad Pro 12.9-inch (M1)|m1|8|1024x1366@2|tablet
 iPad Pro 12.9-inch (M2)|m2|8|1024x1366@2|tablet
 iPad Pro 13-inch (M4)|m4|8|1032x1376@2|tablet
 `);
+/* Mac: nama | chip (kosong = Intel) | RAM dasar GB | ukuran layar bawaan (titik; hanya untuk mengurutkan, pengguna bisa mengubahnya) | bentuk | kode mesin (hw.model, dibaca penyaji lokal) */
+const MAC_ROWS = rows(`
+MacBook Neo 13-inch (A18 Pro, 2026)|a18pro|8||laptop|
+MacBook Air 13-inch (M5, 2026)|m5|16|1470x956|laptop|
+MacBook Air 15-inch (M5, 2026)|m5|16|1710x1107|laptop|
+MacBook Air 13-inch (M4, 2025)|m4|16|1470x956|laptop|Mac16,12
+MacBook Air 15-inch (M4, 2025)|m4|16|1710x1107|laptop|Mac16,13
+MacBook Air 13-inch (M3, 2024)|m3|8|1470x956|laptop|Mac15,12
+MacBook Air 15-inch (M3, 2024)|m3|8|1710x1107|laptop|Mac15,13
+MacBook Air 15-inch (M2, 2023)|m2|8|1710x1107|laptop|Mac14,15
+MacBook Air 13-inch (M2, 2022)|m2|8|1470x956|laptop|Mac14,2
+MacBook Air 13-inch (M1, 2020)|m1|8|1440x900|laptop|MacBookAir10,1
+MacBook Pro 14-inch (M6, 2026)|m6|16|1512x982|laptop|
+MacBook Pro 14-inch (M5 Pro, 2026)|m5pro|24|1512x982|laptop|
+MacBook Pro 14-inch (M5 Max, 2026)|m5max|36|1512x982|laptop|Mac17,7
+MacBook Pro 16-inch (M5 Pro, 2026)|m5pro|24|1728x1117|laptop|
+MacBook Pro 16-inch (M5 Max, 2026)|m5max|36|1728x1117|laptop|Mac17,6
+MacBook Pro 14-inch (M5, 2025)|m5|16|1512x982|laptop|Mac17,2
+MacBook Pro 14-inch (M4, 2024)|m4|16|1512x982|laptop|Mac16,1
+MacBook Pro 14-inch (M4 Pro, 2024)|m4pro|24|1512x982|laptop|Mac16,8
+MacBook Pro 14-inch (M4 Max, 2024)|m4max|36|1512x982|laptop|Mac16,6
+MacBook Pro 16-inch (M4 Pro, 2024)|m4pro|24|1728x1117|laptop|Mac16,7
+MacBook Pro 16-inch (M4 Max, 2024)|m4max|36|1728x1117|laptop|Mac16,5
+MacBook Pro 14-inch (M3, 2023)|m3|8|1512x982|laptop|Mac15,3
+MacBook Pro 14-inch (M3 Pro, 2023)|m3pro|18|1512x982|laptop|Mac15,6
+MacBook Pro 14-inch (M3 Max, 2023)|m3max|36|1512x982|laptop|Mac15,8/Mac15,10
+MacBook Pro 16-inch (M3 Pro, 2023)|m3pro|18|1728x1117|laptop|Mac15,7
+MacBook Pro 16-inch (M3 Max, 2023)|m3max|36|1728x1117|laptop|Mac15,9/Mac15,11
+MacBook Pro 14-inch (M2 Pro, 2023)|m2pro|16|1512x982|laptop|Mac14,9
+MacBook Pro 14-inch (M2 Max, 2023)|m2max|32|1512x982|laptop|Mac14,5
+MacBook Pro 16-inch (M2 Pro, 2023)|m2pro|16|1728x1117|laptop|Mac14,10
+MacBook Pro 16-inch (M2 Max, 2023)|m2max|32|1728x1117|laptop|Mac14,6
+MacBook Pro 13-inch (M2, 2022)|m2|8|1440x900|laptop|Mac14,7
+MacBook Pro 14-inch (M1 Pro, 2021)|m1pro|16|1512x982|laptop|MacBookPro18,3
+MacBook Pro 14-inch (M1 Max, 2021)|m1max|32|1512x982|laptop|MacBookPro18,4
+MacBook Pro 16-inch (M1 Pro, 2021)|m1pro|16|1728x1117|laptop|MacBookPro18,1
+MacBook Pro 16-inch (M1 Max, 2021)|m1max|32|1728x1117|laptop|MacBookPro18,2
+MacBook Pro 13-inch (M1, 2020)|m1|8|1440x900|laptop|MacBookPro17,1
+iMac 24-inch (M6, 2026)|m6|16|2240x1260|desktop|
+iMac 24-inch (M4, 2024)|m4|16|2240x1260|desktop|Mac16,2/Mac16,3
+iMac 24-inch (M3, 2023)|m3|8|2240x1260|desktop|Mac15,4/Mac15,5
+iMac 24-inch (M1, 2021)|m1|8|2240x1260|desktop|iMac21,1/iMac21,2
+Mac mini (M6, 2026)|m6|16||desktop|
+Mac mini (M5 Pro, 2026)|m5pro|24||desktop|Mac17,16
+Mac mini (M4, 2024)|m4|16||desktop|Mac16,10
+Mac mini (M4 Pro, 2024)|m4pro|24||desktop|Mac16,11
+Mac mini (M2, 2023)|m2|8||desktop|Mac14,3
+Mac mini (M2 Pro, 2023)|m2pro|16||desktop|Mac14,12
+Mac mini (M1, 2020)|m1|8||desktop|Macmini9,1
+Mac Studio (M5 Max, 2026)|m5max|36||desktop|
+Mac Studio (M5 Ultra, 2026)|m5ultra|96||desktop|
+Mac Studio (M4 Max, 2025)|m4max|36||desktop|Mac16,9
+Mac Studio (M3 Ultra, 2025)|m3ultra|96||desktop|Mac15,14
+Mac Studio (M2 Max, 2023)|m2max|32||desktop|Mac14,13
+Mac Studio (M2 Ultra, 2023)|m2ultra|64||desktop|Mac14,14
+Mac Studio (M1 Max, 2022)|m1max|32||desktop|Mac13,1
+Mac Studio (M1 Ultra, 2022)|m1ultra|64||desktop|Mac13,2
+Mac Pro (M2 Ultra, 2023)|m2ultra|64||desktop|Mac14,8
+MacBook Air (Intel)||8||laptop|
+MacBook Pro 13-inch (Intel)||8||laptop|
+MacBook Pro 15/16-inch (Intel)||16||laptop|
+iMac (Intel)||8||desktop|
+Mac mini (Intel)||8||desktop|
+Mac Pro (Intel)||32||desktop|
+`);
+const MACS = MAC_ROWS.map(r => ({ name: r[0], chip: r[1] || '', ram: N(r[2]), scr: r[3] || '', form: r[4] || 'desktop', ids: r[5] ? r[5].toLowerCase().split('/') : [] }));
 const IOS = IOS_ROWS.map(r => { const m = /^(\d+)x(\d+)@(\d)$/.exec(r[3]); return { name: r[0], chip: r[1], ram: N(r[2]), w: +m[1], h: +m[2], dpr: +m[3], kind: r[4] }; });
 
 /* ---------------------------------------------------------------- model terpilih (ponsel Android yang SoC-nya pasti) ----------------------------------------------------------------
@@ -11379,9 +11450,10 @@ const IGPU = IGPU_ROWS.map(r => ({ key: r[0], tf: N(r[1]), bw: N(r[2]) })).sort(
 const NV_LAPTOP_VRAM = { 'rtx 5090': 24, 'rtx 5080': 16, 'rtx 5070 ti': 12, 'rtx 5070': 8, 'rtx 5060': 8, 'rtx 4090': 16, 'rtx 4080': 12, 'rtx 4070': 8, 'rtx 4060': 8, 'rtx 4050': 6, 'rtx 3080 ti': 16, 'rtx 3080': 8, 'rtx 3070 ti': 8, 'rtx 3070': 8, 'rtx 3060': 6, 'rtx 3050 ti': 4, 'rtx 3050': 4, 'rtx 2080': 8, 'rtx 2070': 8, 'rtx 2060': 6, 'gtx 1660 ti': 6, 'gtx 1650 ti': 4, 'gtx 1650': 4, 'gtx 1050 ti': 4, 'gtx 1050': 4 };
 
 /* membersihkan teks GPU dari bentuk ANGLE/Direct3D ("ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002560) Direct3D11 vs_5_0 ps_5_0, D3D11)") */
+/* Chrome di Mac menulis "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)": nama chip ada SESUDAH kata Metal, jadi awalan itu dibuang dulu */
 function gpuText(s) {
   let t = T(s, 200).toLowerCase(); if (!t) return '';
-  t = t.replace(/^angle\s*\(\s*/, '').replace(/\s*\)\s*$/, '').replace(/\(0x[0-9a-f]+\)/g, ' ').replace(/\b(direct3d\w*|d3d1\w|vs_\d_\d|ps_\d_\d|opengl\s*es?[\d. ]*|metal|vulkan[\d. ]*|opengl)\b.*$/i, ' ');
+  t = t.replace(/^angle\s*\(\s*/, '').replace(/\s*\)\s*$/, '').replace(/\bangle metal renderer:\s*/, '').replace(/,?\s*unspecified version\b/, '').replace(/\(0x[0-9a-f]+\)/g, ' ').replace(/\b(direct3d\w*|d3d1\w|vs_\d_\d|ps_\d_\d|opengl\s*es?[\d. ]*|metal|vulkan[\d. ]*|opengl)\b.*$/i, ' ');
   t = t.replace(/\(r\)|\(tm\)|®|™|\bcorporation\b|\bgraphics processing unit\b/g, ' ').replace(/^(nvidia|amd|intel|qualcomm|arm|apple|google|samsung)\s*,\s*/, '').replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').trim();
   return t;
 }
@@ -11393,7 +11465,8 @@ function parseGpu(raw, vendorHint) {
   const out = { vendor: '', name: T(raw, 80), kind: 'unknown', vramGB: 0, bw: 0, tf: 0, laptop: false, family: '', socHint: '' };
   if (/swiftshader|llvmpipe|softpipe|microsoft basic render|software rasteri|\bwarp\b|basic render driver/.test(t)) return Object.assign(out, { vendor: 'software', kind: 'software', family: 'software' });
   let m;
-  if ((m = /\bapple\s+(m\d)(?:\s+(pro|max|ultra))?\b/.exec(t))) { const id = m[1] + (m[2] || ''); const s = SOCS[id]; return Object.assign(out, { vendor: 'apple', kind: 'integrated', family: 'apple-silicon', socId: s ? id : '', bw: s ? s.bw : 100, tf: s ? s.tf : 3, name: s ? s.name : 'Apple ' + m[1].toUpperCase() }); }
+  if (/\bapple m\d+\b.*\bor similar\b/.test(t)) return Object.assign(out, { vendor: 'apple', kind: 'mobile', family: 'apple-gpu', name: 'Apple GPU' });                                             // Firefox menyebut "Apple M1, or similar" untuk SEMUA Mac Apple Silicon
+  if ((m = /\bapple\s+(m\d+)(?:\s+(pro|max|ultra))?\b/.exec(t))) { const id = m[1] + (m[2] || ''), s = SOCS[id], e = s || SOCS['m5' + (m[2] || '')]; return Object.assign(out, { vendor: 'apple', kind: 'integrated', family: 'apple-silicon', socId: s ? id : '', bw: e.bw, tf: e.tf, name: s ? s.name : 'Apple ' + m[1].toUpperCase() + (m[2] ? ' ' + m[2][0].toUpperCase() + m[2].slice(1) : '') }); }      // chip yang lebih baru dari tabel: namanya tetap tampil, angkanya memakai M5 sekelas
   if (/\bapple\b.*\bgpu\b|\bapple a\d{2}\b|^apple gpu$/.test(t) || (vh === 'apple' && !/\bm\d/.test(t))) return Object.assign(out, { vendor: 'apple', kind: 'mobile', family: 'apple-gpu', name: 'Apple GPU' });
   const lap = /laptop|max-q|\bmobile\b|notebook/.test(t);
   if (/nvidia|geforce|quadro|\brtx\b|\bgtx\b|titan|tesla|\bmx\s?\d{3}\b/.test(t) || vh === 'nvidia') {
@@ -11409,6 +11482,8 @@ function parseGpu(raw, vendorHint) {
   }
   if (/radeon|\bamd\b|\bvega\b|\bati\b|advanced micro/.test(t) || vh === 'amd') {
     out.vendor = 'amd'; out.family = 'amd'; out.laptop = lap;
+    const rp = /radeon pro\s+(vega\s?\d{2}|\d{3,4}(?:\s?xt|[mx])?)\b/.exec(t), RP = rp && { '450': [2, 80, 1], '455': [2, 80, 1.3], '460': [4, 80, 1.9], '555': [2, 81, 1.4], '555x': [4, 81, 1.4], '560': [4, 81, 1.9], '560x': [4, 81, 2.1], 'vega16': [4, 307, 2.4], 'vega20': [4, 189, 3.3], '5300m': [4, 192, 3.2], '5500m': [4, 192, 4], '5600m': [8, 394, 5.3], '570x': [4, 217, 3.6], '575x': [4, 217, 4.1], '580x': [8, 217, 5.5], '5300': [4, 224, 4.2], '5500xt': [8, 224, 5.3], '5700': [8, 384, 6.2], '5700xt': [16, 384, 7.6] }[rp[1].replace(/\s/g, '')];
+    if (RP) return Object.assign(out, { kind: 'discrete', name: 'AMD Radeon Pro ' + rp[1].replace(/\b(xt|[mx])$/, x => x.toUpperCase()).replace(/(\d)([mx])$/, (_, a, b) => a + b.toUpperCase()).replace('vega', 'Vega'), vramGB: RP[0], bw: RP[1], tf: RP[2] });               // GPU MacBook Pro dan iMac Intel
     let k = /\b(?:rx|radeon rx)\s?(\d{3,4})\s?(xtx|xt|gre)?/.exec(t);
     if (k && !/radeon \d{3}m\b/.test(t)) {
       const keys = ['rx ' + k[1] + (k[2] ? ' ' + k[2] : ''), 'rx ' + k[1]], hit = keys.map(x => AMD.get(x)).find(Boolean); out.kind = 'discrete'; out.name = 'AMD Radeon RX ' + k[1] + (k[2] ? ' ' + k[2].toUpperCase() : '') + (lap ? ' (laptop)' : '');
@@ -11519,6 +11594,7 @@ function packFromDevices(list, meta) {
 function find(query, limit) {
   const q = T(query, 60).toLowerCase(), out = [], max = clamp(N(limit, 8), 1, 30); if (q.length < 2) return out;
   const push = o => { if (out.length < max && !out.some(x => x.name === o.name)) out.push(o); };
+  for (const r of MACS) if (r.name.toLowerCase().includes(q)) push({ name: r.name, brand: 'Apple', chip: r.chip, ram: r.ram, source: 'db' });
   for (const r of IOS) if (r.name.toLowerCase().includes(q)) push({ name: r.name, brand: 'Apple', chip: r.chip, ram: r.ram, source: 'db' });
   for (const m of MODELS) if (m.name.toLowerCase().includes(q) || m.re.test(q)) push({ name: m.name, brand: m.brand, chip: m.chip, ram: m.ram[0], source: 'db' });
   if (out.length < max) for (const [k, v] of PACK.models) { if (k.includes(q) || v[1].toLowerCase().includes(q)) { push({ name: (v[0] ? v[0] + ' ' : '') + (v[1] || k), brand: v[0], code: k, chip: '', ram: 0, source: 'paket' }); if (out.length >= max) break; } }
@@ -11526,7 +11602,7 @@ function find(query, limit) {
 }
 function coverage() {
   const fam = ['apple-silicon', 'apple-gpu', 'nvidia', 'amd', 'intel', 'adreno', 'mali', 'immortalis', 'xclipse', 'powervr', 'maleoon'];
-  return { soc: Object.keys(SOCS).length, iosModels: IOS.length, curatedPhones: MODELS.length, gpuNvidia: NV.size, gpuAmd: AMD.size, gpuIntelArc: ARC.size, gpuIntegrated: IGPU.length, gpuFamilies: fam.length, packModels: PACK.n, packVersion: PACK.v, dbVersion: DB_VERSION };
+  return { soc: Object.keys(SOCS).length, iosModels: IOS.length, macModels: MACS.length, curatedPhones: MODELS.length, gpuNvidia: NV.size, gpuAmd: AMD.size, gpuIntelArc: ARC.size, gpuIntegrated: IGPU.length, gpuFamilies: fam.length, packModels: PACK.n, packVersion: PACK.v, dbVersion: DB_VERSION };
 }
 
 /* ---------------------------------------------------------------- CPU (dari nama prosesor yang dibaca penyaji lokal) ---------------------------------------------------------------- */
@@ -11544,7 +11620,7 @@ function parseCpu(raw) {
 }
 const RAM_BUCKETS = [1, 2, 3, 4, 6, 8, 12, 16, 18, 24, 32, 36, 48, 64, 96, 128];
 const bucket = gb => { gb = N(gb); if (gb <= 0) return 0; let best = RAM_BUCKETS[0]; for (const b of RAM_BUCKETS) if (Math.abs(b - gb) <= Math.abs(best - gb)) best = b; return gb > 128 ? Math.round(gb) : best; };
-const byExactName = q => { q = T(q, 60).toLowerCase(); if (!q) return null; for (const r of IOS) if (r.name.toLowerCase() === q) return { src: 'ios', row: r }; for (const m of MODELS) if (m.name.toLowerCase() === q) return { src: 'model', row: m }; return null; };
+const byExactName = q => { q = T(q, 60).toLowerCase(); if (!q) return null; for (const r of IOS) if (r.name.toLowerCase() === q) return { src: 'ios', row: r }; for (const r of MACS) if (r.name.toLowerCase() === q) return { src: 'mac', row: r }; for (const m of MODELS) if (m.name.toLowerCase() === q) return { src: 'model', row: m }; return null; };
 const socByName = n => { n = T(n, 80).toLowerCase(); if (!n) return null; return Object.values(SOCS).find(s => s.name.toLowerCase() === n) || Object.values(SOCS).filter(s => n.includes(s.name.toLowerCase())).sort((a, b) => b.name.length - a.name.length)[0] || null; };
 const niceBrand = b => { b = T(b, 40).replace(/\b(inc|co|ltd|corp|corporation|computer|computers|electronics|technology|technologies|international)\b\.?,?/gi, ' ').replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim(); return /^[A-Z0-9 ]{3,}$/.test(b) ? b[0] + b.slice(1).toLowerCase() : b; };
 const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
@@ -11577,9 +11653,10 @@ function identify(sig) {
     out.form = os === 'ios' ? (/iPhone|iPod/.test(ua) ? 'phone' : 'tablet') : os === 'android' ? (mobileUA ? 'phone' : 'tablet') : (sig.hasBattery || (host && host.laptop)) ? 'laptop' : 'desktop';
 
     /* ---- model / chip dari nama, kode, atau layar ---- */
-    let chip = null, ramOpts = [], chipSrc = '', modelRow = null;
+    let chip = null, ramOpts = [], chipSrc = '', modelRow = null; const mac = os === 'macos'; let intelMac = mac && T(uad.architecture, 20).toLowerCase() === 'x86';
     const um = T(sig.userModel, 60);
     if (um) { const hit = byExactName(um) || (find(um, 1)[0] ? { src: 'find', row: find(um, 1)[0] } : null); if (hit) { modelRow = hit; ev.push('Model dipilih pengguna: ' + um); } }
+    if (!modelRow && mac && host && host.model) { const id = T(host.model, 40).toLowerCase(), r = MACS.find(x => x.ids.includes(id)); if (r) { modelRow = { src: 'mac', row: r }; ev.push('Kode mesin ' + T(host.model, 40) + ' → ' + r.name + ' (dibaca penyaji lokal)'); } }
     const parsedCode = os === 'android' ? ((/Android [\d.]+;\s*([^;)]+?)(?:\s+Build\/|\))/.exec(ua) || [])[1] || '') : '';
     let code = T(uad.model, 40) || T(parsedCode, 40); if (/^k$/i.test(code)) code = '';
     out.code = code;
@@ -11590,6 +11667,7 @@ function identify(sig) {
       else { out.model = code; }
     }
     if (modelRow && modelRow.src === 'ios') { const r = modelRow.row; out.brand = 'Apple'; out.model = r.name; chip = SOCS[r.chip]; ramOpts = [r.ram]; chipSrc = 'model'; }
+    else if (modelRow && modelRow.src === 'mac') { const r = modelRow.row; out.brand = 'Apple'; out.model = r.name; out.form = r.form; chip = SOCS[r.chip] || null; intelMac = !chip; ramOpts = [r.ram]; if (chip) chipSrc = 'model'; }
     else if (modelRow && modelRow.src === 'model') { const r = modelRow.row; out.brand = r.brand; out.model = r.name; chip = SOCS[r.chip]; ramOpts = r.ram.slice(); chipSrc = 'model'; }
     else if (modelRow && modelRow.src === 'find') { const r = modelRow.row; out.brand = r.brand; out.model = r.name.replace(new RegExp('^' + r.brand + ' ', 'i'), ''); if (r.chip) { chip = SOCS[r.chip]; ramOpts = r.ram ? [r.ram] : []; chipSrc = 'model'; } }
 
@@ -11611,6 +11689,11 @@ function identify(sig) {
     add(gl.renderer, gl.vendor, 'WebGL');
     if (host && Array.isArray(host.gpus)) for (const x of host.gpus.slice(0, 6)) add(x && x.name, '', 'penyaji lokal');
     let gpu = cands.find(c => c.src === 'WebGPU' && !c.guess) || cands.find(c => c.src === 'WebGL' && !c.guess) || cands.filter(c => !c.guess).sort((a, b) => b.tf - a.tf)[0] || cands[0] || null;
+    if (mac) {                                                                          // WebGPU di Mac hanya berkata "apple"; nama chip yang sebenarnya (mis. Apple M4 Pro) ada di WebGL
+      const named = cands.find(c => c.family === 'apple-silicon'); if (named && (!gpu || gpu.family === 'apple-gpu')) gpu = named;
+      if (intelMac && gpu && gpu.family === 'apple-gpu') { gpu = parseGpu('Intel Graphics', 'intel'); gpu.src = 'perkiraan Mac Intel'; }
+      if (chip && chipSrc === 'model' && gpu && gpu.socId && gpu.socId !== chip.id) { ev.push('GPU yang terbaca (' + gpu.name + ') tidak cocok dengan model yang dipilih; GPU yang dipercaya'); chip = null; chipSrc = ''; out.model = ''; ramOpts = []; }
+    }
     if (!gpu || gpu.kind === 'software') { const a = archGpu(ad.vendor, ad.architecture); if (a && (!gpu || gpu.kind !== 'software')) { a.src = 'arsitektur WebGPU'; gpu = a; } }
     if (gpu && host && Array.isArray(host.gpus)) { const hv = cands.filter(c => c.src === 'penyaji lokal' && c.vendor === gpu.vendor && !c.guess && (gpu.guess || /^(intel|amd)$/.test(gpu.vendor) && c.name.length > gpu.name.length && c.kind === gpu.kind)); if (hv.length) { const spare = gpu; gpu = hv[0]; ev.push('GPU (' + spare.src + ' kurang rinci) → ' + gpu.name + ' (dibaca penyaji lokal)'); } }
     if (host && Array.isArray(host.gpus) && host.gpus.length > 1) { const all = cands.filter(c => c.src === 'penyaji lokal'); if (all.length > 1) alt.push('GPU lain di perangkat: ' + all.map(x => x.name).join(', ')); }
@@ -11619,8 +11702,9 @@ function identify(sig) {
       if (r.socs.length) { const s = chip || r.socs[0]; if (!chip) { chip = s; chipSrc = r.exact ? 'gpu' : 'gpu-perkiraan'; ramOpts = []; } ev.push('GPU ' + gpu.name + ' → ' + r.socs.slice(0, 3).map(x => x.name).join(' / ') + (r.exact ? '' : ' (perkiraan terdekat)')); if (r.socs.length > 1) for (const x of r.socs.slice(0, 4)) alt.push('Chipset mungkin: ' + x.name);
         if (chip && chipSrc === 'model' && !r.socs.includes(chip) && r.exact) { ev.push('GPU yang terbaca tidak cocok dengan model yang disebut; GPU yang dipercaya'); chip = r.socs[0]; chipSrc = 'gpu'; } }
       else ev.push('GPU ' + gpu.name + ' belum ada di tabel chipset');
-    } else if (gpu && gpu.family === 'apple-gpu' && os === 'macos' && !chip) { chip = SOCS.m1; chipSrc = 'gpu-perkiraan'; ramOpts = [8]; ev.push('Mac Apple Silicon (varian tidak terbaca) → diperlakukan sebagai M1 8 GB (paling lemah, aman)'); }
-    else if (gpu && gpu.socId && SOCS[gpu.socId]) { chip = SOCS[gpu.socId]; chipSrc = 'gpu'; ramOpts = ramOpts.length ? ramOpts : []; ev.push('GPU ' + gpu.name); }
+    } else if (gpu && gpu.family === 'apple-gpu' && mac && !chip) { chip = SOCS.m1; chipSrc = 'gpu-perkiraan'; ramOpts = [8]; ev.push('Peramban ini menyembunyikan nama chip Mac (hanya "Apple GPU"); sementara diperlakukan sebagai M1 8 GB, yang paling ringan'); }
+    else if (gpu && gpu.socId && SOCS[gpu.socId]) { chip = SOCS[gpu.socId]; if (chipSrc !== 'model') chipSrc = 'gpu'; ramOpts = ramOpts.length ? ramOpts : mac ? [chip.ram] : []; ev.push('Chip terbaca: ' + gpu.name); }
+    if (mac) out.brand = 'Apple';
     if (gpu && gpu.kind !== 'mobile' && gpu.kind !== 'software') ev.push('GPU: ' + gpu.name + (gpu.src ? ' (' + gpu.src + ')' : '') + (gpu.guess ? ' — perkiraan kasar' : ''));
     if (gpu && gpu.kind === 'software') ev.push('GPU perangkat lunak (tanpa akselerasi) — WebGPU tidak dipakai');
 
@@ -11628,10 +11712,16 @@ function identify(sig) {
     if (host && host.cpu && host.cpu.model) { out.cpu = parseCpu(host.cpu.model); if (out.cpu) { out.cpu.cores = N(host.cpu.cores) || N(sig.cores); ev.push('Prosesor: ' + T(host.cpu.model, 80)); if ((!chip || chipSrc === 'gpu-perkiraan') && out.cpu.vendor === 'apple') { const s = SOCS[out.cpu.family] || socByName('apple ' + out.cpu.family); if (s) { chip = s; chipSrc = 'cpu'; } } } }
     if (host && (host.model || host.manufacturer)) { out.brand = out.brand || T(host.manufacturer, 30); out.model = out.model || T(host.model, 60); ev.push('Perangkat: ' + [T(host.manufacturer, 30), T(host.model, 60)].filter(Boolean).join(' ')); }
 
+    if (mac && !(modelRow && modelRow.src === 'mac' && out.model)) {                     // tawarkan daftar Mac yang mungkin: menurut chip bila terbaca, yang ukuran layarnya cocok lebih dulu
+      const scr = Math.max(N(d.w), N(d.h)) + 'x' + Math.min(N(d.w), N(d.h)), pas = chip && chipSrc !== 'gpu-perkiraan' ? MACS.filter(r => r.chip === chip.id) : intelMac ? MACS.filter(r => !r.chip) : gpu && gpu.family === 'apple-silicon' ? [] : MACS;
+      for (const r of pas.filter(r => r.scr === scr).concat(pas.filter(r => r.scr !== scr))) alt.push(r.name + ' (RAM mulai ' + r.ram + ' GB)');
+    }
+
     /* ---- RAM ---- */
     const userRam = N(sig.userRamGB), hostRam = host ? N(host.ramGB) : 0, mem = N(sig.mem);
     if (userRam > 0) { out.ramGB = userRam; out.ramKnown = true; out.ramSource = 'pengguna'; }
     else if (hostRam > 0) { out.ramGB = bucket(hostRam); out.ramKnown = true; out.ramSource = 'dibaca penyaji lokal'; }
+    else if (mac && ramOpts.length) { out.ramGB = Math.max(ramOpts[0], mem > 8 ? mem : 0); out.ramSource = mem > 8 ? 'peramban (deviceMemory, batas bawah)' : 'RAM dasar model ini; pilih sendiri bila lebih besar'; }
     else if (ramOpts.length) { const floor = mem >= 8 ? 8 : 0, opts = ramOpts.slice().sort((a, b) => a - b); out.ramGB = opts.find(x => x >= floor) || opts[opts.length - 1]; out.ramSource = chipSrc === 'layar' ? 'perkiraan dari ukuran layar' : 'tabel model'; }
     else if (os === 'android' || os === 'ios') out.ramGB = mem > 0 && mem < 8 ? mem : (chip && chip.ram ? Math.max(8, Math.min(chip.ram, 12)) : 8), out.ramSource = mem > 0 && mem < 8 ? 'peramban (deviceMemory)' : 'perkiraan (peramban membatasi pembacaan di 8 GB)';
     else out.ramGB = mem >= 8 ? 16 : mem > 0 ? mem : 8, out.ramSource = mem >= 8 ? 'perkiraan (peramban membatasi pembacaan di 8 GB)' : 'peramban (deviceMemory)';
@@ -11648,7 +11738,7 @@ function identify(sig) {
     if (chip) out.npu = chip.npu || 0;
     if (!out.bw && (!g || g.kind === 'software')) { out.bw = out.form === 'phone' ? 17 : 25; out.tf = out.form === 'phone' ? 0.3 : 0.1; if (!g) ev.push('Tidak ada GPU yang bisa dikenali; memakai angka paling konservatif'); }
     out.sysBw = chip && (mobile || os === 'ios' || os === 'android' || chip.vendor === 'apple') ? chip.bw : g && g.kind === 'integrated' ? g.bw : discrete ? ((out.cpu && ((out.cpu.vendor === 'intel' && out.cpu.gen >= 12) || (out.cpu.vendor === 'amd' && out.cpu.gen >= 6))) ? 70 : 40) : out.bw;
-    out.tier = tierOf(out.bw, out.tf); out.ambiguous = chipSrc === 'layar' && alt.length > 1;
+    out.tier = tierOf(out.bw, out.tf); out.ambiguous = (chipSrc === 'layar' || mac && chipSrc === 'gpu-perkiraan') && alt.length > 1;
     out.brand = niceBrand(out.brand);
     if (!out.model && chip && chipSrc !== 'layar') out.model = '';
     /* ---- keyakinan ---- */
@@ -11663,16 +11753,16 @@ function identify(sig) {
 /* ringkasan satu kalimat untuk UI/ucapan */
 function describe(id) {
   if (!id || typeof id !== 'object') return 'Perangkat belum dikenali.';
-  const generic = id.os === 'ios' ? (id.form === 'tablet' ? 'iPad' : 'iPhone') : ({ phone: 'Ponsel', tablet: 'Tablet', laptop: 'Laptop', desktop: 'PC' }[id.form] || 'Perangkat');
+  const generic = id.os === 'ios' ? (id.form === 'tablet' ? 'iPad' : 'iPhone') : id.os === 'macos' ? (id.form === 'laptop' ? 'MacBook' : 'Mac') : ({ phone: 'Ponsel', tablet: 'Tablet', laptop: 'Laptop', desktop: 'PC' }[id.form] || 'Perangkat');
   const name = [id.brand && id.model && !String(id.model).toLowerCase().startsWith(String(id.brand).toLowerCase()) ? id.brand : '', id.model].filter(Boolean).join(' ').trim();
   const bits = [name || generic + (id.ambiguous ? ' (model pastinya belum bisa dipastikan)' : '')];
-  if (id.chip) bits.push(id.chip.name); if (id.gpu && (!id.chip || id.gpu.kind === 'discrete')) bits.push(id.gpu.name);
+  if (id.chip) bits.push(id.os === 'macos' && id.ambiguous ? 'chip disembunyikan peramban, sementara dihitung sebagai ' + id.chip.name : id.chip.name); if (id.gpu && (!id.chip || id.gpu.kind === 'discrete')) bits.push(id.gpu.name);
   if (id.ramGB) bits.push('RAM ' + id.ramGB + ' GB' + (id.ramKnown ? '' : ' (perkiraan)'));
   bits.push('kelas ' + id.tier + (id.bw ? ' (±' + Math.round(id.bw) + ' GB/dtk)' : ''));
   return bits.join(' · ');
 }
 
-return { DB_VERSION, SOCS, IOS, MODELS, gpuText, parseGpu, socsForGpu, archGpu, tierOf, TIER_RANK, setPack, packInfo, packFromDevices, find, coverage, parseCpu, signature, identify, describe };
+return { DB_VERSION, SOCS, MACS, IOS, MODELS, gpuText, parseGpu, socsForGpu, archGpu, tierOf, TIER_RANK, setPack, packInfo, packFromDevices, find, coverage, parseCpu, signature, identify, describe };
 })();
 __lib.device = (function () {
 // ID NAVY — device: profil perangkat, katalog model AI di perangkat, dan rekomendasi. MURNI (tanpa DOM/Node): dipakai peramban (NK.lib.device) dan uji Node.
@@ -15391,6 +15481,7 @@ function run(o) {
 /* ---------------------------------------------------------------- pilih model sendiri ---------------------------------------------------------------- */
 /* Peramban tidak bisa membedakan iPhone satu dengan yang lain (hanya "iPhone" + ukuran layar). Pengguna boleh menyebut modelnya; chipset, RAM, dan kelas pun ikut tepat. */
 function choose(name) { const r = NK.probe.setModel(name); try { IA().replan(); } catch (_) {} emit('choose', name); return r; }
+function chooseRam(gb) { const r = NK.probe.setRam(gb); try { IA().replan(); } catch (_) {} emit('choose', ''); return r; }
 function search(q, n) { const D = L().devicedb; return D ? D.find(q, n || 8) : []; }
 
 function init() {
@@ -15403,7 +15494,7 @@ function init() {
 }
 
 NK.calib = {
-  init, run, status, verify, loadPack, refreshPack, choose, search,
+  init, run, status, verify, loadPack, refreshPack, choose, chooseRam, search,
   get certificate() { return certOf(); }, get pack() { return S.pack; }, get progress() { return S.prog; }, get running() { return !!S.run; },
   forget() { try { NK.kv.del(K); NK.kv.del(K_TRY); } catch (_) {} },
   on(e, fn) { (S.H[e] = S.H[e] || []).push(fn); }
@@ -18102,18 +18193,24 @@ function calibBlock(root) {
   const pct = Math.round((id.confidence || 0) * 100), conf = id.confidence >= 0.8 ? 'ok' : id.confidence >= 0.5 ? 'mid' : 'bad';
   root.append(U.row('Perangkat dikenali', chip(conf, 'yakin ' + pct + '%'), st.device + (id.evidence && id.evidence.length ? ' — ' + id.evidence.slice(0, 2).join('; ') : '') + '.'));
   /* peramban tidak bisa membedakan model tertentu (mis. iPhone): pengguna boleh menyebutkan modelnya */
-  if (id.ambiguous || id.confidence < 0.6) {
-    const names = (id.candidates || []).filter(c => !/^GPU lain/.test(c)).map(c => c.replace(/\s*\(.*\)\s*$/, '')), cur = (NK.kv.get('idnavy.model') || '');
+  const macTebak = id.os === 'macos' && !(NK.kv.get('idnavy.model') || '') && (id.candidates || []).length > 0;                       // Mac: chip bisa terbaca, tetapi peramban tidak pernah menyebut modelnya
+  if (id.ambiguous || id.confidence < 0.6 || macTebak) {
+    const names = (id.candidates || []).filter(c => !/^GPU lain/.test(c)).map(c => c.replace(/\s*\([^()]*\)\s*$/, '')), cur = (NK.kv.get('idnavy.model') || '');
     if (names.length) {
       const sel = h('select', { class: 'inp', 'aria-label': 'Model perangkat Anda', 'data-k': 'calib-model', on: { change: e => { C.choose(e.target.value); rerender(); } } },
         h('option', { value: '', text: 'Pilih model Anda…', selected: !cur }), names.map(n => h('option', { value: n, text: n, selected: n === cur })));
-      root.append(U.row('Model perangkat Anda', sel, 'Peramban tidak membedakan ' + names.length + ' model ini. Pilih yang benar agar chipset, RAM, dan pilihan otak AI tepat; sampai dipilih, dipakai perkiraan paling aman.'));
+      root.append(U.row('Model perangkat Anda', sel, id.os === 'macos' && !id.ambiguous ? (id.chip ? 'Chipnya sudah terbaca (' + id.chip.name + '). ' : '') + 'Memilih model hanya melengkapi nama dan RAM dasarnya.' : id.os === 'macos' ? 'Peramban ini menyembunyikan nama chip Mac. Pilih model Anda (lihat menu Apple › Tentang Mac Ini) agar chip, RAM, dan otak AI tepat, atau buka lewat Chrome yang bisa membaca chipnya.' : 'Peramban tidak membedakan ' + names.length + ' model ini. Pilih yang benar agar chipset, RAM, dan pilihan otak AI tepat; sampai dipilih, dipakai perkiraan paling aman.'));
     } else {
-      const inp = h('input', { class: 'inp', type: 'search', placeholder: 'mis. Galaxy S23, Pixel 8, iPhone 15', 'aria-label': 'Cari model perangkat Anda', 'data-k': 'calib-q' }), out = h('div', { class: 'hint', style: 'margin:4px 0' });
+      const inp = h('input', { class: 'inp', type: 'search', placeholder: 'mis. Galaxy S23, iPhone 15, MacBook Air', 'aria-label': 'Cari model perangkat Anda', 'data-k': 'calib-q' }), out = h('div', { class: 'hint', style: 'margin:4px 0' });
       const go = () => { const r = C.search(inp.value, 8); out.textContent = ''; if (!r.length) { out.textContent = inp.value.trim().length < 2 ? '' : 'Tidak ditemukan. Coba sebagian nama saja.'; return; } for (const x of r) { const b = h('button', { class: 'btn', type: 'button', text: (x.brand && !x.name.toLowerCase().startsWith(x.brand.toLowerCase()) ? x.brand + ' ' : '') + x.name }); b.addEventListener('click', () => { C.choose(x.name); rerender(); }); out.append(b, ' '); } };
       inp.addEventListener('input', go); root.append(U.row('Model perangkat Anda', inp, 'Opsional: sebut modelnya bila daftar di atas tidak tepat.'), out);
     }
   } else if ((NK.kv.get('idnavy.model') || '')) root.append(U.row('Model dipilih', h('div', { style: 'display:flex;gap:8px;align-items:center' }, chip('ok', NK.kv.get('idnavy.model')), abtn('Hapus pilihan', async () => { C.choose(''); rerender(); })), 'Pilihan Anda dipakai sebagai model perangkat.'));
+  if (id.os === 'macos') {                                                              // peramban tidak pernah menyebut RAM Mac yang sebenarnya, padahal itu menentukan otak AI terbesar yang muat
+    const cur = +NK.kv.get('idnavy.ramGB') || 0, opts = [8, 16, 18, 24, 32, 36, 48, 64, 96, 128, 192, 256, 512];
+    root.append(U.row('RAM Mac Anda', h('select', { class: 'inp', 'aria-label': 'RAM Mac Anda', 'data-k': 'calib-ram', on: { change: e => { C.chooseRam(+e.target.value); rerender(); } } },
+      h('option', { value: '0', text: 'Otomatis (' + (cur ? 'baca sendiri' : id.ramGB + ' GB') + ')', selected: !cur }), opts.map(n => h('option', { value: String(n), text: n + ' GB', selected: n === cur }))), 'Lihat menu Apple › Tentang Mac Ini. RAM lebih besar membuka otak AI yang lebih pintar.'));
+  }
   const main = plan.brains.main, chipTxt = id.chip ? id.chip.name : id.gpu ? id.gpu.name : '';
   root.append(U.row('Otak utama = chipset perangkat', chip(main ? 'ok' : 'bad', main ? (main.engine === 'webllm' ? 'GPU' : 'CPU') : 'tidak ada'),
     (chipTxt ? chipTxt + ' · kelas ' + id.tier + ' (±' + Math.round(id.bw) + ' GB/dtk)' : 'kelas ' + id.tier) + (main ? ' → ' + main.label + (main.tps ? ' · ±' + main.tps.toFixed(1).replace('.', ',') + ' token/dtk' : '') : '') + '. Jawaban dihitung di perangkat ini, daring maupun luring; internet hanya dipakai untuk mengunduh sekali dan layanan data publik.'));
@@ -18121,7 +18218,7 @@ function calibBlock(root) {
   root.append(U.row('Status penyesuaian', chip(sc, stext), (cert ? 'Terakhir ' + new Date(cert.at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + (cert.measured ? ' · terukur ±' + cert.measured.tps.toFixed(1).replace('.', ',') + ' token/dtk' : '') + '. ' : '') + st.reasons.join(' ')));
   if (cert && cert.items && cert.items.length) for (const i of cert.items) root.append(h('div', { class: 'hint', style: 'margin:3px 0', text: (i.ok ? '✓ ' : i.optional ? '○ ' : '✗ ') + i.label + (i.ok || !i.note ? '' : ' — ' + i.note) }));
   const pg = C.progress; if (C.running) root.append(h('div', { class: 'row' }, bar(pg ? pg.pct : 0, pg ? pg.label + (pg.sub ? ' · ' + pg.sub : '') : 'Menyesuaikan…')));
-  const pk = C.pack; if (pk && pk.ok) root.append(hint('Daftar model: ' + pk.models.toLocaleString('id-ID') + ' ponsel (' + (pk.source === 'online' ? 'diperbarui online' : 'bawaan') + '; android-device-list, MIT) + ' + (NK.lib.devicedb.coverage().soc) + ' chipset + ratusan GPU PC dan iPhone/iPad.'));
+  const pk = C.pack; if (pk && pk.ok) root.append(hint('Daftar model: ' + pk.models.toLocaleString('id-ID') + ' ponsel (' + (pk.source === 'online' ? 'diperbarui online' : 'bawaan') + '; android-device-list, MIT) + ' + (NK.lib.devicedb.coverage().soc) + ' chipset + ratusan GPU PC, iPhone, iPad, dan Mac.'));
   const net = navigator.onLine !== false;
   root.append(h('div', { class: 'btns' },
     abtn(net ? 'Sesuaikan perangkat ini' : 'Periksa kesiapan luring', async () => { const c = await C.run({}); rerender(); U.toast(c.offlineReady ? 'Siap: AI berjalan di chipset ini tanpa internet.' : 'Selesai, belum lengkap untuk luring: ' + (c.missing || []).join(', ') + '.', { kind: c.offlineReady ? 'ok' : 'mid', ms: 7000 }); }, 'pri', C.running),
