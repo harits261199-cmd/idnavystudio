@@ -350,7 +350,6 @@ body[data-view=home] .stage{justify-content:flex-start;padding-bottom:6px}
 body[data-view=home] .orbbox{order:1;height:clamp(225px,37dvh,380px);margin:14px 0 40px;transition:height .4s var(--ease),margin .4s var(--ease)}
 body[data-view=home][data-dock] .orbbox{height:clamp(112px,16dvh,158px);margin:6px 0 30px}
 body[data-view=home][data-dock] .tele{display:none}
-@media (orientation:portrait){body[data-view=home][data-dock=anjungan] .orbbox{height:84px!important;margin:4px 0 6px!important}body[data-view=home][data-dock=anjungan] .statelbl{display:none}}
 html[data-target=standalone] .hud{order:0;justify-content:center;padding-top:16px}
 html[data-target=standalone] #subtitle{order:2}
 html[data-target=standalone] #homeQuick{order:3}
@@ -4990,7 +4989,6 @@ function matchOne(text) {
   if (/^(?:timer|alarm)(?: apa saja| yang aktif| saya| ku)?$|^(?:lihat|tampilkan|daftar|cek|sisa)(?: semua)?(?: waktu)? ?(?:timer|alarm)$|^sisa waktu(?: timer)?$|^berapa lama lagi(?: timernya)?$/.test(s)) return { type: 'timer_list' };
   const tm = matchTimer(s); if (tm) return tm;
 
-  if (NK.platform && NK.platform.standalone && NK.anjungan) { const an = NK.anjungan.match(s); if (an) return an; }   // gyro error, ETA, sholat, matahari, pasang surut, almanak (98-anjungan-ui)
   const sc = norm(raw, true);
   { const rc = NK.recent && NK.recent.matchIntent ? NK.recent.matchIntent(s, sc) : null; if (rc) return rc; }   // "Terbaru" & grup: sebelum catatan, karena "tambahkan catatan terakhir ke grup X" mirip perintah catat
   if ((m = /^(?:catat(?:kan)?|buat(?:kan)? catatan|tulis(?:kan)? catatan|tambah(?:kan)? catatan|simpan catatan)(?:\s+(?:bahwa|tentang|ini|berikut))?\s*[:,]?\s+(.+)$/i.exec(sc))) return { type: 'note_add', text: m[1].trim() };
@@ -10492,6 +10490,7 @@ const RETRY = new Set(['overloaded', 'no_provider', 'upstream_error', 'network',
 const LIM = { rounds: 30 };
 
 const S = { engines: [], loaded: false, ok: false, error: null, health: null, last: null };
+let TOOLS_RUNNING = 0;   // panggilan alat yg sedang berjalan sekarang (dibaca reaktor orb tiap bingkai; lihat 94-orb.js)
 
 /* mode "luring": hanya mematikan layanan internet opsional (cuaca, peta, katalog lagu). AI-nya sendiri selalu di perangkat. */
 const mode = () => { const m = NK.store && NK.store.get && NK.store.get('netMode'); return m === 'offline' || m === 'online' ? m : 'auto'; };
@@ -10579,8 +10578,10 @@ async function runEngine(engine, system, input, o) {
     const results = [];
     for (const call of r.tools) {
       const t = byName.get(call.name); let content, bad = false;
+      TOOLS_RUNNING++;
       try { if (!t) throw new Error('Alat tidak dikenal: ' + call.name); const out = await t.execute(call.input, { signal: o.signal }); content = typeof out === 'string' ? out : JSON.stringify(out == null ? { ok: true } : out); }
       catch (e) { bad = true; content = JSON.stringify({ error: String((e && e.message) || 'gagal').slice(0, 300) }); }
+      finally { TOOLS_RUNNING = Math.max(0, TOOLS_RUNNING - 1); }
       results.push({ type: 'tool_result', tool_use_id: call.id, content: String(content).slice(0, 12000), is_error: bad });
     }
     msgs.push({ role: 'assistant', content: [].concat(r.text ? [{ type: 'text', text: r.text }] : [], r.tools.map(c => ({ type: 'tool_use', id: c.id, name: c.name, input: c.input }))), ext: r.ext || undefined });
@@ -10635,6 +10636,7 @@ async function refresh() {
   S.loaded = true;
   if (!P().standalone) { S.ok = false; S.error = 'unavailable'; S.engines = []; return S; }
   try { if (NK.ia && NK.ia.init) await NK.ia.init(); } catch (_) {}
+  try { if (NK.online && NK.online.ensureRegistered) NK.online.ensureRegistered(); } catch (_) {}        // otak cadangan online (91-online.js): daftar bila tersedia, tak pernah menggantikan otak perangkat
   try {
     const h = await P().json('/api/health', { timeout: 12000 });
     S.health = h; S.engines = (h.engines || []).map(e => Object.assign({}, e)); S.ok = true; S.error = null;
@@ -10645,7 +10647,7 @@ async function refresh() {
 
 /* tanpa internet (mode Luring, atau perangkat benar-benar luring): hanya layanan tambahan seperti cuaca, peta, dan katalog lagu yang tidak tersedia; AI tetap jalan */
 function netless() { return mode() === 'offline' || (typeof navigator !== 'undefined' && navigator.onLine === false); }
-NK.core = { S, LIM, TIER_ORDER, recompute, mode, netless, usable, voiceReady, route, rank, available, byId, makeSample, refresh, runEngine, readSSE, _setEngines(list) { S.engines = list; S.loaded = true; S.ok = true; S.error = null; }, _setHealth(h) { S.health = h; } };
+NK.core = { S, LIM, TIER_ORDER, recompute, mode, netless, usable, voiceReady, route, rank, available, byId, makeSample, refresh, runEngine, readSSE, toolsRunning: () => TOOLS_RUNNING, _setEngines(list) { S.engines = list; S.loaded = true; S.ok = true; S.error = null; }, _setHealth(h) { S.health = h; } };
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -16224,6 +16226,1008 @@ NK.tools = { build, T };
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 91-online.js ===== */
+/* ID NAVY — 91-online: otak CADANGAN online (opsional, MATI bawaan) lewat API awan kompatibel-OpenAI
+   (Gemini, OpenRouter, atau alamat kustom), memakai KUNCI API MILIK PENGGUNA SENDIRI.
+   Beda total dari NK.ia (87-ia.js, otak utama di perangkat) dan NK.peer (89-peer.js, perangkat LAIN milik
+   sendiri): fitur di sini BENAR-BENAR memanggil server pihak ketiga lewat internet. Lihat BACA-DULU.txt dan
+   bagian "Otak cadangan online" di Pengaturan utk penjelasan privasinya.
+   Dua gerbang harus lolos sebelum aktif: saklar "Nyalakan" DI Pengaturan, DAN kunci API tersimpan.
+   Otak di perangkat (device/peer) tetap selalu jadi pilihan utama; mesin di sini sengaja TIDAK ditandai
+   `remote` dan TIDAK diberi `speed` tinggi, sehingga rank() (82-core.js) selalu menaruhnya di BELAKANG
+   otak perangkat yang terpasang dalam urutan otomatis — hanya jadi cadangan, atau dipakai bila otak
+   perangkat benar-benar gagal/belum terpasang. */
+(function (NK) {
+'use strict';
+
+const K = { on: 'onlineBrainOn', provider: 'onlineBrainProvider', key: 'onlineBrainKey', model: 'onlineBrainModel', endpoint: 'onlineBrainEndpoint' };
+const PRESETS = {
+  gemini: { label: 'Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai/', model: 'gemini-2.5-flash', vision: true },
+  openrouter: { label: 'OpenRouter', base: 'https://openrouter.ai/api/v1/', model: 'google/gemini-2.0-flash-exp:free', vision: true },
+  custom: { label: 'Kustom', base: '', model: '', vision: true },
+};
+
+function cfg() {
+  const s = NK.store, get = k => (s && s.get && s.get(k)) || '';
+  const provider = get(K.provider) || 'gemini', preset = PRESETS[provider] || PRESETS.custom;
+  const base = provider === 'custom' ? get(K.endpoint) : preset.base;
+  return { on: !!(s && s.get && s.get(K.on)), provider, key: get(K.key), model: get(K.model) || preset.model, base, label: preset.label, vision: preset.vision };
+}
+function ready() { const c = cfg(); return !!(c.on && c.key && c.base && c.model); }
+
+/* ---------- penyaringan info sensitif SEBELUM terkirim ke awan ----------
+   Upaya terbaik berbasis pola, BUKAN jaminan mutlak (lihat teks jujur di panel Pengaturan) — meniru
+   semangat penyaringan OTP/sandi WiFi yg sudah ada utk hasil pindai barcode (lihat 57-scan.js: rahasia
+   yg dikenali TIDAK diberikan ke model, hanya ditampilkan di layar). Di sini kita tak tahu field mana yg
+   "rahasia" (teks bebas, bukan QR terstruktur), jadi dicocokkan pola umum lalu diganti placeholder. */
+const SENSITIVE = [
+  [/\b(sandi|password|kata\s*sandi|otp|kode\s*otp|kode\s*verifikasi|pin|passphrase)\b[\s\w]{0,24}?[:=]\s*\S{3,}/gi, '[disembunyikan]'],
+  [/\b\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{3,4}\b/g, '[disembunyikan]'],                                   // pola nomor kartu (4-4-4-3/4 digit)
+  [/\b((?:kode\s*otp|kode\s*verifikasi|kode\s*masuk\w*|otp))([,:\s-]+)\d{3}[ -]?\d{3,4}\b/gi, '$1$2[disembunyikan]'], // label diikuti angka (mis. "kode masuknya 482 931"); label aslinya dipertahankan, hanya angkanya disamarkan
+];
+function redactText(s) { if (!s || typeof s !== 'string') return s; let out = s; for (const [re, rep] of SENSITIVE) out = out.replace(re, rep); return out; }
+
+/* ---------- ubah protokol netral (lihat providers.mjs) → pesan kompatibel-OpenAI ---------- */
+function toOpenAIContent(content) {
+  if (typeof content === 'string') return redactText(content);
+  if (!Array.isArray(content)) return '';
+  const parts = [];
+  for (const b of content) {
+    if (!b) continue;
+    if (b.type === 'text') parts.push({ type: 'text', text: redactText(b.text || '') });
+    else if (b.type === 'image' && b.data) parts.push({ type: 'image_url', image_url: { url: 'data:' + (b.mime || 'image/jpeg') + ';base64,' + b.data } });
+    else if (b.type === 'tool_result') parts.push({ type: 'text', text: '[hasil alat: ' + redactText(String(b.content || '')).slice(0, 2000) + ']' });
+    /* tool_use diabaikan di jalur ini — v1 belum dukung panggilan-alat lewat otak online (lihat catatan di Doc) */
+  }
+  return parts.length === 1 && parts[0].type === 'text' ? parts[0].text : parts;
+}
+
+async function* chat(req, env, signal) {
+  const c = cfg();
+  if (!ready()) { const e = new Error('Otak cadangan online belum dinyalakan atau kunci API belum diisi.'); e.code = 'no_provider'; throw e; }
+  const msgs = [];
+  if (req.system) msgs.push({ role: 'system', content: redactText(req.system) });
+  for (const m of (req.messages || [])) {
+    const content = toOpenAIContent(m.content);
+    if (!content || (Array.isArray(content) && !content.length)) continue;
+    msgs.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content });
+  }
+  const body = { model: c.model, messages: msgs, stream: true, max_tokens: Math.max(16, Math.min(8192, req.maxTokens || 1024)) };
+  let res;
+  try {
+    res = await fetch(c.base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + c.key }, body: JSON.stringify(body), signal });
+  } catch (e) {
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const x = new Error('Otak online (' + c.label + ') tak terjangkau' + (offline ? ': perangkat sedang luring.' : ', periksa internet.')); x.code = offline ? 'offline' : 'network'; throw x;
+  }
+  if (!res.ok) {
+    let msg = 'HTTP ' + res.status; try { const d = await res.json(); msg = (d && d.error && (d.error.message || d.error)) || msg; } catch (_) {}
+    const code = (res.status === 401 || res.status === 403) ? 'no_provider' : res.status === 429 ? 'overloaded' : 'upstream_error';
+    const x = new Error(c.label + ': ' + String(msg).slice(0, 300)); x.code = code; throw x;
+  }
+  const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '', stop = 'end';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim(); if (!data || data === '[DONE]') continue;
+        let j; try { j = JSON.parse(data); } catch (_) { continue; }
+        const ch = j.choices && j.choices[0];
+        const d = ch && ch.delta && ch.delta.content; if (d) yield { type: 'text', text: d };
+        const fr = ch && ch.finish_reason; if (fr) stop = fr === 'length' ? 'max_tokens' : 'end';
+      }
+    }
+  } finally { try { reader.cancel(); } catch (_) {} }
+  yield { type: 'done', stop };
+}
+
+function engines() {
+  if (!ready()) return [];
+  const c = cfg();
+  /* tier 'default' spt otak utama; TANPA remote:true & TANPA speed tinggi → rank() (82-core.js) selalu
+     menaruhnya di belakang otak perangkat yg sudah terpasang pada tingkat yg sama (hanya cadangan). */
+  return [{ id: 'online', label: 'Otak online (' + c.label + ')', tier: 'default', provider: 'online', available: true, vision: !!c.vision, tools: false }];
+}
+
+function ensureRegistered() {
+  const P = NK.lib && NK.lib.providers; if (!P || !P.registerProvider || !P.registerEngines) return false;
+  P.registerProvider('online', { chat }); P.registerEngines('online', engines); return true;
+}
+
+async function testConnection() {
+  if (!cfg().key) return { ok: false, message: 'Isi kunci API dulu.' };
+  try {
+    let text = '';
+    for await (const ev of chat({ system: '', messages: [{ role: 'user', content: 'Balas dengan satu kata saja: OK' }], maxTokens: 12 }, {}, undefined)) if (ev.type === 'text') text += ev.text;
+    return { ok: true, message: 'Terhubung. Balasan: "' + (text.trim().slice(0, 60) || '(kosong)') + '"' };
+  } catch (e) { return { ok: false, message: (e && e.message) || 'Gagal terhubung.' }; }
+}
+
+NK.online = { K, PRESETS, cfg, ready, chat, ensureRegistered, testConnection, _redactText: redactText, _toOpenAIContent: toOpenAIContent };
+
+})(globalThis.NK = globalThis.NK || {});
+
+/* ===== 92-orbstates.js ===== */
+/* ID NAVY — 92-orbstates: tabel status & easing "neural orb" (porting dari OpenUltron orbStates.ts)
+   Logika murni (bisa diuji tanpa WebGL): 10 status orb, 16 parameter per status, resolver status,
+   dan kelas easing yang menghaluskan transisi. Dipetakan ke sinyal ID NAVY sendiri di 94-orb.js:
+     phase   : 'idle'|'listening'|'thinking'|'speaking'  (sama persis dgn U.setState() yg sudah ada)
+     effort  : 'easy'|'normal'|'hard'                     (dari tier mesin: quick/default/complex)
+     tools   : jumlah panggilan alat yg sedang berjalan   (dari NK.core.toolsRunning())
+     wakeAt / doneAt / errorAt : performance.now() kejadian terakhir, -Infinity bila belum pernah */
+(function (NK) {
+'use strict';
+
+var ORB_STATES = ['idle', 'wake', 'listen', 'easy', 'normal', 'hard', 'tool', 'speak', 'success', 'error'];
+
+var PARAM_NAMES = [
+  'morph', 'ring', 'spin', 'flow', 'fire', 'pulse', 'heat', 'ember',
+  'ripple', 'glitch', 'bright', 'core', 'effort', 'energy', 'flush', 'scatter'
+];
+var PARAM_INDEX = {};
+for (var pi = 0; pi < PARAM_NAMES.length; pi++) PARAM_INDEX[PARAM_NAMES[pi]] = pi;
+
+// morph: seberapa jauh awan debu terbuka jadi lembaran; ring: giroskop alat; spin/flow/pulse: kecepatan;
+// fire: porsi sinapsis menyala; heat/ember: inti leleh; ripple: riak suara; glitch: pita galat;
+// bright/core: cahaya; effort: anak tangga meter; energy: pusaran amber; flush: kilat permukaan; scatter: kabut.
+//                      morph ring spin  flow  fire  pulse heat  ember ripple glitch bright core effort energy flush scatter
+var ORB_PARAMS = {
+  idle:    [0.00, 0.0, 0.35, 0.10, 0.10, 0.5, 0.00, 0.00, 0.0, 0, 0.85, 0.15, 0, 0.05, 0.00, 0.00],
+  wake:    [0.04, 0.0, 0.70, 0.20, 0.35, 1.0, 0.15, 0.00, 0.3, 0, 1.15, 0.45, 0, 0.60, 1.00, 0.00],
+  listen:  [0.08, 0.0, 0.45, 0.20, 0.20, 0.8, 0.05, 0.00, 1.0, 0, 1.00, 0.30, 0, 0.20, 0.00, 0.12],
+  easy:    [0.40, 0.0, 0.60, 0.35, 0.25, 1.0, 0.12, 0.00, 0.0, 0, 1.00, 0.35, 1, 0.30, 0.00, 0.00],
+  normal:  [0.70, 0.0, 1.00, 0.60, 0.50, 1.6, 0.35, 0.15, 0.0, 0, 1.10, 0.50, 2, 0.55, 0.00, 0.00],
+  hard:    [1.00, 0.0, 2.00, 1.10, 0.97, 2.8, 0.95, 1.00, 0.0, 0, 1.30, 1.00, 3, 0.80, 0.00, 0.00],
+  tool:    [0.35, 0.9, 1.20, 0.80, 0.45, 2.0, 0.35, 0.00, 0.0, 0, 1.10, 0.55, 0, 0.45, 0.00, 0.00],
+  speak:   [0.62, 0.0, 0.80, 0.50, 0.60, 1.6, 0.30, 0.10, 0.0, 0, 1.15, 0.60, 0, 0.60, 0.00, 0.00],
+  success: [0.04, 0.0, 0.60, 0.30, 0.30, 1.0, 0.20, 0.00, 0.0, 0, 1.30, 0.70, 0, 0.80, 0.60, 0.00],
+  error:   [0.20, 0.0, 0.20, 0.10, 0.05, 0.3, 0.00, 0.00, 0.0, 1, 0.70, 0.10, 0, 0.00, 0.00, 1.00]
+};
+
+var WAKE_MS = 700, DONE_MS = 1800, ERROR_MS = 2600;
+
+// tier mesin (quick/default/complex, dari 82-core.js TIER_ORDER) → effort orb (easy/normal/hard)
+var TIER_TO_EFFORT = { quick: 'easy', default: 'normal', complex: 'hard' };
+
+/** Status mana yang ditampilkan. Galat menang, lalu kedipan wake, lalu pekerjaan yang sedang berjalan. */
+function resolveOrbState(i) {
+  var now = i.now;
+  if (now - i.errorAt < ERROR_MS) return 'error';
+  if (now - i.wakeAt < WAKE_MS) return 'wake';
+  if (i.phase === 'thinking') return i.tools > 0 ? 'tool' : (i.effort || 'normal');
+  if (i.phase === 'speaking') return 'speak';
+  if (now - i.doneAt < DONE_MS) return 'success';
+  return i.phase === 'listening' ? 'listen' : 'idle';
+}
+
+/** Baris parameter hidup, dihaluskan menuju baris target status dengan konstanta waktu `tau` detik. */
+function OrbParams(tau) {
+  this.tau = tau || 0.32;
+  this.v = ORB_PARAMS.idle.slice();
+}
+OrbParams.prototype.step = function (state, dt) {
+  var target = ORB_PARAMS[state] || ORB_PARAMS.idle;
+  var k = 1 - Math.exp(-Math.max(0, Math.min(dt, 0.25)) / this.tau);
+  for (var j = 0; j < this.v.length; j++) this.v[j] += (target[j] - this.v[j]) * k;
+  return this.v;
+};
+OrbParams.prototype.get = function (name) { return this.v[PARAM_INDEX[name]]; };
+
+NK.orbStates = {
+  ORB_STATES: ORB_STATES, PARAM_NAMES: PARAM_NAMES, PARAM_INDEX: PARAM_INDEX, ORB_PARAMS: ORB_PARAMS,
+  WAKE_MS: WAKE_MS, DONE_MS: DONE_MS, ERROR_MS: ERROR_MS, TIER_TO_EFFORT: TIER_TO_EFFORT,
+  resolveOrbState: resolveOrbState, OrbParams: OrbParams
+};
+
+})(globalThis.NK = globalThis.NK || {});
+
+/* ===== 93-neuralorb.js ===== */
+/* ID NAVY — 93-neuralorb: render "neural orb" v3 ala Ultron/OpenUltron, langsung dgn WebGL2.
+ *
+ * Portasi nyaris apa adanya dari neuralOrb.ts milik proyek sumber-terbuka OpenUltron (permintaan
+ * pengguna: "seperti di OpenUltron persis"). Satu awan debu merah berbutir ~100rb yg menguli saat
+ * diam, melipat jadi lembaran melengkung saat berpikir makin keras, mengunci jadi dua cincin
+ * giroskop berlawanan arah saat alat berjalan, dan melonggar jadi kabut saat galat. Di dalamnya,
+ * jaring 230 neuron menyalakan sinapsis; pusaran amber berputar lewat inti mengikuti beban kerja
+ * dan membanjiri permukaan saat kata-bangun dan saat tugas selesai.
+ *
+ * Butir ditaruh di vertex shader dan dijumlah aditif ke buffer float (kepadatan, panas sinapsis,
+ * pinggiran merah tua, energi amber), dikaburkan dua kali untuk cahaya, lalu dipetakan-nada lewat
+ * tanjakan merah yg sama. Jaring sinapsis kecil, jadi dibangun di CPU tiap bingkai.
+ *
+ * create() mengembalikan null bila WebGL2 atau target-render float tak tersedia; pemanggil
+ * (94-orb.js) lalu memakai reaktor kanvas 2D klasik sbg cadangan — sama persis dgn arsitektur
+ * OpenUltron sendiri.
+ *
+ * Tak ada dependensi luar (tanpa Three.js dll) — WebGL2 + GLSL mentah saja, jadi portabel apa
+ * adanya ke arsitektur ID NAVY (skrip klasik, tanpa bundler). */
+(function (NK) {
+'use strict';
+
+var PARAM_INDEX = (NK.orbStates && NK.orbStates.PARAM_INDEX) || {};
+
+var TAU = Math.PI * 2;
+/** Detik yg dipakai loop acuan; gerak organik lambat menjaga irama itu. */
+var LOOP_S = 24.2;
+/** Kepadatan butir render acuan 1080px, per piksel. */
+var REF_GRAIN_DENSITY = 288000 / (1080 * 1080);
+var REF_DUST_DENSITY = 12000 / (1080 * 1080);
+
+// OrbFrame (bentuk argumen render()):
+//   t          — detik sejak mulai
+//   dt         — detik sejak bingkai lalu
+//   params     — baris parameter hidup (lihat orbStates.PARAM_NAMES), Float32Array/Array biasa
+//   stateAge   — detik sejak status sekarang mulai (sinapsis mengendap setelah berubah)
+//   amp        — taraf suara ID NAVY saat bicara, 0..1
+//   listen     — taraf suara pengguna saat mendengarkan, 0..1
+//   sinceWake  — detik sejak kata-bangun / balasan selesai, atau Infinity
+//   sinceDone  — idem utk selesainya tugas
+//   accent     — warna aksen '#rrggbb'; orb digambar merah lalu digeser hue ke warna ini
+
+// ------------------------------------------------------------------ shader
+
+var GRAIN_VS = '#version 300 es\n' +
+'precision highp float;\n' +
+'layout(location=0) in vec4 a0;\n' +
+'layout(location=1) in vec4 a1;\n' +
+'layout(location=2) in vec4 a2;\n' +
+'uniform int uKind;            // 0 grains, 1 dust, 2 embers\n' +
+'uniform float uTh, uPhi, uYaw, uPitch, uRingAng, uSwirl, uTime, uVl, uAmp, uWk, uBreathe;\n' +
+'uniform float uMorph, uRing, uHeat, uBright, uRipple, uScatter, uEnergy, uFlush, uEmber, uEmberPhase;\n' +
+'uniform float uR, uGain, uPS;\n' +
+'uniform vec2 uC, uRes;\n' +
+'out vec4 vW;\n' +
+'\n' +
+'const float TAU = 6.28318530718;\n' +
+'const float PI = 3.14159265359;\n' +
+'\n' +
+'float sstep(float x) { x = clamp(x, 0.0, 1.0); return x * x * x * (x * (6.0 * x - 15.0) + 10.0); }\n' +
+'\n' +
+'vec3 rot(vec3 p, float yaw, float pitch) {\n' +
+'  float x1 = p.x * cos(yaw) + p.z * sin(yaw);\n' +
+'  float z1 = -p.x * sin(yaw) + p.z * cos(yaw);\n' +
+'  float y2 = p.y * cos(pitch) - z1 * sin(pitch);\n' +
+'  float z2 = p.y * sin(pitch) + z1 * cos(pitch);\n' +
+'  return vec3(x1, y2, z2);\n' +
+'}\n' +
+'\n' +
+'// coherent fold: flatten into a sail, twist, curl into a crescent, sweep\n' +
+'vec3 warp(vec3 p, float phi, float T, float th) {\n' +
+'  float ax = cos(th * 2.0 + 0.6), az = sin(th * 2.0 + 0.6);\n' +
+'  float d = p.x * ax + p.z * az;\n' +
+'  float k = 1.0 - 0.5 * T;\n' +
+'  float x = p.x - d * ax * (1.0 - k), y = p.y, z = p.z - d * az * (1.0 - k);\n' +
+'  float a = T * (2.6 * y + 1.1 * sin(phi + 1.8 * x));\n' +
+'  float ca = cos(a), sa = sin(a);\n' +
+'  float x2 = x * ca + z * sa; z = -x * sa + z * ca; x = x2;\n' +
+'  float b = T * (1.5 * sin(phi + 1.4 * y) + 0.9 * x);\n' +
+'  float cb = cos(b), sb = sin(b);\n' +
+'  x2 = x * cb - y * sb; y = x * sb + y * cb; x = x2;\n' +
+'  x = x + T * 0.42 * sin(1.3 * y + phi + 0.7 * z);\n' +
+'  y = y + T * 0.22 * sin(1.1 * z - phi + x);\n' +
+'  z = z + T * 0.42 * sin(1.2 * x + phi * 2.0 + 0.5);\n' +
+'  return vec3(x, y, z);\n' +
+'}\n' +
+'\n' +
+'vec3 scatterf(vec3 p, float phi, float s) {\n' +
+'  float dx = sin(3.1 * p.y + 1.7 * p.z + phi) + 0.5 * sin(7.3 * p.z - 5.1 * p.x + 2.0 * phi);\n' +
+'  float dy = sin(2.7 * p.z + 2.3 * p.x - phi) + 0.5 * sin(6.7 * p.x + 4.3 * p.y - phi);\n' +
+'  float dz = sin(3.3 * p.x + 1.9 * p.y + 0.5 * phi) + 0.5 * sin(5.9 * p.y - 6.1 * p.z + phi);\n' +
+'  return p + s * 0.22 * vec3(dx, dy, dz);\n' +
+'}\n' +
+'\n' +
+'void place(vec3 P, float w) {\n' +
+'  float pp = 3.4 / (3.4 - P.z);\n' +
+'  vec2 s = uC + P.xy * uR * pp;\n' +
+'  gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, 0.0, 1.0);\n' +
+'  gl_PointSize = uPS;\n' +
+'  if (w <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n' +
+'}\n' +
+'\n' +
+'void main() {\n' +
+'  float th = uTh;\n' +
+'  if (uKind == 1) {               // drifting dust inside the cloud\n' +
+'    float dr = a0.x, dth = a0.y, dph = a0.z, dsp = a0.w;\n' +
+'    float ph = dph + dsp * th * 2.0;\n' +
+'    vec3 P = rot(vec3(dr * sin(dth) * cos(ph), dr * cos(dth), dr * sin(dth) * sin(ph)), uYaw, uPitch);\n' +
+'    float w = (0.12 + 0.12 * uAmp) * uBright * uGain;\n' +
+'    vW = vec4(w, 0.0, 0.0, 0.0);\n' +
+'    place(P, w);\n' +
+'    return;\n' +
+'  }\n' +
+'  if (uKind == 2) {               // embers flung out of a molten core\n' +
+'    float dth = a0.y, dph = a0.z, eph = a1.x, ereach = a1.y;\n' +
+'    float u = fract(eph + uEmberPhase);\n' +
+'    float er = 0.2 + u * ereach * (0.55 + 0.35 * uEmber);\n' +
+'    vec3 P = rot(vec3(sin(dth) * cos(dph) * er, cos(dth) * er - u * u * 0.25, sin(dth) * sin(dph) * er), uYaw * 0.5, uPitch);\n' +
+'    float w = uEmber * pow(4.0 * u * (1.0 - u), 1.2) * pow(1.0 - u, 0.5) * 0.9 * uGain;\n' +
+'    vW = vec4(w, 0.0, 0.0, 0.0);\n' +
+'    place(P, w);\n' +
+'    return;\n' +
+'  }\n' +
+'  vec3 bd = a0.xyz;\n' +
+'  float bdep = a0.w, pbright = a1.x, lag = a1.y, lagw = a1.z, s0 = a1.w;\n' +
+'  float even = a2.x, rdelay = a2.y, vv = a2.z, uu = a2.w;\n' +
+'  float T = uMorph;\n' +
+'  float ripple = uRipple * (0.25 + uVl);\n' +
+'  float nzb = 0.10 * sin(2.1 * bd.x + 1.3 * bd.y + th * 3.0) * cos(1.7 * bd.z - 2.0 * th * 3.0)\n' +
+'    + 0.065 * sin(3.3 * bd.y - 2.2 * bd.z + 2.0 * th * 4.0 + 1.0)\n' +
+'    + 0.045 * sin(4.1 * bd.z + 2.7 * bd.x - 3.0 * th * 3.0)\n' +
+'    + 0.10 * (1.0 - 0.6 * T) * cos(5.0 * atan(bd.z, bd.x) + 2.0 * th + 1.3 * bd.y) * (1.0 - bd.y * bd.y)\n' +
+'    + 0.04 * (1.0 - 0.6 * T) * cos(3.0 * acos(clamp(bd.y, -1.0, 1.0)) - th)\n' +
+'    + ripple * 0.05 * sin(6.0 * bd.y + 4.0 * bd.x + uTime * 9.0)\n' +
+'    + ripple * 0.03 * sin(8.0 * bd.z - 5.0 * bd.y - uTime * 12.0);\n' +
+'  if (uWk >= 0.0) nzb += 0.12 * sin(PI * uWk) * sin(10.0 * bd.y - uWk * 20.0);\n' +
+'  float br = 0.86 * (1.0 + nzb + 0.02 * uBreathe + 0.06 * uAmp) * (1.0 - bdep);\n' +
+'  vec3 p = bd * br;\n' +
+'  float phi = uPhi - lag * (0.12 + 0.55 * T);       // lagging grains trail behind as streaks\n' +
+'  p = warp(p, phi, T * (0.85 + 0.3 * lagw), th);\n' +
+'  if (uScatter > 0.001) p = scatterf(p, uPhi, uScatter * (0.45 + 0.9 * lagw));\n' +
+'  // tool: the dust gathers into two counter-rotating gyroscope rings\n' +
+'  float ri = sstep(uRing * 1.5 - rdelay * 0.5);\n' +
+'  if (uRing > 0.001) {\n' +
+'    float ang = TAU * s0 + uRingAng * (even > 0.5 ? 1.0 : -1.0) - lag * 0.6;\n' +
+'    float rr = 1.08 + 0.035 * vv;\n' +
+'    vec3 g = even > 0.5 ? vec3(rr * cos(ang), 0.025 * uu, rr * sin(ang)) : vec3(rr * cos(ang), rr * sin(ang), 0.025 * uu);\n' +
+'    p = mix(p, g, ri);\n' +
+'  }\n' +
+'  vec3 P = rot(p, uYaw, uPitch);\n' +
+'  float depth = clamp((P.z + 1.2) / 2.4, 0.0, 1.0);\n' +
+'  // light from the upper left: warm lit side, crimson rim on the shadow side\n' +
+'  vec3 n = rot(bd, uYaw, uPitch);\n' +
+'  float lit = clamp(-0.55 * n.x - 0.5 * n.y + 0.67 * n.z, 0.0, 1.0);\n' +
+'  float shadow = clamp(0.6 * n.x + 0.45 * n.y - 0.2 * n.z, 0.0, 1.0) * pow(1.0 - abs(n.z), 1.5);\n' +
+'  float solid = 1.0 - 0.65 * T;\n' +
+'  float w = (0.05 + 0.75 * pow(lit, 1.4) * solid + 0.35 * depth * depth * (1.0 - solid)) * (0.55 + 0.45 * pbright);\n' +
+'  w *= (1.0 - 0.55 * lag * T) * uBright * (1.0 + 0.5 * uAmp + 0.35 * uHeat) * 0.62;\n' +
+'  // amber swirl through the core as the brain works, or a flush over the whole surface\n' +
+'  float en = uEnergy * (1.0 + 0.8 * uAmp);\n' +
+'  float r_ = length(P.xy), a_ = atan(P.y, P.x);\n' +
+'  float arms = 0.5 + 0.5 * cos(2.0 * a_ + 5.5 * r_ - TAU * uSwirl + 0.8 * sin(3.0 * r_ - th));\n' +
+'  float ew = en * exp(-pow(r_ / (0.62 + 0.18 * T), 2.0)) * arms * arms * arms * (0.35 + 0.65 * depth);\n' +
+'  ew += uFlush * (0.25 + 0.75 * lit) * (0.5 + 0.5 * sin(4.0 * bd.y - 3.0 * bd.x + 6.0 * th));\n' +
+'  ew *= (0.55 + 0.45 * pbright) * 1.6 * (1.0 - 0.4 * lag * T);\n' +
+'  float rim = (shadow * 0.55 + 0.25 * pow(1.0 - abs(n.z), 5.0)) * (1.0 - ri) * (1.0 + 1.5 * ripple) * 0.5;\n' +
+'  vW = vec4(w, 0.0, rim, ew) * uGain;\n' +
+'  place(P, 1.0);\n' +
+'}';
+
+var ADD_FS = '#version 300 es\n' +
+'precision highp float;\n' +
+'in vec4 vW;\n' +
+'out vec4 o;\n' +
+'void main() { o = vW; }';
+
+// synapse strands, pulses and neurons, positioned on the CPU: (x px, y px, density, heat)
+var POINT_VS = '#version 300 es\n' +
+'precision highp float;\n' +
+'layout(location=0) in vec4 a;\n' +
+'uniform vec2 uRes;\n' +
+'uniform float uPS;\n' +
+'out vec4 vW;\n' +
+'void main() {\n' +
+'  gl_Position = vec4(a.x / uRes.x * 2.0 - 1.0, 1.0 - a.y / uRes.y * 2.0, 0.0, 1.0);\n' +
+'  gl_PointSize = uPS;\n' +
+'  vW = vec4(a.z, a.w, 0.0, 0.0);\n' +
+'}';
+
+var QUAD_VS = '#version 300 es\n' +
+'out vec2 vUv;\n' +
+'void main() {\n' +
+'  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));\n' +
+'  vUv = p;\n' +
+'  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n' +
+'}';
+
+var COPY_FS = '#version 300 es\n' +
+'precision highp float;\n' +
+'in vec2 vUv;\n' +
+'uniform sampler2D uT;\n' +
+'out vec4 o;\n' +
+'void main() { o = texture(uT, vUv); }';
+
+var BLUR_FS = '#version 300 es\n' +
+'precision highp float;\n' +
+'in vec2 vUv;\n' +
+'uniform sampler2D uT;\n' +
+'uniform vec2 uDir;     // one texel step along the blur axis\n' +
+'uniform float uSigma;  // in texels\n' +
+'out vec4 o;\n' +
+'void main() {\n' +
+'  float step = max(1.0, uSigma / 3.0);\n' +
+'  vec4 acc = vec4(0.0);\n' +
+'  float tot = 0.0;\n' +
+'  for (int i = -7; i <= 7; i++) {\n' +
+'    float x = float(i) * step;\n' +
+'    float w = exp(-0.5 * x * x / (uSigma * uSigma));\n' +
+'    acc += texture(uT, vUv + uDir * x) * w;\n' +
+'    tot += w;\n' +
+'  }\n' +
+'  o = acc / tot;\n' +
+'}';
+
+var COMPOSITE_FS = '#version 300 es\n' +
+'precision highp float;\n' +
+'uniform sampler2D uA, uM, uW;\n' +
+'uniform vec2 uRes, uC;\n' +
+'uniform float uR, uSC, uHeat, uCore, uBreathe, uAmp, uGlitch, uTime, uWakeU, uDoneU;\n' +
+'uniform vec2 uHue;     // cos / sin of the hue turn toward the accent colour\n' +
+'out vec4 o;\n' +
+'\n' +
+'vec3 ramp(float v) {\n' +
+'  const vec3 c0 = vec3(0.0), c1 = vec3(70.0, 3.0, 6.0), c2 = vec3(190.0, 16.0, 18.0),\n' +
+'             c3 = vec3(255.0, 60.0, 40.0), c4 = vec3(255.0, 150.0, 110.0), c5 = vec3(255.0, 238.0, 228.0);\n' +
+'  if (v < 0.18) return mix(c0, c1, v / 0.18);\n' +
+'  if (v < 0.42) return mix(c1, c2, (v - 0.18) / 0.24);\n' +
+'  if (v < 0.68) return mix(c2, c3, (v - 0.42) / 0.26);\n' +
+'  if (v < 0.86) return mix(c3, c4, (v - 0.68) / 0.18);\n' +
+'  return mix(c4, c5, clamp((v - 0.86) / 0.14, 0.0, 1.0));\n' +
+'}\n' +
+'\n' +
+'float sstep(float x) { x = clamp(x, 0.0, 1.0); return x * x * x * (x * (6.0 * x - 15.0) + 10.0); }\n' +
+'\n' +
+'float shockAt(float d, float imp, float strength) {\n' +
+'  if (imp < 0.0 || imp > 1.0) return 0.0;\n' +
+'  float rad = (1.0 + 1.4 * sstep(imp)) * uR;\n' +
+'  float dd = d - rad;\n' +
+'  float wdt = 6.0 * uSC + 20.0 * uSC * imp;\n' +
+'  return strength * pow(1.0 - imp, 1.5) * exp(-(dd / wdt) * (dd / wdt));\n' +
+'}\n' +
+'\n' +
+'// p in top-left pixel coordinates\n' +
+'vec3 colorAt(vec2 p) {\n' +
+'  vec2 uv = vec2(p.x, uRes.y - p.y) / uRes;\n' +
+'  vec4 A = texture(uA, uv), M = texture(uM, uv), W = texture(uW, uv);\n' +
+'  float I = 1.3 * A.r + 0.45 * M.r + 3.0 * A.g + 4.0 * M.g + 0.08 * (W.r + W.g);\n' +
+'  vec2 d = p - uC;\n' +
+'  float rr2 = dot(d, d) / (uR * uR);\n' +
+'  I += (0.12 + 0.6 * uCore + 0.06 * uBreathe) * exp(-rr2 / (0.010 + 0.008 * uHeat)) * 2.6;\n' +
+'  I += (0.2 + 0.4 * uCore) * exp(-rr2 / 0.35) * 0.9;\n' +
+'  float v = 1.0 - exp(-I * 0.55 * (1.0 + 1.3 * uHeat));\n' +
+'  vec3 rgb = ramp(v);\n' +
+'  float rimI = A.b * 1.4 + M.b * 3.0;\n' +
+'  rgb += (1.0 - exp(-rimI * 0.35)) * vec3(205.0, 18.0, 42.0);\n' +
+'  float eI = A.a * 2.2 + M.a * 1.8;\n' +
+'  rgb += (1.0 - exp(-eI * 0.45)) * vec3(255.0, 165.0, 55.0);\n' +
+'  rgb += (1.0 - exp(-eI * 0.10)) * vec3(120.0, 110.0, 80.0);\n' +
+'  float dist = sqrt(dot(d, d));\n' +
+'  rgb += (shockAt(dist, uWakeU, 1.0) + shockAt(dist, uDoneU, 1.3)) * vec3(255.0, 110.0, 90.0);\n' +
+'  float haze = exp(-rr2 / 2.4);\n' +
+'  rgb += vec3(28.0 * haze * (1.0 + 0.6 * uAmp + 0.8 * uHeat), 2.0 * haze + 6.0 * uHeat * haze, 4.0 * haze);\n' +
+'  return rgb;\n' +
+'}\n' +
+'\n' +
+'void main() {\n' +
+'  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);\n' +
+'  vec3 rgb;\n' +
+'  float gl = uGlitch;\n' +
+'  if (gl > 0.01) {\n' +
+'    // error: glitch bands, colour split, flicker\n' +
+'    float shift = (sin(p.y / (37.0 * uSC) + uTime * 5.0) * 0.6 + sin(p.y / (11.0 * uSC) - uTime * 3.0) * 0.4) * 10.0 * uSC * gl;\n' +
+'    vec2 q = vec2(p.x + shift, p.y);\n' +
+'    rgb = colorAt(q);\n' +
+'    rgb.r = colorAt(q - vec2(floor(gl * 4.0 * uSC + 0.5), 0.0)).r;\n' +
+'    rgb *= 1.0 - gl * (0.22 + 0.06 * sin(uTime * 6.0));\n' +
+'    float grey = (rgb.r + rgb.g + rgb.b) / 3.0;\n' +
+'    rgb = rgb * (1.0 - 0.3 * gl) + grey * vec3(1.1, 0.35, 0.45) * 0.3 * gl;\n' +
+'  } else {\n' +
+'    rgb = colorAt(p);\n' +
+'  }\n' +
+'  vec3 c = clamp(rgb / 255.0, 0.0, 1.0);\n' +
+'  if (uHue.y != 0.0) {  // turn the hue toward the accent (YIQ rotation), keeping brightness\n' +
+'    mat3 toYiq = mat3(0.299, 0.596, 0.211, 0.587, -0.274, -0.523, 0.114, -0.322, 0.312);\n' +
+'    mat3 toRgb = mat3(1.0, 1.0, 1.0, 0.956, -0.272, -1.106, 0.621, -0.647, 1.703);\n' +
+'    vec3 yiq = toYiq * c;\n' +
+'    yiq.yz = vec2(yiq.y * uHue.x - yiq.z * uHue.y, yiq.y * uHue.y + yiq.z * uHue.x);\n' +
+'    c = clamp(toRgb * yiq, 0.0, 1.0);\n' +
+'  }\n' +
+'  float a = max(c.r, max(c.g, c.b));\n' +
+'  o = vec4(c, a);     // premultiplied: glow lies over the HUD\n' +
+'}';
+
+// ------------------------------------------------------------------ helpers
+
+function mulberry32(seed) {
+  var a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    var t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function gauss(rnd) {
+  var u = Math.max(1e-9, rnd());
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * rnd());
+}
+
+function smooth(x) {
+  x = Math.min(1, Math.max(0, x));
+  return x * x * x * (x * (6 * x - 15) + 10);
+}
+
+/** YIQ hue angle of a colour, used to turn the red orb toward the HUD accent. */
+function hueAngle(hex) {
+  var n = parseInt(String(hex).replace('#', '').slice(0, 6), 16);
+  var r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  var i = 0.596 * r - 0.274 * g - 0.322 * b;
+  var q = 0.211 * r - 0.523 * g + 0.312 * b;
+  return Math.atan2(q, i);
+}
+var ULTRON_RED_HUE = hueAngle('#ff2a1f');
+
+// ------------------------------------------------------------------ the synapse web
+
+/** 230 neurons wired to their nearest neighbours, as in the reference render. */
+function makeWeb(rnd) {
+  var NN = 230;
+  var pos = new Float32Array(NN * 3);
+  for (var i = 0; i < NN; i++) {
+    var r = 0.25 + 0.72 * Math.pow(rnd(), 0.6);
+    var th = Math.acos(rnd() * 2 - 1), ph = rnd() * TAU;
+    pos.set([r * Math.sin(th) * Math.cos(ph), r * Math.cos(th), r * Math.sin(th) * Math.sin(ph)], i * 3);
+  }
+  var seen = {};
+  var edges = [];
+  for (var i2 = 0; i2 < NN; i2++) {
+    var near = [];
+    for (var j = 0; j < NN; j++) {
+      if (j === i2) continue;
+      near.push([Math.hypot(pos[j * 3] - pos[i2 * 3], pos[j * 3 + 1] - pos[i2 * 3 + 1], pos[j * 3 + 2] - pos[i2 * 3 + 2]), j]);
+    }
+    near.sort(function (a, b) { return a[0] - b[0]; });
+    for (var k = 0; k < Math.min(3, near.length); k++) {
+      var d = near[k][0], j2 = near[k][1];
+      var key = Math.min(i2, j2) * NN + Math.max(i2, j2);
+      if (d < 0.45 && !seen[key]) {
+        seen[key] = true;
+        edges.push(Math.min(i2, j2), Math.max(i2, j2));
+      }
+    }
+  }
+  var NE = edges.length / 2;
+  function f(g) { var out = new Float32Array(NE); for (var n = 0; n < NE; n++) out[n] = g(); return out; }
+  return {
+    NN: NN, NE: NE, pos: pos, edges: Uint16Array.from(edges),
+    off: f(rnd), spd: f(function () { return 1 + Math.floor(rnd() * 3); }), rank: f(rnd), bend: f(function () { return gauss(rnd) * 0.18; }),
+    dir: f(function () { return rnd() < 0.5 ? 0 : 1; }),
+    seed: Float32Array.from((function () { var a = []; for (var n = 0; n < NN; n++) a.push(rnd() * TAU); return a; })()),
+    jit: Float32Array.from((function () { var a = []; for (var n = 0; n < NN * 3; n++) a.push(gauss(rnd)); return a; })())
+  };
+}
+
+function rot3(x, y, z, yaw, pitch) {
+  var x1 = x * Math.cos(yaw) + z * Math.sin(yaw);
+  var z1 = -x * Math.sin(yaw) + z * Math.cos(yaw);
+  return [x1, y * Math.cos(pitch) - z1 * Math.sin(pitch), y * Math.sin(pitch) + z1 * Math.cos(pitch)];
+}
+
+function warp3(x, y, z, phi, T, th) {
+  if (T < 1e-4) return [x, y, z];
+  var ax = Math.cos(th * 2 + 0.6), az = Math.sin(th * 2 + 0.6);
+  var d = x * ax + z * az, k = 1 - 0.5 * T;
+  x -= d * ax * (1 - k);
+  z -= d * az * (1 - k);
+  var a = T * (2.6 * y + 1.1 * Math.sin(phi + 1.8 * x));
+  var x1 = x * Math.cos(a) + z * Math.sin(a), z1 = -x * Math.sin(a) + z * Math.cos(a);
+  x = x1; z = z1;
+  var b = T * (1.5 * Math.sin(phi + 1.4 * y) + 0.9 * x);
+  var x2 = x * Math.cos(b) - y * Math.sin(b), y2 = x * Math.sin(b) + y * Math.cos(b);
+  x = x2; y = y2;
+  x += T * 0.42 * Math.sin(1.3 * y + phi + 0.7 * z);
+  y += T * 0.22 * Math.sin(1.1 * z - phi + x);
+  z += T * 0.42 * Math.sin(1.2 * x + phi * 2 + 0.5);
+  return [x, y, z];
+}
+
+function scatter3(x, y, z, phi, s) {
+  var dx = Math.sin(3.1 * y + 1.7 * z + phi) + 0.5 * Math.sin(7.3 * z - 5.1 * x + 2 * phi);
+  var dy = Math.sin(2.7 * z + 2.3 * x - phi) + 0.5 * Math.sin(6.7 * x + 4.3 * y - phi);
+  var dz = Math.sin(3.3 * x + 1.9 * y + 0.5 * phi) + 0.5 * Math.sin(5.9 * y - 6.1 * z + phi);
+  return [x + s * 0.22 * dx, y + s * 0.22 * dy, z + s * 0.22 * dz];
+}
+
+// ------------------------------------------------------------------ renderer
+
+class NeuralOrb {
+  constructor(canvas, gl, grains) {
+    this.gl = gl;
+    this.targets = {};
+    this.size = 0;
+    this.web = makeWeb(mulberry32(7));
+    this.uni = new Map();
+    // integrated phases (radians or cycles), so speeds can change smoothly
+    this.yaw = 0;
+    this.field = 0;
+    this.pulse = 0;
+    this.ringspin = 0;
+    this.swirl = 0;
+    this.lost = false;
+    this.pointData = new Float32Array(4 * 120000);
+
+    var self = this;
+    canvas.addEventListener('webglcontextlost', function () { self.lost = true; });
+    this.grainProg = this.program(GRAIN_VS, ADD_FS);
+    this.pointProg = this.program(POINT_VS, ADD_FS);
+    this.copyProg = this.program(QUAD_VS, COPY_FS);
+    this.blurProg = this.program(QUAD_VS, BLUR_FS);
+    this.compProg = this.program(QUAD_VS, COMPOSITE_FS);
+
+    var rnd = mulberry32(11);
+    // grains: direction on the sphere, depth, brightness, lag, ring slot
+    this.nGrains = grains;
+    var g = new Float32Array(grains * 12);
+    for (var i = 0; i < grains; i++) {
+      var x = gauss(rnd), y = gauss(rnd), z = gauss(rnd);
+      var l = Math.hypot(x, y, z) || 1;
+      x /= l; y /= l; z /= l;
+      g.set([
+        x, y, z, Math.pow(rnd(), 3) * 0.1,
+        Math.pow(rnd(), 2) * 0.9 + 0.1, Math.pow(rnd(), 3), rnd(), rnd(),
+        i % 2 === 0 ? 1 : 0, rnd(), gauss(rnd), gauss(rnd)
+      ], i * 12);
+    }
+    this.grainVao = this.vao(g, [4, 4, 4]);
+    // dust (and embers, which reuse it)
+    this.nDust = Math.round(grains / 24);
+    var d = new Float32Array(this.nDust * 12);
+    for (var i2 = 0; i2 < this.nDust; i2++) {
+      d.set([
+        Math.sqrt(rnd()), Math.acos(rnd() * 2 - 1), rnd() * TAU, rnd() < 0.5 ? -1 : 1,
+        rnd(), 0.6 + rnd() * 1.1, 0, 0,
+        0, 0, 0, 0
+      ], i2 * 12);
+    }
+    this.dustVao = this.vao(d, [4, 4, 4]);
+
+    this.pointBuf = gl.createBuffer();
+    this.pointVao = gl.createVertexArray();
+    gl.bindVertexArray(this.pointVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.pointBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.pointData.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
+    this.quadVao = gl.createVertexArray();
+    gl.bindVertexArray(null);
+  }
+
+  /** Make the renderer, or return null if this browser can't run it. */
+  static create(canvas, grains) {
+    if (grains == null) grains = 96000;
+    // A canvas keeps the first kind of context it gives out, so try everything on a
+    // scratch canvas first: if that fails, the real one is still free for the 2D fallback.
+    function open(c) {
+      var gl = c.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false });
+      return gl && gl.getExtension('EXT_color_buffer_float') ? gl : null;
+    }
+    try {
+      var scratch = document.createElement('canvas');
+      scratch.width = scratch.height = 64;
+      var sgl = open(scratch);
+      if (!sgl) return null;
+      var probe = new NeuralOrb(scratch, sgl, 64);
+      probe.target('probe', 8, 8); // float render target
+      probe.dispose();
+      var lc = sgl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); // scratch canvas is never reused
+      var gl = open(canvas);
+      return gl ? new NeuralOrb(canvas, gl, grains) : null;
+    } catch (e) {
+      try { NK.log && NK.log('warn', 'neuralorb', e && e.message); } catch (_) {}
+      return null;
+    }
+  }
+
+  get contextLost() {
+    return this.lost || this.gl.isContextLost();
+  }
+
+  program(vs, fs) {
+    var gl = this.gl;
+    function sh(type, src) {
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader');
+      return s;
+    }
+    var p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link');
+    return p;
+  }
+
+  vao(data, sizes) {
+    var gl = this.gl;
+    var v = gl.createVertexArray();
+    gl.bindVertexArray(v);
+    var b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    var stride = sizes.reduce(function (a, s) { return a + s; }, 0) * 4;
+    var off = 0;
+    sizes.forEach(function (s, i) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, s, gl.FLOAT, false, stride, off);
+      off += s * 4;
+    });
+    gl.bindVertexArray(null);
+    return v;
+  }
+
+  u(p, name) {
+    var m = this.uni.get(p);
+    if (!m) this.uni.set(p, (m = new Map()));
+    if (!m.has(name)) m.set(name, this.gl.getUniformLocation(p, name));
+    return m.get(name);
+  }
+
+  set(p, values) {
+    var gl = this.gl;
+    for (var k in values) {
+      if (!Object.prototype.hasOwnProperty.call(values, k)) continue;
+      var v = values[k];
+      var loc = this.u(p, k);
+      if (Array.isArray(v)) gl.uniform2f(loc, v[0], v[1]);
+      else gl.uniform1f(loc, v);
+    }
+  }
+
+  target(name, w, h) {
+    var gl = this.gl;
+    var old = this.targets[name];
+    if (old && old.w === w && old.h === h) return old;
+    if (old) {
+      gl.deleteFramebuffer(old.fb);
+      gl.deleteTexture(old.tex);
+    }
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    var fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('float target unsupported');
+    return (this.targets[name] = { fb: fb, tex: tex, w: w, h: h });
+  }
+
+  pass(prog, src, dst, w, h) {
+    var gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.fb : null);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(prog);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, src.tex);
+    gl.uniform1i(this.u(prog, 'uT'), 0);
+    gl.bindVertexArray(this.quadVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  blur(src, tmp, dst, sigma) {
+    var gl = this.gl;
+    gl.useProgram(this.blurProg);
+    this.set(this.blurProg, { uSigma: sigma, uDir: [1 / src.w, 0] });
+    this.pass(this.blurProg, src, tmp, tmp.w, tmp.h);
+    this.set(this.blurProg, { uSigma: sigma, uDir: [0, 1 / src.h] });
+    this.pass(this.blurProg, tmp, dst, dst.w, dst.h);
+  }
+
+  /** Draw one frame into the canvas, which must be square and already sized in device pixels. */
+  render(f) {
+    var gl = this.gl;
+    if (this.contextLost) return;
+    var S = gl.drawingBufferWidth;
+    if (S < 8) return;
+    this.size = S;
+    var SC = S / 1080;
+    var P = f.params;
+    var self = this;
+    function p(k) { return P[PARAM_INDEX[k]]; }
+    var morph = p('morph'), ring = p('ring'), heat = p('heat');
+    var dt = Math.min(Math.max(f.dt, 0), 0.1);
+    this.yaw += p('spin') * 0.55 * dt;
+    this.field += p('flow') * 0.32 * dt;
+    this.pulse += p('pulse') * dt;
+    this.ringspin += ring * 1.2 * dt;
+    this.swirl += p('spin') * 0.3 * dt;
+
+    var t = f.t;
+    var th = (TAU * t) / LOOP_S;
+    var amp = Math.min(1, Math.max(0, f.amp));
+    var vl = Math.min(1, Math.max(0, f.listen));
+    var breathe = Math.sin(10 * th);
+    var wk = f.sinceWake >= 0 && f.sinceWake <= 0.6 ? f.sinceWake / 0.6 : -1;
+    var pop = wk >= 0 ? Math.sin(Math.PI * wk) * 0.12 : 0;
+    var sd = f.sinceDone;
+    var flash = sd >= 0 && sd < 1.7 ? smooth(sd / 0.18) * Math.exp(-Math.max(0, sd - 0.18) / 0.35) : 0;
+    var R = S * 0.24 * (1 + 0.02 * breathe + 0.1 * amp + pop + 0.04 * heat - 0.05 * flash);
+    var C = S / 2;
+    var pitch = 0.42 + 0.12 * Math.sin(th);
+    var phi = TAU * this.field;
+
+    var acc = this.target('acc', S, S);
+    var h = Math.max(2, S >> 1), q = Math.max(1, S >> 2);
+    var half = this.target('half', h, h), halfTmp = this.target('halfTmp', h, h), halfBlur = this.target('halfBlur', h, h);
+    var quarter = this.target('quarter', q, q), quarterTmp = this.target('quarterTmp', q, q), quarterBlur = this.target('quarterBlur', q, q);
+
+    // 1. sum every grain, dust mote, ember and synapse into the float buffer
+    gl.bindFramebuffer(gl.FRAMEBUFFER, acc.fb);
+    gl.viewport(0, 0, S, S);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+
+    var gp = this.grainProg;
+    gl.useProgram(gp);
+    this.set(gp, {
+      uTh: th, uPhi: phi, uYaw: this.yaw, uPitch: pitch, uRingAng: this.ringspin * TAU, uSwirl: this.swirl,
+      uTime: t, uVl: vl, uAmp: amp, uWk: wk, uBreathe: breathe,
+      uMorph: morph, uRing: ring, uHeat: heat, uBright: p('bright'), uRipple: p('ripple'), uScatter: p('scatter'),
+      uEnergy: p('energy'), uFlush: p('flush'), uEmber: p('ember'), uEmberPhase: (16 * t) / LOOP_S,
+      uR: R, uPS: 1, uC: [C, C], uRes: [S, S],
+      uGain: REF_GRAIN_DENSITY / (this.nGrains / (S * S))
+    });
+    gl.uniform1i(this.u(gp, 'uKind'), 0);
+    gl.bindVertexArray(this.grainVao);
+    gl.drawArrays(gl.POINTS, 0, this.nGrains);
+    gl.bindVertexArray(this.dustVao);
+    gl.uniform1i(this.u(gp, 'uKind'), 1);
+    this.set(gp, { uGain: REF_DUST_DENSITY / (this.nDust / (S * S)) });
+    gl.drawArrays(gl.POINTS, 0, this.nDust);
+    if (p('ember') > 0.01) {
+      // embers are counted per mote, not per pixel: keep their total light as in the reference
+      gl.uniform1i(this.u(gp, 'uKind'), 2);
+      this.set(gp, { uGain: Math.sqrt(12000 / this.nDust) });
+      gl.drawArrays(gl.POINTS, 0, this.nDust);
+    }
+
+    var n = this.buildWeb(f, { th: th, phi: phi, pitch: pitch, R: R, C: C, S: S, amp: amp, flash: flash, morph: morph, ring: ring, heat: heat });
+    if (n > 0) {
+      gl.useProgram(this.pointProg);
+      this.set(this.pointProg, { uRes: [S, S], uPS: 1 });
+      gl.bindVertexArray(this.pointVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.pointBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.pointData, 0, n * 4);
+      gl.drawArrays(gl.POINTS, 0, n);
+    }
+    gl.disable(gl.BLEND);
+
+    // 2. glow: a medium blur at half size, a wide one at quarter size
+    this.pass(this.copyProg, acc, half, h, h);
+    this.blur(half, halfTmp, halfBlur, (5.5 * SC) / 2);
+    this.pass(this.copyProg, half, quarter, q, q);
+    this.blur(quarter, quarterTmp, quarterBlur, 10 * SC);
+
+    // 3. tone-map through the red ramp, add rim, amber, shock rings, glitch
+    var cp = this.compProg;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, S, S);
+    gl.useProgram(cp);
+    function bind(unit, tgt, name) {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, tgt.tex);
+      gl.uniform1i(self.u(cp, name), unit);
+    }
+    bind(0, acc, 'uA');
+    bind(1, halfBlur, 'uM');
+    bind(2, quarterBlur, 'uW');
+    var turn = hueAngle(f.accent) - ULTRON_RED_HUE;
+    var isRed = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) < 0.05;
+    this.set(cp, {
+      uRes: [S, S], uC: [C, C], uR: R, uSC: SC, uHeat: heat, uBreathe: breathe, uAmp: amp,
+      uCore: p('core') + 1.4 * amp + 2.5 * flash, uGlitch: p('glitch'), uTime: t,
+      uWakeU: f.sinceWake >= 0 && f.sinceWake <= 0.9 ? f.sinceWake / 0.9 : -1,
+      uDoneU: sd >= 0 && sd <= 0.9 ? sd / 0.9 : -1,
+      uHue: isRed ? [1, 0] : [Math.cos(turn), Math.sin(turn)]
+    });
+    gl.bindVertexArray(this.quadVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+  }
+
+  /** Neurons, strands and firing synapses for this frame; returns the number of points written. */
+  buildWeb(f, v) {
+    var W = this.web;
+    var P = f.params;
+    var fire = P[PARAM_INDEX.fire], scatter = P[PARAM_INDEX.scatter];
+    var th = v.th, phi = v.phi, pitch = v.pitch, R = v.R, C = v.C, S = v.S, amp = v.amp, flash = v.flash, morph = v.morph, ring = v.ring, heat = v.heat;
+    var tau = f.stateAge;
+    var settle = 0.07 * Math.exp(-tau / 0.55) * Math.sin(tau * 7.5);
+    var sx = new Float32Array(W.NN), sy = new Float32Array(W.NN), dep = new Float32Array(W.NN);
+    for (var i = 0; i < W.NN; i++) {
+      var s = W.seed[i];
+      var k = 0.72 + 0.1 * Math.max(morph, ring) + 0.04 * Math.sin(12 * th + s) + 0.05 * amp * Math.sin(66 * th + s * 2);
+      var x = W.pos[i * 3] * k + 0.035 * Math.sin(th * 2 + s) + 0.02 * Math.sin(th * 5 + s * 3) + settle * W.jit[i * 3];
+      var y = W.pos[i * 3 + 1] * k + 0.035 * Math.sin(th * 3 + s * 2) + 0.02 * Math.cos(th * 4 + s) + settle * W.jit[i * 3 + 1];
+      var z = W.pos[i * 3 + 2] * k + 0.035 * Math.cos(th * 2 + s * 1.7) + settle * W.jit[i * 3 + 2];
+      var r1 = warp3(x, y, z, phi, morph, th); x = r1[0]; y = r1[1]; z = r1[2];
+      if (scatter > 0.001) { var r2 = scatter3(x, y, z, phi, scatter * 0.8); x = r2[0]; y = r2[1]; z = r2[2]; }
+      var r3 = rot3(x, y, z, this.yaw, pitch), X = r3[0], Y = r3[1], Z = r3[2];
+      var pp = 3.4 / (3.4 - Z);
+      sx[i] = C + X * R * pp;
+      sy[i] = C + Y * R * pp;
+      dep[i] = Math.min(1, Math.max(0, (Z + 1.2) / 2.4));
+    }
+    var vis = 0.35 + 0.65 * Math.max(morph, ring);
+    var fireLevel = fire + 0.3 * amp + 0.8 * flash;
+    var flashN = new Float32Array(W.NN);
+    var out = this.pointData;
+    var cap = out.length / 4;
+    var n = 0;
+    function put(x, y, d, hot) {
+      if (n >= cap || x < 0 || y < 0 || x >= S || y >= S) return;
+      out[n * 4] = x;
+      out[n * 4 + 1] = y;
+      out[n * 4 + 2] = d;
+      out[n * 4 + 3] = hot;
+      n++;
+    }
+    for (var e = 0; e < W.NE; e++) {
+      var a = W.edges[e * 2], b = W.edges[e * 2 + 1];
+      if (W.dir[e]) { var tmp = a; a = b; b = tmp; }
+      var bend = W.bend[e] * (1 + 0.35 * Math.sin(th * 3 + e)) + settle * 0.6 * Math.sin(e * 1.7);
+      var mx = (sx[a] + sx[b]) / 2 - (sy[b] - sy[a]) * bend;
+      var my = (sy[a] + sy[b]) / 2 + (sx[b] - sx[a]) * bend;
+      var L = Math.hypot(sx[b] - sx[a], sy[b] - sy[a]);
+      var m = Math.max(8, Math.floor(L * 2));
+      var d = (dep[a] + dep[b]) / 2;
+      // strand: a faint nerve fibre (weighted x2: the reference blurs strands less than dust)
+      var ws = (0.05 + 0.16 * d * d) * (vis + 0.4 * amp + 0.3 * heat) * 2;
+      for (var j = 0; j < m; j++) {
+        var u = j / (m - 1);
+        put((1 - u) * (1 - u) * sx[a] + 2 * (1 - u) * u * mx + u * u * sx[b], (1 - u) * (1 - u) * sy[a] + 2 * (1 - u) * u * my + u * u * sy[b], ws, 0);
+      }
+      var gate = smooth((fireLevel - W.rank[e]) * 3);
+      if (gate > 0) {
+        var head = (W.off[e] + W.spd[e] * this.pulse) % 1;
+        var fadeHead = Math.pow(Math.sin(Math.PI * head), 0.6);
+        var hw = gate * (0.6 + 1.4 * d) * 0.55 * (0.45 + 0.55 * vis) * (120 / m) * 0.5;
+        for (var j2 = 0; j2 < m; j2++) {
+          var u2 = j2 / (m - 1);
+          var tl = Math.min(1, Math.max(0, head - u2 * (0.18 + 0.1 * heat)));
+          var fade = (1 - u2) * (1 - u2) * fadeHead;
+          put((1 - tl) * (1 - tl) * sx[a] + 2 * (1 - tl) * tl * mx + tl * tl * sx[b], (1 - tl) * (1 - tl) * sy[a] + 2 * (1 - tl) * tl * my + tl * tl * sy[b], 0, fade * hw);
+        }
+        flashN[b] += gate * Math.exp(-(((1 - head) / 0.12) * ((1 - head) / 0.12)));
+        flashN[a] += gate * 0.5 * Math.exp(-((head / 0.12) * (head / 0.12)));
+      }
+    }
+    for (var i2 = 0; i2 < W.NN; i2++) {
+      put(sx[i2], sy[i2], 0, 0.3 * (0.6 + 1.6 * dep[i2] * dep[i2]) * (1 + 2.5 * Math.min(1.5, flashN[i2])) * vis);
+    }
+    return n;
+  }
+
+  dispose() {
+    var gl = this.gl;
+    for (var k in this.targets) {
+      if (!Object.prototype.hasOwnProperty.call(this.targets, k)) continue;
+      var t = this.targets[k];
+      gl.deleteFramebuffer(t.fb);
+      gl.deleteTexture(t.tex);
+    }
+    this.targets = {};
+    // No loseContext() here: a canvas keeps its first context, so the HUD's next
+    // NeuralOrb.create() on the same canvas (effect re-run) would get a dead one.
+  }
+}
+
+NK.NeuralOrb = NeuralOrb;
+NK.NeuralOrb.hueAngle = hueAngle;   // diekspos jg di OpenUltron asli; berguna utk diuji terpisah
+
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 94-orb.js ===== */
 /* ID NAVY — 94-orb: inti reaktor ala FRIDAY (kanvas 2D): cincin bersegmen, spektrum radial, sapuan pindai */
 (function (NK) {
@@ -16247,7 +17251,7 @@ const SPEED = {
 };
 const STATIC_E = { idle: 0.06, listening: 0.42, thinking: 0.32, speaking: 0.58 };
 
-function makeOrb(canvas) {
+function make2D(canvas) {
   const g = canvas.getContext('2d');
   let W = 1, H = 1, dpr = 1, raf = 0, last = 0, lastDraw = 0, nextRip = 0, slowFrames = 0, frames = 0;
   const NB = 72;
@@ -16391,7 +17395,117 @@ function makeOrb(canvas) {
   new ResizeObserver(() => { resize(); kick(); }).observe(canvas); resize(); colors();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
   kick();
-  return { set(s) { P.state = s; kick(); }, pulse(a) { P.level = Math.min(1, P.level + (a || 0.5)); }, recolor() { colors(); kick(); }, get state() { return P.state; }, get lite() { return P.lite; }, setLite(v) { P.lite = !!v; kick(); } };
+  return {
+    set(s) { P.state = s; kick(); }, pulse(a) { P.level = Math.min(1, P.level + (a || 0.5)); }, recolor() { colors(); kick(); },
+    get state() { return P.state; }, get lite() { return P.lite; }, setLite(v) { P.lite = !!v; kick(); }, get kind() { return '2d'; },
+    // Status kaya (wake/tool/galat/effort) tak dimodelkan reaktor 2D ini — abai dgn aman agar
+    // pemanggil (99-main.js) bisa memanggilnya tanpa syarat, terlepas dari renderer mana yg aktif.
+    wake() {}, error() {}, effort() {}
+  };
+}
+
+/* ====================================================================
+   Adaptor "neural orb" WebGL2 (93-neuralorb.js) dgn status kaya 10-arah (92-orbstates.js),
+   jatuh ke reaktor 2D di atas bila WebGL2/target-float tak tersedia atau performa terlalu lambat —
+   persis arsitektur cadangan OpenUltron sendiri ("the HUD then keeps its classic canvas sphere").
+   ==================================================================== */
+function makeNeural(canvas, renderer) {
+  const OS = NK.orbStates;
+  let W = 1, H = 1, dpr = 1, raf = 0, last = 0, reduced = false, hidden = false, gaveUp = false;
+  const now = () => performance.now();
+  const P = {
+    phase: 'idle', effort: 'normal', level: 0, accent: '#43d9ff',
+    wakeAt: -Infinity, doneAt: -Infinity, errorAt: -Infinity,
+    lastResolved: 'idle', lastResolvedAt: now(), t0: now(), lite: false
+  };
+  const params = new OS.OrbParams(0.32);
+  try { const mq = matchMedia('(prefers-reduced-motion: reduce)'); reduced = mq.matches; if (mq.addEventListener) mq.addEventListener('change', ev => { reduced = ev.matches; kick(); }); } catch (_) {}
+
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    const side = Math.max(1, Math.round(Math.min(r.width, r.height)));
+    dpr = Math.min(3, window.devicePixelRatio || 1);
+    while (side * side * dpr * dpr > 2.2e6 && dpr > 1) dpr = Math.max(1, dpr - 0.5);   // jaga memori & baterai di layar besar
+    W = H = Math.round(side * dpr);
+    canvas.width = W; canvas.height = H;
+    canvas.style.width = canvas.style.height = side + 'px';   // kanvas WebGL harus persegi; berpusat lewat CSS tata-letak yg ada
+  }
+  function colors() {
+    try { const cs = getComputedStyle(document.body); P.accent = (cs.getPropertyValue('--a1') || '').trim() || P.accent; } catch (_) {}
+  }
+
+  let frameCount = 0, slowFrames = 0;
+  function draw(dt, t) {
+    P.level *= Math.pow(0.93, dt * 60 || 1);
+    const tools = (NK.core && NK.core.toolsRunning) ? (NK.core.toolsRunning() || 0) : 0;
+    const n = now();
+    const state = OS.resolveOrbState({ phase: P.phase, effort: P.effort, tools, wakeAt: P.wakeAt, doneAt: P.doneAt, errorAt: P.errorAt, now: n });
+    if (state !== P.lastResolved) { P.lastResolved = state; P.lastResolvedAt = n; }
+    const row = params.step(state, dt);
+    const sinceWake = P.wakeAt === -Infinity ? Infinity : (n - P.wakeAt) / 1000;
+    const sinceDone = P.doneAt === -Infinity ? Infinity : (n - P.doneAt) / 1000;
+    const amp = P.phase === 'speaking' ? P.level : 0, listen = P.phase === 'listening' ? P.level : 0;
+    const t0 = performance.now();
+    try {
+      renderer.render({
+        t, dt, params: row, stateAge: (n - P.lastResolvedAt) / 1000,
+        amp, listen, sinceWake, sinceDone, accent: P.accent
+      });
+    } catch (e) { try { NK.log && NK.log('warn', 'neuralorb.render', e && e.message); } catch (_) {} giveUp(); return; }
+    if (!reduced && ++frameCount > 40) {
+      const ms = performance.now() - t0;
+      if (ms > 20) { if (++slowFrames > 30) giveUp(); }     // konsisten lambat (>20ms/bingkai ~ di bawah 50fps): berhenti mencoba WebGL, pakai reaktor 2D
+      else if (slowFrames > 0) slowFrames--;
+    }
+  }
+
+  function loop(t) {
+    raf = 0; if (document.hidden || gaveUp) return;
+    if (reduced) { draw(0, (t || now()) / 1000); return; }
+    const n = now(); const dt = Math.min(0.05, last ? (n - last) / 1000 : 0.016); last = n;
+    raf = requestAnimationFrame(loop);
+    draw(dt, (n - P.t0) / 1000);
+  }
+  function kick() { if (!raf && !gaveUp) { last = 0; raf = requestAnimationFrame(loop); } }
+  function giveUp() {
+    if (gaveUp) return; gaveUp = true;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    try { renderer.dispose(); } catch (_) {}
+    fallback2D = fallback2D || make2D(canvas);
+    fallback2D.set(P.phase); fallback2D.recolor();
+  }
+
+  let fallback2D = null;
+  new ResizeObserver(() => { resize(); kick(); }).observe(canvas); resize(); colors();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+  kick();
+
+  return {
+    set(s) {
+      if ((P.phase === 'thinking' || P.phase === 'speaking') && (s === 'idle' || s === 'listening')) P.doneAt = now();
+      P.phase = s; if (fallback2D) fallback2D.set(s); kick();
+    },
+    pulse(a) { P.level = Math.min(1, P.level + (a || 0.5)); if (fallback2D) fallback2D.pulse(a); },
+    recolor() { colors(); if (fallback2D) fallback2D.recolor(); kick(); },
+    get state() { return P.phase; },
+    get kind() { return fallback2D ? '2d' : 'webgl'; },
+    get lite() { return fallback2D ? fallback2D.lite : false; },
+    setLite(v) { if (v) giveUp(); if (fallback2D) fallback2D.setLite(v); },
+    wake() { P.wakeAt = now(); if (fallback2D) fallback2D.wake(); kick(); },
+    error() { P.errorAt = now(); if (fallback2D) fallback2D.error(); kick(); },
+    effort(level) { P.effort = (level === 'easy' || level === 'hard') ? level : 'normal'; if (fallback2D) fallback2D.effort(level); }
+  };
+}
+
+/** Pabrik utama reaktor: coba neural orb WebGL2 dulu (persis permintaan "seperti OpenUltron"),
+    jatuh ke reaktor 2D klasik bila WebGL2/EXT_color_buffer_float tak tersedia di perangkat ini. */
+function makeOrb(canvas) {
+  let renderer = null;
+  try {
+    const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+    renderer = NK.NeuralOrb && NK.NeuralOrb.create(canvas, mobile ? 64000 : 96000);
+  } catch (_) { renderer = null; }
+  return renderer ? makeNeural(canvas, renderer) : make2D(canvas);
 }
 
 NK.makeOrb = makeOrb;
@@ -16544,7 +17658,7 @@ const U = {
     }
     if ((ev.key === ' ' || ev.code === 'Space') && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !U.sheet && !U.confirmOpen) {
       const a = document.activeElement, tag = a && a.tagName;
-      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || tag === 'BUTTON' || (a && a.isContentEditable) || (a && a.shadowRoot) || (a && a.getAttribute && a.getAttribute('role') === 'button')) return;
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || tag === 'BUTTON' || (a && a.isContentEditable) || (a && a.getAttribute && a.getAttribute('role') === 'button')) return;
       ev.preventDefault(); U.emit('mic');
     }
   },
@@ -16943,6 +18057,60 @@ NK.aipanel = {
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 96-onlinepanel.js ===== */
+/* ID NAVY — 96-onlinepanel: bagian "Otak cadangan online (opsional)" di Pengaturan (lihat 91-online.js).
+   Beda dari 96-peerpanel.js (yang meminjam otak PERANGKAT LAIN MILIK SENDIRI, tanpa server): panel ini memanggil
+   SERVER PIHAK KETIGA lewat internet, pakai KUNCI API MILIK PENGGUNA SENDIRI. Mati bawaan. Bila dinyalakan,
+   otak di PERANGKAT ini tetap yang utama/aktif — online cuma cadangan atau dipakai bila otak perangkat gagal
+   (lihat rank() di 82-core.js: mesin ini sengaja TIDAK ditandai 'remote' & TIDAK diberi kecepatan tinggi,
+   jadi selalu diurutkan di belakang otak perangkat yang sudah terpasang). */
+(function (NK) {
+'use strict';
+
+const U = NK.ui, h = U.h;
+const rerender = () => { try { U.refreshSheet('settings'); } catch (_) {} };
+const hint = t => h('p', { class: 'hint', text: t });
+const warn = t => h('div', { class: 'wd-note warn', role: 'alert', text: t });
+const UI = { testing: false, testMsg: '', testOk: null };
+
+function field(label, inputEl, hintTxt) { return U.row(label, inputEl, hintTxt); }
+function textInput(key, ph, type) {
+  const O = NK.online; return h('input', { class: 'inp', type: type || 'text', placeholder: ph || '', value: O.cfg()[key] || '', autocapitalize: 'off', autocomplete: 'off', spellcheck: false,
+    on: { input: e => { NK.store.set(O.K[key], e.target.value); } } });
+}
+
+function block(root) {
+  const O = NK.online; if (!O) return;
+  const c = O.cfg();
+  // Dibungkus 1 wadah beratribut `data-panel="online-brain"` (bukan langsung ke `root`) supaya alat/uji
+  // lain (mis. pemeriksa "tidak ada istilah AI awan di Pengaturan") bisa dgn andal MENGECUALIKAN hanya
+  // bagian opsional/mati-bawaan ini lewat selector, tanpa menebak-nebak kata per kata — lihat e2e-app.mjs "I2".
+  const wrap = h('div', { 'data-panel': 'online-brain' });
+  wrap.append(U.sec('Otak cadangan online (opsional)'));
+  wrap.append(hint('Mati secara bawaan. Otak di perangkat ini SELALU tetap yang dipakai sehari-hari — ini hanya cadangan: dipakai bila Bapak nyalakan di sini DAN mengisi kunci API milik sendiri. Saat dipakai, isi percakapan (termasuk foto bila ada) terkirim ke server pihak ketiga (bukan lagi sepenuhnya di perangkat); info yang terlihat spt sandi/OTP/nomor kartu disaring dulu sebelum terkirim (upaya terbaik, bukan jaminan mutlak).'));
+  wrap.append(U.row('Nyalakan otak cadangan online', U.sw(c.on, v => { NK.store.set(O.K.on, v); UI.testMsg = ''; rerender(); }, 'Nyalakan otak cadangan online', 'onlineOn')));
+  if (c.on) {
+    wrap.append(U.row('Penyedia', U.seg([['gemini', 'Gemini'], ['openrouter', 'OpenRouter'], ['custom', 'Kustom']], c.provider, v => { NK.store.set(O.K.provider, v); rerender(); }, 'onlineProvider'),
+      'Gemini: perlu kunci API dari Google AI Studio (aistudio.google.com). OpenRouter: perlu kunci dari openrouter.ai, beberapa model ":free" tak berbayar. Kustom: alamat apa pun yang kompatibel-OpenAI (mis. layanan lain yang Bapak percaya).'));
+    wrap.append(field('Kunci API', textInput('key', 'Tempel kunci API di sini…', 'password'), 'Tersimpan HANYA di perangkat ini (tidak ikut tersinkron ke perangkat lain yang ditautkan, tidak dikirim ke mana pun selain langsung ke ' + c.label + ' saat dipakai).'));
+    wrap.append(field('Model', textInput('model', c.model || 'nama model'), 'Boleh dikosongkan untuk pakai bawaan: ' + (O.PRESETS[c.provider] || O.PRESETS.custom).model + '.'));
+    if (c.provider === 'custom') wrap.append(field('Alamat (base URL)', textInput('endpoint', 'https://.../v1/'), 'Alamat dasar yang kompatibel-OpenAI (diakhiri /chat/completions oleh aplikasi secara otomatis).'));
+
+    const testBtn = U.btn(UI.testing ? 'Menguji…' : 'Tes koneksi', async () => {
+      if (UI.testing) return; UI.testing = true; UI.testMsg = ''; rerender();
+      const r = await O.testConnection(); UI.testing = false; UI.testOk = r.ok; UI.testMsg = r.message; rerender();
+    }, 'pri', UI.testing || !c.key);
+    wrap.append(U.row('Uji sebelum dipakai', testBtn, c.key ? '' : 'Isi kunci API dulu.'));
+    if (UI.testMsg) wrap.append(UI.testOk ? h('div', { class: 'row' }, h('span', { class: 'ok', text: UI.testMsg })) : warn(UI.testMsg));
+    wrap.append(hint('Catatan jujur: tombol ini hanya mengirim satu uji singkat, bukan jaminan ' + c.label + ' akan terus tersedia/gratis selamanya — itu di luar kendali ID NAVY.'));
+  }
+  root.append(wrap);
+}
+
+NK.onlinepanel = { block, _UI: UI };
+
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 96-panels.js ===== */
 /* ID NAVY — 96-panels: lembar pengaturan, memori/catatan/rutinitas/timer, sinkronisasi, diagnostik */
 (function (NK) {
@@ -17106,6 +18274,7 @@ function standaloneBlocks(root, rerender) {
     U.row('Kunci ulang setelah', U.seg([['30', '30 dtk'], ['120', '2 mnt'], ['600', '10 mnt']], String(st.get('lockAfter')), v => { st.set('lockAfter', Number(v)); rerender(); }, 'lockafter')));
 
   if (NK.peerpanel) NK.peerpanel.block(root, rerender);
+  if (NK.onlinepanel) NK.onlinepanel.block(root, rerender);
   pairBlocks(root, rerender);
 
   if (LK.linked) {
@@ -17181,7 +18350,6 @@ function buildSettings() {
         U.btn('📸 Kamera: Ukur, Scan 3D, Magnifier, Ukur Foto, Foto/Video', () => { U.closeSheet(); NK.widgets.show('kamera-pro', {}); }, 'pri'),
         U.btn('🌙 Mode Malam / IR', () => { U.closeSheet(); NK.widgets.show('infrared', {}); }),
         U.btn('🛡 Pusat Keamanan', () => { U.closeSheet(); NK.widgets.show('keamanan', {}); }),
-        U.btn('🧭 Navigasi Anjungan: Gyro Error, ETA, Sholat, Pasang Surut', () => { U.closeSheet(); NK.widgets.show('anjungan', {}); }, 'pri'),
         U.btn('⚓ Pusat Taktis Angkatan Laut', () => { U.closeSheet(); NK.widgets.show('taktis', {}); }, 'pri'),
         U.btn('📖 Referensi Navy: Isyarat, Kapal & Pangkat, Keselamatan', () => { U.closeSheet(); NK.widgets.show('navyref', {}); })
       ));
@@ -17874,8 +19042,7 @@ function mount() {
     ['qMedia', () => show('media', {})],
     ['qFlash', () => show('senter', {})],
     ['qSec', () => show('keamanan', {})],
-    ['qTaktis', () => show('taktis', {})],
-    ['Navigasi Anjungan', () => show('anjungan', {})]
+    ['qTaktis', () => show('taktis', {})]
   ];
   W.quick = h('div', { id: 'homeQuick', class: 'home-quick', 'aria-label': 'Perintah cepat' },
     qActions.map(([k, fn]) => h('button', { type: 'button', class: 'hq-btn', text: T(k), on: { click: () => { try { fn(); } catch (_) {} } } })));
@@ -19166,10 +20333,10 @@ async function onText(ev) {
   const r = armed ? NK.gate.classifyFirst(text, ctx) : NK.gate.classify(text, ctx);
   const localCmd = (c.mode !== 'wake_only' || engaged || armed) && ownerOk !== false && NK.intents && NK.intents.match ? NK.intents.match(r.text || text) : null;
   if (r.direct || localCmd) {
-    emit('heard', { text: r.text || text, direct: true, unsure: false, reason: r.direct ? r.reason : 'perintah langsung', score: Math.max(r.score, 0.85), armed });
+    emit('heard', { text: r.text || text, direct: true, unsure: false, reason: r.direct ? r.reason : 'perintah langsung', score: Math.max(r.score, 0.85), armed, wake: !!r.wake });
     return dispatch(r.text || text, c);
   }
-  emit('heard', { text, direct: r.direct, unsure: r.unsure, reason: r.reason, score: r.score, armed });
+  emit('heard', { text, direct: r.direct, unsure: r.unsure, reason: r.reason, score: r.score, armed, wake: !!r.wake });
   if (r.unsure) {
     if (c.arbitrate && hk.ask) {
       const a = await NK.gate.arbitrateEx(text, { last }, hk.ask);
@@ -20987,68 +22154,6 @@ W().register('taktis', taktisWidget, 'Pusat Taktis Angkatan Laut', { sticky: tru
 
 })(globalThis.NK = globalThis.NK || {});
 
-/* ===== 98-anjungan-ui.js ===== */
-/* ID NAVY — 98-anjungan-ui: widget Navigasi Anjungan (kode & data di folder nav/, dimuat hanya saat dipakai) + pemeriksa versi baru dari GitHub Pages. */
-(function (NK) {
-'use strict';
-const NAV_V = '3ef5361b719f', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
-let ready = null;
-const script = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'nav/' + f + '?v=' + NAV_V; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Berkas navigasi belum tersimpan di perangkat. Sambungkan internet sekali, lalu buka lagi.')); }; document.head.append(s); });
-function load() { return ready || (ready = script('astronomy.js').then(() => script('tide.js')).then(() => script('magnet.js')).then(() => script('navigasi.js')).then(() => NK.navkalk).catch(e => { ready = null; throw e; })); }
-const VIEWS = ['gyro', 'eta', 'matahari', 'sholat', 'kiblat', 'pasut', 'almanak', 'tata-surya'];
-function anjunganWidget(d, ctl) {
-  const box = h('div'), st = h('div', { class: 'wd-note', text: 'Menyiapkan kalkulator navigasi…' }), f = h('div', { class: 'hw-w' }, st, box); let app = null, gone = false;
-  ctl.destroy = () => { gone = true; if (app) app.destroy(); };
-  load().then(k => {
-    if (gone) return; st.remove(); const cs = () => { box.style.colorScheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; }; cs();
-    app = k.mount(box, { view: VIEWS.includes(d.view) ? d.view : 'gyro' });
-  }).catch(e => { st.textContent = (e && e.message) || 'Kalkulator navigasi gagal dimuat.'; st.classList.add('warn'); NK.log('error', 'anjungan', e && e.message); });
-  return f;
-}
-W().register('anjungan', anjunganWidget, 'Navigasi Anjungan', { sticky: true });
-
-/* perintah suara/teks: buka panel pada bagian yang diminta, dan jawab langsung bila bisa dihitung dari posisi */
-const NAMES = { gyro: 'gyro error', eta: 'ETA', matahari: 'terbit dan terbenam matahari', sholat: 'waktu sholat', kiblat: 'kompas kiblat', pasut: 'pasang surut', almanak: 'almanak', 'tata-surya': 'tata surya' };
-const WH = { subuh: 'Subuh', shubuh: 'Subuh', dzuhur: 'Dzuhur', zuhur: 'Dzuhur', dhuhur: 'Dzuhur', lohor: 'Dzuhur', ashar: 'Ashar', asar: 'Ashar', maghrib: 'Maghrib', magrib: 'Maghrib', isya: 'Isya', imsak: 'Imsak' };
-function match(s) {
-  let m; const P = '^(?:(?:buka|tampilkan|lihat|cek|hitung|hitungkan|kalkulator|jadwal|info|panel|berapa|kapan|jam berapa) )*';
-  const T = '(?: (?:jam berapa|pukul berapa|kapan|hari ini|sekarang|saat ini|di sini|disini|saya|kapal|air laut|laut))*$';
-  if ((m = new RegExp(P + '(?:waktu |jam |sholat |salat |shalat |solat |adzan |azan )*(subuh|shubuh|dzuhur|zuhur|dhuhur|lohor|ashar|asar|maghrib|magrib|isya|imsak)(?: jam berapa| pukul berapa| kapan)?' + T).exec(s))) return { type: 'anjungan', view: 'sholat', ask: 'sholat', which: WH[m[1]] };
-  if (new RegExp(P + '(?:waktu |jam |jadwal )*(?:sholat|salat|shalat|solat)(?: berikutnya| selanjutnya)?' + T).test(s)) return { type: 'anjungan', view: 'sholat', ask: 'sholat' };
-  if (new RegExp(P + '(?:arah |kompas )*(?:kiblat|qiblat)(?: ke mana| di mana)?' + T).test(s) || /^(?:ke mana|di mana) arah kiblat$/.test(s)) return { type: 'anjungan', view: 'kiblat', ask: 'kiblat' };
-  if (new RegExp(P + '(?:waktu |jam )?(?:matahari )?(?:terbit|terbenam|sunrise|sunset|tenggelam)(?: (?:dan|atau) (?:terbit|terbenam|tenggelam|sunset))?(?:nya)?(?: matahari)?' + T).test(s)) return { type: 'anjungan', view: 'matahari', ask: 'matahari' };
-  if (new RegExp(P + '(?:tinggi )?(?:pasang surut|pasut|air pasang|air surut|pasang)(?: berikutnya)?' + T).test(s)) return { type: 'anjungan', view: 'pasut', ask: 'pasut' };
-  if (new RegExp(P + '(?:gyro ?error|giro ?error|gairo ?error|galat gyro|kesalahan gyro|kesalahan kompas gyro|azimut matahari|amplitudo matahari)' + T).test(s)) return { type: 'anjungan', view: 'gyro' };
-  if (new RegExp(P + '(?:eta|e t a|kalkulator eta|perkiraan tiba)' + T).test(s)) return { type: 'anjungan', view: 'eta' };
-  if (new RegExp(P + '(?:almanak|almanac|nautical almanac)(?: nautika)?' + T).test(s)) return { type: 'anjungan', view: 'almanak' };
-  if (new RegExp(P + '(?:animasi |orbit )*(?:tata surya|solar system)' + T).test(s)) return { type: 'anjungan', view: 'tata-surya' };
-  if (new RegExp(P + '(?:navigasi anjungan|kalkulator navigasi|navigasi kapal|panel anjungan)' + T).test(s)) return { type: 'anjungan', view: 'gyro' };
-  return null;
-}
-async function act(m) {
-  const open = { shown: 'Panel ' + NAMES[m.view] + ' dibuka.', spoken: 'Panel ' + NAMES[m.view] + ' saya buka.', tag: 'Navigasi' };
-  W().show('anjungan', { view: m.view }); if (!m.ask) return open;
-  let k, p; try { k = await load(); } catch (e) { const t = (e && e.message) || 'Kalkulator navigasi gagal dimuat.'; return { shown: t, spoken: t, tag: 'Navigasi' }; }
-  try { p = await NK.device.locate(); } catch (e) { return { shown: open.shown + ' ' + ((e && e.message) || 'Lokasi belum tersedia.'), spoken: open.spoken + ' Lokasi belum tersedia, jadi isi posisi secara manual.', tag: 'Navigasi' }; }
-  const r = k.answer(m.ask, { lat: p.lat, lon: p.lon, which: m.which }); if (!r) return open;
-  return { shown: r.shown + (p.cached ? '\nDihitung dari posisi terakhir yang tersimpan.' : ''), spoken: r.spoken + (p.cached ? ' Ini memakai posisi terakhir yang tersimpan.' : ''), tag: 'Navigasi' };
-}
-NK.anjungan = { match, act, load, version: NAV_V };
-
-/* pembaruan otomatis: service worker memeriksa versi baru di GitHub Pages saat aplikasi dibuka kembali. Tidak memuat ulang paksa, karena otak AI yang sedang di memori akan hilang. */
-(function () {
-  const sw = globalThis.navigator && navigator.serviceWorker; if (!sw || !(NK.platform && NK.platform.link && NK.platform.link.origin === 'static')) return;
-  let had = !!sw.controller, last = Date.now(), told = false;
-  const check = async () => { if (document.visibilityState !== 'visible' || navigator.onLine === false || Date.now() - last < 6e5) return; if (NK.core && NK.core.mode && NK.core.mode() === 'offline') return; last = Date.now(); try { const r = await sw.getRegistration(); if (r) await r.update(); } catch (_) {} };
-  document.addEventListener('visibilitychange', check); setInterval(check, 18e5);
-  sw.addEventListener('controllerchange', () => {
-    if (!had) { had = true; return; } if (told) return; told = true;
-    try { U().toast('Versi baru ID NAVY sudah terunduh. Tutup lalu buka lagi aplikasinya, atau ketuk Perbarui.', { kind: 'ok', ms: 20000, action: { label: 'Perbarui', fn: () => location.reload() } }); } catch (_) {}
-  });
-})();
-
-})(globalThis.NK = globalThis.NK || {});
-
 /* ===== 99-main.js ===== */
 /* ID NAVY — 99-main: boot, kemampuan (capabilities), giliran bicara, dikte, timer, desktop */
 (function (NK) {
@@ -21221,7 +22326,7 @@ A.testVoice = async () => {
 /* =====================================================================
    Perintah perangkat (hanya versi iPhone mandiri)
    ===================================================================== */
-const DEVICE_TYPES = new Set(['weather', 'location', 'map', 'camera', 'file', 'notify', 'shortcut', 'app', 'sing', 'beatbox', 'panel_close', 'voice_lock', 'install', 'setup', 'self', 'listen', 'song', 'scan', 'see', 'anjungan']);
+const DEVICE_TYPES = new Set(['weather', 'location', 'map', 'camera', 'file', 'notify', 'shortcut', 'app', 'sing', 'beatbox', 'panel_close', 'voice_lock', 'install', 'setup', 'self', 'listen', 'song', 'scan', 'see']);
 const AI_CODES = new Set(['not_installed', 'no_provider', 'engine_failed', 'offline', 'storage_full', 'stt_failed', 'unavailable', 'bad_engine']);
 function deviceErr(e, lang) {
   const c = e && e.code, m = (e && e.message) || '';
@@ -21298,7 +22403,6 @@ async function selfAction(m, t, same) {
 async function deviceAction(m, t) {
   const D = NK.device, W = NK.widgets, ok = ackId(), same = s => ({ shown: s, spoken: s });
   switch (m.type) {
-    case 'anjungan': return NK.anjungan.act(m);
     case 'weather': { const d = await D.weather({ q: m.q }); W.show('cuaca', d); return { shown: (d.place ? '**' + d.place + '**\n' : '') + d.shown + '\n' + d.spoken, spoken: d.spoken, tag: 'Cuaca' }; }
     case 'location': {
       const p = await D.locate(), name = await D.placeName(p.lat, p.lon), cs = p.lat.toFixed(4) + ', ' + p.lon.toFixed(4); W.show('lokasi', Object.assign({ name }, p));
@@ -21440,7 +22544,7 @@ function bootStandalone() {
   NK.hands.on('partial', e => { if (e && e.text && !busy() && !VO.speaking) NK.widgets.subtitle('“' + e.text + '”', { hold: true, ms: 4000 }); });
   NK.hands.on('fallback', () => { U.toast('Beralih otomatis ke pengenal suara cepat agar perintah suara tetap langsung diproses.', { kind: 'ok', ms: 4500 }); refreshState(); });
   NK.hands.on('need-tap', () => { U.toast('Ketuk reaktor untuk melanjutkan mendengarkan.', { ms: 5000 }); refreshState(); renderFoot(); });
-  NK.hands.on('heard', e => { if (e.direct) NK.widgets.subtitle('“' + e.text + '”', { hold: true, ms: 4000 }); });
+  NK.hands.on('heard', e => { if (e.direct) NK.widgets.subtitle('“' + e.text + '”', { hold: true, ms: 4000 }); if (e.wake && U.orb && U.orb.wake) U.orb.wake(); });
   /* pengenal suara (Whisper) memuat/unduh pertama kali bisa puluhan detik: tampilkan kabarnya supaya tidak terkesan "tidak bisa memproses suara" */
   NK.hands.on('ears', e => {
     if (e.state === 'loading') NK.widgets.subtitle((e.cached ? 'Memuat pengenal suara dari penyimpanan…' : 'Mengunduh pengenal suara…') + (e.pct > 0.01 ? ' ' + Math.round(e.pct * 100) + '%' : ''), { hold: false });
@@ -21743,6 +22847,7 @@ async function runClaude(t) {
   const feed = full => { const sp = NK.stripCode(full); if (sp.length > t.fed) { const d = sp.slice(t.fed); t.fed = sp.length; feedSpeech(t, d); } };   // blok kode hanya tampil, tidak dibacakan
   try {
     const r = await NK.brain.ask(sample, (t.o && t.o.send) || t.text, { ctx, lang: t.langSure ? t.lang : ST.get('lang'), tier, sel, model: sel.model && sel.model.id, effort: sel.effort, tools, images: t.o && t.o.images, signal: t.abort.signal, onEngine: (eng, plan) => {
+      if (U.orb && U.orb.effort && eng && eng.tier) U.orb.effort((NK.orbStates && NK.orbStates.TIER_TO_EFFORT[eng.tier]) || 'normal');
       if (!eng || !plan || !plan.engine || eng === plan.engine) return; const slot = Math.floor(Date.now() / 300000);
       once('ef' + slot, () => U.toast('Otak utama sedang bermasalah. Memakai ' + eng.label + ' sementara; jawabannya bisa lebih sederhana. ID NAVY memperbaikinya sendiri.', { kind: 'warn', ms: 7000 }));
     }, onText: e => { if (t.aborted || !e) return; t.acc = String(e.text || t.acc); ai.stream(t.acc); feed(t.acc); } });
@@ -21758,6 +22863,7 @@ async function runClaude(t) {
     finishTurn(t);
   } catch (e) {
     if (t.aborted || (e && (e.code === 'cancelled' || e.name === 'AbortError'))) { abortedUI(t); return; }
+    U.orb && U.orb.error && U.orb.error();
     NK.log('error', 'sample', (e && (e.code || e.message)) + '');
     if (e && e.code === 'tools_unavailable' && tools && !t.retried) { A.noTools = true; t.retried = true; ai.remove(); t.ai = null; t.fed = 0; t.acc = ''; return runClaude(t); }
     const fbLang = t.langSure ? t.lang : ST.get('lang');

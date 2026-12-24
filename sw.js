@@ -1,8 +1,10 @@
-// ID NAVY service worker · aplikasi 8013ec0ab985 · mesin be2729f541
-// CATATAN GABUNGAN: hash aplikasi dihitung ULANG (sha256 atas index.html+zxing_reader.wasm hasil gabungan,
-// sama spt cara build.mjs) krn berkas ini menggabungkan 2 jalur kerja terpisah lagi (tab baru "Ukur Foto" +
-// Navigasi Anjungan/Kompas Kiblat yg sudah ada) — bukan dr salah satu hash lama (2f821fd6e187 / 456f403a6eff).
-const V = 'idnavy-app-8013ec0ab985', IA = 'idnavy-ia-be2729f541', BASE = new URL('./', self.registration.scope).pathname;
+// ID NAVY service worker · aplikasi 55b051149d15 · mesin be2729f541
+// CATATAN: hash aplikasi (55b051149d15) dihitung ULANG sha256(index.html+zxing_reader.wasm) persis spt build.mjs,
+// atas index.html baru = dist/mandiri.html hasil gabung animasi "neural orb" OpenUltron (reaktor WebGL2, jatuh
+// otomatis ke 2D) + otak cadangan online opsional/mati-bawaan (Gemini/OpenRouter/custom, kunci milik pengguna
+// sendiri) — menggantikan hash lama 8013ec0ab985. zxing_reader.wasm & ia/ (mesin be2729f541) tidak berubah;
+// NAVV/nav/ (kalkulator Navigasi Anjungan, berkas terpisah) juga tidak berubah.
+const V = 'idnavy-app-55b051149d15', IA = 'idnavy-ia-be2729f541', BASE = new URL('./', self.registration.scope).pathname;
 const NAVV = '3ef5361b719f', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';
