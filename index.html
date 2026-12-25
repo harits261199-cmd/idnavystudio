@@ -663,7 +663,7 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 /* ---- Kompas animasi (98-hwplus-ui) — kadran berputar, jarum/penunjuk tetap di atas, seperti kompas genggam sungguhan ---- */
 .cp-wrap{width:min(100%,210px);margin:4px auto 2px;aspect-ratio:1}
 .cp-svg{width:100%;height:100%;display:block;overflow:visible}
-.cp-dial{transform-origin:100px 100px;transition:transform .18s linear;will-change:transform}
+.cp-dial{transform-origin:100px 100px;will-change:transform}
 .cp-ring{fill:color-mix(in srgb,var(--surface2) 75%,transparent);stroke:var(--a1);stroke-opacity:.55;stroke-width:1.5}
 .cp-tick-m{stroke:var(--text);stroke-opacity:.85;stroke-width:2}
 .cp-tick{stroke:var(--text);stroke-opacity:.5;stroke-width:1.3}
@@ -8399,26 +8399,56 @@ function watchLocation(onUpdate, onError, o) {
   } catch (e) { onError && onError(err('unavailable', e && e.message)); return () => {}; }
   return () => { try { wid != null && g.clearWatch(wid); } catch (_) {} };
 }
-/* ---------- sensor orientasi: penghalus (EMA, sudut kompas dirata-rata lewat sin/cos agar lingkaran 360°/0° tidak meloncat)
+/* ---------- penghalus haluan kompas (dipakai semua kompas di aplikasi) ----------
+   Kompas magnet iPhone berderau dan datang tersendat, sedangkan alpha dari giroskop halus tetapi titik nolnya sembarang.
+   Jadi gerakan diikuti dari giroskop, dan kompas magnet hanya menggeser titik nolnya pelan-pelan: diam saat HP diam, langsung
+   ikut saat HP diputar. Bila giroskop tak bisa dipakai (HP tegak, atau tak ada alpha), haluan magnet disaring dengan kecepatan
+   yang menyesuaikan gerak. Masukan dan keluaran dalam derajat, waktu dalam milidetik. */
+const putar = d => ((d + 180) % 360 + 360) % 360 - 180, bulat360 = d => (d % 360 + 360) % 360;
+function headingFilter() {
+  let out = null, off = null, t0 = 0, last = 0, rel0 = null, rate = 0, diam = 1;
+  const reset = () => { out = off = rel0 = null; t0 = last = rate = 0; diam = 1; };
+  return {
+    reset, get gyro() { return off != null; },      // true: haluan dari giroskop, sudah halus, tak perlu dihaluskan lagi saat digambar
+    feed(compass, alpha, beta, gamma, now) {
+      if (compass == null || !isFinite(compass)) return out;
+      now = now == null ? (globalThis.performance ? performance.now() : Date.now()) : now;
+      if (out == null || now - last > 2000 || now < last) { reset(); out = bulat360(compass); t0 = last = now; if (alpha != null) { rel0 = -alpha; off = putar(compass + alpha); } return out; }
+      const dt = Math.max(0.001, (now - last) / 1000); last = now;
+      const gyro = alpha != null && isFinite(alpha) && Math.abs(beta || 0) < 70 && Math.abs(gamma || 0) < 70;
+      if (gyro) {
+        const rel = -alpha;
+        if (off == null || rel0 == null || Math.abs(putar(rel - rel0)) > Math.max(25, 1500 * dt)) { /* awal, atau titik nol giroskop melompat: sambung dari haluan sekarang */ off = putar(out - rel); rate = 0; } else rate += (1 - Math.exp(-dt / 0.15)) * (Math.abs(putar(rel - rel0)) / dt - rate);
+        rel0 = rel;
+        const e = putar(compass - rel - off), a = Math.abs(e); diam = rate > 15 ? 0 : diam + dt;
+        const tau = diam < 0.6 ? 6 : a > 20 ? 0.4 : a > 6 ? 0.9 : now - t0 < 1500 ? 0.3 : 2.5;   // saat HP diputar, kompas magnet tertinggal: jangan ditiru sampai HP tenang lagi 0,6 detik
+        off = putar(off + e * (1 - Math.exp(-dt / tau))); out = bulat360(rel + off);
+      } else {
+        off = rel0 = null; const e = putar(compass - out); rate += (1 - Math.exp(-dt / 0.2)) * (Math.abs(e) - rate);
+        out = bulat360(out + e * (1 - Math.exp(-2 * Math.PI * (0.35 + 0.16 * rate) * dt)));
+      }
+      return out;
+    }
+  };
+}
+/* Angka bulat yang tidak berkedip: baru berganti bila nilainya benar-benar sudah pindah, bukan saat berada di ambang dua angka. */
+const angkaTenang = ring => { let n = null; const f = v => { if (n == null || Math.abs(ring ? putar(v - n) : v - n) > 0.65) n = ring ? Math.round(bulat360(v)) % 360 : Math.round(v); return n; }; f.reset = () => { n = null; }; return f; };
+/* ---------- sensor orientasi: haluan lewat headingFilter, kemiringan lewat EMA
    + deteksi kompas belum terkalibrasi (iOS: webkitCompassAccuracy rendah = lebih baik; -1/>25° = perlu digoyang angka 8) ---------- */
 function orientationSmoother(o) {
-  o = o || {}; const a = o.alpha || 0.25;
-  let esin = null, ecos = null, epitch = null, eroll = null;
+  o = o || {}; const a = o.alpha || 0.25, hf = headingFilter(), nh = angkaTenang(true), np = angkaTenang(), nr = angkaTenang();
+  let epitch = null, eroll = null;
   return {
     feed(ev) {
-      const out = { heading: null, pitch: null, roll: null, calBad: false, calKnown: false };
-      const raw = ev.webkitCompassHeading != null ? ev.webkitCompassHeading : (ev.alpha != null ? (360 - ev.alpha) % 360 : null);
-      if (raw != null) {
-        const rad = raw * Math.PI / 180, s = Math.sin(rad), c = Math.cos(rad);
-        esin = esin == null ? s : esin + a * (s - esin); ecos = ecos == null ? c : ecos + a * (c - ecos);
-        out.heading = Math.round((Math.atan2(esin, ecos) * 180 / Math.PI + 360) % 360);
-      }
-      if (ev.beta != null) { epitch = epitch == null ? ev.beta : epitch + a * (ev.beta - epitch); out.pitch = Math.round(epitch); }
-      if (ev.gamma != null) { eroll = eroll == null ? ev.gamma : eroll + a * (ev.gamma - eroll); out.roll = Math.round(eroll); }
+      const out = { heading: null, h: null, pitch: null, roll: null, calBad: false, calKnown: false };   // heading: angka bulat untuk teks; h: haluan halus untuk memutar kadran
+      const ios = ev.webkitCompassHeading != null, raw = ios ? ev.webkitCompassHeading : (ev.alpha != null ? (360 - ev.alpha) % 360 : null);
+      if (raw != null) { out.h = hf.feed(raw, ios ? ev.alpha : null, ev.beta, ev.gamma); out.gyro = hf.gyro; out.heading = nh(out.h); }
+      if (ev.beta != null) { epitch = epitch == null ? ev.beta : epitch + a * (ev.beta - epitch); out.pitch = np(epitch); }
+      if (ev.gamma != null) { eroll = eroll == null ? ev.gamma : eroll + a * (ev.gamma - eroll); out.roll = nr(eroll); }
       if (ev.webkitCompassAccuracy != null) { out.calKnown = true; out.calBad = ev.webkitCompassAccuracy < 0 || ev.webkitCompassAccuracy > 25; }
       return out;
     },
-    reset() { esin = ecos = epitch = eroll = null; }
+    reset() { hf.reset(); nh.reset(); np.reset(); nr.reset(); epitch = eroll = null; }
   };
 }
 async function placeName(lat, lon) { try { const r = await P().json('/api/reverse?lat=' + lat + '&lon=' + lon, { timeout: 8000 }); return (r && r.name) || null; } catch (_) { return null; } }
@@ -8567,7 +8597,7 @@ const LIMITS = [
 NK.device = {
   on(evt, fn) { (H[evt] = H[evt] || []).push(fn); },
   LIMITS, APPS, findApp, appUrl, osKind: OSK, shortcutUrl, launch,
-  locate, locateAvg, watchLocation, orientationSmoother, geocode, placeName, mapLinks, weather,
+  locate, locateAvg, watchLocation, orientationSmoother, headingFilter, angkaTenang, geocode, placeName, mapLinks, weather,
   cam: { open: camOpen, close: camClose, snap, bind: bindVideo, get on() { return !!cam.stream; }, get facing() { return cam.facing; }, describe },
   readFile, describe,
   notes: { start: startNotes, stop: stopNotes, poll: pollNotes, takeUnread, line: noteLine, get all() { return N.items.slice(); }, get unread() { return N.items.length - N.read; }, get on() { return N.on; } },
@@ -20274,7 +20304,7 @@ NK.about = { MAKER, YEAR, NOTICE, match, reply, doc, lang, widget };
 /* ID NAVY — 98-anjungan-ui: widget Navigasi Anjungan (kode & data di folder nav/, dimuat hanya saat dipakai) + pemeriksa versi baru dari GitHub Pages. */
 (function (NK) {
 'use strict';
-const NAV_V = '02785ea50b6c', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
+const NAV_V = '7582f121a1a6', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
 let ready = null;
 const script = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'nav/' + f + '?v=' + NAV_V; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Berkas navigasi belum tersimpan di perangkat. Sambungkan internet sekali, lalu buka lagi.')); }; document.head.append(s); });
 function load() { return ready || (ready = script('astronomy.js').then(() => script('tide.js')).then(() => script('magnet.js')).then(() => script('navigasi.js')).then(() => NK.navkalk).catch(e => { ready = null; throw e; })); }
@@ -21523,12 +21553,14 @@ function compassDial() {
   svg.append(svgEl('path', { d: 'M100,14 L92,40 L108,40 Z', class: 'cp-needle' }));
   svg.append(svgEl('circle', { cx: 100, cy: 100, r: 5, class: 'cp-hub' }));
   let curRot = 0; // rotasi kumulatif (bisa >360/< 0) agar animasi CSS selalu lewat jalur terpendek, tak "membalik" di titik 0°/360°
-  const setHeading = deg => {
+  let shown = 0, raf = 0, tl = 0;      // kadran digambar mengikuti layar (bukan mengikuti datangnya data sensor), jadi geraknya rata
+  const jalan = t => { const dt = tl ? Math.min(0.1, (t - tl) / 1000) : 0.016, e = curRot - shown; tl = t; shown = Math.abs(e) < 0.03 ? curRot : shown + e * (1 - Math.exp(-dt / tau)); dial.style.transform = `rotate(${(-shown).toFixed(2)}deg)`; if (shown !== curRot && dial.isConnected) raf = requestAnimationFrame(jalan); else { raf = 0; tl = 0; } };
+  let tau = 0.06;
+  const setHeading = (deg, gyro) => { tau = gyro ? 0.012 : 0.06;
     const target = ((Number(deg) || 0) % 360 + 360) % 360;
     const cur360 = ((curRot % 360) + 360) % 360;
     let delta = target - cur360; delta = ((delta + 180) % 360 + 360) % 360 - 180; // jalur terpendek, rentang [-180,180)
-    curRot += delta;
-    dial.style.transform = `rotate(${(-curRot).toFixed(1)}deg)`;
+    curRot += delta; if (!raf) raf = requestAnimationFrame(jalan);
   };
   return { svg, setHeading };
 }
@@ -21688,7 +21720,7 @@ function lidarWidget(d, ctl) {
   const sm = NK.device.orientationSmoother({ alpha: 0.25 });
   const onOri = ev => {
     const r = sm.feed(ev);
-    if (r.heading != null) { cp.setHeading(r.heading); cpReadout.textContent = String(r.heading).padStart(3, '0') + '° ' + TK().voyage.compassPoint(r.heading); }
+    if (r.heading != null) { cp.setHeading(r.h, r.gyro); cpReadout.textContent = String(r.heading).padStart(3, '0') + '° ' + TK().voyage.compassPoint(r.heading); }
     if (r.pitch != null) pVal.textContent = r.pitch + '°';
     if (r.roll != null) rVal.textContent = r.roll + '°';
     if (r.calKnown) calNote.hidden = !r.calBad;
