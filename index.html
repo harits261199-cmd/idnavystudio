@@ -624,6 +624,16 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 .tmap-ring{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed color-mix(in srgb,#3ee6a0 55%,transparent)}
 .tmap-ring-lbl{position:absolute;transform:translate(-50%,-100%);font-size:10px;color:#3ee6a0;background:rgba(2,8,16,.72);padding:0 4px;border-radius:4px;white-space:nowrap}
 .tmap-pin.live.ecdis-ship{color:#ffb454;text-shadow:0 0 14px #ffb454;font-size:18px}
+.tmap-msg[data-k=gagal][data-r='1']{inset:auto 8px 26px 8px;padding:8px 12px;flex-direction:row;flex-wrap:wrap;gap:4px 10px;border-radius:10px;font-size:12px}.tmap-msg[data-k=gagal][data-r='1'] small,.tmap-msg[data-k=gagal][data-r='1'] span{display:none}.tmap-msg[data-k=gagal][data-r='1'] button{min-height:32px;font-size:12.5px}   /* gambar peta gagal, tetapi garis rutenya tetap terlihat */
+.tmap-pin.dst{line-height:0}.tmap-pin.dst svg{display:block}
+.tmap-pin.pk{transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--a1);color:#07111c;font-size:13px;font-weight:800;display:grid;place-items:center;filter:none;box-shadow:0 0 0 2px rgba(2,8,16,.8);cursor:pointer}
+.tp{display:flex;flex-direction:column;gap:6px;min-width:0}.tp[hidden]{display:none}.tp-l{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--surface)}
+.tp-r{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;align-items:center;min-height:52px;padding:8px 12px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);text-align:left;font-size:15px}.tp-r:first-child{border-top:0}
+.tp-r:active,.tp-r[aria-pressed=true]{background:color-mix(in srgb,var(--a1) 16%,transparent)}
+.tp-n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--a1) 22%,transparent);color:var(--a3);font-size:12.5px;font-weight:700}
+.tp-t{min-width:0}.tp-t b{display:block;font-weight:600;overflow-wrap:anywhere}.tp-t small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+.tp-j{text-align:right;font-size:13.5px;color:var(--a3);white-space:nowrap}.tp-j small{display:block;color:var(--muted);font-size:12px}
+.tp-i{padding:9px 12px;color:var(--muted);font-size:13px}
 .tmap-pin.wp{transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#ffd23f;color:#1a1400;font-size:11px;font-weight:800;display:grid;place-items:center;filter:none;box-shadow:0 0 0 2px rgba(2,8,16,.72)}
 
 /* ---- HUD Navigasi Live Turn-by-Turn ---- */
@@ -1816,7 +1826,7 @@ PHRASE_MAP.en = {
   'Google Maps': 'Google Maps', 'Google Earth Satelit': 'Google Earth Satellite', 'Waze Live Traffic': 'Waze Live Traffic',
   'Asal (kosong = GPS posisi saya)': 'Origin (blank = My GPS location)',
   'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)': 'Destination (e.g., Airport, City Center…)',
-  '🚗 Mobil': '🚗 Car', '🏍 Motor/Sepeda': '🏍 Bike/Moto', '🚶 Jalan Kaki': '🚶 Walk',
+  '🚗 Mobil': '🚗 Car', '🏍 Motor': '🏍 Motorcycle', '🚲 Sepeda': '🚲 Bicycle', '🚶 Jalan Kaki': '🚶 Walk',
   'Buat Rute & Cek Macet': 'Build Route & Check Traffic', '📍 Posisi GPS Saya': '📍 My GPS Location',
   'Jarak': 'Distance', 'Estimasi Tiba': 'ETA', 'Lalu Lintas': 'Traffic', 'Lalu Lintas (perkiraan)': 'Traffic (estimate)', 'Kecepatan Rata2': 'Avg Speed',
   '🔊 Bacakan Rute': '🔊 Speak Route', 'Petunjuk Belokan (Turn-by-Turn)': 'Turn-by-Turn Directions',
@@ -1945,7 +1955,7 @@ PHRASE_MAP.es = {
   'Google Maps': 'Google Maps', 'Google Earth Satelit': 'Google Earth Satélite', 'Waze Live Traffic': 'Tráfico en vivo de Waze',
   'Asal (kosong = GPS posisi saya)': 'Origen (vacío = mi ubicación GPS)',
   'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)': 'Destino (p. ej. aeropuerto, centro de la ciudad…)',
-  '🚗 Mobil': '🚗 Coche', '🏍 Motor/Sepeda': '🏍 Moto/Bici', '🚶 Jalan Kaki': '🚶 A pie',
+  '🚗 Mobil': '🚗 Coche', '🏍 Motor': '🏍 Moto', '🚲 Sepeda': '🚲 Bici', '🚶 Jalan Kaki': '🚶 A pie',
   'Buat Rute & Cek Macet': 'Calcular ruta y ver tráfico', '📍 Posisi GPS Saya': '📍 Mi ubicación GPS',
   'Jarak': 'Distancia', 'Estimasi Tiba': 'Llegada estimada', 'Lalu Lintas': 'Tráfico', 'Lalu Lintas (perkiraan)': 'Tráfico (estimado)', 'Kecepatan Rata2': 'Velocidad media',
   '🔊 Bacakan Rute': '🔊 Leer la ruta en voz alta', 'Petunjuk Belokan (Turn-by-Turn)': 'Indicaciones paso a paso',
@@ -2069,7 +2079,7 @@ PHRASE_MAP.fr = {
   'Google Maps': 'Google Maps', 'Google Earth Satelit': 'Google Earth Satellite', 'Waze Live Traffic': 'Trafic en direct Waze',
   'Asal (kosong = GPS posisi saya)': 'Origine (vide = ma position GPS)',
   'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)': 'Destination (ex. aéroport, centre-ville…)',
-  '🚗 Mobil': '🚗 Voiture', '🏍 Motor/Sepeda': '🏍 Moto/Vélo', '🚶 Jalan Kaki': '🚶 À pied',
+  '🚗 Mobil': '🚗 Voiture', '🏍 Motor': '🏍 Moto', '🚲 Sepeda': '🚲 Vélo', '🚶 Jalan Kaki': '🚶 À pied',
   'Buat Rute & Cek Macet': "Calculer l'itinéraire et vérifier le trafic", '📍 Posisi GPS Saya': '📍 Ma position GPS',
   'Jarak': 'Distance', 'Estimasi Tiba': 'Arrivée estimée', 'Lalu Lintas': 'Trafic', 'Lalu Lintas (perkiraan)': 'Trafic (estimation)', 'Kecepatan Rata2': 'Vitesse moyenne',
   '🔊 Bacakan Rute': "🔊 Lire l'itinéraire à voix haute", 'Petunjuk Belokan (Turn-by-Turn)': 'Instructions tournant par tournant',
@@ -2193,7 +2203,7 @@ PHRASE_MAP.de = {
   'Google Maps': 'Google Maps', 'Google Earth Satelit': 'Google Earth Satellit', 'Waze Live Traffic': 'Waze Live-Verkehr',
   'Asal (kosong = GPS posisi saya)': 'Start (leer = mein GPS-Standort)',
   'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)': 'Ziel (z. B. Flughafen, Stadtzentrum…)',
-  '🚗 Mobil': '🚗 Auto', '🏍 Motor/Sepeda': '🏍 Motorrad/Rad', '🚶 Jalan Kaki': '🚶 Zu Fuß',
+  '🚗 Mobil': '🚗 Auto', '🏍 Motor': '🏍 Motorrad', '🚲 Sepeda': '🚲 Fahrrad', '🚶 Jalan Kaki': '🚶 Zu Fuß',
   'Buat Rute & Cek Macet': 'Route berechnen & Verkehr prüfen', '📍 Posisi GPS Saya': '📍 Mein GPS-Standort',
   'Jarak': 'Entfernung', 'Estimasi Tiba': 'Voraussichtl. Ankunft', 'Lalu Lintas': 'Verkehr', 'Lalu Lintas (perkiraan)': 'Verkehr (geschätzt)', 'Kecepatan Rata2': 'Durchschnittsgeschw.',
   '🔊 Bacakan Rute': '🔊 Route vorlesen', 'Petunjuk Belokan (Turn-by-Turn)': 'Abbiegehinweise',
@@ -2360,7 +2370,7 @@ PHRASE_MAP.ja = {
   "Asal (kosong = GPS posisi saya)": "出発地（空欄=現在地のGPS）",
   "Tujuan (mis. Monas, Bandara Soekarno-Hatta…)": "目的地（例：空港、市街中心部…）",
   "🚗 Mobil": "🚗 車",
-  "🏍 Motor/Sepeda": "🏍 バイク/自転車",
+  '🏍 Motor': '🏍 バイク', '🚲 Sepeda': '🚲 自転車',
   "🚶 Jalan Kaki": "🚶 徒歩",
   "Buat Rute & Cek Macet": "ルート作成＆渋滞確認",
   "📍 Posisi GPS Saya": "📍 現在のGPS位置",
@@ -2600,7 +2610,7 @@ PHRASE_MAP.zh = {
   "Asal (kosong = GPS posisi saya)": "起点（留空=使用我的GPS位置）",
   "Tujuan (mis. Monas, Bandara Soekarno-Hatta…)": "目的地（例如：机场、市中心…）",
   "🚗 Mobil": "🚗 汽车",
-  "🏍 Motor/Sepeda": "🏍 摩托车/自行车",
+  '🏍 Motor': '🏍 摩托车', '🚲 Sepeda': '🚲 自行车',
   "🚶 Jalan Kaki": "🚶 步行",
   "Buat Rute & Cek Macet": "生成路线并查看路况",
   "📍 Posisi GPS Saya": "📍 我的GPS位置",
@@ -2840,7 +2850,7 @@ PHRASE_MAP.ko = {
   "Asal (kosong = GPS posisi saya)": "출발지 (공란 = 내 GPS 위치)",
   "Tujuan (mis. Monas, Bandara Soekarno-Hatta…)": "목적지 (예: 공항, 시내 중심가…)",
   "🚗 Mobil": "🚗 자동차",
-  "🏍 Motor/Sepeda": "🏍 오토바이/자전거",
+  '🏍 Motor': '🏍 오토바이', '🚲 Sepeda': '🚲 자전거',
   "🚶 Jalan Kaki": "🚶 도보",
   "Buat Rute & Cek Macet": "경로 생성 및 정체 확인",
   "📍 Posisi GPS Saya": "📍 내 GPS 위치",
@@ -3080,7 +3090,7 @@ PHRASE_MAP.ru = {
   "Asal (kosong = GPS posisi saya)": "Откуда (пусто = моё местоположение GPS)",
   "Tujuan (mis. Monas, Bandara Soekarno-Hatta…)": "Куда (напр., аэропорт, центр города…)",
   "🚗 Mobil": "🚗 Машина",
-  "🏍 Motor/Sepeda": "🏍 Мото/Вело",
+  '🏍 Motor': '🏍 Мотоцикл', '🚲 Sepeda': '🚲 Велосипед',
   "🚶 Jalan Kaki": "🚶 Пешком",
   "Buat Rute & Cek Macet": "Построить маршрут и проверить трафик",
   "📍 Posisi GPS Saya": "📍 Моё местоположение GPS",
@@ -3320,7 +3330,7 @@ PHRASE_MAP.ar = {
   "Asal (kosong = GPS posisi saya)": "نقطة الانطلاق (فارغ = موقعي عبر GPS)",
   "Tujuan (mis. Monas, Bandara Soekarno-Hatta…)": "الوجهة (مثال: المطار، وسط المدينة…)",
   "🚗 Mobil": "🚗 سيارة",
-  "🏍 Motor/Sepeda": "🏍 دراجة نارية/هوائية",
+  '🏍 Motor': '🏍 دراجة نارية', '🚲 Sepeda': '🚲 دراجة هوائية',
   "🚶 Jalan Kaki": "🚶 سيرًا على الأقدام",
   "Buat Rute & Cek Macet": "إنشاء المسار وفحص الازدحام",
   "📍 Posisi GPS Saya": "📍 موقعي عبر GPS",
@@ -5037,6 +5047,10 @@ function matchOne(text) {
 
   if (/^(?:stop|berhenti|diam|cukup|sudah cukup|hentikan|tutup mulut|sudah|batal|cancel|senyap sebentar)$/.test(s)) return { type: 'stop' };
   if (/^(?:ulangi(?: lagi)?|bilang lagi|apa katamu|ulang|coba ulangi|bisa diulang|ulangi jawabanmu|katakan lagi)$/.test(s)) return { type: 'repeat' };
+  if (NK.navpro && NK.navpro.aktif && NK.navpro.aktif.n) {                                   // daftar tempat sedang terbuka di Navigasi: "nomor dua", "yang pertama", "yang terdekat"
+    const A = ['satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas', 'dua belas'], x = s.replace(/^(?:ya |oke )?(?:saya )?(?:pilih|ambil|pakai|ke|mau|yang|nomor|nomer|no|pilihan|ke-| )+/, '').replace(/^ke ?(?=\w)/, '').replace(/ (?:saja|aja|itu)$/, '').trim();
+    if (/^(?:terdekat|paling dekat|dekat)$/.test(x)) return { type: 'nav_pick', n: 1 }; const n = x === 'pertama' ? 1 : /^\d{1,2}$/.test(x) ? +x : A.indexOf(x) + 1; if (n > 0) return { type: 'nav_pick', n };
+  }
   if (/^(?:jam berapa(?: sekarang| ini| saat ini)?|pukul berapa(?: sekarang)?|sekarang jam berapa|waktu sekarang|jam sekarang|sekarang pukul berapa|sekarang jam)$/.test(s)) return { type: 'time' };
   if (/^(?:tanggal berapa(?: sekarang| hari ini| ini)?|hari apa(?: sekarang| ini)?|hari ini hari apa|sekarang hari apa|tanggal hari ini|hari ini tanggal berapa|sekarang tanggal berapa|hari dan tanggal)$/.test(s)) return { type: 'date' };
 
@@ -5098,6 +5112,7 @@ function matchOne(text) {
   if (/^(?:lagu sebelumnya|prev track|sebelumnya|previous track)(?: laptop)?$/.test(s)) return { type: 'hw_remote_act', action: 'prev' };
   if (/^(?:kunci layar laptop|lock laptop|kunci laptop|lock screen)$/.test(s)) return { type: 'hw_remote_act', action: 'lock' };
   if (/^(?:buka |tampilkan |cek |open |run )?(?:keamanan|audit keamanan|security|security audit|cek keamanan|cek sandi|buat sandi|periksa tautan|diagnostik keamanan)$/.test(s)) return { type: 'hw_security' };
+  if (NK.tempat && NK.platform && NK.platform.standalone && NK.tempat.dekatkah(s) && NK.tempat.kategori(s.replace(/^(?:tolong |coba )?(?:buat(?:kan)? )?(?:rute|navigasi|arahkan|antar(?:kan)?|petunjuk jalan)(?: saya)?(?: ke| menuju)? /, ''))) return { type: 'nav_open', dest: NK.tempat.kategori(s.replace(/^(?:tolong |coba )?(?:buat(?:kan)? )?(?:rute|navigasi|arahkan|antar(?:kan)?|petunjuk jalan)(?: saya)?(?: ke| menuju)? /, '')).judul + ' terdekat', layer: 'gmaps' };   // "SPBU terdekat", "di mana masjid terdekat"
   if ((m = /^(?:buat rute|rute|navigasi|arahkan|cek macet|lalu lintas|navigate|route|directions?|traffic)(?: ke| menuju| to)?\s+(.+)$/.exec(s))) return { type: 'nav_open', dest: m[1].trim(), layer: /waze|macet|traffic/.test(s) ? 'waze' : /earth|satelit/.test(s) ? 'earth' : 'gmaps' };
   if (/^(?:buka |tampilkan |open )?(?:navigasi|navigasi & peta|maps & route|peta & laluan|google maps|google earth|waze|cek macet|lalu lintas|traffic|maps)$/.test(s)) return { type: 'nav_open', layer: /earth/.test(s) ? 'earth' : /waze|macet|traffic/.test(s) ? 'waze' : 'gmaps' };
   if (/^(?:buka |tampilkan |open )?(?:dokumen|dokumen & convert|docs & convert|konverter|convert file|konversi file|olah dokumen|word|excel|ppt|powerpoint|pdf)$/.test(s)) return { type: 'doc_open' };
@@ -9440,17 +9455,11 @@ async function geocodePlace(q) {
   return { lat: +a[0].lat, lon: +a[0].lon, name: a[0].display_name || s };
 }
 
-const MANEUVER_ID = {
-  depart: 'Berangkat menuju', arrive: 'Tiba di tujuan', turn: 'Belok',
-  'new name': 'Lanjut ke', merge: 'Gabung ke', 'on ramp': 'Masuk jalur',
-  'off ramp': 'Keluar menuju', fork: 'Ambil cabang', roundabout: 'Masuk bundaran menuju',
-  rotary: 'Masuk bundaran menuju', continue: 'Lurus terus di', end: 'Akhir jalan'
-};
 const MOD_ID = { left: 'kiri', right: 'kanan', 'slight left': 'agak kiri', 'slight right': 'agak kanan', 'sharp left': 'tajam ke kiri', 'sharp right': 'tajam ke kanan', straight: 'lurus', uturn: 'putar balik' };
 /* Ikon panah untuk HUD navigasi live — kunci dari modifier MENTAH OSRM (bukan teks terjemahan), + fallback dari tipe maneuver. */
 const ICON_MOD = { left: '⬅', right: '➡', 'slight left': '↖', 'slight right': '↗', 'sharp left': '↙', 'sharp right': '↘', straight: '⬆', uturn: '↩' };
 const ICON_TYPE = { depart: '🚦', arrive: '🏁', roundabout: '🔄', rotary: '🔄', merge: '⬆', 'on ramp': '⬆', 'off ramp': '↗', fork: '⬆', 'new name': '⬆', continue: '⬆', end: '🏁' };
-function iconFor(type, mod) { return ICON_MOD[mod] || ICON_TYPE[type] || '⬆'; }
+function iconFor(type, mod) { if (type === 'arrive' || type === 'depart' || type === 'roundabout' || type === 'rotary') return ICON_TYPE[type]; return ICON_MOD[mod] || ICON_TYPE[type] || '⬆'; }
 
 function estimateTraffic(distKm, baseMin, mode) {
   const hr = new Date().getHours();
@@ -9458,15 +9467,16 @@ function estimateTraffic(distKm, baseMin, mode) {
   const isMid = (hr >= 10 && hr <= 15);
   const avgKmh = baseMin > 0 ? distKm / (baseMin / 60) : 30;
   let factor = 1.0, level = 'lancar', label = 'Lancar', color = 'ok', stroke = '#3ee6a0';
+  if (mode === 'bike') return { factor: 1, etaMin: Math.max(1, Math.round(baseMin)), level: 'lancar', label: 'Bersepeda', color: 'ok', stroke: '#38d0ff', avgKmh: Math.round(avgKmh) };
   if (mode === 'foot') return { factor: 1, etaMin: Math.max(1, Math.round(baseMin)), level: 'lancar', label: 'Jalan kaki', color: 'ok', stroke: '#38d0ff', avgKmh: Math.round(avgKmh) };
   if (isPeak) {
-    factor = mode === 'bike' ? 1.25 : 1.48;
+    factor = mode === 'motor' ? 1.25 : 1.48;
     level = avgKmh < 24 ? 'macet' : 'padat';
     label = level === 'macet' ? 'Macet (Jam Sibuk)' : 'Padat Merayap (Jam Sibuk)';
     color = level === 'macet' ? 'bad' : 'mid';
     stroke = level === 'macet' ? '#ff5d6c' : '#ffb454';
   } else if (isMid) {
-    factor = mode === 'bike' ? 1.12 : 1.22;
+    factor = mode === 'motor' ? 1.12 : 1.22;
     level = avgKmh < 20 ? 'padat' : 'ramai';
     label = level === 'padat' ? 'Padat' : 'Ramai Lancar';
     color = level === 'padat' ? 'mid' : 'ok';
@@ -9477,40 +9487,139 @@ function estimateTraffic(distKm, baseMin, mode) {
   return { factor, etaMin: Math.max(1, Math.round(baseMin * factor)), level, label, color, stroke, avgKmh: Math.round(distKm / ((baseMin * factor) / 60)) };
 }
 
-async function calcRoute(fromPos, toPos, mode) {
-  const prof = mode === 'foot' ? 'foot' : mode === 'bike' ? 'bike' : 'driving';
-  const coords = `${fromPos.lon.toFixed(5)},${fromPos.lat.toFixed(5)};${toPos.lon.toFixed(5)},${toPos.lat.toFixed(5)}`;
-  /* dua penyedia rute (OSRM demo dan FOSSGIS/OpenStreetMap Jerman), perintah dan bentuk jawabannya sama */
-  const ekor = coords + '?overview=simplified&geometries=geojson&steps=true', alamat = ['https://router.project-osrm.org/route/v1/' + prof + '/' + ekor, 'https://routing.openstreetmap.de/routed-' + (mode === 'foot' ? 'foot' : mode === 'bike' ? 'bike' : 'car') + '/route/v1/driving/' + ekor];
-  let r = null, galat = null; const dicoba = [];
-  for (const url of alamat) { const host = new URL(url).host; try { r = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }); if (r.ok) break; galat = new Error('Layanan rute belum menjawab (HTTP ' + r.status + ').'); dicoba.push({ host, sebab: 'menjawab ' + r.status }); } catch (e) { r = null; galat = e; dicoba.push({ host, sebab: e && e.name === 'TimeoutError' ? 'tidak menjawab' : 'tidak terjangkau' }); } }
-  if (!r || !r.ok) throw NK.device && NK.device.sebabkan ? await NK.device.sebabkan(Object.assign(new Error('rute'), { dicoba }), 'Rute belum bisa dihitung.') : galat;
-  const j = await r.json();
-  const rt = j && j.routes && j.routes[0];
-  if (!rt) throw new Error('Rute jalan tidak ditemukan antara kedua titik tersebut.');
-  const distKm = +(rt.distance / 1000).toFixed(1);
-  const baseMin = Math.max(1, Math.round(rt.duration / 60));
-  const traffic = estimateTraffic(distKm, baseMin, mode);
-  const steps = [];
-  for (const leg of (rt.legs || [])) {
-    for (const s of (leg.steps || [])) {
-      const mv = s.maneuver || {};
-      const act = MANEUVER_ID[mv.type] || 'Lanjut';
-      const dir = mv.modifier ? (MOD_ID[mv.modifier] || mv.modifier) : '';
-      const road = s.name ? (' ke ' + s.name) : '';
-      const dStr = s.distance >= 1000 ? (s.distance / 1000).toFixed(1) + ' km' : Math.round(s.distance) + ' m';
-      const loc = Array.isArray(mv.location) && mv.location.length >= 2 ? mv.location : null;
-      // distM/lat/lon dipakai HANYA oleh navigasi live (createLiveTracker); text/dist tetap seperti semula untuk daftar langkah statis.
-      steps.push({
-        text: [act, dir].filter(Boolean).join(' ') + road, dist: dStr,
-        distM: isFinite(s.distance) ? s.distance : 0,
-        lat: loc ? loc[1] : null, lon: loc ? loc[0] : null,
-        icon: iconFor(mv.type, mv.modifier)
-      });
+/* =====================================================================
+   RUTE JALAN (25 Des 2026: dihitung ulang supaya akurat)
+   - Garis jalan diminta UTUH (overview=full), bukan bentuk ringkas yang memotong tikungan, dan baru disederhanakan saat digambar.
+   - Tiap moda memakai mesin yang memang mengenal moda itu. Server demo OSRM hanya punya jalur MOBIL walau alamatnya ditulis
+     "bike" atau "foot", jadi sepeda dan jalan kaki memakai server FOSSGIS, dan motor memakai Valhalla (tanpa jalan tol).
+   - Bagian yang menyeberang dengan feri, jarak antara titik dan jalan terdekat, serta jalan tol dilaporkan apa adanya.
+   ===================================================================== */
+const hav = (a, b) => { const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lon - a.lon) * r, s = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 12742017.6 * Math.asin(Math.min(1, Math.sqrt(s))); };
+/* polyline berkode (Google): OSRM memakai 5 atau 6 desimal, Valhalla 6 */
+function bacaPolyline(t, desimal) {
+  const out = [], k = Math.pow(10, desimal || 5); let i = 0, la = 0, lo = 0;
+  const ambil = () => { let r = 0, s = 0, b; do { b = t.charCodeAt(i++) - 63; r |= (b & 31) << s; s += 5; } while (b >= 32 && i < t.length); return (r & 1) ? ~(r >> 1) : (r >> 1); };
+  while (i < t.length) { la += ambil(); lo += ambil(); out.push([la / k, lo / k]); }
+  return out;
+}
+const OSRM = 'https://router.project-osrm.org/route/v1/driving/', FOSSGIS = p => 'https://routing.openstreetmap.de/routed-' + p + '/route/v1/driving/', VALHALLA = 'https://valhalla1.openstreetmap.de/route?json=';
+const MESIN = {
+  driving: [{ k: 'osrm', u: OSRM }, { k: 'val', c: 'auto' }, { k: 'osrm', u: FOSSGIS('car') }],
+  motor: [{ k: 'val', c: 'motorcycle', o: { use_tolls: 0 } }, { k: 'osrm', u: OSRM, mobil: 1 }, { k: 'osrm', u: FOSSGIS('car'), mobil: 1 }],
+  bike: [{ k: 'val', c: 'bicycle' }, { k: 'osrm', u: FOSSGIS('bike') }],
+  foot: [{ k: 'val', c: 'pedestrian' }, { k: 'osrm', u: FOSSGIS('foot') }]
+};
+/* Server-server ini milik relawan OpenStreetMap (FOSSGIS): paling banyak satu permintaan per detik, dan alamat situs ikut dikirim sebagai pengenal. */
+const GILIR = new Map();
+async function mintaJson(url, o) {
+  const host = new URL(url).host, c = new AbortController(), k = setTimeout(() => c.abort(), (o && o.batas) || 12000), batal = () => c.abort(); if (o && o.signal) { if (o.signal.aborted) c.abort(); else o.signal.addEventListener('abort', batal, { once: true }); }
+  try {
+    for (let kali = 0; ; kali++) {
+      const t = Date.now(), boleh = Math.max(t, (GILIR.get(host) || 0) + 1050); GILIR.set(host, boleh); if (boleh > t) await new Promise(r => setTimeout(r, boleh - t)); if (c.signal.aborted) throw new Error('batal');
+      const r = await fetch(url, { signal: c.signal, referrerPolicy: 'strict-origin-when-cross-origin' }); if (r.status === 429 && !kali) { await new Promise(q => setTimeout(q, 1200)); continue; }
+      let j = null; try { j = await r.json(); } catch (_) {} return { ok: r.ok, status: r.status, j, host };
     }
+  } catch (_) { return { ok: false, status: 0, j: null, host, sebab: c.signal.aborted ? 'tidak menjawab' : 'tidak terjangkau' }; }
+  finally { clearTimeout(k); if (o && o.signal) o.signal.removeEventListener('abort', batal); }
+}
+/* Pernah terjadi (25 Des 2026, Tanjung Priok): titik di dalam kawasan pelabuhan yang tertutup untuk pejalan kaki membuat satu server mengirim rute
+   2.143 km untuk tujuan yang jaraknya 500 meter, lewat feri antarpulau. Rute yang memutar tidak wajar tidak dipakai selama ada mesin lain. */
+const janggal = (meter, lurus) => meter > (lurus > 150000 ? lurus * 5 : lurus * 8 + 5000);
+const bersih = s => String(s || '').replace(/\s+/g, ' ').trim();
+const ARAH = ['utara', 'timur laut', 'timur', 'tenggara', 'selatan', 'barat daya', 'barat', 'barat laut'], arahKe = d => ARAH[Math.round((((+d % 360) + 360) % 360) / 45) % 8];
+const kapital = s => s.charAt(0).toUpperCase() + s.slice(1);
+/* satu langkah OSRM → kalimat Indonesia yang enak diucapkan */
+function kalimatLangkah(s) {
+  const m = s.maneuver || {}, t = m.type || '', d = m.modifier || '', nama = bersih(s.name), kode = bersih(s.ref).split(';')[0], jalan = nama ? nama + (kode && !nama.includes(kode) ? ' (' + kode + ')' : '') : kode, tuju = bersih(s.destinations).split(/[,:]/).map(bersih).filter(Boolean).slice(0, 2).join(', ');
+  const ke = jalan ? ' ke ' + jalan : tuju ? ' arah ' + tuju : '', di = jalan ? ' di ' + jalan : '', belok = d === 'uturn' ? 'putar balik' : d === 'straight' ? 'lurus' : /^slight /.test(d) ? 'ambil ' + (MOD_ID[d] || d) : /^sharp /.test(d) ? 'belok ' + (MOD_ID[d] || d) : d ? 'belok ' + (MOD_ID[d] || d) : '';
+  const sisi = /left/.test(d) ? 'kiri' : /right/.test(d) ? 'kanan' : '';
+  if (s.mode === 'ferry' && t !== 'arrive') return 'Naik feri' + (nama ? ' ' + nama.replace(/^(?:kapal )?feri /i, '') : '');
+  switch (t) {
+    case 'depart': return 'Berangkat' + (m.bearing_after != null ? ' ke arah ' + arahKe(m.bearing_after) : '') + di;
+    case 'arrive': return 'Tiba di tujuan' + (sisi ? ', di sebelah ' + sisi : '');
+    case 'roundabout': case 'rotary': return 'Masuk bundaran' + (m.exit ? ', ambil jalan keluar ke-' + m.exit : '') + ke;
+    case 'exit roundabout': case 'exit rotary': return 'Keluar bundaran' + ke;
+    case 'roundabout turn': return 'Di bundaran kecil, ' + (belok || 'lurus') + ke;
+    case 'merge': return 'Gabung' + (sisi ? ' dari sisi ' + (sisi === 'kiri' ? 'kanan' : 'kiri') : '') + ke;
+    case 'on ramp': return 'Ambil jalan masuk' + (sisi ? ' di ' + sisi : '') + ke;
+    case 'off ramp': return 'Ambil jalan keluar' + (sisi ? ' di ' + sisi : '') + ke;
+    case 'fork': return 'Di percabangan, ' + (sisi ? 'ambil ' + sisi : 'lurus') + ke;
+    case 'new name': case 'continue': case 'notification': return d === 'straight' || !d ? 'Lanjut lurus' + di : kapital(belok) + ke;
+    default: return kapital(belok || 'lanjut') + ke;
   }
-  const poly = (rt.geometry && Array.isArray(rt.geometry.coordinates)) ? rt.geometry.coordinates.map(([lo, la]) => [la, lo]) : [[fromPos.lat, fromPos.lon], [toPos.lat, toPos.lon]];
-  return { from: fromPos, to: toPos, mode: prof, distKm, baseMin, traffic, steps: steps.slice(0, 30), poly };
+}
+/* maneuver Valhalla (nomor jenisnya tetap) → kalimat Indonesia; server umumnya tidak menerima bahasa Indonesia, jadi kalimatnya disusun di sini */
+function kalimatValhalla(m) {
+  const nama = bersih((m.begin_street_names && m.begin_street_names[0]) || (m.street_names || [])[0]), arah = m.sign && (m.sign.exit_toward_elements || [])[0], ke = nama ? ' ke ' + nama : arah ? ' arah ' + bersih(arah.text) : '', di = nama ? ' di ' + nama : '';
+  const T = { 4: 'Tiba di tujuan', 5: 'Tiba di tujuan, di sebelah kanan', 6: 'Tiba di tujuan, di sebelah kiri', 9: 'Ambil agak kanan' + ke, 10: 'Belok kanan' + ke, 11: 'Belok tajam ke kanan' + (nama ? ', masuk ' + nama : ''), 12: 'Putar balik' + di, 13: 'Putar balik' + di, 14: 'Belok tajam ke kiri' + (nama ? ', masuk ' + nama : ''), 15: 'Belok kiri' + ke, 16: 'Ambil agak kiri' + ke, 17: 'Ambil jalan masuk' + ke, 18: 'Ambil jalan masuk di kanan' + ke, 19: 'Ambil jalan masuk di kiri' + ke, 20: 'Ambil jalan keluar di kanan' + ke, 21: 'Ambil jalan keluar di kiri' + ke, 23: 'Tetap di kanan' + ke, 24: 'Tetap di kiri' + ke, 25: 'Gabung' + ke, 26: 'Masuk bundaran' + (m.roundabout_exit_count ? ', ambil jalan keluar ke-' + m.roundabout_exit_count : ''), 27: 'Keluar bundaran' + ke, 28: 'Naik feri' + (nama ? ' ' + nama : ''), 29: 'Turun dari feri' + (nama ? ', lanjut' + di : ''), 37: 'Gabung ke kanan' + (nama ? ', masuk ' + nama : ''), 38: 'Gabung ke kiri' + (nama ? ', masuk ' + nama : ''), 39: 'Naik lift', 40: 'Lewat tangga', 41: 'Lewat eskalator', 42: 'Masuk gedung', 43: 'Keluar gedung' };
+  if (m.type >= 1 && m.type <= 3) return 'Berangkat' + (m.bearing_after != null ? ' ke arah ' + arahKe(m.bearing_after) : '') + di; return T[m.type] || 'Lanjut lurus' + di;
+}
+const jarakLangkah = m => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
+/* letak tiap belokan pada garis jalan, dicari berurutan supaya jalan yang dilewati dua kali tidak tertukar */
+function letakDiGaris(poly, steps) {
+  let i = 0; for (const s of steps) {
+    if (s.at != null) { i = s.at; continue; } if (s.lat == null) { s.at = i; continue; }
+    let best = i, bd = Infinity; for (let k = i; k < poly.length; k++) { const d = Math.abs(poly[k][0] - s.lat) + Math.abs(poly[k][1] - s.lon); if (d < bd) { bd = d; best = k; if (d < 2e-6) break; } } s.at = i = best;
+  }
+  if (steps.length) steps[steps.length - 1].at = poly.length - 1;
+}
+function rakit(x) {
+  const { from, to, mode, poly, steps, meter, detik } = x; letakDiGaris(poly, steps);
+  const bagian = []; let feriM = 0, feriS = 0; const namaFeri = [];
+  steps.forEach((s, i) => { if (!s.ferry) return; feriM += s.distM; feriS += s.durS || 0; if (s.nama) namaFeri.push(s.nama); const b = steps[i + 1] ? steps[i + 1].at : poly.length - 1, akhir = bagian[bagian.length - 1]; if (akhir && akhir.b === s.at) akhir.b = b; else bagian.push({ jenis: 'feri', a: s.at, b }); });
+  const distKm = +(meter / 1000).toFixed(1), darat = Math.max(0, meter - feriM) / 1000, baseMin = Math.max(1, Math.round((detik - feriS) / 60)), traffic = estimateTraffic(+darat.toFixed(1), baseMin, mode);
+  traffic.etaMin += Math.round(feriS / 60);
+  const ujung = [poly[0], poly[poly.length - 1]].map(p => ({ lat: p[0], lon: p[1] }));
+  return { from, to, mode, distKm, baseMin: baseMin + Math.round(feriS / 60), traffic, steps, poly, bagian, feri: feriM > 0 ? { km: +(feriM / 1000).toFixed(1), menit: Math.round(feriS / 60), nama: [...new Set(namaFeri)] } : null,
+    putus: { awal: Math.round(x.snap && isFinite(x.snap[0]) ? x.snap[0] : hav(from, ujung[0])), akhir: Math.round(x.snap && isFinite(x.snap[1]) ? x.snap[1] : hav(to, ujung[1])) }, tol: !!x.tol, jalurMobil: !!x.mobil, sumber: x.sumber };
+}
+function dariOsrm(j, from, to, mode, e) {
+  const wp = j.waypoints || [], snap = wp.length >= 2 ? [wp[0].distance, wp[wp.length - 1].distance].map(Number) : null;
+  return (j.routes || []).filter(r => r && r.geometry).map(rt => {
+    const g = rt.geometry, poly = typeof g === 'string' ? bacaPolyline(g, 6) : (g.coordinates || []).map(([lo, la]) => [la, lo]); let tol = false; const steps = [];
+    for (const leg of rt.legs || []) for (const s of leg.steps || []) {
+      const mv = s.maneuver || {}, loc = Array.isArray(mv.location) && mv.location.length >= 2 ? mv.location : null, ferry = s.mode === 'ferry'; if ((s.intersections || []).some(x => (x.classes || []).some(c => c === 'toll' || c === 'motorway'))) tol = true;
+      steps.push({ text: kalimatLangkah(s), dist: jarakLangkah(s.distance || 0), distM: isFinite(s.distance) ? s.distance : 0, durS: s.duration || 0, lat: loc ? loc[1] : null, lon: loc ? loc[0] : null, icon: ferry && mv.type !== 'arrive' ? '⛴' : iconFor(mv.type, mv.modifier), ferry: ferry && mv.type !== 'arrive', nama: ferry ? bersih(s.name) : '' });
+    }
+    return poly.length >= 2 ? rakit({ from, to, mode, poly, steps, meter: rt.distance, detik: rt.duration, snap, tol, mobil: e.mobil, sumber: 'OSRM' }) : null;
+  }).filter(Boolean);
+}
+const VAL_IKON = { 1: '🚦', 2: '🚦', 3: '🚦', 4: '🏁', 5: '🏁', 6: '🏁', 9: '↗', 10: '➡', 11: '↘', 12: '↩', 13: '↩', 14: '↙', 15: '⬅', 16: '↖', 18: '↗', 19: '↖', 20: '↗', 21: '↖', 23: '↗', 24: '↖', 26: '🔄', 27: '🔄', 28: '⛴', 37: '↗', 38: '↖' };
+function dariValhalla(j, from, to, mode) {
+  return [j.trip].concat((j.alternates || []).map(a => a && a.trip)).filter(t => t && t.legs && t.legs[0]).map(t => {
+    const L = t.legs[0], poly = bacaPolyline(L.shape || '', 6), S = t.summary || L.summary || {}; if (poly.length < 2) return null;
+    const steps = (L.maneuvers || []).map(m => { const at = Math.min(poly.length - 1, m.begin_shape_index || 0), ferry = m.type === 28 || m.ferry === true; const nama = bersih((m.street_names || [])[0]); return { text: ferry ? 'Naik feri' + (nama ? ' ' + nama : '') : kalimatValhalla(m), dist: jarakLangkah((m.length || 0) * 1000), distM: (m.length || 0) * 1000, durS: m.time || 0, lat: poly[at][0], lon: poly[at][1], at, icon: VAL_IKON[m.type] || '⬆', ferry, nama: ferry ? nama : '' }; });
+    return rakit({ from, to, mode, poly, steps, meter: (S.length || 0) * 1000, detik: S.time || 0, tol: S.has_toll, sumber: 'Valhalla' });
+  }).filter(Boolean);
+}
+const TANPA = /NoRoute|NoSegment|No path|No suitable edges|442|171/i;
+/* Kembalikan rute terbaik; rute lain yang masuk akal ada di .lain. Mesin berikutnya ikut dicoba bila yang pertama belum menjawab 4 detik. */
+async function calcRoute(fromPos, toPos, mode, o) {
+  mode = MESIN[mode] ? mode : 'driving'; const nol = v => (+v).toFixed(6), dicoba = []; let tanpa = 0;
+  const lurus = hav(fromPos, toPos); let sisa = null;
+  const satu = async e => {
+    const val = { locations: [fromPos, toPos].map(p => ({ lat: +nol(p.lat), lon: +nol(p.lon) })), costing: e.c, units: 'kilometers', alternates: 2 }; if (e.o) val.costing_options = { [e.c]: e.o };
+    const url = e.k === 'val' ? VALHALLA + encodeURIComponent(JSON.stringify(val)) : e.u + `${nol(fromPos.lon)},${nol(fromPos.lat)};${nol(toPos.lon)},${nol(toPos.lat)}` + '?overview=full&geometries=polyline6&steps=true&alternatives=2';
+    const { ok, status, j, host, sebab } = await mintaJson(url, o);
+    if (!ok || !j || (j.code && j.code !== 'Ok')) { if (j && TANPA.test((j.code || j.error_code || '') + ' ' + (j.message || j.error || ''))) { tanpa++; dicoba.push({ host, sebab: 'tidak menemukan jalan' }); } else dicoba.push({ host, sebab: sebab || 'menjawab ' + status }); return null; }
+    const R = e.k === 'val' ? dariValhalla(j, fromPos, toPos, mode) : dariOsrm(j, fromPos, toPos, mode, e); if (!R.length) { tanpa++; dicoba.push({ host, sebab: 'tidak menemukan jalan' }); return null; }
+    if (janggal(R[0].distKm * 1000, lurus)) { dicoba.push({ host, sebab: 'rutenya memutar ' + Math.round(R[0].distKm) + ' km' }); if (!sisa || R[0].distKm < sisa[0].distKm) sisa = R; return null; } return R;
+  };
+  const L = mode === 'driving' && lurus > 120000 ? [MESIN.driving[1], MESIN.driving[0], MESIN.driving[2]] : MESIN[mode];                  // jarak jauh: Valhalla mengirim jawaban yang jauh lebih kecil
+  let R = await new Promise(res => { let i = 0, jalan = 0, usai = false, t = null; const maju = () => { clearTimeout(t); if (usai) return; if (i >= L.length) { if (!jalan) { usai = true; res(null); } return; } const e = L[i++]; jalan++; t = setTimeout(maju, 4000); satu(e).then(r => { jalan--; if (usai) return; if (r) { usai = true; clearTimeout(t); res(r); } else maju(); }); }; maju(); });
+  if (!R && sisa) { R = sisa; R[0].memutar = +(lurus / 1000).toFixed(1); }
+  if (R) { const u = R[0]; u.lain = R.slice(1, 3).filter(r => Math.abs(r.distKm - u.distKm) > 0.1 || Math.abs(r.baseMin - u.baseMin) > 1); return u; }
+  if (o && o.signal && o.signal.aborted) throw Object.assign(new Error('Dibatalkan.'), { code: 'cancelled' });
+  if (tanpa) { const v = NK.taktis && NK.taktis.voyage, nm = hav(fromPos, toPos) / 1852, hal = v ? Math.round(v.initialBearing(fromPos.lat, fromPos.lon, toPos.lat, toPos.lon)) : null; throw Object.assign(new Error('Tidak ada jalan darat atau feri yang menyambungkan kedua titik ini di data peta. Jarak lurusnya ' + nm.toFixed(1).replace('.', ',') + ' NM' + (hal != null ? ', haluan ' + String(hal).padStart(3, '0') + '°' : '') + '.'), { code: 'tanpa_jalan', nm, hal }); }
+  throw NK.device && NK.device.sebabkan ? await NK.device.sebabkan(Object.assign(new Error('rute'), { dicoba }), 'Rute belum bisa dihitung.') : Object.assign(new Error('Rute belum bisa dihitung.'), { dicoba });
+}
+/* Jarak dan waktu lewat jalan dari satu titik ke banyak tempat sekaligus (dipakai untuk mengurutkan "yang terdekat"). null bila layanannya tidak menjawab. */
+async function jarakJalan(dari, tempat, mode, o) {
+  const L = tempat.slice(0, 20), n = p => (+p.lon).toFixed(5) + ',' + (+p.lat).toFixed(5), w = p => ({ lat: +(+p.lat).toFixed(5), lon: +(+p.lon).toFixed(5) }); if (!L.length) return null; const val = mode === 'foot' || mode === 'bike', q = { batas: (o && o.batas) || 2500 };
+  const { ok, j } = await mintaJson(val ? 'https://valhalla1.openstreetmap.de/sources_to_targets?json=' + encodeURIComponent(JSON.stringify({ sources: [w(dari)], targets: L.map(w), costing: mode === 'foot' ? 'pedestrian' : 'bicycle' })) : 'https://router.project-osrm.org/table/v1/driving/' + [dari].concat(L).map(n).join(';') + '?sources=0&annotations=duration,distance', q); if (!ok || !j) return null;
+  let H; if (val) { const b = Array.isArray(j.sources_to_targets) ? j.sources_to_targets[0] : null; if (!Array.isArray(b)) return null; H = L.map((_, i) => { const x = b[i] || {}; return { km: x.distance != null ? +x.distance : null, menit: x.time != null ? x.time / 60 : null }; }); }
+  else { const d = j.distances && j.distances[0], t = j.durations && j.durations[0]; if (!d) return null; H = L.map((_, i) => ({ km: d[i + 1] != null ? d[i + 1] / 1000 : null, menit: t && t[i + 1] != null ? t[i + 1] / 60 : null })); }
+  return H.map((x, i) => x.km != null && janggal(x.km * 1000, hav(dari, L[i])) ? { km: null, menit: null } : x);
 }
 
 /* =====================================================================
@@ -9530,8 +9639,29 @@ async function calcRoute(fromPos, toPos, mode) {
    lama terlewat. Proyeksi sepanjang-ruas tidak butuh riwayat jarak tick sebelumnya, jadi "pulih sendiri"
    di tick manapun — makanya step() TIDAK menyimpan state jarak-terakhir lagi, hanya idx.
    idx == steps.length menandakan sudah tiba di tujuan. ===================================================================== */
+/* Pelacak pada garis jalan (dipakai bila rutenya membawa garis utuh): posisi GPS ditempelkan ke garis, jadi jarak ke belokan dihitung
+   mengikuti jalan, bukan garis lurus, dan keluar dari rute ketahuan. update() → { arrived, idx, distM, text, icon, bearing, remainingKm, offM, keluar, di }. */
+function lacakGaris(route, o) {
+  const P = route.poly, steps = route.steps, tiba = (o && o.arriveM) || 30, n = P.length, cum = new Float64Array(n), rad = Math.PI / 180;
+  for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + hav({ lat: P[i - 1][0], lon: P[i - 1][1] }, { lat: P[i][0], lon: P[i][1] });
+  const total = cum[n - 1], mulai = steps.length > 1 ? 1 : 0; let idx = mulai, seg = 0, s = 0;
+  const dekat = (pos, a, b) => { const kx = 111320 * Math.cos(pos.lat * rad), ky = 110574; let best = null; for (let i = Math.max(0, a); i < Math.min(n - 1, b); i++) { const ax = (P[i][1] - pos.lon) * kx, ay = (P[i][0] - pos.lat) * ky, bx = (P[i + 1][1] - pos.lon) * kx, by = (P[i + 1][0] - pos.lat) * ky, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0, d = Math.hypot(ax + dx * t, ay + dy * t); if (!best || d < best.d - 0.01) best = { d, i, t }; } return best; };
+  function update(pos) {
+    if (!steps.length || !pos || !isFinite(pos.lat) || !isFinite(pos.lon)) return null;
+    let akhir = seg; while (akhir < n - 1 && cum[akhir] - s < 2500) akhir++;
+    let q = dekat(pos, seg - 6, akhir + 1); if (!q || q.d > 45) { const g = dekat(pos, 0, n - 1); if (g && (!q || g.d < q.d - 20)) q = g; } if (!q) return null;
+    const a = P[q.i], b = P[q.i + 1], ada = q.d <= Math.max(45, (pos.acc || 0) * 1.5); if (ada) { seg = q.i; s = cum[q.i] + (cum[q.i + 1] - cum[q.i]) * q.t; }
+    const sisa = total - s, di = { lat: a[0] + (b[0] - a[0]) * q.t, lon: a[1] + (b[1] - a[1]) * q.t };
+    if (sisa <= tiba || hav(pos, { lat: P[n - 1][0], lon: P[n - 1][1] }) <= tiba) { idx = steps.length; return { arrived: true, idx, distM: 0, remainingKm: 0, offM: Math.round(q.d), di }; }
+    idx = mulai; while (idx < steps.length - 1 && cum[steps[idx].at] <= s + 4) idx++;
+    const t = steps[idx], dx = (b[1] - a[1]) * Math.cos(a[0] * rad), dy = b[0] - a[0];
+    return { arrived: false, idx, distM: Math.max(0, Math.round(cum[t.at] - s)), bearing: ((Math.atan2(dx, dy) / rad) + 360) % 360, text: t.text, icon: t.icon || '⬆', remainingKm: +(sisa / 1000).toFixed(1), sisaBagian: total ? sisa / total : 0, offM: Math.round(q.d), keluar: !ada, di: ada ? di : null };
+  }
+  return { update, reset() { idx = mulai; seg = 0; s = 0; }, get curIdx() { return idx; } };
+}
 function createLiveTracker(route, o) {
   o = o || {};
+  if (route && route.poly && route.poly.length >= 2 && route.steps && route.steps.length && route.steps.every(s => s.at != null)) return lacakGaris(route, o);
   const arriveM = o.arriveM || 30;
   const steps = (route && route.steps) || [];
   let idx = steps.length > 1 ? 1 : 0;
@@ -9579,8 +9709,8 @@ function createLiveTracker(route, o) {
 /* mode internal app ('driving'/'bike'/'foot', dari OSRM profile di calcRoute) -> parameter moda tiap layanan peta eksternal.
    SEBELUMNYA gmapsRoute selalu dipaksa 'travelmode=driving' walau pengguna sudah memilih moda Motor/Jalan Kaki di app —
    jadi tautan Google Maps tidak mengikuti pilihan moda. Sekarang disamakan dengan S.mode yang sedang aktif. */
-const GMAPS_MODE = { driving: 'driving', bike: 'bicycling', foot: 'walking' };
-const APPLE_MODE = { driving: 'd', bike: 'd', foot: 'w' }; // Apple Maps tak punya flag sepeda tersendiri; motor/sepeda dipetakan ke 'd'
+const GMAPS_MODE = { driving: 'driving', motor: 'two-wheeler', bike: 'bicycling', foot: 'walking' };
+const APPLE_MODE = { driving: 'd', motor: 'd', bike: 'd', foot: 'w' }; // Apple Maps tak punya flag sepeda tersendiri; motor/sepeda dipetakan ke 'd'
 function linksFor(lat, lon, name, fromPos, mode) {
   const q = encodeURIComponent(name || (lat.toFixed(5) + ',' + lon.toFixed(5)));
   const dest = lat.toFixed(5) + ',' + lon.toFixed(5);
@@ -9718,6 +9848,7 @@ function mountTileMap(host, state) {
   let destPos = state.destPos || null;
   let hazards = state.hazards || [];
   let waypoints = state.waypoints || []; // rencana rute titik-ke-titik yg disimpan pengguna (beda dari route/OSRM)
+  let picks = state.picks || [], onPick = state.onPick || null; // pilihan tempat hasil pencarian: pin bernomor yang bisa diketuk
   let onTap = state.onTap || null; // bila diset: ketuk peta (bukan geser) memanggil onTap(lat,lon) — dipakai mode "tandai waypoint di peta"
   let livePos = state.livePos || null; // {lat, lon, heading} — posisi GPS live saat navigasi aktif (ganti pin fromPos statis)
   let liveEl = null;
@@ -9795,7 +9926,7 @@ function mountTileMap(host, state) {
   }
   function drawFail() {
     const el = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; };
-    msg.dataset.k = 'gagal'; msg.hidden = false; const again = el('button', dua('Coba lagi', 'Try again')); again.type = 'button'; again.addEventListener('click', () => retry(true));
+    msg.dataset.k = 'gagal'; msg.dataset.r = route || picks.length ? '1' : ''; msg.hidden = false; const again = el('button', dua('Coba lagi', 'Try again')); again.type = 'button'; again.addEventListener('click', () => retry(true));
     const why = el('span', diag ? '' : dua('Memeriksa penyebabnya…', 'Checking why…')), rows = el('small');
     if (diag) {
       const some = diag.hosts.some(h => h.ok);
@@ -9809,6 +9940,24 @@ function mountTileMap(host, state) {
   }
   const back = () => { if (!wrap.isConnected) { removeEventListener('online', back); return; } if ([...pool.values()].some(t => t.state === 'fail')) retry(true); };
   addEventListener('online', back);
+
+  /* Garis jalan disimpan utuh; untuk tiap tingkat zoom hanya titik yang berjarak lebih dari 1 piksel yang digambar, dan yang di luar layar dilewati.
+     Jadi saat didekatkan garisnya tetap mengikuti jalan, dan rute ratusan kilometer tetap ringan. */
+  const TITIK = new WeakMap();
+  const titikZoom = r => { let m = TITIK.get(r); if (!m) TITIK.set(r, m = {}); if (m.z === zoom && m.p === r.poly) return m; const n = r.poly.length, X = new Float64Array(n), Y = new Float64Array(n); for (let i = 0; i < n; i++) { const q = project(r.poly[i][0], r.poly[i][1], zoom); X[i] = q[0]; Y[i] = q[1]; } m.z = zoom; m.p = r.poly; m.X = X; m.Y = Y; return m; };
+  const jalur = (r, a, b, left, top, W, H) => {
+    const { X, Y } = titikZoom(r), M = 40; let d = '', px = null, py = null, buka = false;
+    const kode = (x, y) => (x < -M ? 1 : x > W + M ? 2 : 0) | (y < -M ? 4 : y > H + M ? 8 : 0);
+    for (let i = a; i <= b; i++) {
+      const x = X[i] - left, y = Y[i] - top; if (px != null && i < b && Math.abs(x - px) < 1 && Math.abs(y - py) < 1) continue;
+      if (px != null && (kode(px, py) & kode(x, y))) buka = false; else if (px != null) { if (!buka) { d += 'M' + px.toFixed(1) + ' ' + py.toFixed(1); buka = true; } d += 'L' + x.toFixed(1) + ' ' + y.toFixed(1); }
+      px = x; py = y;
+    }
+    return d;
+  };
+  /* zoom terbesar yang masih memuat semua titik, dengan sisa ruang untuk pin dan tombol */
+  const muat = (P, o) => { const T = (P || []).filter(p => p && isFinite(p[0]) && isFinite(p[1])); if (!T.length) return; let a = 90, b = -90, c = 180, d = -180; for (const [la, lo] of T) { a = Math.min(a, la); b = Math.max(b, la); c = Math.min(c, lo); d = Math.max(d, lo); } const W = (wrap.clientWidth || 360) - 76, H = (wrap.clientHeight || 220) - 76; let z = (o && o.maks) || 17; for (; z > 3; z--) { const [x1, y1] = project(b, c, z), [x2, y2] = project(a, d, z); if (x2 - x1 <= W && y2 - y1 <= H) break; } const [x1, y1] = project(b, c, z), [x2, y2] = project(a, d, z), t = unproject((x1 + x2) / 2, (y1 + y2) / 2, z); lat = t[0]; lon = t[1]; zoom = z; };
+  const jarum = () => { const e = document.createElementNS(NS, 'svg'); e.setAttribute('viewBox', '0 0 24 32'); e.setAttribute('width', '26'); e.setAttribute('height', '34'); const b = document.createElementNS(NS, 'path'); b.setAttribute('d', 'M12 32C10 25 2 20 2 11.5a10 10 0 0 1 20 0C22 20 14 25 12 32z'); b.setAttribute('fill', '#ff4d5e'); b.setAttribute('stroke', '#fff'); b.setAttribute('stroke-width', '1.5'); const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', '12'); c.setAttribute('cy', '11.5'); c.setAttribute('r', '3.6'); c.setAttribute('fill', '#fff'); e.append(b, c); return e; };
 
   const render = () => {
     const W = wrap.clientWidth || 360, H = wrap.clientHeight || 220;
@@ -9841,14 +9990,16 @@ function mountTileMap(host, state) {
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.replaceChildren();
     if (route && route.poly && route.poly.length >= 2) {
-      const pts = route.poly.map(([la, lo]) => { const [px, py] = project(la, lo, zoom); return `${(px - left).toFixed(1)},${(py - top).toFixed(1)}`; }).join(' ');
-      const glow = document.createElementNS(NS, 'polyline');
-      glow.setAttribute('points', pts); glow.setAttribute('fill', 'none'); glow.setAttribute('stroke', (route.traffic && route.traffic.stroke) || '#38d0ff');
-      glow.setAttribute('stroke-width', '8'); glow.setAttribute('stroke-opacity', '0.32'); glow.setAttribute('stroke-linecap', 'round'); glow.setAttribute('stroke-linejoin', 'round');
-      const line = document.createElementNS(NS, 'polyline');
-      line.setAttribute('points', pts); line.setAttribute('fill', 'none'); line.setAttribute('stroke', (route.traffic && route.traffic.stroke) || '#38d0ff');
-      line.setAttribute('stroke-width', '4'); line.setAttribute('stroke-linecap', 'round'); line.setAttribute('stroke-linejoin', 'round');
-      svg.append(glow, line);
+      const garis = (d, warna, tebal, o) => { if (!d) return; const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('fill', 'none'); e.setAttribute('stroke', warna); e.setAttribute('stroke-width', tebal); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); for (const k of Object.keys(o || {})) e.setAttribute(k, o[k]); svg.append(e); };
+      const warna = (route.traffic && route.traffic.stroke) || '#38d0ff', F = route.bagian || [], n = route.poly.length - 1;
+      for (const l of route.lain || []) garis(jalur(l, 0, l.poly.length - 1, left, top, W, H), '#9fb0c3', 4, { 'stroke-opacity': '.75', 'data-k': 'lain' });
+      let a = 0; const darat = []; for (const f of F) { if (f.a > a) darat.push([a, f.a]); a = f.b; } if (a < n) darat.push([a, n]);
+      for (const [x, y] of darat) garis(jalur(route, x, y, left, top, W, H), '#04101c', 8, { 'stroke-opacity': '.7' });
+      for (const [x, y] of darat) garis(jalur(route, x, y, left, top, W, H), warna, 4.5, { 'data-k': 'jalan' });
+      for (const f of F) { const d = jalur(route, f.a, f.b, left, top, W, H); garis(d, '#04101c', 6, { 'stroke-opacity': '.6' }); garis(d, '#bfe9ff', 3, { 'stroke-dasharray': '1 9', 'data-k': 'feri' }); }
+      /* dari titik yang dipilih ke jalan terdekat: titik-titik, karena bagian ini tidak ada jalannya di peta */
+      const sambung = (p, q, m) => { if (!p || !(m > 25)) return; const [x1, y1] = project(p.lat, p.lon, zoom), [x2, y2] = project(q[0], q[1], zoom); garis(`M${(x1 - left).toFixed(1)} ${(y1 - top).toFixed(1)}L${(x2 - left).toFixed(1)} ${(y2 - top).toFixed(1)}`, '#ffffff', 3, { 'stroke-dasharray': '0 7', 'data-k': 'putus' }); };
+      if (route.putus) { sambung(route.from, route.poly[0], route.putus.awal); sambung(route.to, route.poly[n], route.putus.akhir); }
     }
     // Rute waypoint (titik-ke-titik, garis lurus — beda dari route.poly yang mengikuti jalan OSRM): garis putus kuning menghubungkan waypoint berurutan.
     if (waypoints && waypoints.length >= 2) {
@@ -9867,13 +10018,14 @@ function mountTileMap(host, state) {
       const p = document.createElement('div');
       p.className = 'tmap-pin ' + cls;
       p.style.left = Math.round(x) + 'px'; p.style.top = Math.round(y) + 'px';
-      p.textContent = lbl;
-      pins.append(p);
+      if (typeof lbl === 'string') p.textContent = lbl; else p.append(lbl);
+      pins.append(p); return p;
     };
     // livePos (navigasi live aktif) GANTIKAN pin fromPos statis — keduanya di titik yang sama, tak perlu dobel.
     // Marker live sendiri ditata oleh placeLive() di liveLayer (bukan di sini), supaya bisa digeser halus.
     if (!livePos && fromPos) putPin(fromPos.lat, fromPos.lon, 'me', '●');
-    if (destPos) putPin(destPos.lat, destPos.lon, 'dst', '📍');
+    if (destPos) putPin(destPos.lat, destPos.lon, 'dst', jarum());                    // ujung jarumnya tepat di koordinat tujuan
+    picks.forEach((q, i) => { const e = putPin(q.lat, q.lon, 'pk', String(i + 1)); if (e && onPick) { e.style.pointerEvents = 'auto'; e.setAttribute('role', 'button'); e.setAttribute('aria-label', (i + 1) + ' ' + (q.name || '')); e.addEventListener('pointerdown', ev => ev.stopPropagation()); e.addEventListener('click', () => onPick(i)); } });
     for (const hz of hazards) if (hz.lat != null && hz.lon != null) putPin(hz.lat, hz.lon, 'hz', '⚠');
     waypoints.forEach((w, i) => putPin(w.lat, w.lon, 'wp', String(i + 1)));
     placeLive();
@@ -9914,8 +10066,10 @@ function mountTileMap(host, state) {
   wrap.addEventListener('pointerup', endDrag); wrap.addEventListener('pointercancel', () => { drag = null; downAt = null; });
   wrap.addEventListener('wheel', ev => { ev.preventDefault(); zoom = Math.max(3, Math.min(18, zoom + (ev.deltaY < 0 ? 1 : -1))); render(); }, { passive: false });
 
+  if (state.muat) muat(state.muat, state);
   render();
   return {
+    get zoom() { return zoom; },
     update(next) {
       if (next.lat != null) lat = next.lat;
       if (next.lon != null) lon = next.lon;
@@ -9927,6 +10081,9 @@ function mountTileMap(host, state) {
       if ('destPos' in next) destPos = next.destPos;
       if ('hazards' in next) hazards = next.hazards;
       if ('waypoints' in next) waypoints = next.waypoints || [];
+      if ('picks' in next) picks = next.picks || [];
+      if ('onPick' in next) onPick = next.onPick;
+      if (next.muat) muat(next.muat, next);
       if ('onTap' in next) onTap = next.onTap;
       if ('livePos' in next) livePos = next.livePos;
       if (next.chartMode) chartMode = next.chartMode;
@@ -9949,10 +10106,135 @@ function mountTileMap(host, state) {
 }
 
 NK.navpro = {
-  geocodePlace, calcRoute, estimateTraffic, linksFor, getHazards, addHazard, mountTileMap, checkSources, mapHosts: HOSTS, mapTiming: TILE, createLiveTracker,
+  geocodePlace, calcRoute, jarakJalan, bacaPolyline, jarakM: hav, arahKe, estimateTraffic, linksFor, getHazards, addHazard, mountTileMap, checkSources, mapHosts: HOSTS, mapTiming: TILE, createLiveTracker,
   getWaypoints, addWaypoint, removeWaypoint, clearWaypoints, moveWaypoint, waypointLegs
 };
 
+})(globalThis.NK = globalThis.NK || {});
+
+/* ===== 79-navtempat.js ===== */
+/* ID NAVY — 79-navtempat: mencari tempat tujuan dan mengurutkannya dari yang TERDEKAT dengan posisi pengguna.
+   Sebabnya dibuat: dulu nama tujuan langsung diambil dari hasil pertama di dunia. "Enggano" menjadi Pulau Enggano di Bengkulu, padahal
+   Jalan Enggano di Tanjung Priok jauh lebih dekat. Sekarang semua kemungkinan ditampilkan dengan jaraknya, dan pengguna yang memilih.
+   Sumber (tanpa kunci): Photon (komoot, data OpenStreetMap) saat mengetik; Nominatim hanya saat tombol cari ditekan, karena aturannya melarang
+   dipakai untuk saran ketikan; Open-Meteo untuk nama kota bila Photon tidak menjawab; Overpass untuk kategori bila Photon tidak menjawab.
+   Parameter Photon mengikuti docs/api-v1.md (tanpa distance_sort: parameter asing ditolak; hasil /reverse memang sudah berurut jarak).
+   Yang dikirim ke layanan itu hanya kata yang diketik dan posisi yang dibulatkan ±100 meter. */
+(function (NK) {
+'use strict';
+const N = NK.navpro; if (!N) return;
+const PH = 'https://photon.komoot.io', OM = 'https://geocoding-api.open-meteo.com/v1/search', NO = 'https://nominatim.openstreetmap.org/search', OP = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const K = 'idnavy.nav.tujuan';
+const rapi = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\b(?:jl|jln)\b/g, 'jalan').replace(/\brs\b/g, 'rumah sakit').replace(/\bpel\b/g, 'pelabuhan').replace(/\btj\b|\btg\b/g, 'tanjung').replace(/\s+/g, ' ').trim();
+const kata = s => rapi(s).split(' ').filter(Boolean);
+
+/* ---------- kategori: "SPBU terdekat", "masjid dekat sini" ---------- */
+const KAT = [
+  ['SPBU', /^(?:spbu|pom ?bensin|pompa bensin|bensin|pertamina|isi bensin)$/, ['amenity:fuel']],
+  ['Rumah sakit', /^(?:rumah sakit|rs|rsud|igd|ugd|rumkit)$/, ['amenity:hospital']],
+  ['Klinik', /^(?:klinik|puskesmas|dokter)$/, ['amenity:clinic', 'amenity:doctors']],
+  ['Apotek', /^(?:apotek|apotik|toko obat)$/, ['amenity:pharmacy']],
+  ['Masjid', /^(?:masjid|mesjid|mushol+a|musala|surau|langgar|tempat sholat|tempat salat)$/, ['amenity:place_of_worship'], /mas?jid|mesjid|mus?hol|musal|surau|langgar/i, 'muslim'],
+  ['Gereja', /^(?:gereja|kapel)$/, ['amenity:place_of_worship'], /gereja|church|kapel|katedral|hkbp|gpib|gki|gbi|gpdi|paroki/i, 'christian'],
+  ['ATM', /^(?:atm|tarik tunai)$/, ['amenity:atm', 'amenity:bank']],
+  ['Bank', /^bank$/, ['amenity:bank']],
+  ['Tempat makan', /^(?:tempat makan|makan|makanan|rumah makan|restoran|resto|warung|warung makan|warteg|kuliner)$/, ['amenity:restaurant', 'amenity:fast_food', 'amenity:food_court']],
+  ['Kafe', /^(?:kafe|cafe|kopi|kedai kopi|warkop)$/, ['amenity:cafe']],
+  ['Minimarket', /^(?:mini ?market|swalayan|supermarket|toko kelontong)$/, ['shop:convenience', 'shop:supermarket']],
+  ['Hotel', /^(?:hotel|penginapan|losmen|wisma|mess)$/, ['tourism:hotel', 'tourism:guest_house', 'tourism:hostel']],
+  ['Bengkel', /^(?:bengkel|bengkel mobil|bengkel motor|tambal ban)$/, ['shop:car_repair', 'shop:motorcycle_repair', 'shop:tyres']],
+  ['Kantor polisi', /^(?:kantor polisi|polisi|polsek|polres)$/, ['amenity:police']],
+  ['Pemadam kebakaran', /^(?:pemadam|pemadam kebakaran|damkar)$/, ['amenity:fire_station']],
+  ['Pelabuhan', /^(?:pelabuhan|dermaga|terminal feri|penyeberangan)$/, ['amenity:ferry_terminal', 'landuse:harbour', 'industrial:port', 'harbour:yes']],
+  ['Stasiun', /^(?:stasiun|stasiun kereta|krl|mrt|lrt)$/, ['railway:station', 'railway:halt']],
+  ['Terminal bus', /^(?:terminal|terminal bus|terminal bis)$/, ['amenity:bus_station']],
+  ['Bandara', /^(?:bandara|bandar udara|airport)$/, ['aeroway:aerodrome']],
+  ['Pasar', /^(?:pasar|pasar tradisional)$/, ['amenity:marketplace']],
+  ['Mal', /^(?:mal|mall|pusat perbelanjaan)$/, ['shop:mall', 'shop:department_store']],
+  ['Parkir', /^(?:parkir|parkiran|tempat parkir)$/, ['amenity:parking']],
+  ['Kantor pos', /^(?:kantor pos|pos indonesia)$/, ['amenity:post_office']],
+  ['Toilet', /^(?:toilet|wc|wc umum|kamar mandi)$/, ['amenity:toilets']]
+];
+const buang = s => rapi(s).replace(/^(?:cari(?:kan)?|temukan|tunjukkan|ke|menuju|di mana|dimana|mana|ada)\s+/, '').replace(/\s+(?:yang )?(?:paling )?(?:terdekat|dekat sini|dekat saya|di dekat sini|di dekat saya|sekitar sini|di sekitar sini|sekitar saya|dari sini|di mana|dimana)$/, '').trim();
+const dekatkah = s => /\b(?:terdekat|dekat sini|dekat saya|sekitar sini|sekitar saya)\b/.test(rapi(s));
+function kategori(q) { const s = buang(q), a = KAT.find(k => k[1].test(s)); return a ? { judul: a[0], tag: a[2], saring: a[3] || null, agama: a[4] || '' } : null; }
+
+/* ---------- jenis tempat dalam bahasa Indonesia ---------- */
+const JENIS = { island: 'Pulau', islet: 'Pulau kecil', city: 'Kota', town: 'Kota', village: 'Desa', hamlet: 'Dusun', suburb: 'Kecamatan atau kelurahan', quarter: 'Kelurahan', neighbourhood: 'Lingkungan', district: 'Kecamatan', county: 'Kabupaten atau kota', state: 'Provinsi', region: 'Wilayah', country: 'Negara', fuel: 'SPBU', hospital: 'Rumah sakit', clinic: 'Klinik', doctors: 'Dokter', pharmacy: 'Apotek', place_of_worship: 'Tempat ibadah', atm: 'ATM', bank: 'Bank', restaurant: 'Restoran', fast_food: 'Tempat makan', food_court: 'Tempat makan', cafe: 'Kafe', convenience: 'Minimarket', supermarket: 'Swalayan', hotel: 'Hotel', guest_house: 'Penginapan', hostel: 'Penginapan', car_repair: 'Bengkel mobil', motorcycle_repair: 'Bengkel motor', police: 'Kantor polisi', fire_station: 'Pemadam kebakaran', ferry_terminal: 'Pelabuhan feri', harbour: 'Pelabuhan', port: 'Pelabuhan', pier: 'Dermaga', station: 'Stasiun', halt: 'Stasiun kecil', bus_station: 'Terminal bus', bus_stop: 'Halte', aerodrome: 'Bandara', marketplace: 'Pasar', mall: 'Mal', department_store: 'Toserba', parking: 'Parkir', school: 'Sekolah', university: 'Kampus', college: 'Kampus', post_office: 'Kantor pos', toilets: 'Toilet', museum: 'Museum', attraction: 'Tempat wisata', monument: 'Monumen', memorial: 'Monumen', beach: 'Pantai', park: 'Taman', military: 'Kawasan militer', naval_base: 'Pangkalan laut', base: 'Pangkalan', barracks: 'Asrama militer', townhall: 'Kantor pemerintah', government: 'Kantor pemerintah', residential: 'Kawasan atau jalan', industrial: 'Kawasan industri', lighthouse: 'Mercusuar', bay: 'Teluk', strait: 'Selat', river: 'Sungai', peak: 'Gunung', volcano: 'Gunung', administrative: 'Wilayah', house: 'Alamat' };
+const jenisDari = (k, v) => k === 'highway' ? (v === 'bus_stop' ? 'Halte' : 'Jalan') : JENIS[v] || (k === 'shop' ? 'Toko' : k === 'office' ? 'Kantor' : k === 'building' ? 'Gedung' : k === 'military' ? 'Kawasan militer' : v && v !== 'yes' ? kapital(String(v).replace(/_/g, ' ')) : 'Tempat');
+const kapital = s => s.charAt(0).toUpperCase() + s.slice(1);
+const unik = a => a.filter((x, i) => x && a.findIndex(y => rapi(y) === rapi(x)) === i);
+
+/* ---------- jaringan ---------- */
+async function ambil(url, o) {
+  const c = new AbortController(), k = setTimeout(() => c.abort(), (o && o.batas) || 7000), batal = () => c.abort(), host = new URL(url).host; if (o && o.signal) { if (o.signal.aborted) c.abort(); else o.signal.addEventListener('abort', batal, { once: true }); }
+  try { const r = await fetch(url, { signal: c.signal, referrerPolicy: 'strict-origin-when-cross-origin' }); if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { sebab: 'menjawab ' + r.status }); const j = await r.json(); if (o && o.kabar) o.kabar.jawab++; return j; }
+  catch (e) { if (o && o.signal && o.signal.aborted) throw Object.assign(new Error('Dibatalkan.'), { code: 'cancelled' }); if (o && o.kabar) o.kabar.dicoba.push({ host, sebab: e.sebab || (c.signal.aborted ? 'tidak menjawab' : 'tidak terjangkau') }); return null; }
+  finally { clearTimeout(k); if (o && o.signal) o.signal.removeEventListener('abort', batal); }
+}
+const bulat = v => (+v).toFixed(3);
+function dariPhoton(j) {
+  return ((j && j.features) || []).map((f, i) => { const p = f.properties || {}, g = (f.geometry && f.geometry.coordinates) || []; if (!isFinite(g[0]) || !isFinite(g[1])) return null; const nama = p.name || (p.street ? p.street + (p.housenumber ? ' ' + p.housenumber : '') : ''); return { name: nama, jenis: jenisDari(p.osm_key, p.osm_value), alamat: unik([p.name && p.street ? p.street + (p.housenumber ? ' ' + p.housenumber : '') : '', p.locality, p.district, p.city, p.county, p.state, p.countrycode && p.countrycode !== 'ID' ? p.country : '']).filter(x => rapi(x) !== rapi(nama)).slice(0, 4).join(', '), lat: g[1], lon: g[0], urut: i, sumber: 'Photon', tag: p.osm_key + ':' + p.osm_value }; }).filter(Boolean);
+}
+const dariNominatim = j => (Array.isArray(j) ? j : []).map((x, i) => { const b = String(x.display_name || '').split(',').map(s => s.trim()), nama = x.name || b[0]; return { name: nama, jenis: jenisDari(x.category || x.class, x.type), alamat: unik(b.slice(1).filter(s => !/^\d{5}$/.test(s) && !/^(?:Indonesia|Jawa|Sumatra|Kalimantan|Sulawesi|Papua)$/.test(s))).slice(0, 4).join(', '), lat: +x.lat, lon: +x.lon, urut: i, sumber: 'Nominatim' }; }).filter(x => isFinite(x.lat) && isFinite(x.lon));
+const dariKota = j => ((j && j.results) || []).map((x, i) => ({ name: x.name, jenis: /^PPL/.test(x.feature_code || '') ? 'Kota atau desa' : /^ISL/.test(x.feature_code || '') ? 'Pulau' : 'Wilayah', alamat: unik([x.admin3, x.admin2, x.admin1, x.country_code !== 'ID' ? x.country : '']).join(', '), lat: x.latitude, lon: x.longitude, urut: i, sumber: 'Open-Meteo' }));
+const dariOverpass = (j, kat) => ((j && j.elements) || []).map((x, i) => { const t = x.tags || {}, la = x.lat != null ? x.lat : x.center && x.center.lat, lo = x.lon != null ? x.lon : x.center && x.center.lon; return la == null ? null : { name: t.name || t.brand || t.operator || kat.judul, jenis: kat.judul, alamat: unik([t['addr:street'], t['addr:suburb'], t['addr:city']]).join(', '), lat: la, lon: lo, urut: i, sumber: 'Overpass' }; }).filter(Boolean);
+
+/* ---------- mengurutkan: yang terdekat di atas ---------- */
+function gabung(daftar, q, pos) {
+  const T = kata(q), out = [];
+  for (const x of daftar) {
+    if (!x || !x.name) continue; if (pos) x.km = N.jarakM(pos, x) / 1000;
+    const sama = out.find(y => rapi(y.name) === rapi(x.name) && N.jarakM(x, y) < (x.jenis === 'Jalan' || y.jenis === 'Jalan' ? 2500 : 400)); if (sama) { if (x.km != null && x.km < sama.km && x.jenis === sama.jenis) { sama.lat = x.lat; sama.lon = x.lon; sama.km = x.km; } if (!sama.alamat) sama.alamat = x.alamat; continue; }   // satu jalan sering tercatat sebagai banyak ruas
+    const n = kata(x.name), a = n.concat(kata(x.alamat), kata(x.jenis)); x.cocok = T.length ? T.filter(w => a.some(y => y.startsWith(w) || (w.length > 4 && y.length > 4 && w.startsWith(y)))).length / T.length : 1; out.push(x);
+  }
+  /* yang tidak memuat semua kata yang diketik tetap ditampilkan (mungkin nama lain atau salah ketik), tetapi sesudah yang cocok; kecuali hasil teratas dari layanannya */
+  const kelas = x => x.cocok >= 0.99 || x.urut === 0 ? 0 : 1;
+  out.sort((a, b) => kelas(a) - kelas(b) || (pos ? a.km - b.km : a.urut - b.urut)); return out;
+}
+
+/* ---------- riwayat tujuan ---------- */
+const riwayat = () => { try { return (JSON.parse(NK.kv.get(K) || '[]') || []).filter(x => x && isFinite(x.lat)); } catch (_) { return []; } };
+function simpan(p) { try { const L = riwayat().filter(x => N.jarakM(x, p) > 60); L.unshift({ name: p.name, jenis: p.jenis || '', alamat: p.alamat || '', lat: p.lat, lon: p.lon, ts: Date.now() }); NK.kv.set(K, JSON.stringify(L.slice(0, 20))); } catch (_) {} }
+/* langsung dari perangkat, tanpa internet: tujuan yang pernah dipakai dan waypoint */
+function lokal(q, pos) { const T = kata(q), L = riwayat().map(x => Object.assign({ lama: 1 }, x)).concat((N.getWaypoints ? N.getWaypoints() : []).map(w => ({ name: w.label, jenis: 'Waypoint', alamat: '', lat: w.lat, lon: w.lon, lama: 1 }))); return L.filter(x => { const n = kata(x.name + ' ' + x.alamat); return T.every(w => n.some(y => y.startsWith(w))); }).map(x => (pos && (x.km = N.jarakM(pos, x) / 1000), x)).slice(0, 4); }
+
+/* ---------- pencarian ---------- */
+const ingat = new Map(); let terakhir = 0;
+const kotak = (p, d) => [p.lon - d, p.lat - d, p.lon + d, p.lat + d].map(v => v.toFixed(3)).join(',');
+const jeda = ms => new Promise(r => setTimeout(r, ms));
+async function cariKategori(kat, pos, o) {
+  const pilih = L => kat.saring ? L.filter(x => kat.saring.test(x.name)) : L; let L = [];
+  for (const r of [8, 40]) { const j = await ambil(`${PH}/reverse?lat=${bulat(pos.lat)}&lon=${bulat(pos.lon)}&radius=${r}&limit=${kat.saring ? 50 : 20}` + kat.tag.map(t => '&osm_tag=' + encodeURIComponent(t)).join(''), o); L = pilih(dariPhoton(j)); if (L.length >= 3 || !j) break; }
+  if (L.length < 3) for (const [i, u] of OP.entries()) {
+    const syarat = kat.tag.map(t => { const [k, v] = t.split(':'); return `nwr["${k}"="${v}"]${kat.agama ? `["religion"="${kat.agama}"]` : ''}(around:15000,${bulat(pos.lat)},${bulat(pos.lon)});`; }).join('');
+    const j = await ambil(u + '?data=' + encodeURIComponent('[out:json][timeout:10];(' + syarat + ');out center 60;'), Object.assign({}, o, { batas: 9000 })); if (j) { L = L.concat(dariOverpass(j, kat)); break; } if (i) break;
+  }
+  L.forEach(x => { x.urut = 1; if (x.jenis === 'Tempat ibadah') x.jenis = kat.judul; if (!x.name) x.name = kat.judul; }); return gabung(L, '', pos);
+}
+/* cari(q, { pos, tekan, signal }): tekan = tombol cari atau perintah suara (boleh memakai semua sumber); tanpa itu = saran saat mengetik */
+async function cari(q, o) {
+  const kabar = { dicoba: [], jawab: 0 }; o = Object.assign({}, o, { kabar }); const pos = o.pos && isFinite(o.pos.lat) ? o.pos : null, s = String(q || '').trim(); if (!s) return [];
+  const kd = /^(-?\d{1,2}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)$/.exec(s); if (kd && /[.,]\d/.test(kd[1])) { const la = +kd[1].replace(',', '.'), lo = +kd[2].replace(',', '.'); if (Math.abs(la) <= 90 && Math.abs(lo) <= 180) { const x = { name: s, jenis: 'Koordinat', alamat: '', lat: la, lon: lo }; if (pos) x.km = N.jarakM(pos, x) / 1000; return [x]; } }
+  const kat = kategori(s), inti = kat ? s : (buang(s) || s), kunci = [rapi(inti), kat ? kat.judul : '', o.tekan ? 1 : 0, pos ? bulat(pos.lat).slice(0, -1) + ',' + bulat(pos.lon).slice(0, -1) : ''].join('|');
+  const ada = ingat.get(kunci); if (ada && Date.now() - ada.t < 10 * 60e3) return ada.L.map(x => Object.assign({}, x));
+  const tunggu = o.tekan ? 0 : terakhir + 1000 - Date.now(); if (tunggu > 0) { await jeda(tunggu); if (o.signal && o.signal.aborted) throw Object.assign(new Error('Dibatalkan.'), { code: 'cancelled' }); } terakhir = Date.now();   // Photon gratis: paling banyak satu permintaan per detik saat mengetik
+  let L;
+  if (kat && pos) L = await cariKategori(kat, pos, o);
+  else {
+    const Q = encodeURIComponent(inti), bias = pos ? `&lat=${bulat(pos.lat)}&lon=${bulat(pos.lon)}&zoom=12&location_bias_scale=0.2` : '', umum = ambil(`${PH}/api?q=${Q}&limit=12${bias}`, o);
+    const T = [umum.then(dariPhoton)]; if (pos) T.push((o.tekan ? Promise.resolve([]) : umum.then(dariPhoton)).then(u => u.some(x => N.jarakM(pos, x) < 30000) ? [] : ambil(`${PH}/api?q=${Q}&limit=8&bbox=${kotak(pos, 0.35)}`, o).then(dariPhoton).then(z => z.map(x => Object.assign(x, { urut: x.urut + 1 })))));   // khusus sekitar sini, supaya yang dekat tidak kalah oleh yang terkenal
+    if (o.tekan) T.push(ambil(`${NO}?format=jsonv2&limit=10&accept-language=id&q=${Q}` + (pos ? `&viewbox=${kotak(pos, 0.5)}` : ''), o).then(dariNominatim));
+    L = [].concat(...await Promise.all(T)); if (!L.length) L = dariKota(await ambil(`${OM}?name=${Q}&count=10&language=id&format=json`, o));
+    L = gabung(L, inti, pos);
+  }
+  if (!L.length && kabar.dicoba.length && !kabar.jawab) throw NK.device && NK.device.sebabkan ? await NK.device.sebabkan(Object.assign(new Error('tempat'), { dicoba: kabar.dicoba.slice() }), 'Tempat belum bisa dicari.') : new Error('Tempat belum bisa dicari.');
+  L = L.slice(0, 12); if (L.length) { ingat.set(kunci, { t: Date.now(), L: L.map(x => Object.assign({}, x)) }); if (ingat.size > 60) ingat.delete(ingat.keys().next().value); } return L;
+}
+/* lengkapi dengan jarak dan waktu lewat jalan; bila sempat terjawab, urutkan menurut waktu tempuh yang sebenarnya */
+async function lewatJalan(L, pos, mode) { if (!pos || !L.length) return L; const j = await N.jarakJalan(pos, L, mode, { batas: 2000 }); if (!j) return L; L.forEach((x, i) => { if (j[i] && j[i].km != null) { x.jalan = +j[i].km.toFixed(1); x.menit = Math.max(1, Math.round(j[i].menit || 0)); } }); const k = x => (x.cocok != null && x.cocok < 0.99 && x.urut !== 0 ? 1e6 : 0) + (x.jalan != null ? x.jalan : x.km * 1.4 + 5); return L.slice().sort((a, b) => k(a) - k(b)); }
+const jarakTeks = km => km == null ? '' : km < 1 ? Math.max(10, Math.round(km * 100) * 10) + ' m' : (km < 100 ? km.toFixed(1).replace('.', ',') : NK.fmtNum ? NK.fmtNum(Math.round(km)) : String(Math.round(km))) + ' km';
+NK.tempat = { cari, kategori, dekatkah, lokal, riwayat, simpan, lewatJalan, jarakTeks, _: { gabung, rapi, buang, dariPhoton, dariNominatim, dariOverpass, ingat } };
 })(globalThis.NK = globalThis.NK || {});
 
 /* ===== 79-navyref.js ===== */
@@ -20719,7 +21001,7 @@ const DOC = {
       ['Menghentikan', 'Katakan “stop” atau ketuk STOP.'],
       ['Daftar lengkap', 'Katakan “bantuan”.']]],
     ['laptop', 'Pilot laptop (Windows dan Mac)', ['Perlu program pendamping yang dinyalakan di laptop lewat NYALAKAN-PILOT, lalu dipasangkan di Pengaturan › Sambungan.', 'Awali perintahnya dengan “di laptop”: “di laptop, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Gerakkan mouse untuk menghentikannya. Jangan dinyalakan di laptop yang berisi data dinas.']],
-    ['privasi', 'Privasi', ['Percakapan, catatan, alarm, dan agenda tersimpan di perangkat ini.', 'Internet dipakai untuk mengunduh otak AI dan suara, serta untuk cuaca, peta, katalog lagu, dan kode produk.', 'Otak cadangan online, Telegram, dan tautan jarak jauh mati sejak awal. Bila Anda menyalakannya, sebagian pesan keluar dari perangkat ini.']],
+    ['privasi', 'Privasi', ['Percakapan, catatan, alarm, dan agenda tersimpan di perangkat ini.', 'Internet dipakai untuk mengunduh otak AI dan suara, serta untuk cuaca, peta, katalog lagu, dan kode produk.', 'Saat mencari tujuan, yang dikirim ke layanan peta hanya kata yang Anda ketik dan posisi yang dibulatkan sekitar 100 meter. Untuk menghitung rute, dikirim titik awal dan titik tujuannya.', 'Otak cadangan online, Telegram, dan tautan jarak jauh mati sejak awal. Bila Anda menyalakannya, sebagian pesan keluar dari perangkat ini.']],
     ['batas', 'Yang perlu diingat', ['Otak AI bisa keliru atau mengarang jawaban. Periksa lagi untuk hal penting, terutama keselamatan, navigasi, dan kesehatan.', 'Alarm hanya berbunyi selama ID NAVY terbuka. Untuk yang wajib berbunyi, simpan ke Kalender.', 'Peta dan cuaca di sini bukan pengganti peta resmi dan peringatan resmi BMKG.']],
     ['hak', 'Pembuat dan hak cipta', [
       ['Pembuat', MAKER], ['Hak cipta', NOTICE + '. Seluruh hak dilindungi.'],
@@ -20746,7 +21028,7 @@ const DOC = {
       ['Stop', 'Say “stop” or tap STOP.'],
       ['Full list', 'Say “bantuan”.']]],
     ['laptop', 'Laptop Pilot (Windows and Mac)', ['Needs the companion program, started on the laptop with NYALAKAN-PILOT and then paired in Settings › Connections.', 'Start the command with “di laptop”: “di laptop, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Move the mouse to stop it. Do not turn it on for a laptop that holds official data.']],
-    ['privasi', 'Privacy', ['Conversations, notes, alarms and agenda are stored on this device.', 'The internet is used to download the AI brain and voice, and for weather, maps, the song catalogue and product codes.', 'The online backup brain, Telegram and remote links are off by default. If you turn them on, some messages leave this device.']],
+    ['privasi', 'Privacy', ['Conversations, notes, alarms and agenda are stored on this device.', 'The internet is used to download the AI brain and voice, and for weather, maps, the song catalogue and product codes.', 'When you search for a destination, only the words you type and your position rounded to about 100 metres are sent to the map service. To calculate a route, the start and end points are sent.', 'The online backup brain, Telegram and remote links are off by default. If you turn them on, some messages leave this device.']],
     ['batas', 'Keep in mind', ['The AI brain can be wrong or make things up. Double-check anything important, especially safety, navigation and health.', 'Alarms only ring while ID NAVY is open. Save the ones that must ring to your Calendar.', 'Maps and weather here do not replace official charts or official BMKG warnings.']],
     ['hak', 'Maker and copyright', [
       ['Maker', MAKER], ['Copyright', NOTICE + '. All rights reserved.'],
@@ -22593,7 +22875,7 @@ const PANEL = {
   'sg-gmdss': ['Ini panel radio GMDSS dan ORU. Dalam keadaan bahaya, langsung buka Mengirim berita bahaya.', 'Untuk belajar, ada frekuensi, EPIRB, SART, NAVTEX, jadwal uji, dan sertifikat radio.', '|This is the GMDSS radio panel. In distress, open Sending a distress message first.'],
   'sg-colreg': ['Ini COLREG, aturan mencegah tubrukan di laut.', 'Buka Animasi situasi untuk melihat siapa yang harus menghindar, atau Lampu dan sosok benda untuk mengenali kapal pada malam hari.', 'Di bawahnya ada penjelasan tiap aturan.', '|This is COLREG, the rules for preventing collisions at sea. Pick a section and I will explain it.'],
   anjungan: ['Ini Navigasi Anjungan, alat hitung untuk jaga anjungan.', 'Ada kompas, gyro error, ETA, matahari, waktu sholat, kiblat, pasang surut, almanak, dan tata surya. Pilih satu di barisan atas, nanti saya jelaskan.', '|This is Bridge Navigation: compass, gyro error, ETA, sun, prayer times, qibla, tides, almanac and solar system.'],
-  navigasi: ['Ini peta dan navigasi. Ketik tujuan untuk membuat rute, atau ganti lapisannya: peta jalan, satelit, peta laut, dan tampilan bergaya ECDIS.', 'Bisa juga menandai waypoint dan melihat kontur kedalaman. Ini alat bantu, bukan pengganti peta laut resmi.', '|This is the map. Type a destination for a route, or change the layer. It does not replace official charts.'],
+  navigasi: ['Ini peta dan navigasi. Ketik tujuan, lalu pilih tempatnya; yang terdekat ada di urutan teratas. Rutenya mengikuti jalan untuk mobil, motor, sepeda, atau jalan kaki.', 'Lapisannya bisa diganti: peta jalan, satelit, peta laut, dan tampilan bergaya ECDIS.', 'Bisa juga menandai waypoint dan melihat kontur kedalaman. Ini alat bantu, bukan pengganti peta laut resmi.', '|This is the map. Type a destination for a route, or change the layer. It does not replace official charts.'],
   navyref: ['Ini referensi Angkatan Laut. Ada tiga bagian: isyarat dan komunikasi, kapal dan pangkat, serta keselamatan dan prosedur.', 'Pilih satu di atas, nanti saya jelaskan.', '|This is the navy reference: signals, ships and ranks, and safety procedures.'],
   taktis: ['Ini Pusat Taktis. Ada hitungan pelayaran dan ETA, sandi NATO dan Morse, skala Beaufort, klinometer, dan altimeter.', 'Pilih satu di atas, nanti saya jelaskan.', '|This is the Tactical Centre: voyage and ETA, NATO and Morse, Beaufort scale, clinometer and altimeter.'],
   agenda: ['Ini alarm dan agenda. Pasang alarm di sini, atau cukup katakan: alarm jam lima pagi.', 'Alarm berbunyi selama ID NAVY terbuka. Untuk yang wajib berbunyi, simpan ke Kalender.', '|These are your alarms and agenda. Alarms ring while ID NAVY is open.'],
@@ -23006,11 +23288,11 @@ const note = (t, cls) => h('div', { class: 'wd-note' + (cls ? ' ' + cls : ''), t
 function navigasiWidget(d, ctl) {
   const N = NK.navpro, f = h('div', { class: 'hw-w' });
   const initL = (d && d.layer === 'earth') ? 'earth' : (d && d.layer === 'waze') ? 'dark' : (d && d.layer === 'ecdis') ? 'ecdis' : 'road';
-  const S = { layer: initL, overlays: initL === 'ecdis' ? ['seamark', 'depth'] : [], chartMode: 'day', mode: 'driving', pos: null, dest: null, route: null, map: null, live: null, wpTapMode: false };
+  const S = { layer: initL, overlays: initL === 'ecdis' ? ['seamark', 'depth'] : [], chartMode: 'day', mode: 'driving', pos: null, gps: null, asal: null, dest: null, route: null, semua: [], pilihan: [], buka: false, map: null, live: null, wpTapMode: false, muat: null };
   const toggleOverlay = id => { S.overlays = S.overlays.includes(id) ? S.overlays.filter(o => o !== id) : [...S.overlays, id]; };
-  const fromIn = h('input', { class: 'sn-in', placeholder: 'Asal (kosong = GPS posisi saya)', value: (d && d.from) || '' });
-  const toIn = h('input', { class: 'sn-in', placeholder: 'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)', value: (d && d.dest) || '' });
-  const status = note('Masukkan tujuan untuk menghitung rute & estimasi kemacetan, atau ganti lapisan peta.');
+  const fromIn = h('input', { class: 'sn-in', placeholder: 'Asal (kosong = GPS posisi saya)', value: (d && d.from) || '', autocomplete: 'off', enterkeyhint: 'search' });
+  const toIn = h('input', { class: 'sn-in', placeholder: 'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)', value: (d && d.dest) || '', autocomplete: 'off', enterkeyhint: 'search' });
+  const status = note('Ketik tujuan, lalu pilih tempatnya. Yang terdekat dari Anda ada di urutan teratas.'); status.setAttribute('role', 'status');
   const mapHost = h('div', { class: 'mp-fr', style: 'margin:8px 0' });
   const outBox = h('div');
   const hazBox = h('div');
@@ -23033,12 +23315,10 @@ function navigasiWidget(d, ctl) {
       mapHost.replaceChildren(fr);
       return;
     }
-    const mid = S.route && S.pos && S.dest
-      ? { lat: (S.pos.lat + S.dest.lat) / 2, lon: (S.pos.lon + S.dest.lon) / 2, zoom: S.route.distKm > 40 ? 10 : S.route.distKm > 12 ? 12 : 13 }
-      : { lat: p.lat, lon: p.lon, zoom: S.layer === 'earth' ? 16 : 14 };
-    const cfg = { lat: mid.lat, lon: mid.lon, zoom: mid.zoom, layer: S.layer, overlays: S.overlays, chartMode: S.chartMode, route: S.route, fromPos: S.pos, destPos: S.dest, hazards: N.getHazards(), waypoints: N.getWaypoints(), onTap: S.wpTapMode ? onMapTapAddWaypoint : null };
-    if (!S.map) S.map = N.mountTileMap(mapHost, cfg);
-    else S.map.update(cfg);
+    const cfg = { layer: S.layer, overlays: S.overlays, chartMode: S.chartMode, route: S.route, fromPos: S.pos, destPos: S.dest && S.dest !== S.pos ? S.dest : null, hazards: N.getHazards(), waypoints: N.getWaypoints(), picks: S.buka ? S.pilihan : [], onPick: i => pilihTujuan(i), onTap: S.wpTapMode ? onMapTapAddWaypoint : null };
+    const kunci = p.lat.toFixed(5) + ',' + p.lon.toFixed(5); if (!S.map && S.route && !S.muat) S.muat = S.route.poly;
+    if (S.muat) cfg.muat = S.muat; else if (!S.map || S.kunci !== kunci) Object.assign(cfg, { lat: p.lat, lon: p.lon, zoom: S.layer === 'earth' ? 16 : 14 });      // selain itu peta tetap di tempat pengguna menggesernya
+    S.kunci = kunci; S.muat = null; if (!S.map) S.map = N.mountTileMap(mapHost, cfg); else S.map.update(cfg);
     renderEcdisInfo();
   };
   const ecdisInfo = h('div');
@@ -23131,29 +23411,38 @@ function navigasiWidget(d, ctl) {
     const p = S.dest || S.pos || { lat: -6.17539, lon: 106.82715, name: 'Jakarta' };
     const L = N.linksFor(p.lat, p.lon, p.name, S.pos, S.mode);
     if (S.route) {
-      const r = S.route, tr = r.traffic;
-      outBox.append(
+      const r = S.route, tr = r.traffic, jalan = S.mode === 'foot' || S.mode === 'bike', P = r.putus || {}, m = x => x >= 1000 ? (x / 1000).toFixed(1).replace('.', ',') + ' km' : x + ' m';
+      if (S.semua.length > 1) outBox.append(h('div', { class: 'sn-modes', 'data-k': 'rute' }, S.semua.map((a, i) => h('button', { type: 'button', 'aria-pressed': String(a === r), text: 'Rute ' + (i + 1) + ': ' + String(a.distKm).replace('.', ',') + ' km, ' + lama(a.traffic.etaMin), on: { click: () => { S.route = a; a.lain = S.semua.filter(x => x !== a); stopLiveNav(); renderMap(); renderRoute(); } } }))));
+      outBox.append(...[
         h('div', { class: 'wx-grid' },
-          h('div', { class: 'kv' }, h('span', { text: 'Jarak' }), h('b', { text: r.distKm + ' km' })),
-          h('div', { class: 'kv' }, h('span', { text: 'Estimasi Tiba' }), h('b', { text: tr.etaMin + ' menit' })),
-          h('div', { class: 'kv' }, h('span', { text: 'Lalu Lintas (perkiraan)' }), h('b', { class: tr.color, text: tr.label })),
-          h('div', { class: 'kv' }, h('span', { text: 'Kecepatan Rata2' }), h('b', { text: tr.avgKmh + ' km/j' }))
+          h('div', { class: 'kv' }, h('span', { text: 'Jarak' }), h('b', { text: String(r.distKm).replace('.', ',') + ' km' })),
+          h('div', { class: 'kv' }, h('span', { text: 'Lama perjalanan' }), h('b', { text: lama(tr.etaMin) })),
+          h('div', { class: 'kv' }, h('span', { text: 'Perkiraan tiba' }), h('b', { text: tibaPukul(tr.etaMin) })),
+          jalan ? h('div', { class: 'kv' }, h('span', { text: 'Kecepatan Rata2' }), h('b', { text: tr.avgKmh + ' km/j' })) : h('div', { class: 'kv' }, h('span', { text: 'Lalu Lintas (perkiraan)' }), h('b', { class: tr.color, text: tr.label }))
         ),
+        r.memutar ? note('Rute ini memutar jauh, padahal jarak lurusnya hanya ' + String(r.memutar).replace('.', ',') + ' km. Biasanya karena jalan di sekitar titik awal atau tujuan tercatat tertutup untuk umum, misalnya kawasan pelabuhan atau pangkalan.', 'warn') : null,
+        r.feri ? note('Rute ini menyeberang dengan feri' + (r.feri.nama.length ? ' ' + r.feri.nama.slice(0, 2).join(' dan ') : '') + ', ' + String(r.feri.km).replace('.', ',') + ' km (garis putus-putus biru di peta). Waktu tunggu dan jadwal kapal belum dihitung; periksa ke operatornya.', 'warn') : null,
+        P.akhir > 150 ? note('Jalan terdekat yang tercatat di peta berjarak ' + m(P.akhir) + ' dari titik tujuan. Bagian itu digambar titik-titik.', 'warn') : null,
+        P.awal > 150 ? note('Titik awal berjarak ' + m(P.awal) + ' dari jalan terdekat. Bagian itu digambar titik-titik.', 'warn') : null,
+        S.mode === 'motor' ? note(r.jalurMobil ? 'Mesin rute motor sedang tidak menjawab, jadi ini jalur mobil. Bila ada bagian tol, motor tidak boleh lewat.' : r.tol ? 'Rute motor ini masih memuat bagian tol menurut data peta. Ikuti rambu di jalan.' : 'Rute motor, tanpa jalan tol.', r.jalurMobil || r.tol ? 'warn' : 'small') : r.tol && S.mode === 'driving' ? note('Rute ini memakai jalan tol.', 'small') : null,
+        jalan ? null :
         note('Perkiraan lalu lintas di atas dihitung dari pola jam sibuk per waktu/hari — bukan data live dari pengguna lain. Untuk kondisi lalu lintas nyata saat ini, pakai tombol Waze Live Nav / Google Maps + Traffic di bawah.', 'small'),
         h('div', { class: 'wd-act' },
           btn('🔊 Bacakan Rute', () => {
             const lang = (NK.store && NK.store.get && NK.store.get('lang')) || 'id', P = NK.persona;
-            const trafficKey = S.mode === 'foot' ? 'foot' : ({ lancar: 'lancar', ramai: 'ramai', padat: 'padat', macet: 'macet' }[tr.level] || 'lancar');
+            const trafficKey = jalan ? 'foot' : ({ lancar: 'lancar', ramai: 'ramai', padat: 'padat', macet: 'macet' }[tr.level] || 'lancar');
             const trafficWord = P ? P.reply('traffic_' + trafficKey, {}, { lang }) : tr.label;
-            const sp = P ? P.reply('route_summary', { f: r.to.name.split(',')[0], x: r.distKm + ' km', y: P.fmtDur((tr.etaMin || 0) * 60, lang), z: trafficWord }, { lang })
+            const sp = P ? P.reply('route_summary', { f: r.to.name.split(',')[0], x: String(r.distKm).replace('.', ',') + ' km', y: P.fmtDur((tr.etaMin || 0) * 60, lang), z: trafficWord }, { lang })
               : `Rute ke ${r.to.name.split(',')[0]}, jarak ${r.distKm} kilometer, estimasi ${tr.etaMin} menit, kondisi lalu lintas ${tr.label}.`;
             NK.app && NK.app.speak && NK.app.speak(sp);
           }, 'pri'),
           btn('▶ Mulai Navigasi', startLiveNav, 'pri')
         ),
         h('div', { class: 'sn-sec', text: 'Petunjuk Belokan (Turn-by-Turn)' }),
-        h('ol', { class: 'sn-ul' }, r.steps.slice(0, 12).map(s => h('li', null, (s.icon ? s.icon + ' ' : '') + s.text + ' ', h('span', { text: '(' + s.dist + ')' }))))
-      );
+        langkah(r),
+        note('Garis jalan mengikuti data © OpenStreetMap, dihitung oleh ' + (r.sumber || 'OSRM') + '. Penutupan jalan atau rambu baru mungkin belum tercatat; ikuti keadaan di lapangan.', 'small'),
+        h('div', { class: 'wd-act' }, link('Laporkan jalan yang keliru', 'https://www.openstreetmap.org/fixthemap?lat=' + r.to.lat.toFixed(5) + '&lon=' + r.to.lon.toFixed(5) + '&zoom=17'))
+      ].filter(Boolean));
     }
     outBox.append(
       h('div', { class: 'sn-sec', text: 'Buka Aplikasi Peta Langsung (Live Traffic & 3D)' }),
@@ -23166,26 +23455,85 @@ function navigasiWidget(d, ctl) {
     );
   };
 
-  const goRoute = async () => {
-    stopLiveNav(); // rute baru/ganti moda saat navigasi live aktif -> hentikan dulu, rute lama jadi tak relevan
-    status.textContent = 'Mencari koordinat & menghitung rute…';
+  /* ---------- waktu dan daftar belokan ---------- */
+  const lama = m => { m = Math.max(1, Math.round(m)); const j = Math.floor(m / 60); return j ? j + ' jam' + (m % 60 ? ' ' + (m % 60) + ' menit' : '') : m + ' menit'; };
+  const tibaPukul = m => { const t = new Date(Date.now() + m * 60000), beda = Math.round((new Date(t).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000); return NK.fmtClock(t.getTime()) + (beda === 1 ? ' besok' : beda > 1 ? ' (+' + beda + ' hari)' : ''); };
+  const langkah = r => { const ol = h('ol', { class: 'sn-ul' }), isi = n => ol.replaceChildren(...r.steps.slice(0, n).map(s => h('li', null, (s.icon ? s.icon + ' ' : '') + s.text + ' ', s.distM ? h('span', { text: '(' + s.dist + ')' }) : ''))); isi(12); const box = h('div', null, ol); if (r.steps.length > 12) { const b = btn('Tampilkan semua ' + r.steps.length + ' petunjuk', () => { isi(r.steps.length); b.remove(); }); box.append(b); } return box; };
+
+  /* =====================================================================
+     MEMILIH TEMPAT: saran muncul saat mengetik, diurutkan dari yang terdekat (79-navtempat). Tidak ada lagi tujuan yang ditebak
+     diam-diam: bila ada beberapa kemungkinan, pengguna memilih dari daftar, dari pin bernomor di peta, atau dengan suara ("nomor dua"). ===================================================================== */
+  const TP = NK.tempat, posKini = () => S.gps || (NK.device && NK.device.posLama && NK.device.posLama(30 * 60e3)) || null; let gpsJalan = null;
+  const ambilGps = () => gpsJalan || (gpsJalan = NK.device.locate({ timeout: 9000 }).then(p => { p.name = 'Posisi Saya'; S.gps = p; return p; }).finally(() => { gpsJalan = null; }));
+  const segar = p => p && !p.cached && p.ts && Date.now() - p.ts < 45000 && !(p.acc > 100);
+  const baris = (x, i, pilih) => h('button', { type: 'button', class: 'tp-r', 'data-i': String(i), on: { click: () => pilih(i) } },
+    h('span', { class: 'tp-n', text: String(i + 1) }), h('span', { class: 'tp-t' }, h('b', { text: x.name }), h('small', { text: [x.lama && x.jenis !== 'Waypoint' ? 'Pernah dituju' : '', x.jenis, x.alamat].filter(Boolean).join(' · ') })),
+    x.jalan != null ? h('span', { class: 'tp-j' }, TP.jarakTeks(x.jalan), h('small', { text: lama(x.menit) })) : x.km != null ? h('span', { class: 'tp-j' }, TP.jarakTeks(x.km), h('small', { text: 'garis lurus' })) : h('span'));
+  /* papan ketik menutupi separuh layar: kolomnya digeser ke atas supaya pilihannya terlihat; setelah memilih, petanya yang ditampilkan */
+  const keAtas = el => { const b = el.closest('.wd-body'); if (b) b.scrollTop += el.getBoundingClientRect().top - b.getBoundingClientRect().top - 6; };
+  function kotakCari(inp, o) {
+    const box = h('div', { class: 'tp', hidden: true }), K = { L: [], box, ctl: null, t: null };
+    const batal = () => { clearTimeout(K.t); if (K.ctl) K.ctl.abort(); K.ctl = null; };
+    K.tutup = () => { batal(); box.hidden = true; box.replaceChildren(); };
+    K.tampil = (L, info) => { K.L = L; box.hidden = false; const l = h('div', { class: 'tp-l', role: 'group', 'aria-label': 'Pilihan tempat' }, L.map((x, i) => baris(x, i, n => o.pilih(K.L[n], n)))); if (info) l.append(h('div', { class: 'tp-i', text: info })); box.replaceChildren(l); };
+    K.awal = () => { const L = TP.lokal('', posKini()), kat = o.kategori ? h('div', { class: 'sn-modes', 'data-k': 'kategori' }, ['SPBU', 'Rumah sakit', 'Masjid', 'ATM', 'Tempat makan', 'Minimarket', 'Pelabuhan', 'Bengkel'].map(k => h('button', { type: 'button', text: k, on: { click: () => { inp.value = k + ' terdekat'; o.tekan(); } } }))) : null; if (!L.length && !kat) { K.tutup(); return; } K.L = L; box.hidden = false; box.replaceChildren(...[kat, L.length ? h('div', { class: 'tp-l' }, L.map((x, i) => baris(x, i, n => o.pilih(K.L[n], n)))) : null].filter(Boolean)); };
+    const ketik = () => {
+      batal(); o.berubah(); const q = inp.value.trim(); if (!q) { K.awal(); return; } const dekat = TP.lokal(q, posKini()); if (dekat.length) K.tampil(dekat, q.length > 2 ? 'Mencari yang lain…' : ''); else if (q.length < 3) { K.tutup(); return; } else if (box.hidden || !K.L.length) K.tampil([], 'Mencari…');
+      if (q.length < 3) return; const c = K.ctl = new AbortController();
+      K.t = setTimeout(async () => {
+        try { const pos = posKini(), L = await TP.cari(q, { pos, signal: c.signal }); if (c.signal.aborted || inp.value.trim() !== q) return; const semua = dekat.concat(L.filter(x => !dekat.some(y => N.jarakM(x, y) < 60))); K.tampil(semua, semua.length ? (pos ? '' : 'Izinkan lokasi supaya yang terdekat berada di atas.') : 'Belum ada tempat yang cocok. Coba tambah nama daerahnya.'); }
+        catch (e) { if (c.signal.aborted) return; K.tampil(dekat, (e && e.message) || 'Tempat belum bisa dicari.'); }
+      }, 350);
+    };
+    inp.addEventListener('input', ketik); inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); o.tekan(); } });
+    inp.addEventListener('focus', () => { setTimeout(() => { if (document.activeElement === inp) keAtas(inp); }, 320); if (!posKini()) ambilGps().then(() => { if (inp.value.trim().length > 2 && !box.hidden) ketik(); }, () => {}); if (!inp.value.trim()) K.awal(); });
+    K.batal = batal; return K;
+  }
+  let urutan = 0, bicaraRute = false, kerja = null;
+  const ucap = async t => { if (!(NK.app && NK.app.speak && (!NK.store || NK.store.get('speak') !== false))) return; for (let i = 0; i < 40 && NK.voice && NK.voice.speaking; i++) await new Promise(r => setTimeout(r, 200)); if (S.usai) return; try { NK.app.speak(t); } catch (_) {} };
+  const kTuju = kotakCari(toIn, { kategori: true, pilih: (x, i) => { S.pilihan = kTuju.L; pilihTujuan(i); }, tekan: () => goRoute(), berubah: () => { S.dest = S.dest && S.dest.q === toIn.value.trim() ? S.dest : null; S.buka = false; } });
+  const kAsal = kotakCari(fromIn, { pilih: x => { S.asal = Object.assign({ q: x.name }, x); fromIn.value = x.name; kAsal.tutup(); if (toIn.value.trim()) goRoute(); }, tekan: () => { if (toIn.value.trim()) goRoute(); else cariAsal(); }, berubah: () => { if (!S.asal || S.asal.q !== fromIn.value.trim()) S.asal = null; } });
+  function pilihTujuan(i, o) {
+    const x = S.pilihan[i]; if (!x) return; S.dest = Object.assign({ q: x.name }, x); toIn.value = x.name; TP.simpan(x); S.buka = false; kTuju.batal(); bicaraRute = !!(o && o.bicara);
+    if (S.pilihan.length > 1) { const b = btn('Pilihan lain (' + (S.pilihan.length - 1) + ')', () => { S.buka = true; kTuju.tampil(S.pilihan); S.muat = titikPilihan(); renderMap(); }); kTuju.box.hidden = false; kTuju.box.replaceChildren(h('div', { class: 'wd-act' }, b)); } else kTuju.tutup();
+    keAtas(mapHost); hitung();
+  }
+  /* peta memuat posisi pengguna dan pilihan yang dekat; yang ratusan kilometer jauhnya tetap ada di daftar */
+  const titikPilihan = () => { const p = posKini(), L = S.pilihan, d = L.map(x => x.km).filter(k => k != null), batas = d.length ? Math.max(5, Math.min(...d) * 5) : Infinity, P = L.filter(x => x.km == null || x.km <= batas).map(x => [x.lat, x.lon]); return (p ? [[p.lat, p.lon]] : []).concat(P); };
+  async function cariAsal() { const q = fromIn.value.trim(); if (!q) { S.asal = null; return null; } if (S.asal && S.asal.q === q) return S.asal; const L = await TP.cari(q, { pos: posKini(), tekan: 1 }); if (L.length === 1) { S.asal = Object.assign({ q }, L[0]); kAsal.tutup(); return S.asal; } if (!L.length) throw new Error('Titik asal “' + q + '” tidak ditemukan. Coba tambah nama daerahnya.'); kAsal.tampil(L); throw Object.assign(new Error('Ada ' + L.length + ' tempat bernama itu. Pilih titik asalnya di daftar.'), { pilih: 1 }); }
+
+  /* tombol, Enter, atau perintah suara: cari tujuannya dulu bila belum dipilih, lalu hitung rutenya */
+  const goRoute = async o => {
+    stopLiveNav(); const q = toIn.value.trim(), no = ++urutan; if (!q) { status.textContent = 'Ketik dulu tujuannya, atau pilih salah satu tempat di bawah kolomnya.'; kTuju.awal(); toIn.focus(); return; }
+    if (S.dest && S.dest.q === q) { bicaraRute = !!(o && o.bicara); return hitung(); }
+    kTuju.batal(); S.route = null; S.semua = []; S.dest = null; renderRoute(); status.textContent = 'Mencari “' + q + '” di sekitar Anda…';
     try {
-      let fromP = S.pos;
-      if (fromIn.value.trim()) fromP = await N.geocodePlace(fromIn.value.trim());
-      else if (!fromP) {
-        try { fromP = await NK.device.locate({ timeout: 9000 }); fromP.name = 'Posisi Saya'; }
-        catch (_) { fromP = { lat: -6.17539, lon: 106.82715, name: 'Jakarta (Default)' }; }
-      }
-      S.pos = fromP;
-      const toP = await N.geocodePlace(toIn.value.trim());
-      S.dest = toP;
-      S.route = await N.calcRoute(fromP, toP, S.mode);
-      status.textContent = `Rute siap: ${S.route.distKm} km · ±${S.route.traffic.etaMin} menit (${S.route.traffic.label}).`;
-      renderMap(); renderRoute();
-    } catch (e) {
-      status.textContent = (e && e.message) || 'Gagal menghitung rute.';
-    }
+      let pos = posKini(); if (!pos) { try { pos = await ambilGps(); } catch (_) {} } if (no !== urutan) return;
+      let L = await TP.cari(q, { pos, tekan: 1 }); if (no !== urutan) return;
+      if (!L.length) { kTuju.tutup(); status.textContent = 'Tempat “' + q + '” tidak ditemukan. Coba tambah nama daerah, misalnya “' + q + ' Jakarta Utara”.'; if (o && o.bicara) ucap('Tempat ' + q + ' tidak ditemukan. Coba sebutkan daerahnya.'); return; }
+      if (L.length > 1 && pos) { L = await TP.lewatJalan(L, pos, S.mode); if (no !== urutan) return; }
+      S.pilihan = L; if (L.length === 1 || TP.dekatkah(q)) { pilihTujuan(0, o); return; }
+      S.buka = true; if (!S.asal && pos) S.pos = pos; setTimeout(() => keAtas(status), 30); kTuju.tampil(L, pos ? '' : 'Izinkan lokasi supaya yang terdekat berada di atas.'); S.muat = titikPilihan(); renderMap();
+      status.textContent = 'Ada ' + L.length + ' tempat yang cocok. Pilih yang dimaksud' + (pos ? '; yang terdekat di atas.' : '.');
+      if (o && o.bicara) { const E = ['satu', 'dua', 'tiga']; ucap('Ada ' + L.length + ' pilihan. ' + L.slice(0, 3).map((x, i) => 'Nomor ' + E[i] + ', ' + x.name + (x.alamat ? ' di ' + x.alamat.split(',')[0] : '') + (x.km != null ? ', ' + TP.jarakTeks(x.jalan != null ? x.jalan : x.km).replace(/ km$/, ' kilometer').replace(/ m$/, ' meter') : '')).join('. ') + '. Sebut nomornya, atau ketuk di layar.'); }
+    } catch (e) { if (no !== urutan) return; status.textContent = (e && e.message) || 'Tempat belum bisa dicari.'; if (o && o.bicara) ucap((e && e.lisan) || 'Tempatnya belum bisa dicari.'); }
   };
+  async function hitung() {
+    const tujuan = S.dest, no = ++urutan; if (!tujuan) return; stopLiveNav(); if (kerja) kerja.abort(); const c = kerja = new AbortController(), suara = bicaraRute; bicaraRute = false; S.route = null; S.semua = [];
+    try {
+      let dari = fromIn.value.trim() ? await cariAsal() : null; if (no !== urutan) return;
+      if (!dari) { if (!segar(S.gps)) { status.textContent = 'Membaca posisi Anda…'; try { dari = await ambilGps(); } catch (e) { dari = posKini(); if (!dari) throw new Error('Posisi Anda belum terbaca, jadi rute belum bisa dimulai. Izinkan lokasi, atau isi kolom Asal.'); } } else dari = S.gps; } if (no !== urutan) return;
+      S.pos = dari; status.textContent = 'Menghitung rute ke ' + tujuan.name + '…';
+      const r = await N.calcRoute(dari, tujuan, S.mode, { signal: c.signal }); if (no !== urutan) return; S.route = r; S.semua = [r].concat(r.lain || []); S.muat = r.poly.concat([[dari.lat, dari.lon], [tujuan.lat, tujuan.lon]]); renderMap(); renderRoute();
+      const kasar = dari === S.gps && dari.acc > 100; status.textContent = `Rute siap: ${String(r.distKm).replace('.', ',')} km, ${lama(r.traffic.etaMin)}.` + (dari.cached ? ' Titik awalnya posisi tersimpan, karena GPS belum terkunci.' : kasar ? ` GPS masih kasar (±${dari.acc} m), titik awalnya bisa meleset; saya perbaiki begitu lebih tepat.` : '');
+      if (suara) ucap(`Rute ke ${tujuan.name}, ${String(r.distKm).replace('.', ' koma ')} kilometer, sekitar ${lama(r.traffic.etaMin)}.` + (r.feri ? ' Rute ini menyeberang dengan feri.' : ''));
+      if (kasar && NK.device.locateAvg) NK.device.locateAvg({ windowMs: 8000, maxSamples: 6 }).then(p => { if (S.usai || no !== urutan || S.live || !(p.acc < dari.acc * 0.6)) return; p.name = 'Posisi Saya'; S.gps = p; if (N.jarakM(p, dari) > 60) hitung(); }, () => {});
+    } catch (e) {
+      if (no !== urutan || (e && e.code === 'cancelled')) return; status.textContent = (e && e.message) || 'Gagal menghitung rute.'; renderMap(); renderRoute(); if (suara && !(e && e.pilih)) ucap((e && (e.lisan || (e.code === 'tanpa_jalan' ? 'Tidak ada jalan darat yang menyambungkan ke sana.' : e.message))) || 'Rute belum bisa dihitung.');
+      if (e && e.code === 'tanpa_jalan' && S.pos) outBox.prepend(h('div', { class: 'wd-act' }, btn('⚓ Jadikan rencana laut', () => { N.addWaypoint(S.pos.lat, S.pos.lon, 'Awal'); N.addWaypoint(tujuan.lat, tujuan.lon, tujuan.name); renderWaypoints(); S.muat = [[S.pos.lat, S.pos.lon], [tujuan.lat, tujuan.lon]]; renderMap(); })));
+    }
+  }
+  N.aktif = { get n() { return S.buka ? S.pilihan.length : 0; }, pilih: i => pilihTujuan(i, { bicara: true }), nama: i => (S.pilihan[i] || {}).name };
 
   /* =====================================================================
      NAVIGASI LIVE TURN-BY-TURN: GPS berkelanjutan (NK.device.watchLocation) + createLiveTracker (79-navpro.js)
@@ -23206,24 +23554,30 @@ function navigasiWidget(d, ctl) {
         h('div', { class: 'nav-hud-ic', text: r.icon || '⬆' }),
         h('div', { class: 'nav-hud-tx' }, h('div', { class: 'nav-hud-main', text: r.text }), h('div', { class: 'nav-hud-dist', text: fmtDist(r.distM) + ' lagi' }))
       ),
-      note('Sisa rute: ' + r.remainingKm + ' km' + (acc != null ? ' · akurasi GPS ±' + Math.round(acc) + ' m' : ''), 'small'),
+      note('Sisa rute: ' + String(r.remainingKm).replace('.', ',') + ' km' + (r.sisaBagian != null && S.route ? ', sekitar ' + lama(S.route.traffic.etaMin * r.sisaBagian) : '') + (acc != null ? ' · akurasi GPS ±' + Math.round(acc) + ' m' : ''), 'small'),
       h('div', { class: 'wd-act' }, btn('⏹ Hentikan Navigasi', stopLiveNav))
     );
   };
   function startLiveNav() {
     if (!S.route || S.live) return;
-    const tracker = N.createLiveTracker(S.route, { arriveM: S.mode === 'foot' ? 20 : 30 });
+    let tracker = N.createLiveTracker(S.route, { arriveM: S.mode === 'foot' ? 20 : 30 }), luar = 0, ulangT = 0, ulangi = false;
     const say = t => { try { NK.app && NK.app.speak && NK.app.speak(t); } catch (_) {} };
     let lastIdx = tracker.curIdx, warned200 = false, warned50 = false;
     const depart = S.route.steps[0], firstTurn = S.route.steps[1];
     say(depart ? depart.text : 'Navigasi dimulai.');
     S.live = { stopWatch: null };
+    if (S.map) S.map.update({ lat: S.pos.lat, lon: S.pos.lon, zoom: 17 }); keAtas(mapHost);
     renderHud(firstTurn ? { text: firstTurn.text, icon: firstTurn.icon, distM: (depart && depart.distM) || 0, remainingKm: S.route.distKm } : null, null);
     S.live.stopWatch = NK.device.watchLocation(pos => {
       if (!S.live) return; // sudah dihentikan tepat saat callback ini antre
       if (pos.acc != null && pos.acc > 150) return; // bacaan GPS terlalu kasar — lewati tick ini, navigasi tetap jalan
-      if (S.map) S.map.follow({ lat: pos.lat, lon: pos.lon, heading: pos.heading != null ? pos.heading : 0 });
-      const r = tracker.update(pos);
+      const r = tracker.update(pos), tempel = r && r.di && r.offM < 25 && !(pos.acc > 60) ? r.di : pos;            // GPS bergeser beberapa meter: panah tetap di jalannya
+      if (S.map) S.map.follow({ lat: tempel.lat, lon: tempel.lon, heading: pos.heading != null ? pos.heading : r && r.bearing != null ? r.bearing : 0 });
+      luar = r && r.keluar ? luar + 1 : 0;
+      if (luar >= 3 && !ulangi && Date.now() - ulangT > 15000 && S.dest) {                                          // keluar dari rute: hitung lagi dari posisi sekarang
+        ulangi = true; ulangT = Date.now(); say('Anda keluar dari rute. Saya hitung ulang.'); status.textContent = 'Menghitung ulang rute…';
+        N.calcRoute(pos, S.dest, S.mode).then(b => { if (!S.live) return; S.pos = Object.assign({ name: 'Posisi Saya' }, pos); S.route = b; b.lain = []; S.semua = [b]; tracker = N.createLiveTracker(b, { arriveM: S.mode === 'foot' ? 20 : 30 }); lastIdx = tracker.curIdx; warned200 = warned50 = false; luar = 0; S.map && S.map.update({ route: b }); renderRoute(); status.textContent = 'Rute baru: ' + String(b.distKm).replace('.', ',') + ' km.'; }, () => { status.textContent = 'Rute baru belum bisa dihitung; saya coba lagi.'; }).finally(() => { ulangi = false; });
+      }
       if (r && r.idx !== lastIdx) { lastIdx = r.idx; warned200 = false; warned50 = false; } // belokan baru -> peringatan suara mulai lagi dari awal
       renderHud(r, pos.acc);
       if (r && r.arrived) { say('Anda tiba di tujuan.'); stopLiveNav(); return; }
@@ -23239,7 +23593,7 @@ function navigasiWidget(d, ctl) {
     liveBox.replaceChildren();
     if (S.map) S.map.update({ livePos: null });
   }
-  ctl.destroy = stopLiveNav; // panel ditutup selagi navigasi live aktif -> pastikan GPS berhenti dilacak (baterai/privasi)
+  ctl.destroy = () => { S.usai = true; urutan++; if (kerja) kerja.abort(); kTuju.batal(); kAsal.batal(); if (N.aktif && N.aktif.pilih) N.aktif = null; stopLiveNav(); }; // panel ditutup selagi navigasi live aktif -> pastikan GPS berhenti dilacak (baterai/privasi)
 
   const layerBar = h('div', { class: 'sn-modes' });
   const drawLayers = () => {
@@ -23273,8 +23627,8 @@ function navigasiWidget(d, ctl) {
   const ecdisNote = note('Tampilan bergaya ECDIS/WECDIS (simbol haluan kapal, cincin jarak 1/3/6 NM, mode Siang/Senja/Malam utk jaga penglihatan malam) memakai peta dasar Esri + lapisan simbol laut terbuka OpenSeaMap — BUKAN pengganti ECDIS resmi bersertifikat (IHO S-52/S-57) untuk dinas navigasi; pakai sebagai alat bantu situasional tambahan.', 'warn'); ecdisNote.hidden = initL !== 'ecdis';
   const modeBar = h('div', { class: 'sn-modes' });
   const drawModes = () => {
-    modeBar.replaceChildren(...[['driving', '🚗 Mobil'], ['bike', '🏍 Motor/Sepeda'], ['foot', '🚶 Jalan Kaki']].map(([id, lb]) =>
-      h('button', { type: 'button', 'aria-pressed': String(S.mode === id), text: lb, on: { click: () => { S.mode = id; drawModes(); if (S.dest) goRoute(); } } })
+    modeBar.replaceChildren(...[['driving', '🚗 Mobil'], ['motor', '🏍 Motor'], ['bike', '🚲 Sepeda'], ['foot', '🚶 Jalan Kaki']].map(([id, lb]) =>
+      h('button', { type: 'button', 'aria-pressed': String(S.mode === id), text: lb, on: { click: () => { S.mode = id; drawModes(); if (S.dest && S.dest !== S.pos) hitung(); } } })
     ));
   };
 
@@ -23287,21 +23641,21 @@ function navigasiWidget(d, ctl) {
     note('Simbol navigasi laut (mercusuar, pelampung, alur) dari OpenSeaMap — referensi tambahan, BUKAN pengganti peta laut resmi/ENC untuk bernavigasi.', 'small'),
     depthNote,
     ecdisBar, ecdisNote,
-    mapHost, ecdisInfo,
-    h('div', { style: 'display:grid;gap:6px;margin:6px 0' }, fromIn, toIn),
+    mapHost, liveBox, status, ecdisInfo,
+    h('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:6px 0' }, fromIn, kAsal.box, toIn, kTuju.box),
     modeBar,
     h('div', { class: 'wd-act' },
-      btn('Buat Rute & Cek Macet', goRoute, 'pri'),
+      btn('Buat Rute & Cek Macet', () => goRoute(), 'pri'),
       btn('📍 Posisi GPS Saya', async () => {
         status.textContent = 'Mengambil GPS…';
-        try { S.pos = await NK.device.locate({ timeout: 10000 }); S.pos.name = 'Posisi Saya'; S.dest = S.pos; status.textContent = `GPS: ${S.pos.lat.toFixed(5)}, ${S.pos.lon.toFixed(5)} (±${S.pos.acc} m)`; renderMap(); renderRoute(); }
+        try { S.pos = await ambilGps(); S.dest = S.pos; S.route = null; S.semua = []; S.kunci = ''; status.textContent = `GPS: ${S.pos.lat.toFixed(5)}, ${S.pos.lon.toFixed(5)} (±${S.pos.acc} m)`; renderMap(); renderRoute(); }
         catch (e) { status.textContent = (e && e.message) || 'GPS belum aktif.'; }
       })
     ),
-    status, liveBox, outBox, wpBox, hazBox
+    outBox, wpBox, hazBox
   );
   renderMap(); renderRoute(); renderWaypoints(); renderHazards();
-  if (d && d.dest) setTimeout(goRoute, 120);
+  if (d && d.dest) setTimeout(() => goRoute({ bicara: true }), 120);
   return f;
 }
 
@@ -24935,8 +25289,9 @@ function localReply(m, lang) {
     }
     case 'nav_open': {
       SA && NK.widgets.show('navigasi', { dest: m.dest || '', layer: m.layer || 'gmaps' });
-      return same(ok + (m.dest ? ' Membuka navigasi dan cek rute ke ' + m.dest + '.' : ' Panel Navigasi Google Maps, Earth, dan Waze dibuka.'));
+      return same(ok + (m.dest ? ' Mencari ' + m.dest + ' di sekitar Anda.' : ' Panel Navigasi Google Maps, Earth, dan Waze dibuka.'));
     }
+    case 'nav_pick': { const a = NK.navpro && NK.navpro.aktif; if (!a || !a.n) return same('Belum ada daftar tempat yang terbuka.'); if (m.n > a.n) return same('Pilihannya hanya ' + a.n + '.'); const nama = a.nama(m.n - 1); a.pilih(m.n - 1); return same(ok + ' ' + nama + '. Rutenya saya hitung.'); }
     case 'doc_open': {
       SA && NK.widgets.show('dokumen', {});
       return same(ok + ' Panel Pengolah Dokumen dan Konverter Word, PPT, Excel, dan PDF dibuka.');
