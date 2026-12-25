@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi fcfc36f4a4d1 · mesin df5604660f
-// CATATAN: hash aplikasi (fcfc36f4a4d1) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi 0615b17250ea · mesin df5604660f
+// CATATAN: hash aplikasi (0615b17250ea) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -28,7 +28,8 @@
 // 2026-12-25 (6): suara Indonesia baru Supertonic 3 (JARVIS = Pria 2, FRIDAY = Wanita 3, sepuluh pilihan) lewat ia/st3-worker.js; FRIDAY menyapa "Boss". Versi mesin IA sengaja tetap: berkas lain di ia/ tidak berubah, jadi tidak diunduh ulang.
 // 2026-12-25 (7): Kompas umum pindah dari panel LiDAR ke tab pertama Navigasi Anjungan: haluan sejati/magnet, kunci haluan, baringan balik, variasi, kemiringan, dan arah gerak GPS.
 // 2026-12-25 (8): satu tempat bernama MENU untuk semua submenu di ponsel dan PC; panel RJP dan AED dengan pemandu waktu, FFA, LSA, keamanan kapal (SSO, SDSD, SAT), GMDSS dan ORU, COLREG dengan animasi (folder siaga/).
-const V = 'idnavy-app-fcfc36f4a4d1', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+// 2026-12-25 (9): pemandu suara di MENU: JARVIS dan FRIDAY menjelaskan menu, submenu, tab, dan isi tiap bagian pengetahuan saat diketuk; pilihan Lengkap, Ringkas, Mati. Koreksi referensi: 7 pendek 1 panjang = alarm umum (berkumpul), meninggalkan kapal = perintah lisan.
+const V = 'idnavy-app-0615b17250ea', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
 const NAVV = 'ba12b8d9f16e', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const HOLOV = '67b86cde5c2c', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SIAGAV = 'c27baebd9623', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah

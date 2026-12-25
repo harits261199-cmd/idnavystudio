@@ -691,6 +691,13 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 /* ---- Navigasi Anjungan (98-anjungan-ui) ---- */
 @media (orientation:portrait){body[data-view=home][data-dock=anjungan] .orbbox{height:84px!important;margin:4px 0 6px!important}body[data-view=home][data-dock=anjungan] .statelbl{display:none}}
 
+/* pemandu suara di MENU (98-narasi) */
+.nr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:2px 14px;border-bottom:1px solid var(--line)}
+.nr-m{min-height:40px;min-width:104px;padding:0 14px;border:1px solid var(--line2);border-radius:4px;background:color-mix(in srgb,var(--a1) 10%,transparent);color:var(--text);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}.nr.on .nr-m{border-color:var(--a1);background:color-mix(in srgb,var(--a1) 28%,transparent)}
+.nr-p{display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:13.5px}.nr-p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nr-s{min-height:40px;padding:0 10px;border:1px solid var(--line2);border-radius:4px;background:var(--sheet);color:var(--text);font:inherit;font-size:16px}
+.nr-b{border-radius:4px;background:color-mix(in srgb,var(--a1) 20%,transparent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--a1) 20%,transparent)}
+
 </style>
 </head>
 <body data-persona="jarvis">
@@ -5599,7 +5606,8 @@ const DEF = {
   /* dynamicIsland bawaan OFF: banyak perangkat (mis. iPhone 14 Pro ke atas) sudah punya Dynamic Island asli perangkat keras; pil status buatan aplikasi di atasnya hanya membingungkan/bertumpuk. Tetap tersedia sebagai pilihan di Pengaturan bagi yang mau. */
   uiLang: 'id', sttLang: 'id', sttEngine: 'auto', dynamicIsland: false, irHubUrl: '', devVoiceJarvis: '', devVoiceFriday: '', onlineVoices: false, selfCheckAt: 0,
   /* kosakata/slang buatan pengguna (tersinkron) dan saran otomatis (lokal); suara neural Piper per persona (perangkat ini) */
-  lexicon: '', lexAuto: '', pron: '', piperJarvis: '', piperFriday: '', autoVoice: true, ttsMode: 'auto', hearAuto: false
+  lexicon: '', lexAuto: '', pron: '', piperJarvis: '', piperFriday: '', autoVoice: true, ttsMode: 'auto', hearAuto: false,
+  narasi: 'lengkap'                                                                       /* pemandu suara di MENU: lengkap | ringkas | mati (perangkat ini) */
 };
 const SYNCED = ['persona', 'voiceJarvis', 'voiceFriday', 'rateJarvis', 'rateFriday', 'lang', 'sapaan', 'tier', 'learn', 'speak', 'endSilence', 'model', 'effort', 'role', 'codeLang', 'lexicon', 'pron'];
 const COLL = { fact: 'facts', note: 'notes', routine: 'routines', group: 'groups', session: 'sessions', mark: 'marks' };
@@ -9964,8 +9972,8 @@ const RANKS_NOTE = 'Urutan & nama pangkat di atas sesuai UU No. 39/2010 ttg Admi
 
 /* ---------- 3a. ISYARAT BAHAYA STANDAR (IMO/SOLAS) ---------- */
 const SAFETY_SIGNALS = [
-  { nama: 'Isyarat Tinggalkan Kapal (Abandon Ship)', bunyi: '7 tiup pendek diikuti 1 tiup panjang (peluit/sirine kapal), diulang-ulang.' },
-  { nama: 'Isyarat Umum/Bahaya di Kapal (General Emergency)', bunyi: 'Sama: 7 pendek + 1 panjang pada bel/alarm umum kapal — tanda semua awak menuju stasiun darurat masing-masing.' },
+  { nama: 'Alarm Umum di Kapal (General Emergency)', bunyi: '7 tiup pendek atau lebih, diikuti 1 tiup panjang, pada bel atau suling kapal. Artinya semua awak berkumpul di stasiun darurat masing-masing.' },
+  { nama: 'Perintah Tinggalkan Kapal (Abandon Ship)', bunyi: 'Perintah lisan langsung dari komandan atau nakhoda. Alarm umum saja belum berarti meninggalkan kapal.' },
   { nama: 'Orang Jatuh ke Laut (Man Overboard)', bunyi: '3 tiup panjang pada peluit kapal + teriakan "Man overboard" + lempar pelampung ke arah korban + tunjuk terus posisi korban, kapal belok pola Williamson utk kembali ke jejak sendiri.' },
   { nama: 'Isyarat Radio Bahaya', bunyi: 'MAYDAY (nyawa/kapal terancam) → PAN-PAN (urgensi) → SÉCURITÉ (keselamatan/peringatan) — lihat tabel prosedur radio di atas.' }
 ];
@@ -14329,10 +14337,14 @@ NK.say = { numWords, intWords, clockWords, dateWords, dateText, durWords, HARI, 
 
 const LET = { A: 'a', B: 'be', C: 'ce', D: 'de', E: 'e', F: 'ef', G: 'ge', H: 'ha', I: 'i', J: 'je', K: 'ka', L: 'el', M: 'em', N: 'en', O: 'o', P: 'pe', Q: 'ki', R: 'er', S: 'es', T: 'te', U: 'u', V: 've', W: 'we', X: 'eks', Y: 'ye', Z: 'zet' };
 // dibaca sebagai kata, bukan dieja
-const WORD_ACR = new Set(['NATO', 'ASEAN', 'OPEC', 'UNESCO', 'UNICEF', 'FIFA', 'INTERPOL', 'COVID', 'LAPAN', 'SIM', 'PIN', 'RAM', 'ROM', 'LAN', 'WAN', 'SAR', 'ISO', 'BIOS', 'WIFI', 'JPEG', 'GIF', 'RADAR', 'SONAR', 'LASER', 'AMAN', 'BARU', 'SIAP']);
+const WORD_ACR = new Set(['NATO', 'ASEAN', 'OPEC', 'UNESCO', 'UNICEF', 'FIFA', 'INTERPOL', 'COVID', 'LAPAN', 'SIM', 'PIN', 'RAM', 'ROM', 'LAN', 'WAN', 'SAR', 'ISO', 'BIOS', 'WIFI', 'JPEG', 'GIF', 'RADAR', 'SONAR', 'LASER', 'AMAN', 'BARU', 'SIAP', 'APAR', 'SART', 'PASS', 'FIRE', 'TEST', 'IMO', 'OVER', 'OUT', 'SAY', 'READ', 'BACK', 'THIS', 'IS', 'MY', 'OF', 'CALL', 'SIGN', 'ALL']);
 
 // frasa → ucapan (urutan penting; yang panjang dulu)
 const DICT = [
+  // satuan dan lambang yang sering muncul di materi keselamatan dan navigasi
+  [/\bCO(?:₂|2(?!\d))/g, 'ce o dua'], [/\bGMDSS\b/g, 'ge em de es es'], [/\bMAYDAY\b/g, 'meidei'], [/\bPAN-PAN\b/g, 'pan pan'], [/SÉCURITÉ|\bSECURITE\b/gi, 'sekurite'], [/\bP3K\b/g, 'pe tiga ka'], [/\b(?:A-)?VI\/(\d)(?:-(\d))?\b/g, (m, a, b) => (m[0] === 'A' ? 'A ' : '') + 'enam garis miring ' + a + (b ? ' strip ' + b : '')],
+  [/(\d)\s?N\/mm²/g, '$1 newton per milimeter persegi'], [/(\d)\s?m³\/jam/g, '$1 meter kubik per jam'], [/(\d)\s?m³/g, '$1 meter kubik'], [/(\d)\s?m²/g, '$1 meter persegi'], [/(\d)\s?kN\b/g, '$1 kilonewton'], [/(\d)\s?kJ\b/g, '$1 kilojoule'], [/(\d)\s?cd\b/g, '$1 kandela'], [/(\d)\s?dB(?:\(A\))?/g, '$1 desibel'], [/(\d)\s?NM\b/g, '$1 mil laut'], [/(\d)\s?GT\b/g, '$1 gros ton'],
+  [/(\d)\s?°(?!\s?[CF]\b)/g, '$1 derajat'], [/(\d+) : (\d+)/g, '$1 banding $2'], [/−\s?(?=\d)/g, 'minus '], [/±\s?/g, 'lebih kurang '], [/≥\s?/g, 'minimal '], [/≤\s?/g, 'maksimal '], [/<\s?(?=\d)/g, 'kurang dari '], [/>\s?(?=\d)/g, 'lebih dari '], [/(\d)\s?×\s?(?=\d)/g, '$1 kali '], [/\s×\s/g, ' kali '], [/(^|\s)\+(?=\d)/g, '$1plus '], [/\b([A-Z]{1,4})(?=\d{1,3}\b)/g, '$1 '],
   [/\bID[\s-]?NAVY\b/gi, 'Ai Di Nevi'], [/\bFRIDAY\b/gi, 'Fraidei'], [/\bJARVIS\b/gi, 'Jarvis'],
   [/\bC\+\+/g, 'si plas plas'], [/\bC#/g, 'si syarp'], [/\bF#/g, 'ef syarp'],
   [/\bNode\.js\b/gi, 'Nod Jei Es'], [/\bVS ?Code\b/gi, 'vi es kod'], [/\bn8n\b/gi, 'en delapan en'], [/\bWi-?Fi\b/gi, 'wai fai'],
@@ -14394,7 +14406,7 @@ function normalize(text) {
   t = acronyms(t);
   t = t.replace(/\/(detik|jam|menit|hari|bulan|tahun|liter|kg|km)\b/gi, ' per $1').replace(/\s*\/\s*/g, ' atau ').replace(/[()\[\]{}]/g, ', ').replace(/[*_#~^|<>=]/g, ' ').replace(/\s*[–—]\s*/g, ', ')
     .replace(/\n{2,}/g, '. ').replace(/([^.!?…:;,\n])\n/g, '$1. ').replace(/\n/g, ' ')
-    .replace(/\s+([,.!?;:])/g, '$1').replace(/,\s*,/g, ',').replace(/([,;:])\s*([.!?])/g, '$2').replace(/\.{4,}/g, '...').replace(/[ \t]{2,}/g, ' ').replace(/^[,.\s]+/, '').trim();
+    .replace(/\s+([,.!?;:])/g, '$1').replace(/,\s*,/g, ',').replace(/,\s*:/g, ':').replace(/([,;:])\s*([.!?])/g, '$2').replace(/\.{4,}/g, '...').replace(/[ \t]{2,}/g, ' ').replace(/^[,.\s]+/, '').trim();
   return t;
 }
 
@@ -19309,6 +19321,7 @@ function standaloneBlocks(root, rerender) {
     h('input', { type: 'range', min: '0.7', max: '1.5', step: '0.05', value: String(st.rate()), 'aria-label': 'Kecepatan bicara', 'data-k': 'rate', on: { input: e => { rv.textContent = rate2(Number(e.target.value)); }, change: e => { st.setRate(Number(e.target.value)); } } }), rv)),
     sapaanRow(),
     U.row('Ucapkan balasan', U.sw(st.get('speak'), v => { a.setSpeak(v); rerender(); }, 'Ucapkan balasan', 'speak')),
+    NK.narasi ? U.row('Penjelasan suara di menu', NK.narasi.pilihan('nr-s')) : null,
     h('div', { class: 'btns' }, asyncBtn('Uji suara', () => a.testVoice(), 'pri')));
   NK.aipanel.voiceBlock(root);
   if (NK.voicepanel) NK.voicepanel.all(root);                       // bahasa jawaban/pendengaran, suara neural, kosakata, pelafalan, penyesuaian perangkat
@@ -20192,10 +20205,11 @@ function show(kind, data, o) {
   U().els.app.dataset.dock = kind; document.body.dataset.dock = kind;
   if (o.view !== false && W.view !== 'home' && !(document.activeElement && document.activeElement.id === 'input')) setView('home');
   clearTimeout(W.timer); if (!STICKY.has(kind) && !o.sticky) W.timer = setTimeout(() => { if (Date.now() - W.lastShow >= AUTO_MS - 200) hide('timeout'); }, AUTO_MS);
+  if (NK.narasi) try { NK.narasi.panel(kind, data || {}); } catch (e) { NK.log('error', 'narasi', e && e.message); }
   return { body, ctl };
 }
 function hide(why, quiet) {
-  clearTimeout(W.timer); if (W.destroy) { try { W.destroy(); } catch (_) {} W.destroy = null; }
+  clearTimeout(W.timer); if (NK.narasi) try { NK.narasi.tutup(); } catch (_) {} if (W.destroy) { try { W.destroy(); } catch (_) {} W.destroy = null; }
   if ((W.kind === 'kamera' || W.kind === 'kamera-pro') && NK.device) NK.device.cam.close();
   if (!W.dock) return false; const was = !W.dock.hidden; W.dock.hidden = true; W.dock.replaceChildren(); W.cur = null; W.kind = '';
   if (!quiet) { delete U().els.app.dataset.dock; delete document.body.dataset.dock; }
@@ -22182,6 +22196,262 @@ NK.installui = {
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 98-narasi.js ===== */
+/* ID NAVY — 98-narasi: pemandu suara di MENU. Saat pengguna mengetuk menu, submenu, tab, atau satu bagian pengetahuan, JARVIS atau FRIDAY menjelaskan isinya.
+   Aturan mainnya:
+   - Hanya menanggapi KETUKAN di dalam menu. Panel yang dibuka lewat ucapan atau ketikan sudah dijawab oleh jalur biasa, jadi tidak dibacakan dua kali.
+   - Isi pengetahuan dibaca dari apa yang TAMPIL di layar (langkah, tabel, daftar, peringatan), jadi bagian baru di folder siaga/ ikut terbaca tanpa mengubah berkas ini.
+   - Ketukan berikutnya, "stop", tombol Berhenti, pemandu RJP, dan bunyi lain selalu menghentikannya. Tidak ada AI dan tidak ada internet di sini. */
+(function (NK) {
+'use strict';
+if (!NK.widgets || !NK.ui || typeof document === 'undefined' || !document.addEventListener) return;
+const h = (...a) => NK.ui.h(...a), W = () => NK.widgets, ST = () => NK.store, V = () => NK.app && NK.app.narrator;
+const asing = () => { const c = NK.i18n && NK.i18n.current ? NK.i18n.current() : 'id'; return !(c === 'id' || c === 'ms'); };
+const mode = () => { const m = ST().get('narasi'); return m === 'ringkas' || m === 'mati' ? m : 'lengkap'; };
+const friday = () => ST().get('persona') === 'friday', sapa = () => { try { return NK.persona.honorific(friday() ? 'friday' : 'jarvis', asing() ? 'en' : 'id'); } catch (_) { return friday() ? 'Boss' : 'Tuan'; } };
+const rjp = () => !!document.querySelector('body > .sg-p[role=dialog]');                                  // pemandu RJP sedang di layar: keselamatan didahulukan, penjelasan diam
+const jeda = ms => new Promise(r => setTimeout(r, ms)), bersih = e => (e ? e.textContent : '').replace(/\s+/g, ' ').trim(), titik = s => !s || /[.!?…]$/.test(s) ? s : s + '.';
+
+/* =============== merapikan teks layar menjadi kalimat =============== */
+const SINGKAT = { yg: 'yang', utk: 'untuk', dgn: 'dengan', krn: 'karena', sbg: 'sebagai', spt: 'seperti', thd: 'terhadap', drpd: 'daripada', dlm: 'dalam', tdk: 'tidak', jd: 'jadi', lg: 'lagi', mis: 'misalnya', dsb: 'dan sebagainya', dst: 'dan seterusnya' };
+const rapikan = t => String(t || '').replace(/<[^>]+>/g, '').replace(/[①-⑳🎥📸📐📍🧭🎯💾🔍🔎⏺]/gu, '').replace(/\b(yg|utk|dgn|krn|sbg|spt|thd|drpd|dlm|tdk|jd|lg|mis|dsb|dst)\b\.?/g, (_, w) => SINGKAT[w])
+  .replace(/\b(ATAS|BAWAH|SAMA|TIDAK|BUKAN|SEMUA|UMUM|BAHAYA|URGENSI|KESELAMATAN|SENDIRI|HANYA|LALU|ATAU|DAN|DI|KE|SATU|TEKS|OFF)\b/g, w => w.toLowerCase())
+  .replace(/(\d)\s\+\s(\d+)\s=\s(?=\d)/g, '$1 tambah $2 sama dengan ').replace(/ = /g, ' berarti ').replace(/\s\+\s/g, ', ').replace(/\b(30|15)\s?:\s?2\b/g, '$1 banding 2').replace(/(\d+ tekanan)\s?:\s?(?=\d+ napas)/g, '$1 banding ')
+  .replace(/\b(Telepon|hubungi|Ambulans|Darurat|Basarnas)( \d{3})((?: atau \d{3})?)\b/gi, (_, a, b, c) => a + (b + c).replace(/\d{3}/g, x => x.split('').join(' '))).replace(/\b(SRE|bab) (IV|III|II|I)\b/g, (_, a, b) => a + ' ' + { I: 1, II: 2, III: 3, IV: 4 }[b]).replace(/\bA\/12\.2\b/g, 'bagian A, 12 titik 2')
+  .replace(/\s*\((?:BS \d[^)]*|[^)]*\d\/\d{4})\)/g, '').replace(/(\d) N(?=[,.;) ]|$)/g, '$1 newton').replace(/\bDoS\b/g, 'DOS').replace(/,\s*,/g, ',').replace(/\s*→\s*/g, ', lalu ').replace(/(\d)\s?×(?=[ .,;)]|$)/g, '$1 kali').replace(/\s+/g, ' ').trim();
+const polos = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+const KE = ['Pertama', 'Kedua', 'Ketiga', 'Keempat', 'Kelima', 'Keenam', 'Ketujuh', 'Kedelapan', 'Kesembilan', 'Kesepuluh', 'Kesebelas', 'Kedua belas'];
+const kecil = s => /^[A-Z][a-z]/.test(s) && !/^(?:EPIRB|SART|MAYDAY|Inmarsat|Basarnas)/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+const inti = s => new Set(NK.prosody.normalize(rapikan(s)).toLowerCase().match(/\p{L}{4,}/gu) || []);
+const sudahAda = (u, isi) => { const a = inti(u), b = inti(isi); let n = 0; a.forEach(x => { if (b.has(x)) n++; }); return a.size ? n / a.size : 1; };                       // bagian ringkasan yang sudah tercakup di rinciannya
+
+/* isyarat bunyi dari gambarnya: pendek, panjang */
+const pola = b => { if (/^Kandas/.test(bersih(b.querySelector('span')))) return 'tiga pukulan genta terpisah, genta cepat lima detik, lalu tiga pukulan lagi'; const s = [...b.querySelectorAll('i s')].map(x => x.classList.contains('p') ? 'panjang' : x.classList.contains('g') ? '' : 'pendek'); if (!s.length || s.includes('')) return ''; const o = []; for (const x of s) { const l = o[o.length - 1]; if (l && l[1] === x) l[0]++; else o.push([1, x]); } return o.map(([n, x]) => NK.say.intWords(n) + ' ' + x).join(', '); };
+function tabel(t) {
+  const H = [...t.querySelectorAll('thead th')].map(bersih), out = [], judul = i => out.length ? H[i].replace(/\s*\([^)]*\)/g, '') : H[i];             // keterangan dalam kurung di judul kolom cukup disebut sekali
+  for (const r of t.querySelectorAll('tbody tr')) {
+    const c = [...r.children].map(bersih); if (!c[0] && !c[1]) continue; c[0] = c[0].replace(/^(\d) (?=[A-Z])/, '$1, ');
+    out.push({ el: r, t: c.length === 2 ? titik(c[0] + (c[1] && c[1] !== '—' ? ': ' + c[1] : '')) : titik(c[0]) + ' ' + c.slice(1).map((x, i) => !x || x === '–' || x === '—' ? '' : titik((H[i + 1] ? judul(i + 1) + ': ' : '') + x)).filter(Boolean).join(' ') });
+  }
+  return out;
+}
+/* satu wadah isi → potongan yang dibacakan, masing-masing menunjuk unsur layarnya (untuk disorot) */
+function baca(root) {
+  const out = []; let sub = null; const taruh = (t, el) => { if (t) out.push({ t, el }); };
+  for (const e of root.children) {
+    if (e.matches('summary,button,input,select,label,.nr,.sg-br,.wd-act,.sg-kait,.sg-seg,.sn-modes')) continue;
+    if (e.matches('ol')) [...e.children].forEach((li, i, a) => { const b = li.querySelector('b'), s = li.querySelector('span'), x = b ? titik(bersih(b)) + (s ? ' ' + titik(bersih(s)) : '') : titik(bersih(li)); taruh(a.length > 1 && KE[i] ? KE[i] + ', ' + kecil(x) : x, li); });
+    else if (e.matches('ul')) [...e.children].forEach(li => taruh(titik(bersih(li)), li));
+    else if (e.matches('dl')) e.querySelectorAll('dt').forEach(d => taruh(titik(bersih(d) + ': ' + bersih(d.nextElementSibling)), d.parentElement));
+    else if (e.matches('.sg-ing')) taruh('Ingat. ' + titik(bersih(e).replace(/^Ingat\s*/, '')), e);
+    else if (e.matches('.sg-was')) taruh('Perhatian. ' + titik(bersih(e)), e);
+    else if (e.querySelector(':scope > table') || e.matches('table')) out.push(...tabel(e));
+    else if (e.querySelector('canvas.sg-cv')) taruh(adegan(e.querySelector('canvas.sg-cv')), e);
+    else if (e.querySelector('.sg-lp')) taruh(lampu(e), e);
+    else if (e.querySelector('.sg-ps')) taruh('Di bawah ini ada penyusun pesan. Isi nama kapal, tanda panggil, dan posisi, lalu bacakan teksnya di radio.', e);
+    else if (e.querySelector('.sg-bn')) { for (const x of e.children) { if (x.matches('h3')) taruh(titik(bersih(x)), x); else if (x.matches('.sg-bn')) { const p = pola(x); taruh(titik(bersih(x.querySelector('span')) + (p ? ': ' + p : '')), x); } } }
+    else if (e.matches('svg,.sg-torso') || e.querySelector(':scope > svg')) continue;
+    else if (e.matches('details')) { if (!sub) sub = e; }
+    else if (e.matches('p,.wd-p,.wd-note,h3,b')) taruh(titik(bersih(e)), e);
+    else if (e.children.length) out.push(...baca(e));
+  }
+  return out;
+}
+const adegan = c => titik(String(c.getAttribute('aria-label') || '').replace(/^Animasi [^.]*\.\s*/, ''));
+const lampu = f => { const s = f.querySelector('select'), p = f.querySelector('.sg-lp + p'), n = s && s.selectedOptions[0] ? bersih(s.selectedOptions[0]) : ''; return n ? titik(n.replace(/\s*\(Aturan (\d+)\)/, ', aturan $1')) + ' ' + titik(bersih(p)) : ''; };
+
+/* =============== naskah panel dan tab =============== */
+const S = NK.navyref || {}, TK = NK.taktis || {};
+const PANEL = {
+  'sg-rjp': ['Kalau ada korban yang tidak sadar dan tidak bernapas normal, panggil bantuan sekarang, lalu ketuk tombol merah Mulai pemandu RJP.', 'Kalau untuk belajar, pilih salah satu bagian: RJP dewasa, AED, anak dan bayi, korban tenggelam, tersedak, atau korban yang masih bernapas. Nanti saya jelaskan.', '|If someone is unresponsive and not breathing normally, call for help now, then tap the red CPR guide button.'],
+  'sg-ffa': ['Ini panel pemadam kebakaran. Kalau ada api sekarang, bunyikan alarm dan lapor anjungan lebih dulu.', 'Untuk belajar, pilih bagiannya: cara memakai APAR, memilih jenis APAR, kelas kebakaran, SCBA, sampai sistem CO₂.', '|This is the fire-fighting panel. If there is a fire now, raise the alarm and tell the bridge first.'],
+  'sg-lsa': ['Ini panel alat keselamatan: lifebuoy, lifejacket, isyarat piroteknik, rakit penolong, sekoci, dan alarm umum.', 'Pilih satu, nanti saya jelaskan ukuran dan cara memakainya.', '|This is the life-saving appliances panel. Pick a section and I will explain it.'],
+  'sg-isps': ['Ini panel keamanan kapal: beda SAT, SDSD, dan SSO, tingkat keamanan, dokumen, SSAS, dan cara menghadapi ancaman.', 'ISPS Code tidak berlaku untuk kapal perang, jadi di KRI ikuti aturan TNI AL.', 'Silakan pilih bagiannya.', '|This is the ship security panel. Pick a section and I will explain it.'],
+  'sg-gmdss': ['Ini panel radio GMDSS dan ORU. Dalam keadaan bahaya, langsung buka Mengirim berita bahaya.', 'Untuk belajar, ada frekuensi, EPIRB, SART, NAVTEX, jadwal uji, dan sertifikat radio.', '|This is the GMDSS radio panel. In distress, open Sending a distress message first.'],
+  'sg-colreg': ['Ini COLREG, aturan mencegah tubrukan di laut.', 'Buka Animasi situasi untuk melihat siapa yang harus menghindar, atau Lampu dan sosok benda untuk mengenali kapal pada malam hari.', 'Di bawahnya ada penjelasan tiap aturan.', '|This is COLREG, the rules for preventing collisions at sea. Pick a section and I will explain it.'],
+  anjungan: ['Ini Navigasi Anjungan, alat hitung untuk jaga anjungan.', 'Ada kompas, gyro error, ETA, matahari, waktu sholat, kiblat, pasang surut, almanak, dan tata surya. Pilih satu di barisan atas, nanti saya jelaskan.', '|This is Bridge Navigation: compass, gyro error, ETA, sun, prayer times, qibla, tides, almanac and solar system.'],
+  navigasi: ['Ini peta dan navigasi. Ketik tujuan untuk membuat rute, atau ganti lapisannya: peta jalan, satelit, peta laut, dan tampilan bergaya ECDIS.', 'Bisa juga menandai waypoint dan melihat kontur kedalaman. Ini alat bantu, bukan pengganti peta laut resmi.', '|This is the map. Type a destination for a route, or change the layer. It does not replace official charts.'],
+  navyref: ['Ini referensi Angkatan Laut. Ada tiga bagian: isyarat dan komunikasi, kapal dan pangkat, serta keselamatan dan prosedur.', 'Pilih satu di atas, nanti saya jelaskan.', '|This is the navy reference: signals, ships and ranks, and safety procedures.'],
+  taktis: ['Ini Pusat Taktis. Ada hitungan pelayaran dan ETA, sandi NATO dan Morse, skala Beaufort, klinometer, dan altimeter.', 'Pilih satu di atas, nanti saya jelaskan.', '|This is the Tactical Centre: voyage and ETA, NATO and Morse, Beaufort scale, clinometer and altimeter.'],
+  agenda: ['Ini alarm dan agenda. Pasang alarm di sini, atau cukup katakan: alarm jam lima pagi.', 'Alarm berbunyi selama ID NAVY terbuka. Untuk yang wajib berbunyi, simpan ke Kalender.', '|These are your alarms and agenda. Alarms ring while ID NAVY is open.'],
+  dokumen: ['Ini pengolah dokumen. Pilih berkas Word, PowerPoint, Excel, atau PDF, lalu saya tampilkan isinya.', 'Berkasnya bisa diubah ke format lain, dan bila otak AI sudah terpasang, bisa diringkas atau diterjemahkan. Semuanya diolah di perangkat ini.', '|This is the document tool. Open a Word, PowerPoint, Excel or PDF file. Everything is processed on this device.'],
+  media: ['Ini pemutar media. Buka video atau lagu dari perangkat ini, atau pilih pesan suara untuk diubah menjadi teks.', '|This is the media player. Open a video or song, or turn a voice note into text.'],
+  'kamera-pro': ['Ini kamera, dengan lima alat: foto dan video, ukur jarak, kaca pembesar, pindai tiga dimensi, dan ukur lewat foto.', 'Pilih satu di atas, nanti saya jelaskan cara memakainya.', '|This is the camera, with five tools. Pick one and I will explain how to use it.'],
+  pindai: ['Ini pemindai. Arahkan kamera ke barcode atau kode QR, atau ganti ke pengenal gambar.', 'Tautan dari kode tidak saya buka otomatis, supaya aman.', '|This is the scanner. Point the camera at a barcode or QR code.'],
+  lagu: ['Ini pengenal lagu. Ketuk Dengarkan lagu, lalu dekatkan perangkat ke sumber suaranya.', '|This identifies songs. Tap Listen, then hold the device near the music.'],
+  senter: ['Ini senter. Nyalakan lampu kilat, pakai layar sebagai senter, atau kirim isyarat SOS.', '|This is the torch, with a screen light and SOS.'],
+  lidar: ['Ini LiDAR dan sensor. Di sini ada kemiringan, guling, dan perkiraan jarak dari tinggi benda.', 'Kompasnya ada di Navigasi Anjungan.', '|These are the LiDAR and tilt sensors. The compass is in Bridge Navigation.'],
+  infrared: ['Ini mode malam. Gambar kamera dibuat lebih terang dan kontras supaya terlihat di tempat gelap.', 'Ini bukan sensor panas sungguhan.', '|This is night mode. It brightens the camera picture. It is not a real thermal sensor.'],
+  remote: ['Ini remote laptop. Atur volume, putar media, dan kunci layar laptop yang sudah dipasangkan.', '|This is the laptop remote for a paired laptop.'],
+  keamanan: ['Ini pusat keamanan. Di sini keamanan perangkat diperiksa, sandi kuat dibuat, dan tautan mencurigakan dicek.', '|This is the security centre: device check, strong passwords and suspicious links.'],
+  penjelasan: ['Ini halaman penjelasan ID NAVY. Buka salah satu bagian, nanti saya bacakan.', '|This page explains ID NAVY. Open a section and I will read it.']
+};
+const hitung = ask => async () => {                                                            // angka sungguhan dari posisi perangkat; dilewati bila posisi belum ada, supaya tidak menahan suara
+  const p = await Promise.race([NK.device.locate().catch(() => null), jeda(1500).then(() => null)]); if (!p || p.lat == null) return ''; const k = await Promise.race([NK.anjungan.load().catch(() => null), jeda(1500).then(() => null)]), r = k && k.answer(ask, { lat: p.lat, lon: p.lon }); return r && !/panel/i.test(r.spoken) ? r.spoken : '';
+};
+const bendera = l => { const n = (TK.code && TK.code.NATO_TABLE || {})[l], a = S.signals && S.signals.icsSingle[l]; return a ? { t: titik('Bendera ' + (n || l) + ': ' + a.replace(/\s*\[.*?\]/g, '')), cari: l } : null; };
+const TAB = {
+  anjungan: {
+    kompas: ['Kompas. Pegang HP mendatar. Angka besar adalah haluan sejati, dan di bawahnya ada haluan magnet, variasi, baringan balik, serta kemiringan.', 'Kunci haluan memberi tahu berapa derajat Anda harus belok untuk kembali ke haluan itu.', 'Di kapal baja, kompas HP bisa meleset puluhan derajat. Cocokkan dulu dengan tombol Samakan dengan matahari, dan jangan menatap matahari langsung.'],
+    gyro: ['Gyro error adalah selisih antara baringan gyro dan baringan sejati.', 'Baring matahari dengan gyro, lalu isi angkanya. Baringan sejatinya saya hitung dari waktu dan posisi.', 'Cara mengingatnya: bila angka gyro lebih kecil daripada yang sejati, error-nya timur. Bila lebih besar, error-nya barat.', 'Selain azimut matahari, bisa memakai amplitudo saat terbit atau terbenam, bintang, atau baringan transit di darat. Simpan beberapa pengamatan untuk mendapat rata-ratanya.'],
+    eta: ['ETA adalah perkiraan waktu tiba. Isi jarak dalam mil laut dan kecepatan dalam knot.', 'Rumusnya, waktu sama dengan jarak dibagi kecepatan. Seratus dua puluh mil dengan sepuluh knot berarti dua belas jam.', 'Jaraknya bisa dihitung dari waypoint, dan waktu berhenti serta zona waktu tujuan ikut diperhitungkan. Garisnya tidak menghindari daratan, jadi periksa lagi di peta.'],
+    matahari: ['Terbit dan terbenam matahari.', hitung('matahari'), 'Ada juga waktu fajar dan senja. Fajar sipil saat matahari enam derajat di bawah ufuk, nautika dua belas derajat, dan astronomis delapan belas derajat.', 'Saat senja nautika, ufuk dan bintang sama-sama terlihat, jadi itu waktu terbaik untuk mengukur tinggi bintang.'],
+    sholat: ['Waktu sholat menurut posisi kapal.', hitung('sholat'), 'Metode bawaannya Kementerian Agama: Subuh saat matahari dua puluh derajat di bawah ufuk, dan Isya delapan belas derajat.', 'Bila kapal bergeser satu derajat bujur, waktunya berubah sekitar empat menit. Jadi perbarui posisinya saat berlayar.'],
+    kiblat: ['Kompas kiblat.', hitung('kiblat'), 'Pegang HP mendatar, lalu putar badan sampai tandanya lurus. Di kapal baja, samakan dulu dengan matahari, atau pakai haluan gyro kapal.'],
+    pasut: ['Pasang surut.', hitung('pasut'), 'Air naik dan turun karena tarikan Bulan dan Matahari. Angin, tekanan udara, dan aliran sungai bisa menggesernya beberapa desimeter.', 'Di bawahnya ada hitungan jarak lunas ke dasar, atau UKC. Isi kedalaman peta, sarat, dan squat dengan data kapal.', 'Untuk olah gerak di perairan dangkal, tetap pakai daftar pasang surut resmi.'],
+    almanak: ['Almanak memuat letak Matahari, Bulan, planet, dan lima puluh tujuh bintang navigasi pada jam ini.', 'GHA adalah sudut ke barat dari meridian Greenwich, dan deklinasi adalah jarak sudut ke utara atau selatan khatulistiwa langit.', 'Keduanya dipakai untuk menghitung posisi dan gyro error dari benda langit. Jamnya memakai UT, bukan waktu setempat.'],
+    'tata-surya': ['Tata surya. Dari yang terdekat ke Matahari: Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, dan Neptunus.', 'Letaknya dihitung untuk tanggal yang tampil. Geser gambarnya untuk memutar, dan ketuk sebuah planet untuk saya jelaskan.']
+  },
+  navyref: [
+    () => ['Isyarat dan komunikasi. Setiap bendera isyarat mewakili satu huruf, dan punya arti sendiri saat dikibarkan sendirian. Ini yang paling perlu diingat.', ...['A', 'B', 'G', 'H', 'O', 'L', 'U', 'V', 'W'].map(bendera), { t: 'Di radio, MAYDAY berarti bahaya, PAN-PAN berarti mendesak, dan SÉCURITÉ berarti berita keselamatan. Masing-masing diucapkan tiga kali.', cari: 'MAYDAY' }, { t: 'OVER berarti menunggu balasan, OUT berarti percakapan selesai, dan ROGER berarti pesan diterima.', cari: 'OVER' }, 'Ketuk baris mana saja di tabel, nanti saya bacakan artinya.'],
+    () => { const T = (S.ranks || {}).tniAl || {}, n = k => (T[k] || []).map(r => r.pangkat.replace(/ TNI$/, '')).join(', '); return ['Kapal dan pangkat. Jenis kapal bisa dikenali dari bentuk siluetnya.', ...((S.ships || {}).types || []).map(s => ({ t: titik(s.jenis.replace(/\s*\(([^)]*)\)/, ', $1')) + ' ' + s.ciri, cari: s.jenis })), 'Sekarang pangkat TNI AL, dari yang tertinggi.', { t: 'Perwira tinggi: ' + n('perwira_tinggi') + '.' }, { t: 'Perwira menengah: ' + n('perwira_menengah') + '.' }, { t: 'Perwira pertama: ' + n('perwira_pertama') + '.' }, { t: 'Bintara: ' + n('bintara') + '.' }, { t: 'Tamtama: ' + n('tamtama') + '.' }]; },
+    () => ['Keselamatan dan prosedur. Pertama, isyarat bahaya.', ...((S.safety || {}).signals || []).map(s => ({ t: titik(s.nama.replace(/\s*\(([^)]*)\)/, ', $1')) + ' ' + s.bunyi, cari: s.nama })), 'Saat menuju stasiun darurat, ini urutannya.', ...((S.safety || {}).muster || []).map(m => ({ t: m, cari: m })), 'Di bawahnya ada lima simpul tali pelaut. Ketuk salah satu, nanti saya bacakan langkahnya.']
+  ],
+  taktis: [
+    ['Pelayaran dan ETA. Isi lintang dan bujur titik berangkat dan tujuan, lalu kecepatannya. Saya hitung jarak, haluan, dan perkiraan tiba.', 'Lintang selatan dan bujur barat ditulis dengan tanda minus. Tombol GPS mengisi titik berangkat dari posisi sekarang.'],
+    () => ['Sandi NATO dan Morse. Ketik teks, lalu saya ubah menjadi ejaan NATO dan kode Morse. Kode Morse juga bisa diterjemahkan balik.', 'SOS adalah tiga pendek, tiga panjang, tiga pendek.', { t: 'Ejaan hurufnya: ' + Object.keys((TK.code || {}).NATO_TABLE || {}).filter(k => /^[A-Z]$/.test(k)).sort().map(k => TK.code.NATO_TABLE[k]).join(', ') + '.' }],
+    () => ['Skala Beaufort menghubungkan kecepatan angin dengan keadaan laut, dari nol sampai dua belas.', ...((TK.beaufort || {}).TABLE || []).map(b => ({ t: 'Skala ' + b.force + ', ' + b.knots + ' knot. ' + titik(b.sea.replace(' — ', ', ')) + ' Ombak ' + b.wave + '.' }))],
+    ['Klinometer mengukur oleng dan trim kapal. Letakkan HP rata dan sejajar badan kapal, ketuk Aktifkan Sensor, lalu Jadikan Nol.', 'Oleng adalah kemiringan ke kiri dan kanan. Trim adalah kemiringan ke haluan dan buritan.'],
+    ['Altimeter di sini memakai GPS, bukan barometer. Ketelitiannya sekitar sepuluh sampai lima puluh meter, dan perlu langit terbuka.']
+  ],
+  'kamera-pro': [
+    ['Foto dan video. Ketuk Buka Kamera, lalu ambil foto atau rekam video. Hasilnya tersimpan di perangkat ini saja.'],
+    ['Ukur jarak, dengan dua cara. Tinggi Acuan memakai tinggi asli benda, lalu Anda menandai puncak dan dasarnya di gambar.', 'Bidik Dasar memakai tinggi kamera dari geladak, lalu Anda membidik dasar bendanya. Cara kedua hanya tepat bila benda itu berdiri di permukaan yang sama dengan Anda.'],
+    ['Kaca pembesar. Perbesar gambarnya, nyalakan cahaya, atau ukur panjang dan lebar dengan mengetuk dua titik.', 'Isi dulu jarak ke bendanya, supaya ukurannya masuk akal.'],
+    ['Pindai tiga dimensi. Di perangkat yang mendukung AR, saya menangkap awan titik dari permukaan benda.', 'Di iPhone, peramban belum mengizinkannya, jadi ambil serangkaian foto mengelilingi benda, lalu olah di aplikasi fotogrametri.'],
+    ['Ukur lewat foto. Ambil satu foto yang memuat benda pembanding, misalnya kartu identitas, bersama benda yang mau diukur.', 'Tandai pembandingnya lebih dulu, lalu tandai yang ingin diukur. Keduanya harus sejajar dan sama jauhnya dari kamera.']
+  ],
+  ukur: [['Tinggi Acuan. Isi tinggi asli benda, misalnya orang seratus tujuh puluh sentimeter, lalu tandai puncak dan dasarnya.'], ['Bidik Dasar. Isi tinggi kamera dari geladak, lalu arahkan ke dasar benda yang berdiri di permukaan yang sama dengan Anda.']]
+};
+const PLANET = [
+  'Merkurius, planet terkecil dan terdekat dari Matahari. Satu tahunnya hanya delapan puluh delapan hari. Siangnya bisa empat ratus tiga puluh derajat Celsius, malamnya minus seratus delapan puluh.',
+  'Venus, planet terpanas, sekitar empat ratus enam puluh lima derajat Celsius, karena udaranya tebal dan penuh karbon dioksida. Dari laut, Venus adalah benda langit paling terang setelah Matahari dan Bulan.',
+  'Bumi, satu-satunya tempat yang diketahui memiliki kehidupan. Sekitar tujuh puluh satu persen permukaannya laut. Sekali mengorbit perlu tiga ratus enam puluh lima seperempat hari, karena itu ada tahun kabisat.',
+  'Mars, berwarna merah karena besi yang berkarat. Di sana ada Olympus Mons, gunung api tertinggi yang diketahui di tata surya, sekitar dua puluh dua kilometer.',
+  'Jupiter, planet terbesar. Massanya lebih dari dua kali gabungan semua planet lain. Bintik Merah Besarnya adalah badai yang lebih lebar daripada Bumi.',
+  'Saturnus, terkenal karena cincinnya yang terutama terdiri dari es dan batu. Massa jenisnya lebih kecil daripada air. Satu tahunnya sekitar dua puluh sembilan tahun Bumi.',
+  'Uranus, planet yang berputar hampir rebah, miring sekitar sembilan puluh delapan derajat. Satu tahunnya delapan puluh empat tahun Bumi.',
+  'Neptunus, planet terjauh dari Matahari. Anginnya yang tercepat di tata surya, bisa lebih dari dua ribu kilometer per jam. Satu tahunnya sekitar seratus enam puluh lima tahun Bumi.'
+];
+
+/* =============== mesin: satu penjelasan pada satu waktu, disiapkan tiga potong di muka =============== */
+let R = null, tunda = 0, prio = -1, ketuk = { t: 0 }, geser = 0, giliran = 0, planetL = -1; const pernah = new Set();
+const baruKetuk = () => ketuk.ok && Date.now() - ketuk.t < 1300;
+function sorot(el) {
+  document.querySelectorAll('.nr-b').forEach(x => x.classList.remove('nr-b')); if (!el || !el.isConnected) return; el.classList.add('nr-b');
+  const g = el.closest('.wd-body'); if (!g || Date.now() - geser < 6000) return; const a = el.getBoundingClientRect(), b = g.getBoundingClientRect();
+  if (a.top < b.top + 6 || a.bottom > b.bottom - 6) { let halus = true; try { halus = !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {} g.scrollTo({ top: g.scrollTop + a.top - b.top - Math.max(12, (b.height - a.height) / 3), behavior: halus ? 'smooth' : 'auto' }); }
+}
+function henti() { clearTimeout(tunda); prio = -1; const r = R; if (!r) return; R = null; sorot(null); const N = V(); if (N) N.stop(); bilah(); }
+function tamat(r) { if (R !== r) return; R = null; sorot(null); bilah(); const N = V(); if (N) N.refresh(); }
+const mulai = (key, isi, o) => {
+  o = o || {}; const N = V(); if (!N || rjp()) return false;
+  if (!N.on) { if (o.paksa) NK.ui.toast('Suara sedang dimatikan.', { kind: 'warn', ms: 7000, action: { label: 'Nyalakan', fn: () => { NK.app.setSpeak(true); ulang(); } } }); return false; }
+  if (N.busy) return false; if (R) henti(); N.begin();
+  const r = R = { key, i: -1, lang: o.lang || 'id', isi: isi.filter(Boolean).map(x => typeof x === 'string' || typeof x === 'function' ? { t: x } : x) }; bilah(); jalan(r, N).catch(e => { NK.log('error', 'narasi', e && e.message); tamat(r); }); return true;
+};
+async function jalan(r, N) {
+  const antre = [];
+  for (const it of r.isi) {
+    let t = it.t; if (typeof t === 'function') { try { t = await t(); } catch (_) { t = ''; } if (R !== r) return; } t = rapikan(t); if (!t) continue;
+    if (it.cari) it.el = cariEl(it.cari); it.n = polos(t);
+    antre.push(N.say(t, r.lang).then(x => { if (R === r && !(x && x.ok)) { if (x && !/stop/.test(String(x.code))) N.gagal(x); tamat(r); } })); if (antre.length > 2) await antre.shift(); if (R !== r) return;
+  }
+  await Promise.all(antre); tamat(r);
+}
+const cariEl = q => { const b = W().current && document.querySelector('#dock .wd-body'); if (!b) return null; const k = polos(q); return [...b.querySelectorAll('tbody tr,li,b')].map(e => e.matches('tr') ? [e, polos(bersih(e.children[0]))] : [e, polos(bersih(e))]).filter(x => x[1] === k).map(x => x[0].matches('b') ? x[0].parentElement : x[0])[0] || null; };
+/* teks yang sedang diucapkan (subtitle) menunjukkan potongan mana yang harus disorot */
+const dengar = e => { const r = R; if (!r || !e || !e.text) return; const q = polos(e.text); if (!q) return; for (let k = Math.max(0, r.i); k < r.isi.length; k++) { const it = r.isi[k]; if (it.n && it.n.includes(q)) { if (k !== r.i) { r.i = k; sorot(it.el); } return; } } };
+/* beberapa kejadian dari satu ketukan (panel terbuka, tab berganti, bagian terbuka) digabung: yang paling rinci yang dijelaskan */
+function jadwal(p, fn) { if (p < prio) return; if (R) henti(); clearTimeout(tunda); prio = p; if (mode() === 'mati') { prio = -1; return; } tunda = setTimeout(() => { prio = -1; fn(); }, 170); }
+
+/* =============== apa yang dijelaskan =============== */
+const buka = () => { const a = asing() ? (friday() ? ['Sure, {S}!', 'Here you go, {S}!'] : ['Certainly, {S}.', 'Very good, {S}.']) : friday() ? ['Siap, {S}!', 'Oke, {S}!', 'Ini dia, {S}!'] : ['Baik, {S}.', 'Tentu, {S}.', 'Silakan, {S}.']; return a[giliran++ % a.length].replace('{S}', sapa()); };
+const naskah = (a, singkat) => { a = typeof a === 'function' ? a() : a; const en = a.find(x => typeof x === 'string' && x[0] === '|'), id = a.filter(x => !(typeof x === 'string' && x[0] === '|')); return asing() && en ? { lang: 'en', isi: [en.slice(1)] } : { lang: 'id', isi: singkat ? id.slice(0, typeof id[1] === 'function' ? 2 : 1) : id }; };
+function jelasMenu(o) {
+  const lagi = pernah.has('menu'), S1 = sapa(), en = asing(), f = friday(); pernah.add('menu'); const isi = [];
+  if (en) isi.push(lagi ? (f ? 'What next, ' + S1 + '?' : 'At your service, ' + S1 + '.') : 'The menu has five groups: emergency, navigation, communications, daily work, and device tools. Pick one and I will explain it.');
+  else if (lagi) isi.push(f ? 'Mau buka apa lagi, ' + S1 + '?' : 'Silakan, ' + S1 + '. Mau membuka yang mana?');
+  else isi.push(f ? 'Ini menunya, ' + S1 + '. Ada lima kelompok: darurat, navigasi, komunikasi, kerja harian, dan alat perangkat.' : 'Menu terbuka, ' + S1 + '. Ada lima kelompok: darurat, navigasi, komunikasi, kerja harian, dan alat perangkat.', f ? 'Pilih yang mana saja, nanti saya jelaskan isinya.' : 'Silakan pilih, dan saya akan menjelaskan isinya.');
+  let kenal = null; try { kenal = NK.kv.get('idnavy.narasi.kenal'); } catch (_) {} if (!kenal) { try { NK.kv.set('idnavy.narasi.kenal', '1'); } catch (_) {} isi.push(en ? 'To keep me quiet, choose Off above.' : 'Kalau ingin hening, pilih Mati di atas.'); }
+  return mulai('menu', isi, Object.assign({ lang: en ? 'en' : 'id' }, o));
+}
+function jelasPanel(kind, o) {
+  if (kind === 'menu') return jelasMenu(o); const a = PANEL[kind]; if (!a) return false; const k = 'p:' + kind, n = naskah(a, (mode() === 'ringkas' || pernah.has(k)) && !(o && o.paksa)); pernah.add(k);
+  return mulai(k, [kind === 'sg-rjp' ? null : buka(), ...n.isi], Object.assign({ lang: n.lang }, o));                   // RJP: langsung ke tindakan, tanpa basa-basi
+}
+const jelasTab = (kind, id, o) => { const a = TAB[kind] && TAB[kind][id]; if (!a) return false; const n = naskah(a, mode() === 'ringkas' && !(o && o.paksa)); return mulai('t:' + kind + ':' + id, n.isi, o); };
+function jelasBagian(d, o) {
+  if (!d.isConnected || !d.open) return false; const judul = titik(bersih(d.querySelector('summary')).replace(/^(Aturan \d+):/, '$1,')), kind = W().current, P = NK.siaga && NK.siaga.P, q = P && /^sg-/.test(kind) && P[kind.slice(3)], s = q && q.sek.find(x => x.id === d.dataset.s);
+  const rinci = baca(d.querySelector('.sg-i') || d), pendek = mode() === 'ringkas' && !(o && o.paksa), isi = [{ t: judul, el: d.querySelector('summary') }]; if (kind === 'sg-rjp' && d.dataset.s === 'dewasa') isi.unshift('Kalau ini keadaan sungguhan, langsung ketuk Mulai pemandu RJP di atas.');
+  if (s && s.u && (pendek || sudahAda(s.u, rinci.map(x => typeof x.t === 'string' ? x.t : '').join(' ')) < .6)) isi.push(titik(s.u)); if (!pendek || isi.length < 2) isi.push(...(pendek ? rinci.slice(0, 2) : rinci));
+  if (!pendek && s && q.kartu && kind !== 'sg-rjp' && !pernah.has('kartu')) { pernah.add('kartu'); isi.push(friday() ? 'Mau menguji ingatan? Buka Kartu ingat di atas, ' + sapa() + '.' : 'Bila ingin menguji ingatan, buka Kartu ingat di atas, ' + sapa() + '.'); }
+  return mulai('b:' + kind + ':' + (d.dataset.s || d.dataset.k || judul), isi, Object.assign({ lang: d.matches('.ab-s') && asing() ? 'en' : 'id' }, o));
+}
+function jelasKartu(o) { const k = document.querySelector('#dock .sg-ktu'); if (!k) return false; const j = k.querySelector('output'), q = bersih(k.querySelector('q')), awal = !pernah.has('ktu'); pernah.add('ktu'); return mulai('kartu', j ? ['Jawabannya: ' + titik(bersih(j))] : [awal ? 'Kartu ingat. Jawab dulu di dalam hati, lalu ketuk Lihat jawaban.' : null, titik(q)], o); }
+function ulang() {                                                                      // tombol "Jelaskan": apa pun yang sedang terbuka
+  const o = { paksa: true }, d = document.querySelector('#dock .sg-s[open],#dock .sn-det[open]') || (W().current === 'penjelasan' && document.querySelector('#dock .ab-s[open]')), kind = W().current; if (document.querySelector('#dock .sg-ktu')) return jelasKartu(o); if (d) return jelasBagian(d, o);
+  const t = tabAktif(kind); return (t != null && TAB[kind] && (pernah.has('p:' + kind) || kind === 'anjungan') && jelasTab(kind, t, o)) || jelasPanel(kind, o);
+}
+const bayang = () => { const e = [...document.querySelectorAll('#dock .wd-body *')].find(x => x.shadowRoot); return e && e.shadowRoot; };
+function tabAktif(kind) { if (kind === 'anjungan') { const r = bayang(), a = r && r.querySelector('nav a[aria-current]'); return a ? a.hash.slice(1) : null; } const b = document.querySelector('#dock .hw-w > .sn-modes'); if (!b) return null; const i = [...b.children].findIndex(x => x.getAttribute('aria-pressed') === 'true'); return i < 0 ? null : i; }
+
+/* =============== ketukan =============== */
+const BERBUNYI = /rekam|dengarkan|putar|play|pandu|uji suara|bacakan|mulai navigasi/i;
+document.addEventListener('click', e => {
+  if (!e.isTrusted) return; const P = e.composedPath().filter(x => x && x.nodeType === 1), dock = P.find(x => x.id === 'dock'), ada = s => P.find(x => x.matches(s)); if (ada('.nr')) return;
+  ketuk = { t: Date.now(), ok: !!(dock || ada('#homeQuick,.sheet')) }; if (ketuk.ok && mode() !== 'mati') { const N = V(); if (N && N.on) N.siapkan(); } if (!dock) return;
+  const kind = W().current, b = ada('button,a'), bar = ada('.sn-modes'), idx = bar && b ? [...bar.children].indexOf(b) : -1, utama = bar && bar.parentElement && bar.parentElement.classList.contains('hw-w');
+  setTimeout(() => {                                                                    // sesudah panel menangani ketukannya
+    if (rjp()) { henti(); return; } if (W().current !== kind) return;
+    if (b && (ada('.sg-bn') || (!ada('nav') && BERBUNYI.test(bersih(b))))) { if (R) henti(); return; }                                        // ada bunyi lain yang mau terdengar
+    if (kind === 'anjungan') {
+      const a = P.find(x => x.tagName === 'A' && /^#/.test(x.getAttribute('href') || '')), id = a && a.getAttribute('href').slice(1); if (id && TAB.anjungan[id]) { planetL = -1; jadwal(2, () => jelasTab('anjungan', id)); return; }
+      if (ada('#pl') || ada('#sky')) setTimeout(() => { const r = bayang(), x = r && r.querySelector('#pl [aria-pressed=true]'), n = x ? +x.dataset.p : -1; if (n >= 0 && n !== planetL) { planetL = n; if (ada('[data-p],canvas')) jadwal(2, () => mulai('planet' + n, [PLANET[n]])); } }, 30);
+      return;
+    }
+    if (idx >= 0 && b.getAttribute('aria-pressed') !== null) { if (utama && TAB[kind]) jadwal(2, () => jelasTab(kind, idx)); else if (kind === 'kamera-pro' && /Tinggi Acuan|Bidik Dasar/.test(bersih(b))) jadwal(2, () => jelasTab('ukur', idx)); return; }
+    if (b && document.querySelector('#dock .sg-ktu')) { jadwal(2, () => jelasKartu()); return; } if (b && ada('.sg-seg') && !ada('.sg-i')) { if (R) henti(); return; }
+    const wadah = ada('.sg-i > div'); if (b && wadah && wadah.querySelector('canvas.sg-cv') && b.hasAttribute('aria-pressed')) { jadwal(2, () => mulai('adegan', [{ t: titik(bersih(b)), el: null }, { t: adegan(wadah.querySelector('canvas.sg-cv')), el: wadah }])); return; }
+    if (b || ada('summary,input,select,label,a')) return;
+    const el = ada('.sg-i li,.sg-i tr,.sn-det li,.tk-pane tbody tr,.ab-s dl > div,.sg-i > p,.sg-ing,.sg-was'); if (!el) return;                                 // ketuk satu baris: bacakan baris itu; sedang menjelaskan: lompat ke situ
+    const r = R, k = r ? r.isi.findIndex(x => x.el === el) : -1; if (r && k >= 0) { const sisa = r.isi.slice(k).map(x => ({ t: x.t, el: x.el, cari: x.cari })); jadwal(2, () => mulai(r.key, sisa, { lang: r.lang })); return; }
+    const w = document.createElement('div'), satu = el.matches('tr') ? tabel(el.closest('table')).find(x => x.el === el) : { t: titik(bersih(el.querySelector('b') || el)) + (el.querySelector('span') ? ' ' + bersih(el.querySelector('span')) : ''), el }; w.remove(); if (satu && satu.t) jadwal(2, () => mulai('baris', [satu]));
+  }, 0);
+}, true);
+document.addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('.sg-s,.sn-det,.ab-s') || !d.closest('#dock')) return; if (!d.open) { if (R && R.isi.some(x => x.el && d.contains(x.el))) henti(); return; } if (baruKetuk()) jadwal(3, () => jelasBagian(d)); }, true);
+document.addEventListener('change', e => { const s = e.target; if (e.isTrusted && s.matches && s.matches('#dock .sg-i .sg-pil')) { const w = s.closest('.sg-i > div'); jadwal(2, () => mulai('lampu', [{ t: lampu(w), el: w }])); } }, true);
+for (const n of ['wheel', 'touchmove']) document.addEventListener(n, e => { if (e.target.closest && e.target.closest('#dock')) geser = Date.now(); }, { capture: true, passive: true });
+addEventListener('pagehide', henti);
+
+/* =============== bilah kecil di atas isi panel =============== */
+const PILIH = () => asing() ? [['lengkap', 'Full'], ['ringkas', 'Short'], ['mati', 'Off']] : [['lengkap', 'Lengkap'], ['ringkas', 'Ringkas'], ['mati', 'Mati']];
+const pilihan = (cls, ubah) => { const s = h('select', { class: cls, 'aria-label': asing() ? 'Spoken explanation' : 'Penjelasan suara', on: { change: () => { ST().set('narasi', s.value); if (s.value === 'mati') henti(); bilah(); if (ubah) ubah(); } } }, PILIH().map(([v, t]) => h('option', { value: v, text: t }))); s.value = mode(); return s; };
+function bilah() {
+  const d = document.getElementById('dock'); if (!d || d.hidden) return; const kind = d.dataset.kind, hd = d.querySelector(':scope > .wd-h'); let b = d.querySelector(':scope > .nr'); if (!hd || !(PANEL[kind] || kind === 'menu')) { if (b) b.remove(); return; }
+  if (!b) { b = h('div', { class: 'nr' }, h('button', { type: 'button', class: 'nr-m', on: { click: () => { if (R) henti(); else ulang(); } } }), h('label', { class: 'nr-p' }, h('span', { text: asing() ? 'Spoken explanation' : 'Penjelasan suara' }), pilihan('nr-s'))); hd.after(b); }
+  const m = b.firstChild, t = R ? (asing() ? 'Stop' : 'Berhenti') : asing() ? 'Explain' : 'Jelaskan'; if (m.textContent !== t) m.textContent = t; b.classList.toggle('on', !!R); const s = b.querySelector('select'); if (s.value !== mode()) s.value = mode();
+}
+
+/* =============== perintah suara dan ketikan (menumpang jalur Navigasi Anjungan, dicocokkan di perangkat) =============== */
+if (NK.anjungan && NK.anjungan.match) {
+  const AJ = NK.anjungan, m0 = AJ.match, a0 = AJ.act;
+  const cocok = s => { let m; s = String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if ((m = /^(matikan|hentikan|nonaktifkan|nyalakan|aktifkan|hidupkan) (?:suara penjelasan|penjelasan suara|penjelasan(?: suara)? (?:di )?menu|pemandu suara)$/.exec(s))) return /^(?:matikan|hentikan|nonaktifkan)/.test(m[1]) ? 'mati' : 'lengkap';
+    if ((m = /^(?:buat |pakai |ubah ke )?(?:penjelasan(?: suara)?|jelaskan(?: dengan)?|pemandu suara)(?: yang)?(?: di menu)? (lengkap|ringkas|singkat|pendek)$/.exec(s))) return m[1] === 'lengkap' ? 'lengkap' : 'ringkas';
+    if (/^(?:tolong |coba )?(?:jelaskan|bacakan|terangkan)(?: isi)? (?:ini|panel ini|bagian ini|menu ini|submenu ini|halaman ini|yang ini)$/.test(s) && (PANEL[W().current] || W().current === 'menu')) return 'ini'; return null; };
+  AJ.match = s => { const m = m0(s); if (m) return m; const k = cocok(s); return k ? { type: 'anjungan', narasi: k } : null; };
+  AJ.act = async m => { const k = m.narasi; if (!k) return a0(m); if (k === 'ini') { setTimeout(ulang, 250); return { shown: 'Saya jelaskan yang sedang terbuka.', spoken: '', tag: 'Penjelasan' }; }
+    ST().set('narasi', k); bilah(); const t = k === 'mati' ? 'Penjelasan suara di menu saya matikan.' : k === 'ringkas' ? 'Penjelasan di menu saya buat ringkas.' : 'Setiap menu yang dibuka akan saya jelaskan lengkap.'; return { shown: t, spoken: t, tag: 'Penjelasan' }; };
+}
+
+/* dipanggil 97-widgets saat panel dibuka dan ditutup */
+NK.narasi = {
+  panel(kind, data) { bilah(); if (!baruKetuk() || !(PANEL[kind] || kind === 'menu')) return; planetL = -1; if (kind === 'anjungan' && data && TAB.anjungan[data.view]) jadwal(1, () => jelasTab('anjungan', data.view)); else jadwal(1, () => jelasPanel(kind)); },
+  tutup() { henti(); }, dengar, henti, ulang, pilihan, baca, tabel, rapikan, get jalan() { return R ? { key: R.key, i: R.i, isi: R.isi.map(x => typeof x.t === 'string' ? rapikan(x.t) : '(hitungan)') } : null; }, get mode() { return mode(); }, PANEL, TAB, PLANET
+};
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 98-navyref-ui.js ===== */
 /* ID NAVY — 98-navyref-ui: Widget Referensi Angkatan Laut (Isyarat & Komunikasi, Kapal & Pangkat, Keselamatan & Prosedur).
    Seluruhnya data referensi/edukasi statis — tanpa AI, tanpa internet, tanpa sensor/alat deteksi apa pun. */
@@ -23600,6 +23870,15 @@ function replay(text) {
   refreshState();
 }
 A.speak = text => replay(text);
+/* pemandu suara di MENU (98-narasi): potongan demi potongan, bahasa dikunci; tidak pernah menyela jawaban atau alarm yang sedang berjalan */
+A.narrator = {
+  get on() { return canSpeak(); }, get busy() { return busy() || !!RING; },
+  siapkan() { try { VO.unlockBrowser(); const c = NK.audio && NK.audio.ctx(); if (c && c.state !== 'running') c.resume().catch(() => {}); } catch (_) {} },     // dipanggil di dalam ketukan: iPhone hanya mengizinkan suara yang dibuka dari ketukan. Kategori sesi tidak disentuh, supaya mikrofon yang terbuka tidak terputus
+  begin() { if (L.active) cancelListening(); VO.stopSpeaking(); A.voiceWarn = ''; },
+  say: (text, lang) => VO.say(text, Object.assign(speakOpts(), { lang })),
+  stop() { VO.stopSpeaking(); refreshState(); }, refresh: () => refreshState(),
+  gagal: r => onSayFail({ speakFailed: false, speak: true, wd: 0 }, r)
+};
 A.testVoice = async () => {
   if (!VO.usable) throw new Error('Tidak ada keluaran suara di tampilan ini.');
   VO.stopSpeaking(); const t = { speak: true, aborted: false, said: [], chunker: null, firstSay: 0, wd: 0, speakFailed: false, lang: 'id' };
@@ -23855,7 +24134,7 @@ function bootStandalone() {
     if (e.state === 'loading') NK.widgets.subtitle((e.cached ? 'Memuat pengenal suara dari penyimpanan…' : 'Mengunduh pengenal suara…') + (e.pct > 0.01 ? ' ' + Math.round(e.pct * 100) + '%' : ''), { hold: false });
     else if (e.state === 'ready') NK.widgets.subtitle('Pengenal suara siap. Silakan bicara.', { ms: 2600 });
   });
-  VO.on('subtitle', e => NK.widgets.subtitle(e && e.text, { hold: false, ms: e && e.ms })); VO.on('level', l => { if (U.orb) U.orb.pulse(l * 0.4); });
+  VO.on('subtitle', e => { NK.widgets.subtitle(e && e.text, { hold: false, ms: e && e.ms }); if (NK.narasi) NK.narasi.dengar(e); }); VO.on('level', l => { if (U.orb) U.orb.pulse(l * 0.4); });
   VO.on('tts-state', e => { if (e && e.state === 'idle') NK.widgets.subtitleEnd(); });
   VO.on('fallback', e => {
     once('vfb' + Math.floor(Date.now() / 300000), () => U.toast('Suara neural di perangkat belum siap (' + ((e && e.code) || 'galat') + '). Memakai suara sistem sementara; ID NAVY mencoba memperbaikinya.', { kind: 'warn', ms: 7000 }));
