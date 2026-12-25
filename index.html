@@ -1189,7 +1189,7 @@ const P = NK.platform = {
   async json(path, o) {
     const r = await P.api(path, o);
     let d = null; try { d = await r.json(); } catch (_) {}
-    if (!r.ok) { const e = new Error((d && (d.message || d.error)) || ('HTTP ' + r.status)); e.code = (d && d.code) || 'http_' + r.status; e.status = r.status; throw e; }
+    if (!r.ok) { const e = new Error((d && (d.message || d.error)) || ('HTTP ' + r.status)); e.code = (d && d.code) || 'http_' + r.status; e.status = r.status; if (d && d.dicoba) e.dicoba = d.dicoba; throw e; }
     return d;
   }
 };
@@ -4959,13 +4959,36 @@ function matchTimer(s) {
 
 /* ---------- perintah perangkat: dikenali lokal agar instan; sisanya ditangani model lewat alat ---------- */
 const PLACE = '(.{2,60})';
+/* Bahasa sehari-hari untuk cuaca dan lokasi. Dulu "lokasi saya dimana?", "cuaca surabaya", atau "besok hujan tidak?" tidak dikenali dan dilempar ke otak AI (belasan detik di HP). */
+const NG = '(?:tidak|nggak|enggak|gak|ga|ngga|kah|ya|atau tidak|atau nggak)', BUKAN_KOTA = /\b(?:apa|kenapa|mengapa|bagaimana|gimana|siapa|kapan|berapa|itu|ini|buruk|ekstrem|ekstrim|bagus|cerah|dan|lalu|kalau|karena|yang|untuk|adalah|dunia|kemarin|minggu|bulan|tahun|bikin|membuat|aplikasi|data|panel|jelek|mendung|hujan|panas|dingin|terhadap|pengaruh|dengan|tolong|pakaian|baju|cocok)\b/;
+function cuacaMatch(s) {
+  if (!/\b(?:cuaca(?:nya)?|hujan(?:kah)?|gerimis|mendung|cerah|suhu(?:nya)?|panas|dingin|gelombang|ombak|angin(?:nya)?)\b/.test(s) || s.length > 90) return null;
+  let x = ' ' + s.replace(/[?!,]/g, ' ').replace(/\s+/g, ' ') + ' ', hari = 0, waktu = false;
+  x = x.replace(/ (?:besok lusa|lusa) /, () => { hari = 2; waktu = true; return ' '; }).replace(/ (?:besok|esok)(?: hari)?(?: (?:pagi|siang|sore|malam))? /, () => { if (!hari) hari = 1; waktu = true; return ' '; })
+    .replace(/ (?:untuk )?(?:(?:hari|pagi|siang|sore|malam) ini|sekarang|saat ini|nanti(?: (?:siang|sore|malam))?|tadi) /g, () => { waktu = true; return ' '; });
+  let q = ''; const lk = / (?:di|untuk|untuk daerah|untuk kota|di daerah|di kota|di sekitar|kota|daerah) (.{2,60}?) (?:bagaimana |gimana |apa |seperti apa |berapa )?$/.exec(x);
+  if (lk && !/^(?:sini|disini|sekitar sini|tempat saya|lokasi saya|posisi saya|luar)$/.test(lk[1])) { if (BUKAN_KOTA.test(lk[1])) return null; q = lk[1]; } if (lk) { x = x.slice(0, lk.index) + ' '; waktu = true; }
+  x = x.replace(/ (?:disini|di sini|di luar) /, () => { waktu = true; return ' '; }).trim().replace(/^(?:tolong |coba |bisa |minta |kasih tahu |beri tahu |saya mau tahu |cek |cekkan |lihat |tampilkan |bacakan |info |periksa )+/, '').replace(/\s+/g, ' ');
+  const ya = soal => ({ type: 'weather', q, hari, soal });
+  if (/^(?:kabar |prakiraan |perkiraan |ramalan |keadaan |kondisi )?cuaca(?:nya)?(?: (?:bagaimana|gimana|apa|seperti apa|ya))?$|^(?:bagaimana|gimana|apa|seperti apa)(?: dengan)?(?: kabar| prakiraan| perkiraan| kondisi| keadaan)? cuaca(?:nya)?$/.test(x)) return ya('');
+  if (new RegExp('^(?:cuaca(?:nya)? )?(?:apakah |apa |kira kira |kira-kira )?(?:akan |bakal |mau |ada |turun )*(?:hujan|gerimis)(?:kah)?(?: deras| lebat)?(?: ' + NG + ')?$').test(x) && (waktu || new RegExp(' ' + NG + '$|^apakah|kah$').test(x))) return ya('hujan');
+  if (new RegExp('^(?:cuaca(?:nya)? )?(?:apakah |apa )?(?:akan |bakal )?(?:cerah|mendung|panas|dingin)(?: ' + NG + ')$').test(x) && (waktu || /cuaca/.test(x))) return ya(/panas|dingin/.test(x) ? 'suhu' : '');
+  if (/^(?:berapa )?(?:derajat )?suhu(?:nya)?(?: udara(?:nya)?)?(?: berapa(?: derajat)?)?$/.test(x)) return ya('suhu');
+  if (/^(?:berapa |bagaimana |gimana )?(?:tinggi |kecepatan |arah )?(?:gelombang(?: laut)?|ombak(?: laut)?)(?: (?:berapa|bagaimana|gimana))?$/.test(x) && (waktu || q)) return ya('laut');
+  if (/^(?:berapa |bagaimana |gimana )?(?:kecepatan |arah )?angin(?:nya)?(?: (?:berapa|bagaimana|gimana|dari mana|kencang (?:tidak|nggak|gak)))?$/.test(x) && (waktu || q)) return ya('angin');
+  const m = /^(?:prakiraan |ramalan |perkiraan )?cuaca (.{3,40})$/.exec(x); if (m && !q && m[1].split(' ').length <= 3 && !BUKAN_KOTA.test(m[1])) { q = m[1]; return ya(''); }
+  return null;
+}
+const LOKASI = /^(?:(?:di ?mana|dimanakah|di manakah)(?: sih| ya)?(?: posisi| lokasi| letak)? ?(?:saya|aku|kita|kami|ku|kapal ini)(?: (?:sekarang|saat ini|berada|ini|ya|berada sekarang|sekarang ini))*|(?:posisi|lokasi)(?:ku| saya| aku| kita| kami| kapal ini)?(?: (?:sekarang|saat ini|ini))*(?: (?:ada|berada))? ?(?:di ?mana|dimana|apa|berapa)(?: ya| sih| sekarang)*|(?:saya|aku|kita|kami)(?: (?:sekarang|sedang|lagi|ini|ada|berada))* ?(?:di ?mana|dimana)(?: ya| sih| sekarang| ini)*|(?:cek |lihat |tampilkan |tunjukkan |buka |cari |bacakan |minta |tahu )?(?:lokasi|posisi|koordinat|titik koordinat)(?:ku| saya| aku| kita| kami| kapal ini)?(?: sekarang| saat ini| terkini)*|(?:berapa )?(?:koordinat|lintang(?: dan)? bujur)(?:ku| saya| kita| kami)?(?: berapa)?(?: sekarang| saat ini)?|(?:daerah|kota) (?:apa|mana) ini|ini (?:daerah|kota) (?:apa|mana)|ini di ?mana|(?:buka |tampilkan |cek )?gps(?: saya)?)$/;
+const alam = s => { if (!(NK.platform && NK.platform.standalone)) return null; const c = cuacaMatch(s); if (c) return c; if (LOKASI.test(s.replace(/[?!,]/g, ' ').replace(/\s+/g, ' ').trim())) return { type: 'location' }; return null; };
 function deviceMatch(s, raw) {
   if (!(NK.platform && NK.platform.standalone)) return null;
   let m;
-  if ((m = /^(?:(?:tolong )?(?:cek|lihat|tampilkan|bacakan|info|kabar)\s+)?(?:cuaca|prakiraan cuaca|ramalan cuaca)(?:nya)?(?:\s+(?:hari ini|sekarang|saat ini|besok|di sini|disini))?(?:\s+(?:di|untuk|di daerah|di kota)\s+(.{2,60}))?$/.exec(s)) || (m = /^(?:bagaimana|gimana|apa)\s+(?:kabar\s+)?cuaca(?:nya)?(?:\s+(?:hari ini|sekarang|saat ini))?(?:\s+(?:di|untuk)\s+(.{2,60}))?$/.exec(s))) return { type: 'weather', q: (m[1] || '').trim() };
-  if (/^(?:di ?mana (?:aku|saya|posisiku)|aku (?:di ?mana)|saya (?:di ?mana)|(?:cek |lihat |tampilkan |tunjukkan |buka )?(?:lokasi|posisi)(?:ku| saya| aku)?(?: sekarang| saat ini)?|(?:buka |tampilkan )?gps)$/.test(s)) return { type: 'location' };
+  if ((m = cuacaMatch(s))) return m;
+  if ((m = /^(?:(?:tolong )?(?:cek|lihat|tampilkan|bacakan|info|kabar)\s+)?(?:cuaca|prakiraan cuaca|ramalan cuaca)(?:nya)?(?:\s+(?:hari ini|sekarang|saat ini|besok|di sini|disini))?(?:\s+(?:di|untuk|di daerah|di kota)\s+(.{2,60}))?$/.exec(s)) || (m = /^(?:bagaimana|gimana|apa)\s+(?:kabar\s+)?cuaca(?:nya)?(?:\s+(?:hari ini|sekarang|saat ini))?(?:\s+(?:di|untuk)\s+(.{2,60}))?$/.exec(s))) return { type: 'weather', q: (m[1] || '').trim(), hari: /\bbesok\b/.test(s) ? 1 : 0 };
+  if ((m = alam(s))) return m;
   if ((m = new RegExp('^(?:buka|tampilkan|lihat|tunjukkan|cari|carikan)\\s+(?:google earth|earth)(?:\\s+(?:di|untuk|ke)\\s+' + PLACE + ')?$').exec(s))) return { type: 'map', q: (m[1] || '').trim(), earth: true };
-  if ((m = new RegExp('^(?:buka|tampilkan|lihat|tunjukkan|cari|carikan)\\s+(?:peta|maps?|google maps|apple maps)(?:\\s+(?:untuk|di|ke|tempat|lokasi))?\\s*' + PLACE + '?$').exec(s)) || (m = new RegExp('^peta\\s+' + PLACE + '$').exec(s))) { const q = (m[1] || '').trim(); return { type: 'map', q: /^(?:saya|aku|ku|sekitar|sini|disini|di sini)$/.test(q) ? '' : q }; }
+  if ((m = new RegExp('^(?:buka|tampilkan|lihat|tunjukkan|cari|carikan)\\s+(?:peta|maps?|google maps|apple maps)(?:\\s+(?:untuk|di|ke|tempat|lokasi))?\\s*' + PLACE + '?$').exec(s)) || (m = new RegExp('^peta\\s+' + PLACE + '$').exec(s))) { const q = (m[1] || '').trim(); return { type: 'map', q: /^(?:(?:lokasi|posisi|tempat|sekitar) ?)?(?:saya|aku|ku|kita|kami|sekitar|sini|disini|di sini)(?: sekarang| saat ini)?$/.test(q) ? '' : q }; }
   /* ---- kenali lagu, pindai barcode/QR, kenali gambar (kartu "Pindai & Kenali") ---- */
   if (/^(?:(?:tolong |coba )?(?:kenali|identifikasi|deteksi|tebak|cari tahu|dengarkan|dengerin|simak)\s+(?:judul\s+)?lagu(?:\s+(?:ini|itu|yang (?:sedang |lagi )?(?:diputar|dimainkan|terdengar|ada)))?|lagu apa(?:\s+(?:ini|itu|yang (?:sedang |lagi )?(?:diputar|dimainkan|terdengar|ada|ini)))?|(?:ini|itu) lagu apa|judul lagu (?:ini|itu)(?: apa)?|(?:siapa|apa)(?: nama)? (?:penyanyi|penyanyinya|artis|yang nyanyi|yang menyanyikan) (?:lagu )?(?:ini|itu)|shazam(?: lagu(?: ini)?)?)$/.test(s)) return { type: 'song', op: 'listen' };
   if ((m = /^(?:cari|carikan|tampilkan|lihat|info|informasi)\s+(?:info(?:rmasi)?\s+)?lagu\s+(?:dari\s+lirik|dengan\s+lirik|yang\s+liriknya|berlirik)\s+(.{2,200})$/i.exec(norm(raw, true))) || (m = /^lagu\s+(?:dengan|yang)\s+lirik(?:nya)?\s+(.{2,200})$/i.exec(norm(raw, true)))) return { type: 'song', op: 'search', q: m[1].trim(), lirik: true };
@@ -5033,7 +5056,7 @@ function matchOne(text) {
   if ((m = /^(?:hitung(?:kan)?|berapa(?:kah)?|hasil(?:nya)?)\s+(.+)$/.exec(s))) {
     const expr = NK.calc.fromWords(m[1]);
     if (expr) { const r = NK.calc.evaluate(expr); if (r.ok) return { type: 'calc', expr, value: r.value }; }
-    return null;
+    return alam(s);                                                          // "berapa suhu di Bandung", "berapa koordinat saya"
   }
   if (/^[\d\s+\-*/^%().,x×÷]+$/.test(s) && /\d\s*[+\-*/^x×÷]\s*\d/.test(s)) {
     const expr = NK.calc.fromWords(s); if (expr) { const r = NK.calc.evaluate(expr); if (r.ok) return { type: 'calc', expr, value: r.value }; }
@@ -5087,7 +5110,17 @@ function matchOne(text) {
 
 /* pintu masuk: (1) "ajari kata ..." dan kosakata buatan pengguna, (2) teks apa adanya, (3) slang dibakukan / perintah inti bahasa lain → baku Indonesia (17-lexicon).
    Teks asli tetap dikirim ke model dan ditampilkan; yang diubah hanya bahan pencocokan perintah lokal. */
+/* Pesan panjang (laporan, cerita, soal bertingkat) bukan perintah: "…pukul 08.00, KRI melaksanakan latihan…" dulu dikira mau membuat agenda.
+   Pengecualian: pesan yang memang dibuka dengan kata kerja perintah, mis. "catat …" atau "kirim ke telegram …". */
+const VERBA = /^(?:catat|tulis|ketik|simpan|ingatkan|ingatin|jadwalkan|kirim|buat(?:kan)?|bikin|tambah(?:kan)?|setel|atur|putar|buka|salin|tempel|nyanyikan|bacakan|ucapkan|panggil|kalau saya bilang|jika saya bilang)\b/;
+const panjang = s => s.length > 260 || (s.length > 130 && (s.match(/[.!?](?=\s|$)/g) || []).length >= 3);
+const CATAT = /^(?:catat(?:kan)?|buat(?:kan)? catatan|tulis(?:kan)? catatan|simpan catatan)(?:\s+(?:bahwa|tentang|ini|berikut))?\s*[:,]?\s+([\s\S]+)$/i;
 function match(text) {
+  const s = String(text || '').trim(), pj = panjang(s), c = CATAT.exec(norm(s, true)), catatan = () => ({ type: 'note_add', text: c[1].trim() });
+  if (pj) return c ? catatan() : VERBA.test(norm(s)) ? matchSemua(s) : null;
+  const r = matchSemua(s); return c && r && r.type === 'timer' ? catatan() : r;       // "catat alarm kebakaran 3 menit" adalah catatan, bukan timer
+}
+function matchSemua(text) {
   const raw = String(text || '').trim(); if (!raw) return null;
   const lx = NK.lex, ln = NK.learn;
   if (ln) { const pc = ln.parsePron(raw); if (pc) return pc; }                        // "ucapkan X sebagai Y" (pelafalan, 17-learn)
@@ -5102,7 +5135,7 @@ function match(text) {
   return null;
 }
 
-NK.intents = { match, norm };
+NK.intents = { match, norm, panjang };
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -6649,7 +6682,7 @@ async function identifyImage(img, o) {
    Kenali LAGU
    ===================================================================== */
 const SONG_SR = 22050, SONG_MIN = 5;
-const micError = e => { const n = e && e.name; return err(n === 'NotAllowedError' || n === 'SecurityError' ? 'not_granted' : n === 'NotFoundError' ? 'no_device' : 'mic_error', n === 'NotAllowedError' || n === 'SecurityError' ? 'Izin mikrofon ditolak. Aktifkan di Pengaturan iPhone › Safari › Mikrofon.' : n === 'NotFoundError' ? 'Mikrofon tidak ditemukan.' : 'Mikrofon tidak bisa dibuka.'); };
+const micError = e => { const n = e && e.name; return err(n === 'NotAllowedError' || n === 'SecurityError' ? 'not_granted' : n === 'NotFoundError' ? 'no_device' : 'mic_error', n === 'NotAllowedError' || n === 'SecurityError' ? 'Izin mikrofon ditolak. Aktifkan di Pengaturan iPhone › Safari › Mikrofon.' : n === 'NotFoundError' ? 'Mikrofon tidak ditemukan.' : 'Mikrofon belum bisa dibuka' + (n ? ' (' + n + ')' : '') + '. Tutup aplikasi lain yang memakai mikrofon, seperti telepon atau perekam, lalu coba lagi.'); };
 /* Rekam musik 8-15 detik. Berbeda dari telinga selalu-aktif: tanpa peredam gema/derau/penguat otomatis (itu merusak musik). Telinga selalu-aktif dijeda lalu dinyalakan lagi.
    Mengembalikan {done: Promise<{wav, seconds, rms, peak}>, stop(), cancel(), seconds}. */
 function recordSong(o) {
@@ -6665,12 +6698,12 @@ function recordSong(o) {
     let stream = null, src = null, proc = null, mute = null; const chunks = [];
     const release = () => {
       try { proc && (proc.onaudioprocess = null); proc && proc.disconnect(); src && src.disconnect(); mute && mute.disconnect(); } catch (_) {}
-      try { stream && stream.getTracks().forEach(t => t.stop()); } catch (_) {} NK.audio.session('playback');
+      try { stream && stream.getTracks().forEach(t => t.stop()); } catch (_) {} if (stream) NK.audio.mikSelesai();
       if (handsWas) { try { const p = hands.start(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
     };
     try {
-      try { stream = await md.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { throw micError(e); }
-      NK.audio.session('play-and-record'); if (ac.state !== 'running') { try { await ac.resume(); } catch (_) {} }
+      try { stream = await NK.audio.minta({ channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }); } catch (e) { throw micError(e); }
+      if (ac.state !== 'running') { try { await ac.resume(); } catch (_) {} }
       src = ac.createMediaStreamSource(stream); proc = ac.createScriptProcessor(4096, 1, 1); mute = ac.createGain(); mute.gain.value = 0; let lvl = 0;
       proc.onaudioprocess = ev => {
         if (cancelled) return; const x = ev.inputBuffer.getChannelData(0), y = NK.dsp.resample(x, ac.sampleRate, SONG_SR).slice(); chunks.push(y); total += y.length;
@@ -7541,7 +7574,20 @@ const audio = NK.audio = {
     audio.session('playback'); return true;
   },
   /* iOS 17+: kategori sesi audio. 'play-and-record' saat mikrofon terbuka; 'playback' agar suara tetap keluar walau sakelar senyap. */
-  session(type) { try { const a = globalThis.navigator && globalThis.navigator.audioSession; if (a && _sess !== type) { a.type = type; _sess = type; } } catch (_) {} }
+  /* mikrofon sedang dibuka: permintaan 'playback' ditahan, karena Safari menolak atau memutus perekaman selama jenis sesinya 'playback' (LayoutTests/media/audioSession/getUserMedia.html) */
+  mik: 0,
+  mikMulai() { audio.mik++; audio.session('play-and-record'); },
+  mikSelesai() { audio.mik = Math.max(0, audio.mik - 1); if (!audio.mik) audio.session('playback'); },
+  /* satu pintu untuk meminta mikrofon: jenis sesi disetel dulu, dan dicoba sekali lagi dari keadaan awal bila perangkat audio tersangkut */
+  async minta(constraints) {
+    const md = globalThis.navigator && globalThis.navigator.mediaDevices, sesi = globalThis.navigator && globalThis.navigator.audioSession; audio.mikMulai();
+    try { return await md.getUserMedia({ audio: constraints }); }
+    catch (e) {
+      if (e && /^(?:NotAllowedError|SecurityError|NotFoundError)$/.test(e.name)) { audio.mikSelesai(); throw e; }
+      try { if (sesi) { sesi.type = 'auto'; _sess = ''; } await new Promise(r => setTimeout(r, 350)); audio.session('play-and-record'); return await md.getUserMedia({ audio: true }); } catch (e2) { audio.mikSelesai(); throw e2; }
+    }
+  },
+  session(type) { if (type === 'playback' && audio.mik) return; try { const a = globalThis.navigator && globalThis.navigator.audioSession; if (a && _sess !== type) { a.type = type; _sess = type; } } catch (_) {} }
 };
 
 /* ---------- mulut ---------- */
@@ -7849,13 +7895,13 @@ async function open() {
   if (!NK.platform.secure) throw mkErr('insecure', 'Mikrofon butuh HTTPS atau localhost');
   if (wantWebSpeech()) {
     const gen = ++S.gen; teardown();
-    NK.audio && NK.audio.unlock && NK.audio.unlock();
+    NK.audio && NK.audio.unlock && NK.audio.unlock(); if (NK.audio && NK.audio.mikMulai && !S.mikBuka) { S.mikBuka = true; NK.audio.mikMulai(); }          // pengenal suara peramban juga memakai mikrofon
     startWebSpeech(gen);
     return;
   }
   const ac = NK.audio.ctx(); if (!ac) throw mkErr('unavailable', 'Audio tidak tersedia');
-  NK.audio.unlock(); NK.audio.session('play-and-record');
-  const stream = await openMic(); const gen = ++S.gen;
+  NK.audio.unlock(); const buka0 = !S.mikBuka; if (buka0) { S.mikBuka = true; NK.audio.mikMulai(); } else NK.audio.session('play-and-record');
+  let stream; try { stream = await openMic(); } catch (e) { if (buka0) { S.mikBuka = false; NK.audio.mikSelesai(); } throw e; } const gen = ++S.gen;
   if (ac.state !== 'running') { try { await withTimeout(ac.resume(), 2500, 'resume_timeout'); } catch (_) {} }
   teardown(); S.stream = stream; S.seg = makeSeg(); if (S.hold) S.seg.hold(true); S.frames = 0; S.lastFrameAt = Date.now(); S.startedAt = Date.now(); S.muted = false;
   try { if (micSafe()) throw mkErr('safe_mode', 'mode aman'); await setupWorklet(ac, stream); } catch (e) { NK.log('warn', 'AudioWorklet tak dipakai', e && (e.code || e.message)); try { S.node && S.node.disconnect(); } catch (_) {} S.node = null; setupScript(ac, stream); }
@@ -7954,7 +8000,7 @@ const ears = NK.ears = {
   },
   stop(silent) {
     S.userStopped = true; clearTimeout(S.retryTimer); S.retryTimer = 0; S.on = false; stopWatch(); S.gen++; teardown();
-    try { S.wake && S.wake.release(); } catch (_) {} S.wake = null; S.seg = null; S.lvl = 0; NK.audio.session('playback');
+    try { S.wake && S.wake.release(); } catch (_) {} S.wake = null; S.seg = null; S.lvl = 0; if (S.mikBuka) { S.mikBuka = false; NK.audio.mikSelesai(); } else NK.audio.session('playback');
     if (!silent) emit('state', { state: 'idle' });
   },
   /* jeda penangkapan saat ID NAVY sendiri berbicara (cegah mendengar suaranya sendiri) */
@@ -8099,7 +8145,7 @@ function classify(text, ctx) {
   if (NARR.test(low) && !ctx.engaged) { s -= 0.35; why.push('bercerita'); }
   if (FILLER.test(raw)) { s -= 0.8; why.push('gumaman'); }
   if (ACK.test(raw)) s += ctx.engaged ? 0.25 : -0.4;                          // "terima kasih" tepat setelah asisten menjawab → untuk asisten; selain itu → ke orang lain
-  if (n > 24 && !w) { s -= 0.35; why.push('terlalu panjang'); }
+  if (n > 24 && !w && !ctx.engaged) { s -= 0.35; why.push('terlalu panjang'); }
   if (n <= 2 && !DOMAIN.test(low) && !ctx.engaged) { s -= 0.3; }
   if (ctx.mode === 'wake_only') s = Math.min(s, ctx.engaged ? 0.8 : 0);
   if (!ctx.engaged && !w && !ctx.noWake) s = Math.min(s, 0.55);               // tanpa panggilan & di luar percakapan: jangan pernah "pasti"
@@ -8306,15 +8352,26 @@ const num = v => { const x = Number(v); return isFinite(x) ? x : NaN; };
 
 /* ---------- lokasi ---------- */
 let lastPos = null;
+/* posisi terakhir diingat di perangkat ini (tidak disinkronkan): di dalam kapal atau gedung GPS sering tidak terkunci, dan cuaca, matahari, serta pasut tetap berguna dengan posisi tadi */
+const KPOS = 'idnavy.posisi'; let posT = 0;
+const ingatPos = p => { if (Date.now() - posT < 20000) return; posT = Date.now(); try { NK.kv.set(KPOS, JSON.stringify({ lat: +p.lat.toFixed(4), lon: +p.lon.toFixed(4), acc: p.acc || 0, ts: p.ts })); } catch (_) {} };
+const posLama = maks => { let p = lastPos; if (!p) { try { p = JSON.parse(NK.kv.get(KPOS) || 'null'); } catch (_) {} } return p && sah(p.lat, p.lon) && Date.now() - p.ts < maks ? Object.assign({ alt: null, altAcc: null }, p, { cached: true }) : null; };
 /* Beberapa perangkat mengirim 0°, 0° (Teluk Guinea) sebelum GPS terkunci atau saat lokasi disamarkan. Itu bukan posisi: jangan dipakai untuk peta, waktu sholat, atau pasut. */
 const sah = (la, lo) => typeof la === 'number' && typeof lo === 'number' && isFinite(la) && isFinite(lo) && !(Math.abs(la) < 5e-4 && Math.abs(lo) < 5e-4);
 const NOL = 'Perangkat mengirim posisi 0°, 0°, artinya GPS belum terkunci. Tunggu sebentar di tempat terbuka, lalu coba lagi.';
+/* iPhone kadang tidak pernah menjawab permintaan lokasi (aplikasi di Layar Utama, izin belum dijawab, baru kembali dari latar belakang). Batas waktu ini menjamin selalu ada akhirnya. */
 function locate(o) {
-  o = o || {};
+  o = o || {}; const batas = o.batas || 13000;
+  return new Promise((res, rej) => {
+    const k = setTimeout(() => { const p = o.allowCached !== false && posLama(12 * 3600e3); if (p) res(p); else rej(err('timeout_gps', 'GPS belum mengirim posisi. Pastikan Layanan Lokasi menyala dan izinnya untuk ID NAVY sudah diberikan, lalu coba lagi di tempat yang lebih terbuka.')); }, batas);
+    cariPos(o).then(p => { clearTimeout(k); res(p); }, e => { clearTimeout(k); const p = o.allowCached !== false && !(e && e.code === 'not_granted') && posLama(12 * 3600e3); if (p) res(p); else rej(e); });
+  });
+}
+function cariPos(o) {
   return new Promise((res, rej) => {
     const g = globalThis.navigator && globalThis.navigator.geolocation;
     if (!g || !P().secure) { if (lastPos && o.allowCached !== false) return res(Object.assign({ cached: true }, lastPos)); return rej(err('unavailable', 'Lokasi butuh HTTPS/localhost dan izin Layanan Lokasi.')); }
-    const ok = p => { if (!sah(p.coords.latitude, p.coords.longitude)) return kosong(); lastPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0), alt: p.coords.altitude != null ? Math.round(p.coords.altitude) : null, altAcc: p.coords.altitudeAccuracy != null ? Math.round(p.coords.altitudeAccuracy) : null, ts: Date.now() }; emit('position', lastPos); res(Object.assign({}, lastPos)); };
+    const ok = p => { if (!sah(p.coords.latitude, p.coords.longitude)) return kosong(); lastPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0), alt: p.coords.altitude != null ? Math.round(p.coords.altitude) : null, altAcc: p.coords.altitudeAccuracy != null ? Math.round(p.coords.altitudeAccuracy) : null, ts: Date.now() }; ingatPos(lastPos); emit('position', lastPos); res(Object.assign({}, lastPos)); };
     const fail = e => {
       if (lastPos && o.allowCached !== false && Date.now() - lastPos.ts < 3600e3) return res(Object.assign({ cached: true }, lastPos));
       rej(err(e && e.code === 1 ? 'not_granted' : e && e.code === 3 ? 'timeout' : 'unavailable', e && e.code === 1 ? 'Izin lokasi ditolak. Izinkan Lokasi di ikon gembok peramban / Pengaturan Lokasi Windows/iOS.' : 'Lokasi belum tersedia (pastikan Location Services aktif di OS).'));
@@ -8447,8 +8504,23 @@ function orientationSmoother(o) {
     reset() { hf.reset(); nh.reset(); np.reset(); nr.reset(); epitch = eroll = null; }
   };
 }
-async function placeName(lat, lon) { try { const r = await P().json('/api/reverse?lat=' + lat + '&lon=' + lon, { timeout: 8000 }); return (r && r.name) || null; } catch (_) { return null; } }
-async function geocode(q) { return P().json('/api/geocode?q=' + encodeURIComponent(String(q).slice(0, 80)), { timeout: 10000 }); }
+const namaTempat = new Map();                                                     // dibulatkan ±100 m: menanyakan tempat yang sama tidak perlu menunggu lagi
+async function placeName(lat, lon) { const k = (+lat).toFixed(3) + ',' + (+lon).toFixed(3); if (namaTempat.has(k)) return namaTempat.get(k); try { const r = await P().json('/api/reverse?lat=' + lat + '&lon=' + lon, { timeout: 5000 }), n = (r && r.name) || null; if (n) namaTempat.set(k, n); return n; } catch (_) { return null; } }
+/* lintang dan bujur gaya pelaut: 06° 05,9' S 106° 52,8' E */
+const lintangBujur = (la, lo) => { const f = (v, a, b, n) => { let d = Math.floor(Math.abs(v)), m = Math.round((Math.abs(v) - d) * 600) / 10; if (m >= 60) { d++; m = 0; } return String(d).padStart(n, '0') + '° ' + m.toFixed(1).padStart(4, '0').replace('.', ',') + "' " + (v < 0 ? b : a); }; return f(la, 'N', 'S', 2) + ' ' + f(lo, 'E', 'W', 3); };
+const lintangLisan = (la, lo) => { const f = (v, a, b) => { let d = Math.floor(Math.abs(v)), m = Math.round((Math.abs(v) - d) * 60); if (m >= 60) { d++; m = 0; } return d + ' derajat ' + m + ' menit ' + (v < 0 ? b : a); }; return f(la, 'lintang utara', 'lintang selatan') + ', ' + f(lo, 'bujur timur', 'bujur barat'); };
+/* tempat yang pernah dicari disimpan: berikutnya langsung, juga saat layanannya tidak terjangkau */
+const KTMP = 'idnavy.tempat';
+async function geocode(q) {
+  const k = String(q).trim().toLowerCase().slice(0, 80), T = () => { try { return JSON.parse(NK.kv.get(KTMP) || '{}') || {}; } catch (_) { return {}; } }, ada = T()[k]; if (ada) return Object.assign({}, ada);
+  try { const g = await P().json('/api/geocode?q=' + encodeURIComponent(k), { timeout: 15000 }); if (g && isFinite(g.lat)) { const a = T(); a[k] = { lat: +g.lat, lon: +g.lon, name: g.name || null }; NK.kv.set(KTMP, JSON.stringify(Object.fromEntries(Object.entries(a).slice(-60)))); } return g; }
+  catch (e) { throw await sebabkan(e, 'Tempat “' + String(q).slice(0, 60) + '” belum bisa dicari.'); }
+}
+/* galat jaringan apa pun → kalimat yang menyebut sebab dan jalan keluarnya; galat lain (tidak ditemukan, dibatalkan) dibiarkan */
+async function sebabkan(e, awal) {
+  if (e && (e.lisan || /^(?:cancelled|not_found|bad_request|offline_mode|not_granted)$/.test(e.code) || e.name === 'AbortError')) return e;
+  const s = await sebabJaringan((e && e.dicoba) || []); return Object.assign(err('jaringan', awal + ' ' + s.teks), { lisan: awal + ' ' + s.lisan });
+}
 function mapLinks(p) {
   const lat = +p.lat, lon = +p.lon, d = p.span || 0.012, q = encodeURIComponent(p.name || (lat.toFixed(5) + ',' + lon.toFixed(5)));
   return {
@@ -8465,8 +8537,39 @@ async function weather(o) {
   o = o || {}; let q = '';
   if (o.q && String(o.q).trim()) q = '?q=' + encodeURIComponent(String(o.q).trim().slice(0, 80));
   else if (isFinite(o.lat) && isFinite(o.lon)) q = '?lat=' + o.lat + '&lon=' + o.lon;
-  else { const p = await locate({ timeout: 10000 }); q = '?lat=' + p.lat.toFixed(4) + '&lon=' + p.lon.toFixed(4); }
-  return P().json('/api/weather' + q, { timeout: 15000 });
+  /* cuaca cukup dengan posisi kasar: yang baru dipakai langsung, selain itu minta posisi cepat tanpa menunggu satelit */
+  else { const p = posLama(30 * 60e3) || await locate({ precise: false, timeout: 7000, maxAge: 1800e3, batas: 9000 }); q = '?lat=' + p.lat.toFixed(4) + '&lon=' + p.lon.toFixed(4); if (o.onStep) o.onStep('Mengambil data cuaca…'); }
+  const kunci = o.q ? 'q:' + String(o.q).trim().toLowerCase() : 'sini';
+  try { const d = await P().json('/api/weather' + q, { timeout: 20000 }); simpanCuaca(kunci, d); return d; }
+  catch (e) {
+    if (e && /^(?:cancelled|not_found|bad_request|offline_mode|not_granted)$/.test(e.code)) throw e; const s = cuacaLama(kunci), sebab = await sebabJaringan((e && e.dicoba) || []);
+    if (s) { const jam = NK.fmtClock(s.t), kapan = (new Date(s.t).toDateString() === new Date().toDateString() ? 'pukul ' : 'kemarin pukul ') + jam; return Object.assign({}, s.d, { lama: s.t, shown: s.d.shown + '\n_Data tersimpan ' + kapan + '. ' + sebab.teks + '_', spoken: sebab.lisan + ' Ini data tersimpan ' + kapan + '. ' + s.d.spoken }); }
+    throw Object.assign(err('jaringan', 'Cuaca belum bisa diambil. ' + sebab.teks), { lisan: 'Cuaca belum bisa diambil. ' + sebab.lisan });
+  }
+}
+/* Jawaban yang tepat sasaran: "besok hujan tidak?" dijawab ya/tidak dulu, bukan dibacakan seluruh cuaca. d = hasil weather(). */
+function cuacaPilih(d, m) {
+  const h = (m && m.hari) || 0, soal = (m && m.soal) || '', x = (d.days || [])[h], n = d.now || {}, di = d.place ? ' di ' + String(d.place).split(',')[0] : ''; if (!h && !soal) return null;
+  if (!x && h) return null; const nm = h === 1 ? 'Besok' : h === 2 ? 'Lusa' : 'Hari ini', mm = x && x.rainMm, pr = x && x.rainProb, lama = d.lama ? ' Ini data tersimpan pukul ' + NK.fmtClock(d.lama) + '.' : '', koma = v => String(v).replace('.', ',');
+  const suhu = x && x.max != null ? 'suhu ' + x.min + ' sampai ' + x.max + ' derajat' : '', hujan = pr != null ? 'peluang hujan ' + pr + ' persen' : mm != null ? (mm >= 0.5 ? 'perkiraan hujan ' + koma(mm) + ' milimeter' : 'tidak ada tanda hujan') : '';
+  let s = '';
+  if (soal === 'hujan') { const pj = h ? 0 : Math.max(0, ...(d.hours || []).map(j => j.rainProb || 0)), kuat = Math.max(pj, pr != null ? pr : mm >= 5 ? 80 : mm >= 1 ? 60 : mm > 0 ? 30 : 5), jam = !h && (d.hours || []).find(j => (j.rainProb || 0) >= 50 || (j.rainProb == null && j.rainMm >= 0.5)); s = nm + di + (kuat >= 60 ? ' kemungkinan besar hujan' : kuat >= 30 ? ' mungkin hujan' : ' kecil kemungkinan hujan') + (pr != null || pj ? ', peluang hujan ' + kuat + ' persen' : hujan && !/tidak ada/.test(hujan) ? ', ' + hujan : '') + '.' + (jam ? ' Mulai sekitar pukul ' + jam.time.replace(':', '.') + '.' : '') + (kuat >= 30 ? ' Sebaiknya siapkan payung atau jas hujan.' : ''); }
+  else if (soal === 'suhu') s = h ? nm + di + ' ' + (suhu || 'suhunya belum ada') + '.' : 'Suhu' + (di || ' di sini') + ' sekarang ' + n.temp + ' derajat' + (n.feels != null && Math.abs(n.feels - n.temp) >= 2 ? ', terasa seperti ' + n.feels + ' derajat' : '') + '.' + (suhu ? ' Hari ini ' + suhu + '.' : '');
+  else if (soal === 'laut') s = d.sea ? 'Tinggi gelombang' + (di || ' di sini') + ' sekitar ' + koma(d.sea.wave) + ' meter' + (d.sea.dir ? ', dari ' + d.sea.dir : '') + (d.sea.period ? ', periode ' + koma(d.sea.period) + ' detik' : '') + '.' : 'Data gelombang untuk titik ini tidak tersedia, mungkin karena letaknya di darat. ' + (n.wind != null ? 'Anginnya ' + n.wind + ' kilometer per jam dari ' + (n.windDir || 'arah berubah-ubah') + '.' : '');
+  else if (soal === 'angin') s = h ? nm + di + ' angin sampai ' + (x.wind == null ? '?' : x.wind) + ' kilometer per jam.' : 'Angin' + (di || ' di sini') + ' dari ' + (n.windDir || 'arah berubah-ubah') + ', ' + n.wind + ' kilometer per jam, sekitar ' + Math.round(n.wind / 1.852) + ' knot.';
+  else s = nm + di + ' ' + String(x.desc || '').toLowerCase() + (suhu ? ', ' + suhu : '') + (hujan ? ', ' + hujan : '') + '.';
+  if (/undefined|NaN|null|\?/.test(s)) return null; return s + lama;
+}
+/* cuaca terakhir (maksimal 24 jam) tetap bisa dibaca tanpa internet, selalu dengan jamnya */
+const KCUA = 'idnavy.cuaca'; const cuacaSemua = () => { try { return JSON.parse(NK.kv.get(KCUA) || '{}') || {}; } catch (_) { return {}; } };
+const simpanCuaca = (k, d) => { try { const a = cuacaSemua(); a[k] = { t: Date.now(), d }; const u = Object.entries(a).sort((x, y) => y[1].t - x[1].t).slice(0, 4); NK.kv.set(KCUA, JSON.stringify(Object.fromEntries(u))); } catch (_) {} };
+const cuacaLama = k => { const s = cuacaSemua()[k]; return s && s.d && Date.now() - s.t < 24 * 3600e3 ? s : null; };
+/* Mengapa layanan luar gagal? iPhone tetap melapor "online" di Wi-Fi yang tidak punya internet, jadi dicoba sungguhan: situs ID NAVY sendiri terjangkau atau tidak. */
+async function sebabJaringan(dicoba) {
+  const c = new AbortController(), k = setTimeout(() => c.abort(), 6000); let hidup = false; try { const r = await fetch('sw.js?cek=' + Date.now(), { cache: 'no-store', credentials: 'omit', signal: c.signal }); hidup = r.status > 0 && r.status < 500; } catch (_) {} clearTimeout(k);
+  const rinci = dicoba.length ? ' (' + dicoba.filter((x, i, a) => a.findIndex(y => y.host === x.host) === i).map(x => x.host + ': ' + x.sebab).join('; ') + ')' : ''; NK.log && NK.log('warn', 'jaringan', (hidup ? 'internet ada' : 'tanpa internet') + rinci);
+  if (!hidup) { const t = navigator.onLine === false ? 'Perangkat ini sedang tidak tersambung ke internet.' : 'Wi-Fi atau datanya tersambung, tetapi internetnya tidak jalan. Coba pindah dari Wi-Fi ke data seluler, atau sebaliknya.'; return { hidup, teks: t, lisan: t }; }
+  const t = 'Internetnya jalan, tetapi layanan ini tidak bisa dihubungi dari jaringan yang sekarang. Coba pindah dari Wi-Fi ke data seluler, atau matikan VPN, pemblokir iklan, dan DNS khusus.'; return { hidup, teks: t + rinci, lisan: t };
 }
 
 /* ---------- kamera ---------- */
@@ -8593,7 +8696,7 @@ const LIMITS = [
 NK.device = {
   on(evt, fn) { (H[evt] = H[evt] || []).push(fn); },
   LIMITS, APPS, findApp, appUrl, osKind: OSK, shortcutUrl, launch,
-  locate, locateAvg, watchLocation, orientationSmoother, headingFilter, angkaTenang, geocode, placeName, mapLinks, weather,
+  locate, locateAvg, watchLocation, orientationSmoother, headingFilter, angkaTenang, geocode, placeName, mapLinks, weather, cuacaPilih, sebabJaringan, sebabkan, lintangBujur, lintangLisan, posLama,
   cam: { open: camOpen, close: camClose, snap, bind: bindVideo, get on() { return !!cam.stream; }, get facing() { return cam.facing; }, describe },
   readFile, describe,
   notes: { start: startNotes, stop: stopNotes, poll: pollNotes, takeUnread, line: noteLine, get all() { return N.items.slice(); }, get unread() { return N.items.length - N.read; }, get on() { return N.on; } },
@@ -9328,6 +9431,7 @@ async function geocodePlace(q) {
   if (!s) throw new Error('Masukkan nama tujuan atau alamat.');
   const m = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(s);
   if (m) return { lat: +m[1], lon: +m[2], name: s };
+  if (NK.device && NK.device.geocode && NK.platform && NK.platform.standalone) { try { const g = await NK.device.geocode(s); if (g && isFinite(g.lat)) return { lat: +g.lat, lon: +g.lon, name: g.name || s }; } catch (e) { throw e && e.code === 'not_found' ? new Error('Lokasi "' + s + '" tidak ditemukan.') : e; } }   // dua sumber + ingatan tempat
   const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(s);
   const r = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined });
   if (!r.ok) throw new Error('Gagal mencari lokasi (HTTP ' + r.status + ').');
@@ -9376,9 +9480,11 @@ function estimateTraffic(distKm, baseMin, mode) {
 async function calcRoute(fromPos, toPos, mode) {
   const prof = mode === 'foot' ? 'foot' : mode === 'bike' ? 'bike' : 'driving';
   const coords = `${fromPos.lon.toFixed(5)},${fromPos.lat.toFixed(5)};${toPos.lon.toFixed(5)},${toPos.lat.toFixed(5)}`;
-  const url = `https://router.project-osrm.org/route/v1/${prof}/${coords}?overview=simplified&geometries=geojson&steps=true`;
-  const r = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });
-  if (!r.ok) throw new Error('Layanan rute belum menjawab (HTTP ' + r.status + ').');
+  /* dua penyedia rute (OSRM demo dan FOSSGIS/OpenStreetMap Jerman), perintah dan bentuk jawabannya sama */
+  const ekor = coords + '?overview=simplified&geometries=geojson&steps=true', alamat = ['https://router.project-osrm.org/route/v1/' + prof + '/' + ekor, 'https://routing.openstreetmap.de/routed-' + (mode === 'foot' ? 'foot' : mode === 'bike' ? 'bike' : 'car') + '/route/v1/driving/' + ekor];
+  let r = null, galat = null; const dicoba = [];
+  for (const url of alamat) { const host = new URL(url).host; try { r = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }); if (r.ok) break; galat = new Error('Layanan rute belum menjawab (HTTP ' + r.status + ').'); dicoba.push({ host, sebab: 'menjawab ' + r.status }); } catch (e) { r = null; galat = e; dicoba.push({ host, sebab: e && e.name === 'TimeoutError' ? 'tidak menjawab' : 'tidak terjangkau' }); } }
+  if (!r || !r.ok) throw NK.device && NK.device.sebabkan ? await NK.device.sebabkan(Object.assign(new Error('rute'), { dicoba }), 'Rute belum bisa dihitung.') : galat;
   const j = await r.json();
   const rt = j && j.routes && j.routes[0];
   if (!rt) throw new Error('Rute jalan tidak ditemukan antara kedua titik tersebut.');
@@ -10724,9 +10830,9 @@ function buildCompact(c) {
   const system = ['Kamu ID NAVY ("Ai Di Nevi"), asisten suara pribadi milik pengguna; berjalan sepenuhnya di perangkatnya. ' + style, rule, tools, honest, sk.text ? 'Peran: ' + cut(sk.text, 260) : ''].filter(Boolean).join('\n\n');
   /* konteks volatil, dipangkas menurut anggaran perangkat */
   const netNote = c.netless ? NET_NOTE : '';          // penting untuk kejujuran: tidak boleh terpotong oleh anggaran konteks yang kecil (juga tidak oleh pemotongan kedua di 87-ia.js)
-  const max = Math.max(160, (NK.ia && NK.ia.plan && NK.ia.plan.prompt && NK.ia.plan.prompt.ctxChars) || 700) + (netNote ? netNote.length + 1 : 0);
+  const max = Math.max(160, (NK.ia && NK.ia.plan && NK.ia.plan.prompt && NK.ia.plan.prompt.ctxChars) || 700) + (netNote ? netNote.length + 1 : 0) + (c.rumit ? 110 : 0) + (c.knowledge ? 200 : 0);
   const now = c.now || new Date(); let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) {}
-  const parts = [`Waktu: ${NK.fmtDateId(now)}, pukul ${NK.fmtClock(now.getTime())}${tz ? ' (' + tz + ')' : ''}.`];
+  const parts = (c.rumit && !sk.screen ? ['Pertanyaan ini perlu jawaban lebih lengkap: inti jawabannya di kalimat pertama, lalu 3 sampai 6 kalimat padat.'] : []).concat([`Waktu: ${NK.fmtDateId(now)}, pukul ${NK.fmtClock(now.getTime())}${tz ? ' (' + tz + ')' : ''}.`]);
   const timers = (c.timers || []).slice(0, 3).map(t => `${t.label || 'tanpa nama'} sisa ${NK.fmtDuration((t.due - now.getTime()) / 1000)}`).join('; '); if (timers) parts.push('Timer: ' + timers + '.');
   const caps = (c.caps || []).filter(k => k !== 'laptop'); if (c.where) parts.push('Perangkat: ' + cut(c.where, 30) + '.'); if (netNote) parts.push(netNote);
   if (caps.length && !c.netless && caps.includes('cuaca')) parts.push('Cuaca: pakai alat cuaca.');
@@ -10745,7 +10851,8 @@ function pickTier(text, _setting, role) {
   const hardRe = /(arsitektur|algoritma|refactor|optimasi|debug|perbaiki kode|buatkan (?:program|aplikasi|sistem|skrip|proposal|esai|strategi|rencana)|analisis mendalam|evaluasi lengkap|bandingkan secara|pro dan kontra|langkah demi langkah|buktikan|turunkan rumus|integral|diferensial|matriks|sql|query|regex|keamanan siber|audit|migrasi|integrasi|machine learning)/i;
   const medRe = /(jelaskan|ceritakan|ringkas|rangkum|terjemahkan|ubah ke|perbaiki tulisan|buatkan|sarankan|rekomendasi|bagaimana cara|mengapa|kenapa|perbedaan|contoh|daftar|urutkan|hitung|cuaca|peta|berkas|laptop|kode|program)/i;
   const multiQ = (t.match(/[?;]|\bdan\b|\blalu\b|\bkemudian\b|\bserta\b/gi) || []).length >= 3;
-  if (hardRe.test(t) || len > 240 || words > 42 || (role && role !== 'suara' && (len > 90 || multiQ))) return 'complex';
+  if (hardRe.test(t) || (role && role !== 'suara' && (len > 90 || multiQ))) return 'complex';
+  if (len > 240 || words > 42) return 'default';                                        // panjang saja bukan alasan memuat otak yang lebih besar dan lebih lambat
   if (role && role !== 'suara') return 'default';
   if (medRe.test(t) || len > 80 || words > 15 || multiQ) return 'default';
   return 'quick';
@@ -10801,6 +10908,7 @@ function offlineFallback(text, err, lang) {
     const greet = NK.persona && NK.persona.reply ? NK.persona.reply(kind, {}, { lang: L, persona }) : '';
     return { text: greet || withFallback(kind), action: c === 'not_installed' ? 'setup' : null };
   }
+  if (NK.cepat && (L === 'id' || L === 'ms')) { const c2 = NK.cepat.cari(t)[0]; if (c2 && c2.inti && c2.penuh >= 0.8 && c2.kena >= 3.5) return { text: 'Dari pengetahuan yang tersimpan, ' + c2.d.judul.replace(/\?$/, '') + ': ' + c2.d.jawab, action: null }; }
   return { text: errText(err, L), action: (c === 'not_installed' || c === 'no_provider' || c === 'offline') ? 'setup' : null };
 }
 
@@ -10845,6 +10953,7 @@ function joinCont(a, b) {
   return /\s$/.test(a) || /^[\s,.;:!?)\]}%]/.test(b) ? a + b : a + ' ' + b;
 }
 
+const RUMIT = /\b(?:jelaskan|terangkan|uraikan|rinci|bandingkan|perbedaan|kelebihan|kekurangan|analisis|langkah|bagaimana cara|kenapa|mengapa|rencana|strategi|susun|buatkan)\b/i;
 NK.brain = {
   buildInstruction, buildCompact, pickTier, errText, offlineFallback, NET_NOTE, LIM, joinCont,
 
@@ -10852,7 +10961,7 @@ NK.brain = {
   async ask(sample, text, o) {
     const sel = o.sel || NK.skills.selection(k => NK.store.get(k));
     const sk = NK.skills.promptFor(sel);
-    const ctx = Object.assign({}, o.ctx, { knowledge: NK.knowledge ? NK.knowledge.promptBlock(text) : '', facts: NK.store.pickFacts(text), profile: NK.store.getProfile(), persona: NK.store.get('persona'), sapaan: NK.store.get('sapaan'), lang: o.lang || NK.store.get('lang'), glossary: NK.lex && NK.lex.glossary ? NK.lex.glossary(text, o.lang || NK.store.get('lang')) : '', timers: NK.store.activeTimers(), now: new Date(), tools: !!(o.tools && o.tools.length), skill: sk });
+    const ctx = Object.assign({}, o.ctx, { knowledge: (NK.knowledge ? NK.knowledge.promptBlock(text) : '') || (NK.cepat ? NK.cepat.bahan(text) : ''), rumit: RUMIT.test(text) || text.length > 240, facts: NK.store.pickFacts(text), profile: NK.store.getProfile(), persona: NK.store.get('persona'), sapaan: NK.store.get('sapaan'), lang: o.lang || NK.store.get('lang'), glossary: NK.lex && NK.lex.glossary ? NK.lex.glossary(text, o.lang || NK.store.get('lang')) : '', timers: NK.store.activeTimers(), now: new Date(), tools: !!(o.tools && o.tools.length), skill: sk });
     const hist = NK.store.historyForPrompt(14, sk.screen ? 24000 : 6000).slice();
     // jaga agar peran tidak berurutan sama (mis. giliran sebelumnya gagal tanpa jawaban)
     if (hist.length && hist[hist.length - 1].role === 'user') hist[hist.length - 1] = { role: 'user', content: hist[hist.length - 1].content + '\n\n' + text };
@@ -10862,7 +10971,7 @@ NK.brain = {
     const emit = o.onText ? e => { if (e && typeof e.text === 'string') shown = e.text; o.onText(e); } : undefined;
     let call;
     if (sample.standalone) {                           // versi mandiri: otak di perangkat; prompt ringkas + stabil, konteks (waktu, fakta) di pesan terakhir
-      const so = { signal: o.signal, modelTier: o.tier, system: compact.system, context: compact.context, maxTokens: sk.screen ? LIM.screen : LIM.answer, engine: o.engine || 'auto', onEngine: o.onEngine, background: !!o.background, tiny: !!o.tiny };
+      const so = { signal: o.signal, modelTier: o.tier, system: compact.system, context: compact.context, maxTokens: sk.screen ? LIM.screen : LIM.answer, engine: o.engine || 'auto', onEngine: o.onEngine, background: !!o.background, tiny: !!o.tiny, percakapan: true };
       if (o.tools && o.tools.length) so.tools = o.tools; if (o.images && o.images.length) so.images = o.images;
       call = (h, onText) => sample(h, Object.assign(onText ? { onText } : {}, so));
     } else {
@@ -10923,6 +11032,146 @@ ${turns}`;
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 81-cepat.js ===== */
+/* ID NAVY — 81-cepat: jawaban cepat untuk obrolan acak, pesan panjang, dan pertanyaan rumit. Semuanya di perangkat, tanpa menunggu otak AI.
+   (1) obrol()    : obrolan ringan yang polanya jelas dijawab seketika.
+   (2) tahu()     : pertanyaan yang jawabannya sudah ada di pengetahuan ID NAVY (Kartu ingat dan bagian RJP, FFA, LSA, ISPS, GMDSS, COLREG) dijawab dari sana; yang mirip saja menjadi bahan untuk otak AI.
+   (3) padatkan() : pesan panjang dirapatkan tanpa membuang pertanyaan, angka, dan inti kalimatnya, supaya otak kecil membacanya cepat. Dulu pesan panjang dipotong begitu saja.
+   (4) ringkas()  : ringkasan kilat dari kalimat asli (bukan karangan), untuk "ringkas teks ini".
+   (5) pecah()    : satu pesan berisi beberapa pertanyaan dipisah dan dijawab satu per satu.
+   Tidak ada tebakan yang disamarkan: jawaban dari (2) dan (4) selalu berasal dari teks yang ada. */
+(function (NK) {
+'use strict';
+
+/* =============== alat teks =============== */
+const HENTI = new Set(('yang dan di ke dari untuk dengan ini itu saya aku kamu anda kami kita mereka dia ia tolong mohon bisa dong ya lah kah nya pada adalah atau juga sudah akan agar supaya jadi buat bikin minta coba mau ingin apa siapa kapan mana bagaimana gimana kenapa mengapa berapa ada tidak bukan oleh sebagai dalam lebih sangat saja hanya karena maka bila jika kalau apabila saat ketika telah masih harus dapat para suatu sebuah seorang secara antara serta namun tetapi tapi sehingga maupun bahwa seperti yaitu yakni tersebut hal cara arti maksud artinya maksudnya sebutkan jelaskan jarvis friday tuan boss the and of to in is a').split(' '));
+const kata = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/₂/g, '2').match(/[a-z]+\d*|\d+(?:[.,]\d+)?/g) || [];
+/* akar kata sederhana (awalan dan akhiran yang umum) supaya "menyusul", "disusul", dan "susul" dianggap sama */
+const akar = w => { if (w.length < 6 || /\d/.test(w)) return w; let x = w.replace(/(?:nya|kan|lah|kah|an|i)$/, ''); if (x.length < 4) x = w; const y = x.replace(/^(?:meng|menge|mem|men|meny|me|di|ber|ter|pem|pen|peng|peny|pe|se|ke)(?=[a-z]{4,})/, ''); return y.length >= 4 ? y : x; };
+const isi = s => kata(s).filter(w => (w.length > 2 || /\d/.test(w)) && !HENTI.has(w)).map(akar);
+const SINGKAT = /(?:^|[\s(])(?:dr|hlm|no|mis|dll|dsb|dst|tgl|jl|pkl|prof|ir|sdr|yth|[a-z])\.$/i;                 // titik singkatan bukan akhir kalimat; titik di dalam angka (08.00) tidak diikuti spasi, jadi aman
+const kalimat = t => { const out = []; for (const baris of String(t || '').split(/\n+/)) { const b = baris.replace(/\s+/g, ' ').trim(); if (!b) continue; let k = ''; for (const x of b.replace(/([.!?…]+["”')\]]*)\s+/g, '$1\u0001').split('\u0001')) { k += (k ? ' ' : '') + x; if (SINGKAT.test(k)) continue; out.push(k.trim()); k = ''; } if (k.trim()) out.push(k.trim()); } return out; };
+const PERINTAH = /^(?:(?:jarvis|friday|tolong|coba|mohon|bisa(?:kah)?|dong)[, ]+)*(?:ringkas|rangkum|simpulkan|jelaskan|terangkan|terjemahkan|translate|ubah|perbaiki|koreksi|buat(?:kan)?|tulis(?:kan)?|analisis|bandingkan|sebutkan|beri(?:kan)?|cari(?:kan)?|hitung|susun|balas(?:kan)?|jawab|periksa|nilai|apa|siapa|kapan|di ?mana|bagaimana|gimana|kenapa|mengapa|berapa|apakah|mana)\b/i;
+
+/* nilai setiap kalimat: kata yang sering muncul di seluruh teks, dibagi panjang kalimat; angka, awal, dan akhir teks diberi nilai lebih */
+function nilai(K) {
+  const f = new Map(), T = K.map(isi); for (const t of T) for (const w of new Set(t)) f.set(w, (f.get(w) || 0) + 1);
+  return K.map((k, i) => { const t = [...new Set(T[i])]; if (!t.length) return 0; let s = 0; for (const w of t) s += Math.log(1 + f.get(w)); s /= Math.sqrt(t.length + 2); if (/\d/.test(k)) s *= 1.18; if (i === 0) s *= 1.35; if (i === K.length - 1) s *= 1.1; if (/\b(?:kesimpulan|penting|utama|harus|wajib|dilarang|karena|akibat|hasil|total|keputusan|batas waktu|deadline|segera)\b/i.test(k)) s *= 1.2; return s; });
+}
+/* rapatkan teks sampai muat `maks` huruf. Perintah, pertanyaan, dan kalimat terakhir selalu dipertahankan; urutan aslinya tidak berubah. */
+function padatkan(teks, maks) {
+  teks = String(teks || '').trim(); if (teks.length <= maks) return teks; const K = kalimat(teks); if (K.length < 3) { const a = Math.floor(maks * 0.6), b = maks - a - 5; return teks.slice(0, a).replace(/\s+\S*$/, '') + ' … ' + teks.slice(-b).replace(/^\S*\s+/, ''); }
+  const wajib = new Set(), N = nilai(K); let n = 0; const muat = i => { const l = Math.min(K[i].length, Math.round(maks * 0.45)) + 1; if (wajib.has(i) || n + l > maks - 8) return false; wajib.add(i); n += l; return true; };
+  const tanya = K.map((k, i) => i).filter(i => /\?\s*$/.test(K[i]) || PERINTAH.test(K[i])); for (const i of [tanya[0], tanya[tanya.length - 1], ...tanya]) if (i != null) muat(i); muat(K.length - 1); muat(0);
+  for (const i of K.map((_, i) => i).sort((a, b) => N[b] - N[a])) muat(i);
+  const potong = k => k.length > maks * 0.45 ? k.slice(0, Math.round(maks * 0.45) - 1).replace(/\s+\S*$/, '') + '…' : k;
+  let out = '', lalu = -1; for (const i of [...wajib].sort((a, b) => a - b)) { out += (out ? (i === lalu + 1 ? ' ' : ' … ') : '') + potong(K[i]); lalu = i; } return out;
+}
+/* ringkasan kilat: `n` kalimat asli yang paling mewakili, urut seperti di teksnya */
+function ringkas(teks, n) {
+  const K = kalimat(teks).filter(k => k.length > 12), N = nilai(K); n = n || Math.max(3, Math.min(7, Math.round(K.length / 3.5))); if (K.length <= n) return K;
+  const pilih = [], T = K.map(k => new Set(isi(k))); const mirip = (a, b) => { let s = 0; T[a].forEach(w => { if (T[b].has(w)) s++; }); return s / Math.max(1, Math.min(T[a].size, T[b].size)); };
+  for (const i of K.map((_, i) => i).sort((a, b) => N[b] - N[a])) { if (pilih.length >= n) break; if (pilih.some(j => mirip(i, j) > 0.7)) continue; pilih.push(i); }
+  return pilih.sort((a, b) => a - b).map(i => K[i].length > 260 ? K[i].slice(0, 257).replace(/\s+\S*$/, '') + '…' : K[i]);
+}
+/* "ringkas teks ini: …" → { jenis, badan }. Hanya bila teksnya memang ikut dikirim. */
+function tugas(teks) {
+  teks = String(teks || '').trim(); const m = /^(?:(?:jarvis|friday|tolong|coba|mohon|bisa(?:kah)?(?: kamu| anda)?|dong)[, ]+)*(ringkas(?:kan|lah)?|rangkum(?:kan|lah)?|simpulkan|buat(?:kan)? (?:ringkasan|rangkuman|kesimpulan)|apa inti(?:nya| dari)?|poin(?:-poin)? penting(?:nya)?)\b([^:\n.]{0,60}[:\n]|[^:\n.]{0,24}?(?:ini|berikut|teks|tulisan|berita|laporan|artikel|pesan|chat|percakapan)\b[ ,.:]*)?/i.exec(teks); if (!m) return null;
+  const badan = teks.slice(m[0].length).trim(); return badan.length >= 280 && kalimat(badan).length >= 3 ? { jenis: 'ringkas', badan } : null;
+}
+
+/* satu pesan, beberapa pertanyaan → { konteks, bagian[] } atau null */
+function pecah(teks) {
+  teks = String(teks || '').trim(); if (teks.length < 24 || teks.length > 2400) return null; let bagian = [], konteks = '';
+  const nomor = [...teks.matchAll(/(?:^|[\s\n])(\d{1,2})[.)]\s+(?=\S)/g)].filter((m, i, a) => +m[1] === (a.length && +a[0][1] === 1 ? i + 1 : -1));
+  if (nomor.length >= 2) { konteks = teks.slice(0, nomor[0].index).trim(); bagian = nomor.map((m, i) => teks.slice(m.index + m[0].length, i + 1 < nomor.length ? nomor[i + 1].index : undefined).trim()); }
+  else {
+    const K = kalimat(teks), t = K.map(k => /\?\s*$/.test(k)); if (t.filter(Boolean).length < 2) return null; let bawa = '';
+    K.forEach((k, i) => { if (t[i]) { bagian.push((bawa ? bawa + ' ' : '') + k); bawa = ''; } else if (!bagian.length) konteks += (konteks ? ' ' : '') + k; else bawa += (bawa ? ' ' : '') + k; }); if (bawa) bagian[bagian.length - 1] += ' ' + bawa;
+  }
+  bagian = bagian.map(b => b.replace(/^(?:lalu|terus|dan|kemudian|juga|serta|selain itu)[, ]+/i, '').trim()).filter(b => b.length > 3); return bagian.length >= 2 && bagian.length <= 6 ? { konteks: konteks.length > 500 ? padatkan(konteks, 500) : konteks, bagian } : null;
+}
+
+/* =============== pengetahuan yang sudah ada =============== */
+let IDX = null;
+function indeks() {
+  const P = NK.siaga && NK.siaga.P; if (!P) return null; if (IDX && IDX.P === P) return IDX; const D = [];
+  for (const p in P) { for (const s of P[p].sek || []) D.push({ jenis: 'bagian', p, id: s.id, judul: s.j, jawab: s.u || '', frasa: [s.j, ...(s.k || [])].map(f => [...new Set(isi(f))]).filter(f => f.length), w: new Set(isi(s.j + ' ' + (s.k || []).join(' '))), w2: new Set(isi(s.u)) }); for (const c of P[p].kartu || []) D.push({ jenis: 'kartu', p, judul: c[0], jawab: c[1], w: new Set(isi(c[0])), w2: new Set(isi(c[1])) }); }
+  const df = new Map(); for (const d of D) for (const w of new Set([...d.w, ...d.w2])) df.set(w, (df.get(w) || 0) + 1); const bobot = w => Math.log(1 + D.length / (df.get(w) || 0.6)); return (IDX = { P, D, bobot, df });
+}
+/* cari(teks) → [{ d, tanya: bagian pertanyaan yang tercakup, judul: bagian judul yang tercakup }] terbaik dulu */
+function cari(teks) {
+  const X = indeks(); if (!X) return []; const q = [...new Set(isi(teks))]; if (!q.length) return []; const total = q.reduce((s, w) => s + X.bobot(w), 0), out = [];
+  for (const d of X.D) { let a = 0, b = 0, jd = 0; for (const w of q) { if (d.w.has(w)) { a += X.bobot(w); } else if (d.w2.has(w)) b += X.bobot(w); } if (!a) continue; for (const w of d.w) jd += X.bobot(w); out.push({ d, tanya: (a + b * 0.6) / total, penuh: (a + b) / total, inti: d.frasa ? d.frasa.some(f => f.every(w => q.includes(w))) : true, judul: d.jenis === 'kartu' ? a / jd : Math.min(1, a / Math.max(4, jd * 0.35)), kena: a }); }
+  return out.sort((x, y) => (y.tanya * 0.6 + y.judul * 0.4) - (x.tanya * 0.6 + x.judul * 0.4));
+}
+/* jawaban langsung: hanya bila hampir seluruh pertanyaannya tercakup. Pertanyaan pribadi, pendapat, dan perbandingan selalu ke otak AI. */
+function tahu(teks) {
+  const s = String(teks || '').trim(); if (s.length < 6 || s.length > 140 || /\b(?:menurut(?:mu| kamu| anda)|pendapat|sebaiknya saya|cerita|puisi|bandingkan|buatkan|tuliskan|kenapa|mengapa|kemarin|tadi)\b/i.test(s)) return null;
+  const c = cari(s)[0]; if (!c || (c.d.jenis === 'kartu' ? isi(s).length < 2 || c.tanya < 0.82 || c.judul < 0.72 : !c.inti || c.penuh < 0.97 || c.kena < 3.5 || c.tanya < 0.7)) return null;        // bagian: salah satu istilah kuncinya harus disebut utuh, dan tidak ada kata tanya yang di luar isinya
+  const nama = NK.siaga.P[c.d.p].judul, t = c.d.jawab; return { judul: c.d.judul, jawab: /[.!?]$/.test(t) ? t : t + '.', dari: nama, p: c.d.p, id: c.d.id || null };
+}
+/* bahan untuk otak AI: paling banyak dua potong yang cukup mirip */
+function bahan(teks) { return cari(teks).filter(c => c.kena >= 3.5 && (c.d.jenis === 'kartu' ? c.judul >= 0.5 && c.tanya >= 0.5 : c.inti && c.tanya >= 0.4)).slice(0, 2).map(c => c.d.judul + ' ' + c.d.jawab).join(' | '); }
+
+/* =============== obrolan ringan =============== */
+/* [pola, kalimat JARVIS[], kalimat FRIDAY[], {ya, tag}]. {S} = Tuan atau Boss. Semua kalimat dan lelucon di sini buatan sendiri. */
+const LELUCON = ['Kenapa jangkar tidak pernah naik pangkat? Karena setiap dinas, dia selalu turun.', 'Kenapa kompas selalu dipercaya? Karena dia tidak pernah kehilangan arah, kecuali di dekat baja.', 'Pelampung ditanya, kenapa selalu tenang? Jawabnya, masalah sebesar apa pun, dibuat mengapung saja.', 'Radar dan sonar bertengkar. Yang satu merasa di atas, yang satu merasa lebih dalam.', 'Kenapa ombak tidak pernah tersesat? Karena ujungnya selalu ke pantai.', 'Bendera isyarat itu paling jujur. Kalau tidak setuju, langsung dikibarkan.', 'Kenapa mercusuar cocok jadi teman? Dia tidak banyak bicara, tetapi selalu mengingatkan.', 'Kapal selam kalau ditanya kabar, jawabnya: sedang mendalami sesuatu.'];
+const PANTUN = ['Berlayar pagi menuju teluk,\nburung camar terbang beriring.\nTugas berat jangan mengeluh,\nkawan sekapal selalu mendamping.', 'Tali tambat diikat rapi,\nkapal bersandar di ujung dermaga.\nMulai hari dengan senang hati,\nkerja selesai hati pun lega.', 'Angin timur mengisi layar,\nbintang selatan penunjuk arah.\nIlmu sedikit terus dikejar,\nlama-lama menjadi berkah.', 'Lampu suar berkedip tiga,\nnelayan pulang membawa ikan.\nBadan sehat harus dijaga,\nsupaya tugas dapat ditunaikan.'];
+const SEMANGAT = ['Laut yang tenang tidak pernah melahirkan pelaut yang terampil. Yang sedang berat ini justru sedang membentuk {S}.', 'Kapal besar pun berbelok sedikit demi sedikit. Yang penting haluannya sudah benar.', 'Kerjakan satu hal kecil dulu sampai selesai. Sisanya akan terasa lebih ringan.', 'Tidak apa-apa pelan, asal tidak hanyut.', 'Hari ini cukup lebih baik sedikit dari kemarin. Itu sudah kemajuan.'];
+const FAKTA = ['Laut menutupi sekitar tujuh puluh satu persen permukaan Bumi, tetapi sebagian besar dasarnya belum dipetakan dengan rinci.', 'Satu mil laut setara satu menit lintang, yaitu 1.852 meter. Karena itu jarak di peta laut mudah diukur dari skala lintangnya.', 'Kata knot berasal dari simpul pada tali yang diulur ke laut untuk mengukur kecepatan kapal.', 'Palung Mariana adalah bagian laut terdalam yang diketahui, sekitar sebelas kilometer. Gunung Everest pun akan tenggelam di sana.', 'Gurita punya tiga jantung dan darahnya berwarna biru.', 'Bunyi merambat di air laut lebih dari empat kali lebih cepat daripada di udara.', 'Indonesia adalah negara kepulauan terbesar di dunia, dengan lebih dari tujuh belas ribu pulau.', 'Jantung paus biru bisa seberat ratusan kilogram, dan paus itu adalah hewan terbesar yang pernah diketahui.'];
+const acak = a => a[Math.floor(Math.random() * a.length)], angkaAcak = n => { const b = new Uint32Array(1); try { crypto.getRandomValues(b); return b[0] % n; } catch (_) { return Math.floor(Math.random() * n); } };
+const O = [
+  [/^(?:(?:ceritakan|beri|kasih|buat|kasih tahu)(?:kan)? )?(?:(?:saya|aku) )?(?:satu |sebuah )?(?:lelucon|joke|jokes|humor|cerita lucu|tebakan lucu|lawakan|hal lucu)(?: (?:dong|lagi|yang lain))?$|^(?:hibur (?:saya|aku)|bikin (?:saya|aku) (?:ketawa|tertawa)|melucu(?:lah)?)$/, () => acak(LELUCON), null, { ya: 'lelucon lagi', akhir: ['Mau satu lagi?', 'Mau lagi, {S}?'] }],
+  [/^(?:(?:beri|buat|kasih)(?:kan)? )?(?:(?:saya|aku) )?(?:satu |sebuah )?pantun(?: (?:dong|lagi|yang lain))?$/, () => acak(PANTUN), null, { ya: 'pantun lagi', akhir: ['Mau satu lagi?', 'Mau lagi, {S}?'] }],
+  [/^(?:(?:beri|kasih|buat)(?:kan)? )?(?:(?:saya|aku) )?(?:semangat|motivasi|kata kata (?:motivasi|bijak|semangat)|kata bijak|semangati (?:saya|aku))(?: (?:dong|lagi))?$|^semangati (?:saya|aku)$/, () => acak(SEMANGAT), null, {}],
+  [/^(?:(?:beri|kasih|ceritakan|kasih tahu)(?:kan)? )?(?:(?:saya|aku) )?(?:satu |sebuah )?(?:fakta (?:unik|menarik)|fakta|pengetahuan (?:unik|umum|baru)|hal menarik|tahukah kamu)(?: (?:dong|lagi|hari ini|tentang laut))?$/, () => acak(FAKTA), null, { ya: 'fakta unik lagi', akhir: ['Mau satu lagi?', 'Mau lagi, {S}?'] }],
+  [/^(?:tolong )?(?:lempar|lemparkan|undi|kocok)(?:kan)? (?:koin|uang logam)$/, () => 'Koin saya lempar. Hasilnya ' + (angkaAcak(2) ? 'angka.' : 'gambar.'), null, {}],
+  [/^(?:tolong )?(?:lempar|lemparkan|kocok)(?:kan)? dadu$/, () => 'Dadu menunjukkan angka ' + (1 + angkaAcak(6)) + '.', null, {}],
+  [/^(?:tolong )?(?:pilih(?:kan)?|sebutkan|beri(?:kan)?|acak) (?:satu )?angka(?: acak)?(?: (?:dari |antara )?(\d{1,6}) (?:sampai|hingga|dan|ke) (\d{1,6}))?$/, m => { const a = m[1] ? +m[1] : 1, b = m[2] ? +m[2] : 100, lo = Math.min(a, b), hi = Math.max(a, b); return 'Saya pilih ' + (lo + angkaAcak(hi - lo + 1)) + '.'; }, null, {}],
+  [/^(?:tolong )?(?:pilih|undi)(?:kan)?(?: mana| antara| saja)? (.{2,40}?) atau (.{2,40})$/, m => 'Saya undi, hasilnya ' + acak([m[1], m[2]]) + '. Keputusannya tetap di {S}.', null, {}],
+  [/^(?:kamu|anda) (?:robot|manusia|mesin|ai|orang|asli|nyata|hidup)(?: ya| kan| bukan)?$|^apakah (?:kamu|anda) (?:robot|manusia|mesin|ai|orang|asli|nyata|hidup)$/, ['Saya AI, {S}. Bukan manusia, tetapi selalu siap membantu.'], ['Saya AI, {S}! Bukan manusia, tapi bisa diandalkan.'], {}],
+  [/^(?:berapa )?(?:umur|usia)(?:mu| kamu| anda)(?: berapa)?$|^(?:kamu|anda) (?:umur|usia) berapa$|^kapan (?:kamu|anda) (?:lahir|dibuat)$/, ['Saya tidak punya umur seperti manusia, {S}. ID NAVY mulai dibangun HARTZ pada Desember 2026.'], ['Masih muda, {S}! ID NAVY mulai dibangun HARTZ pada Desember 2026.'], {}],
+  [/^(?:kamu|anda) (?:tinggal|berada|ada) di ?mana$|^di ?mana (?:rumahmu|rumah kamu|kamu tinggal|kamu)$/, ['Di perangkat {S} ini. Percakapan kita juga tersimpan di sini saja.'], ['Di perangkat {S} ini! Jadi saya ikut ke mana pun {S} pergi.'], {}],
+  [/^(?:kamu|anda) (?:tidur|bangun|masih bangun|tidak tidur|gak tidur|nggak tidur)(?: (?:ya|gak|nggak|tidak))?$|^(?:apakah )?(?:kamu|anda) (?:bisa|pernah) tidur$/, ['Saya tidak tidur, {S}. Selama ID NAVY terbuka, saya berjaga.'], ['Saya tidak tidur, {S}. Jaga terus!'], {}],
+  [/^(?:kamu|anda) (?:sudah )?(?:makan|mandi|minum)(?: (?:belum|apa|ya))?$|^(?:sudah|udah) makan(?: belum)?$/, ['Saya cukup dengan daya baterai, {S}. Bagaimana dengan {S}, sudah makan?'], ['Makanan saya cuma baterai, {S}! {S} sendiri sudah makan?'], {}],
+  [/^(?:(?:saya|aku) )?(?:cinta|sayang|suka|kangen|rindu)(?: sama)? (?:kamu|jarvis|friday|padamu)$|^i love you$/, ['Saya merasa terhormat, {S}. Saya AI, jadi yang bisa saya berikan adalah bantuan yang sungguh-sungguh.'], ['Wah, terima kasih, {S}! Saya cuma AI, tapi soal bantu-bantu saya serius.'], {}],
+  [/^(?:apakah )?(?:kamu|anda) (?:punya|memiliki) (?:perasaan|hati|emosi|pacar|teman|keluarga)$|^(?:kamu|anda) bisa (?:sedih|marah|senang|merasa)$/, ['Saya AI, {S}. Saya tidak merasakannya seperti manusia, tetapi saya berusaha memahami yang {S} rasakan.'], ['Saya AI, {S}, jadi tidak merasakannya seperti manusia. Tapi saya pendengar yang baik!'], {}],
+  [/^(?:kamu|anda) (?:pintar|hebat|keren|cerdas|baik|luar biasa|mantap|jago|bagus|lucu)(?: (?:sekali|banget|juga|ya))?$|^(?:good job|kerja bagus|mantap|keren|hebat|bagus|top|jos|sip mantap|luar biasa)(?: (?:sekali|banget|kerjamu))?$/, ['Terima kasih, {S}. Saya senang bisa berguna.', '{S} terlalu baik. Mari kita lanjutkan.'], ['Makasih, {S}! Jadi semangat!', 'Kerja tim, {S}!'], {}],
+  [/^(?:kamu|anda) (?:bodoh|jelek|payah|lambat|lemot|bego|tolol|gak berguna|tidak berguna|nyebelin|menyebalkan|error|ngaco|salah)(?: (?:sekali|banget|terus|ya))?$/, ['Mohon maaf, {S}. Beri tahu saya bagian mana yang keliru, supaya saya perbaiki.'], ['Maaf, {S}. Bagian mana yang salah? Saya coba lagi.'], {}],
+  [/^(?:maaf|maafkan (?:saya|aku)|sori|sorry|maaf ya)$/, ['Tidak apa-apa, {S}. Mari kita lanjutkan.'], ['Santai, {S}! Tidak masalah.'], {}],
+  [/^(?:ha ?)+$|^(?:wk)+w?$|^(?:hehe|hihi|hoho|haha|wkwk|lol|lucu|ngakak)[a-z]*(?: (?:sekali|banget))?$/, ['Senang mendengar {S} tertawa.'], ['Nah, begitu dong, {S}! Senyum itu penting.'], {}],
+  [/^(?:hmm+|hm+|em+|umm+|eh|loh|lho)$/, ['Saya mendengarkan, {S}. Silakan, tidak perlu terburu-buru.'], ['Kenapa, {S}? Cerita saja.'], {}],
+  [/^(?:oke|ok|okay|baik|baiklah|sip|siap|mantul|oke sip|iya|ya|yup|betul|benar)$/, ['Baik, {S}.'], ['Sip, {S}!'], {}],
+  [/^(?:tidak apa apa|gak apa apa|nggak apa apa|gpp|ga papa|tidak jadi|gak jadi|nggak jadi|lupakan)$/, ['Baik, {S}. Saya siaga bila diperlukan.'], ['Oke, {S}! Panggil saja kalau butuh.'], {}],
+  [/^(?:saya|aku) (?:(?:sedang|lagi|merasa|sangat) )?(?:senang|bahagia|gembira|semangat|happy)(?: (?:sekali|banget|hari ini|nih))*$/, ['Ikut senang mendengarnya, {S}. Semoga hari ini terus lancar.'], ['Asyik! Saya ikut senang, {S}. Ada kabar apa?'], {}],
+  [/^(?:saya|aku) (?:(?:sedang|lagi|merasa|sangat) )?(?:kesal|marah|jengkel|emosi|bete|badmood)(?: (?:sekali|banget|nih))*$/, ['Saya mengerti, {S}. Bila mau, ceritakan apa yang terjadi. Saya dengarkan.'], ['Tarik napas dulu, {S}. Mau cerita apa yang bikin kesal?'], {}],
+  [/^(?:saya|aku) (?:(?:sedang|lagi|merasa|sangat) )?(?:lapar|laper|haus)(?: (?:sekali|banget|nih))*$/, ['Sebaiknya makan dan minum dulu, {S}. Pekerjaan bisa menunggu sebentar.'], ['Isi tenaga dulu, {S}! Yang lain bisa menunggu.'], {}],
+  [/^(?:hari ini|cuacanya|di sini) (?:panas|dingin|hujan)(?: (?:sekali|banget|ya|nih))*$|^(?:panas|dingin|hujan)(?: (?:sekali|banget|ya|nih))+$/, ['Mau saya periksa cuacanya, {S}?'], ['Mau saya cek cuacanya, {S}?'], { ya: 'cuaca hari ini' }],
+  [/^(?:tes|test|testing|cek|cek suara|cek cek|tes tes|halo tes|satu dua tiga|tes satu dua tiga)$/, ['Suara diterima dengan jelas, {S}.'], ['Masuk, {S}! Jelas sekali.'], {}],
+  [/^(?:(?:kamu|anda) )?(?:dengar|bisa dengar)(?: (?:saya|aku|tidak|gak|nggak))*$|^apakah (?:kamu|anda) (?:dengar|mendengar)(?: (?:saya|aku))?$/, ['Saya mendengar {S} dengan jelas.'], ['Dengar, {S}! Jelas.'], {}],
+  [/^(?:kamu|anda) (?:suka|hobi)(?:nya)? apa$|^apa (?:hobi|kesukaan)(?:mu| kamu)$/, ['Merapikan jadwal dan menghitung gyro error, {S}. Selera saya memang sederhana.'], ['Membantu {S} dan cari rasi bintang. Hobi yang bagus, kan?'], {}],
+  [/^(?:warna|makanan|lagu|film) (?:favorit|kesukaan)(?:mu| kamu)(?: apa)?$|^apa (?:warna|makanan|lagu|film) (?:favorit|kesukaan)(?:mu| kamu)$/, ['Saya tidak punya selera seperti manusia, {S}. Bagaimana dengan {S}?'], ['Saya AI, jadi tidak punya favorit sungguhan. Kalau {S}?'], {}],
+  [/^(?:kamu|anda) (?:lebih (?:pintar|hebat|bagus) dari|kenal|tahu) (?:siri|alexa|google|chatgpt|gemini|claude)$|^siapa (?:yang )?lebih (?:pintar|hebat) (?:kamu atau|jarvis atau friday|friday atau jarvis).*$/, ['Masing-masing punya kelebihan, {S}. Kelebihan saya: bekerja di perangkat {S} sendiri.'], ['Semua ada jagonya, {S}. Kalau saya, jagonya kerja tanpa internet!'], {}],
+  [/^(?:jangan|tidak usah) (?:khawatir|sedih|marah)$/, ['Terima kasih, {S}. Saya baik-baik saja.'], ['Aman, {S}!'], {}],
+  [/^(?:selamat|met) (?:natal|tahun baru|idul fitri|lebaran|idul adha|nyepi|waisak|imlek|hari raya)(?: .{0,20})?$/, ['Terima kasih, {S}. Semoga hari ini penuh kebaikan bagi {S} dan keluarga.'], ['Terima kasih, {S}! Semoga menyenangkan untuk {S} dan keluarga!'], {}],
+  [/^(?:selamat ulang tahun|hbd|happy birthday)(?: .{0,20})?$/, ['Terima kasih, {S}. Bila {S} yang berulang tahun, selamat, dan semoga sehat selalu.'], ['Makasih, {S}! Kalau {S} yang ulang tahun, selamat ya!'], {}],
+  [/^(?:temani|temenin) (?:saya|aku)(?: (?:ngobrol|jaga|dong))*$|^(?:ayo |mari )?(?:ngobrol|mengobrol|bicara)(?: (?:yuk|dong|sebentar))*$|^(?:saya|aku) (?:mau|ingin|pengen) (?:ngobrol|cerita|curhat)(?: (?:dong|sebentar))*$/, ['Dengan senang hati, {S}. Mau mulai dari kabar hari ini, atau ada yang sedang dipikirkan?'], ['Ayo, {S}! Cerita dulu, hari ini gimana?'], {}],
+  [/^(?:(?:apa|ada) )?(?:yang )?(?:berita|kabar) (?:baru|terbaru|terkini)(?: hari ini)?$|^(?:ada|apa) (?:yang )?baru(?: hari ini)?$|^(?:bacakan |apa )?berita hari ini(?: apa)?$/, ['Saya tidak memantau berita, {S}. Yang bisa saya bacakan sekarang adalah ringkasan hari ini. Mau?'], ['Berita dunia saya tidak pantau, {S}. Kalau ringkasan hari ini, bisa. Mau?'], { ya: 'ringkasan hari ini' }],
+  [/^(?:permisi|numpang tanya|boleh tanya|(?:saya|aku) mau (?:tanya|nanya|bertanya)|mau tanya)(?: (?:dong|sesuatu|sebentar))*$/, ['Silakan, {S}. Apa yang ingin ditanyakan?'], ['Tanya saja, {S}!'], {}]
+];
+const NAMA = /(?: (?:jarvis|friday|id navy|tuan|boss|ya|dong|nih|sih|kok|deh))+$/;
+let lalu = '';
+/* obrol(teks) → { t, ya } atau null; teks boleh mentah */
+function obrol(teks, friday, S) {
+  let s = String(teks || '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim(); if (!s || s.length > 80) return null; const s2 = s.replace(NAMA, '') || s;
+  for (const [re, j, f, o] of O) { const m = re.exec(s) || re.exec(s2); if (!m) continue; let a = friday && f ? f : j, t = '', n = 0; do t = typeof a === 'function' ? a(m) : acak(a); while (t === lalu && ++n < 5); lalu = t; const isi = t + (o.akhir ? '\n' + o.akhir[friday ? 1 : 0] : ''); return { t: isi.replace(/\{S\}/g, S), ya: o.ya || null }; }
+  return null;
+}
+
+NK.cepat = { padatkan, ringkas, tugas, pecah, tahu, bahan, cari, obrol, kalimat, _: { isi, akar, O } };
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 82-core.js ===== */
 /* ID NAVY — 82-core: satu otak untuk semua model, SEMUA di perangkat.
    Tidak ada penyedia awan, kunci, kuota, atau batas laju. Mesin yang tersedia adalah otak yang dipasang NK.ia di GPU/CPU perangkat ini:
@@ -10970,6 +11219,7 @@ function route(text, o) {
   }
   if (pref !== 'auto') { const e = byId(pref); if (e && usable(e)) return { engine: e, fallbacks: rank(e.tier, o).filter(x => x !== e), tier: e.tier, why: 'dipilih pengguna' }; }
   const ranked = rank(tier, o); if (!ranked.length) { const e = new Error(o.needVision ? 'Perangkat ini belum punya model yang bisa melihat gambar.' : 'Tidak ada mesin yang cocok.'); e.code = o.needVision ? 'no_vision' : 'no_provider'; throw e; }
+  if (o.percakapan && NK.online && NK.online.didahulukan && NK.online.didahulukan(text, tier)) { const e = ranked.find(x => x.id === 'online'); if (e) return { engine: e, fallbacks: ranked.filter(x => x !== e), tier, why: 'online: panjang atau rumit' }; }   // pilihan pengguna (91-online); otak perangkat tetap menjadi cadangannya
   return { engine: ranked[0], fallbacks: ranked.slice(1), tier, why: 'otomatis: tingkat ' + tier };
 }
 
@@ -11050,7 +11300,7 @@ function makeSample() {
     const tier = opts.modelTier || 'default', pref = opts.engine || 'auto', lastText = input[input.length - 1] && input[input.length - 1].content, needVision = !!(opts.images && opts.images.length);
     const needTools = !!(opts.tools && opts.tools.length);
     if (!S.ok && !available().length) { try { await refresh(); } catch (_) {} }
-    let plan = route(lastText, { tier, pref, needVision, needTools }), cands = [plan.engine].concat(plan.fallbacks).slice(0, 3), i = 0, lastErr = null, replans = 0;
+    let plan = route(lastText, { tier, pref, needVision, needTools, percakapan: !!opts.percakapan }), cands = [plan.engine].concat(plan.fallbacks).slice(0, 3), i = 0, lastErr = null, replans = 0;
     while (i < cands.length) {
       const eng = cands[i++];
       try {
@@ -11061,7 +11311,7 @@ function makeSample() {
       } catch (e) {
         lastErr = e; if (e && e.code === 'cancelled') throw e;
         if (opts.signal && opts.signal.aborted) throw mkErr('cancelled');
-        if (e && (e.code === 'not_installed' || e.code === 'bad_engine') && replans++ < 2) { await refresh().catch(() => {}); try { plan = route(lastText, { tier, pref: 'auto', needVision, needTools }); cands = [plan.engine].concat(plan.fallbacks).slice(0, 3); i = 0; continue; } catch (_) { break; } }
+        if (e && (e.code === 'not_installed' || e.code === 'bad_engine') && replans++ < 2) { await refresh().catch(() => {}); try { plan = route(lastText, { tier, pref: 'auto', needVision, needTools, percakapan: !!opts.percakapan }); cands = [plan.engine].concat(plan.fallbacks).slice(0, 3); i = 0; continue; } catch (_) { break; } }
         if (!(e && RETRY.has(e.code))) throw e;
         NK.log('warn', 'otak ' + eng.id + ' gagal', e.code);              // coba otak berikutnya; NK.ia sudah mencatat pelajaran & memulihkan diri
       }
@@ -11305,18 +11555,18 @@ function summarize(api, marine, place) {
   // 12 jam ke depan mulai dari jam saat ini (api.current.time memakai zona waktu lokasi)
   const hours = []; const ht = h.time || [], cur = String(c.time || '').slice(0, 13);
   let start = ht.findIndex(t => String(t).slice(0, 13) >= cur); if (start < 0) start = 0;
-  for (let i = start; i < Math.min(ht.length, start + 12); i++) { const [dd, ee] = wmo(h.weather_code && h.weather_code[i]); hours.push({ time: String(ht[i]).slice(11, 16), temp: r0(h.temperature_2m && h.temperature_2m[i]), rainProb: r0(h.precipitation_probability && h.precipitation_probability[i]), desc: dd, emoji: ee }); }
+  for (let i = start; i < Math.min(ht.length, start + 12); i++) { const [dd, ee] = wmo(h.weather_code && h.weather_code[i]); hours.push({ time: String(ht[i]).slice(11, 16), temp: r0(h.temperature_2m && h.temperature_2m[i]), rainProb: r0(h.precipitation_probability && h.precipitation_probability[i]), rainMm: r1(h.precipitation && h.precipitation[i]), desc: dd, emoji: ee }); }
   let sea = null; const mc = marine && marine.current;
   if (mc && num(mc.wave_height) != null) sea = { wave: r1(mc.wave_height), period: r1(mc.wave_period), dir: mc.wave_direction != null ? compass(mc.wave_direction) : null };
   const t = days[0] || {}, tm = days[1] || null;
-  const maxRain = hours.reduce((m, x) => Math.max(m, x.rainProb || 0), 0), wetHour = hours.find(x => (x.rainProb || 0) >= 60);
+  const maxRain = hours.reduce((m, x) => Math.max(m, x.rainProb || (x.rainProb == null && x.rainMm > 0 ? 30 : 0)), 0), wetHour = hours.find(x => (x.rainProb || 0) >= 60 || (x.rainProb == null && x.rainMm >= 0.5));   // MET Norway tidak memberi peluang, hanya jumlah hujan
   const spoken = [
     `Cuaca di ${place || 'lokasi Anda'} sekarang ${desc.toLowerCase()}, suhu ${now.temp} derajat` + (now.feels != null && Math.abs(now.feels - now.temp) >= 2 ? `, terasa seperti ${now.feels} derajat` : '') + '.',
     now.wind != null ? `Angin dari ${now.windDir || 'sekitar'} sekitar ${now.wind} kilometer per jam, ${beaufortId(now.wind)}.` : '',
     t.max != null ? `Hari ini suhu ${t.min} sampai ${t.max} derajat` + (t.rainProb != null ? `, peluang hujan ${t.rainProb} persen` : '') + '.' : '',
     wetHour ? `Perkiraan hujan mulai sekitar pukul ${wetHour.time.replace(':', '.')}.` : maxRain >= 30 ? `Ada kemungkinan hujan ringan dalam beberapa jam ke depan.` : 'Tidak ada tanda hujan dalam dua belas jam ke depan.',
     sea ? `Tinggi gelombang sekitar ${String(sea.wave).replace('.', ' koma ')} meter.` : '',
-    tm ? `Besok ${tm.desc.toLowerCase()}, ${tm.min} sampai ${tm.max} derajat, peluang hujan ${tm.rainProb == null ? 'tidak diketahui' : tm.rainProb + ' persen'}.` : ''
+    tm ? `Besok ${tm.desc.toLowerCase()}, ${tm.min} sampai ${tm.max} derajat${tm.rainProb == null ? (tm.rainMm >= 1 ? ', ada hujan' : '') : ', peluang hujan ' + tm.rainProb + ' persen'}.` : ''
   ].filter(Boolean).join(' ');
   return { place: place || null, now, today: t, hours, days, sea, spoken, shown: `${emoji} ${desc}, ${now.temp}°C (terasa ${now.feels}°C) · lembap ${now.humidity}% · angin ${now.wind} km/jam ${now.windDir || ''}`.trim() };
 }
@@ -11327,14 +11577,59 @@ async function fetchJson(url, signal, fetchImpl = fetch, headers) {
   if (!r.ok) { const e = new Error('Layanan cuaca/peta menjawab ' + r.status); e.code = 'upstream_error'; throw e; }
   return r.json();
 }
-async function geocode(q, signal, fetchImpl) {
-  const j = await fetchJson(`${GEO}?name=${encodeURIComponent(q)}&count=1&language=id&format=json`, signal, fetchImpl);
-  const r = j.results && j.results[0]; if (!r) return null;
-  return { lat: r.latitude, lon: r.longitude, name: [r.name, r.admin1, r.country].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', ') };
+/* satu percobaan dengan batas waktunya sendiri: server yang menggantung tidak boleh menghabiskan waktu untuk sumber berikutnya */
+const NETERR = e => !!e && e.name !== 'AbortError' && (e instanceof TypeError || e.code === 'lambat' || (e.code === 'upstream_error' && /menjawab (?:4(?:08|29)|5\d\d)/.test(e.message || '')));
+async function coba(url, signal, fetchImpl, ms) {
+  const c = new AbortController(); let habis = false; const k = setTimeout(() => { habis = true; c.abort(); }, ms), f = () => c.abort(); if (signal) { if (signal.aborted) c.abort(); else signal.addEventListener('abort', f, { once: true }); }
+  try { return await fetchJson(url, c.signal, fetchImpl); } catch (e) { if (habis && !(signal && signal.aborted)) { const x = new Error('Tidak menjawab dalam ' + Math.round(ms / 1000) + ' detik'); x.code = 'lambat'; throw x; } throw e; }
+  finally { clearTimeout(k); if (signal) signal.removeEventListener('abort', f); }
 }
-async function reverse(lat, lon, signal, fetchImpl) {
-  const j = await fetchJson(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=id&lat=${lat}&lon=${lon}`, signal, fetchImpl);
+/* sumber berurutan; galat jaringan atau server → sumber berikutnya. Bila semua gagal, galat terakhir memuat daftar yang dicoba (untuk penjelasan yang jujur). */
+function berurutan(list, signal, sela) {
+  const dicoba = []; let i = 0, jalan = 0, beres = false, k = 0;
+  return new Promise((res, rej) => {
+    const akhir = (f, x) => { if (beres) return; beres = true; clearTimeout(k); f(x); };
+    const mulai = () => {
+      clearTimeout(k); if (beres || i >= list.length) return; const [host, fn] = list[i++]; jalan++;
+      if (i < list.length) k = setTimeout(mulai, sela || 3000);                                             // belum menjawab: sumber berikutnya ikut berlari, yang tercepat dipakai
+      Promise.resolve().then(fn).then(x => akhir(res, x), e => {
+        jalan--; if ((signal && signal.aborted) || !NETERR(e)) return akhir(rej, e);
+        dicoba.push({ host, sebab: e.code === 'lambat' ? 'tidak menjawab' : /menjawab \d+/.test(e.message || '') ? 'HTTP ' + /menjawab (\d+)/.exec(e.message)[1] : 'tidak terjangkau' });
+        if (i < list.length) mulai(); else if (!jalan) { e.dicoba = dicoba; akhir(rej, e); }
+      });
+    };
+    mulai();
+  });
+}
+const gabung = a => a.filter(Boolean).filter((x, i, l) => l.indexOf(x) === i).join(', ');
+async function geocode(q, signal, fetchImpl) {
+  return berurutan([
+    ['geocoding-api.open-meteo.com', async () => { const j = await coba(`${GEO}?name=${encodeURIComponent(q)}&count=1&language=id&format=json`, signal, fetchImpl, 6000), r = j.results && j.results[0]; return r ? { lat: r.latitude, lon: r.longitude, name: gabung([r.name, r.admin1, r.country]) } : null; }],
+    ['nominatim.openstreetmap.org', async () => { const j = await coba(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=id&q=${encodeURIComponent(q)}`, signal, fetchImpl, 6000), r = Array.isArray(j) && j[0]; return r ? { lat: +r.lat, lon: +r.lon, name: String(r.display_name || q).split(',').slice(0, 3).map(x => x.trim()).join(', ') } : null; }]
+  ], signal);
+}
+async function reverseOsm(lat, lon, signal, fetchImpl) {
+  const j = await coba(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=id&lat=${lat}&lon=${lon}`, signal, fetchImpl, 4000);
   const a = j.address || {}; return { name: [a.suburb || a.village || a.neighbourhood || a.town || a.city_district, a.city || a.town || a.county || a.regency || a.municipality, a.state].filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i).join(', ') || String(j.display_name || '').split(',').slice(0, 3).join(',').trim() || null };
+}
+/* nama tempat: OpenStreetMap, lalu BigDataCloud (gratis tanpa kunci, khusus dipakai dari perangkat pengguna untuk posisinya sendiri) */
+async function reverse(lat, lon, signal, fetchImpl) {
+  return berurutan([['nominatim.openstreetmap.org', () => reverseOsm(lat, lon, signal, fetchImpl)], ['api.bigdatacloud.net', async () => { const j = await coba(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=id`, signal, fetchImpl, 4000); return { name: gabung([j.locality, j.city, j.principalSubdivision]) || null }; }]], signal);
+}
+/* sumber cadangan: MET Norway (CC BY 4.0). Bentuknya disamakan dengan jawaban Open-Meteo supaya summarize() tetap satu. */
+const MET = 'https://api.met.no/weatherapi/locationforecast/2.0/compact';
+const SIMBOL = [[/thunder/, 95], [/heavyrainshowers/, 82], [/lightrainshowers/, 80], [/rainshowers/, 81], [/heavyrain/, 65], [/lightrain/, 61], [/rain/, 63], [/heavysnow/, 75], [/snow|sleet/, 71], [/fog/, 45], [/partlycloudy/, 2], [/fair/, 1], [/clearsky/, 0], [/cloudy/, 3]];
+const kode = s => { for (const [re, c] of SIMBOL) if (re.test(String(s || ''))) return c; return 3; };
+function dariMet(j) {
+  const ts = (j && j.properties && j.properties.timeseries) || []; if (!ts.length) { const e = new Error('Layanan cuaca/peta menjawab 502'); e.code = 'upstream_error'; throw e; }
+  const p2 = n => String(n).padStart(2, '0'), lokal = t => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+  const rows = ts.map(x => { const d = (x.data && x.data.instant && x.data.instant.details) || {}, n = (x.data && (x.data.next_1_hours || x.data.next_6_hours)) || {}, satu = !!(x.data && x.data.next_1_hours); return { t: lokal(x.time), temp: d.air_temperature, rh: d.relative_humidity, ws: d.wind_speed != null ? d.wind_speed * 3.6 : null, wd: d.wind_from_direction, code: kode(n.summary && n.summary.symbol_code), mm: n.details && n.details.precipitation_amount != null ? n.details.precipitation_amount : null, jam: satu ? 1 : 6, ada: !!n.summary }; });
+  const terasa = r => { const T = r.temp, e = (r.rh / 100) * 6.105 * Math.exp(17.27 * T / (237.7 + T)); return T == null || r.rh == null ? null : T + 0.33 * e - 0.7 * ((r.ws || 0) / 3.6) - 4; };
+  const c = rows[0], hari = new Map(); for (const r of rows) { const k = r.t.slice(0, 10); if (!hari.has(k)) hari.set(k, []); hari.get(k).push(r); }
+  const daily = { time: [], weather_code: [], temperature_2m_max: [], temperature_2m_min: [], precipitation_sum: [] };
+  for (const [k, l] of [...hari].slice(0, 7)) { const T = l.map(r => r.temp).filter(x => x != null); if (!T.length) continue; daily.time.push(k); daily.temperature_2m_max.push(Math.max(...T)); daily.temperature_2m_min.push(Math.min(...T)); daily.precipitation_sum.push(l.reduce((s, r) => s + (r.ada && r.mm ? r.mm : 0), 0)); daily.weather_code.push(l.filter(r => r.ada).reduce((m, r) => Math.max(m, r.code), 0)); }
+  const jam = rows.filter(r => r.jam === 1 && r.ada).slice(0, 48);
+  return { current: { time: c.t, temperature_2m: c.temp, relative_humidity_2m: c.rh, apparent_temperature: terasa(c), precipitation: c.mm, weather_code: c.code, wind_speed_10m: c.ws, wind_direction_10m: c.wd, is_day: 1 }, hourly: { time: jam.map(r => r.t), temperature_2m: jam.map(r => r.temp), precipitation: jam.map(r => r.mm), weather_code: jam.map(r => r.code) }, daily };
 }
 async function weather({ lat, lon, q, place }, signal, fetchImpl) {
   if (q && (lat == null || lon == null)) { const g = await geocode(q, signal, fetchImpl); if (!g) { const e = new Error('Tempat "' + q + '" tidak ditemukan.'); e.code = 'not_found'; throw e; } lat = g.lat; lon = g.lon; place = g.name; }
@@ -11343,12 +11638,16 @@ async function weather({ lat, lon, q, place }, signal, fetchImpl) {
     + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,is_day'
     + '&hourly=temperature_2m,precipitation_probability,weather_code'
     + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunrise,sunset';
-  const [api, marine] = await Promise.all([fetchJson(`${FORECAST}?${fq}`, signal, fetchImpl), fetchJson(`${MARINE}?latitude=${lat}&longitude=${lon}&current=wave_height,wave_period,wave_direction`, signal, fetchImpl).catch(() => null)]);
-  if (!place) place = await reverse(lat, lon, signal, fetchImpl).then(r => r.name).catch(() => null);
-  return Object.assign({ lat: +lat, lon: +lon }, summarize(api, marine, place));
+  /* gelombang laut dan nama tempat hanya pelengkap: berjalan bersamaan dan tidak boleh menahan jawabannya */
+  const pelengkap = (p, ms) => Promise.race([p.catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
+  const laut = coba(`${MARINE}?latitude=${lat}&longitude=${lon}&current=wave_height,wave_period,wave_direction`, signal, fetchImpl, 6000).catch(() => null), nama = place ? Promise.resolve(place) : reverse(lat, lon, signal, fetchImpl).then(r => r.name).catch(() => null);
+  const om = () => coba(`${FORECAST}?${fq}`, signal, fetchImpl, 7000).then(api => ({ api, sumber: 'Open-Meteo' }));
+  const { api, sumber } = await berurutan([['api.open-meteo.com', om], ['api.met.no', () => coba(`${MET}?lat=${(+lat).toFixed(3)}&lon=${(+lon).toFixed(3)}`, signal, fetchImpl, 7000).then(j => ({ api: dariMet(j), sumber: 'MET Norway' }))], ['api.open-meteo.com', om]], signal);
+  const [marine, nm] = await Promise.all([pelengkap(laut, 1500), pelengkap(nama, 1500)]);
+  return Object.assign({ lat: +lat, lon: +lon, sumber }, summarize(api, marine, nm));
 }
 
-return { wmo, compass, summarize, fetchJson, geocode, reverse, weather };
+return { wmo, compass, summarize, fetchJson, geocode, reverse, dariMet, weather };
 })();
 __lib.devicedb = (function () {
 // ID NAVY — devicedb: basis data perangkat + pengenal. MURNI (tanpa DOM/Node): dipakai peramban (NK.lib.devicedb) dan uji Node.
@@ -12426,7 +12725,7 @@ function derivePlan(hw, o) {
   if (hw.quotaMB && main && hw.quotaMB - hw.usageMB < (main.need || 0) * 0.9) warnings.push('Ruang penyimpanan peramban mungkin kurang untuk model ini.');
   /* anggaran prompt: prompt dingin harus selesai terbaca ≲ 15 detik */
   const pre = main ? main.pre || 10 : 10, tokBudget = clamp(Math.round(pre * 15), 250, 1500), CPT = 2.6;      // ±2,6 karakter per token untuk teks Indonesia
-  const prompt = { tokens: tokBudget, sysChars: Math.round(tokBudget * 0.45 * CPT), toolChars: Math.round(tokBudget * 0.35 * CPT), histChars: Math.round(tokBudget * 0.2 * CPT), ctxChars: Math.max(160, Math.round(tokBudget * 0.2 * CPT * 0.6)),
+  const prompt = { tokens: tokBudget, sysChars: Math.round(tokBudget * 0.45 * CPT), toolChars: Math.round(tokBudget * 0.35 * CPT), histChars: Math.max(320, Math.round(tokBudget * 0.2 * CPT)), msgChars: clamp(Math.round(pre * 7 * CPT), 480, 3600), lean: !!hw.phone || pre < 60, ctxChars: Math.max(160, Math.round(tokBudget * 0.2 * CPT * 0.6)),
     toolsMax: tokBudget >= 900 ? 8 : tokBudget >= 600 ? 6 : tokBudget >= 400 ? 4 : 2, tiny: 420, maxTokens: main && main.tps >= 8 ? 1024 : 640, think: false, temp: 0.6 };
   const sttPick = rec.stt.pick;
   const stt = { model: sttPick.s.id, label: sttPick.s.label, device: sttPick.device, dlMB: sttPick.dlMB, sec: sttPick.sec, threads: Math.min(cb.threads, 4) };
@@ -12977,8 +13276,13 @@ async function mbSearch(env, title, artist, free, signal, fetchImpl) {
 async function catalog(env, { title, artist, q }, signal, fetchImpl) {
   const t = clean(title, 160), a = clean(artist, 160), term = clean(q || (t + ' ' + a), 200), errs = [];
   if (!term) return { items: [], source: null, errors: [] };
-  try { const items = await itunesSearch(env, term, signal, fetchImpl); if (items.length) return { items, source: 'iTunes', errors: errs }; } catch (e) { if (isAbort(e, signal)) throw e; errs.push(e.message); }
-  try { const items = await mbSearch(env, t, a, term, signal, fetchImpl); if (items.length) return { items, source: 'MusicBrainz', errors: errs }; } catch (e) { if (isAbort(e, signal)) throw e; errs.push(e.message); }
+  /* iTunes dulu; bila 1,5 detik belum ada kabar, MusicBrainz ikut dicari. Tiap sumber dibatasi 9 detik, jadi server yang diam tidak menahan jawaban. */
+  const satu = async (fn, nama) => { const T = withTimeout(signal, 9000); try { const items = await fn(T.signal); return items.length ? { items, source: nama } : null; } catch (e) { if (isAbort(e, signal)) throw e; errs.push(T.signal.aborted ? nama + ': tidak menjawab' : e.message); return null; } finally { T.done(); } };
+  const p1 = satu(sg => itunesSearch(env, term, sg, fetchImpl), 'iTunes'); let jam; const awal = await Promise.race([p1, new Promise(res => { jam = setTimeout(res, 1500, 'lama'); })]); clearTimeout(jam);
+  if (awal && awal !== 'lama') return Object.assign(awal, { errors: errs });
+  const p2 = satu(sg => mbSearch(env, t, a, term, sg, fetchImpl), 'MusicBrainz'); if (awal === 'lama') p1.catch(() => {});
+  const hasil = awal === 'lama' ? await new Promise((res, rej) => { let sisa = 2; for (const p of [p1, p2]) p.then(x => { if (x || !--sisa) res(x); }, rej); }) : await p2;
+  if (hasil) return Object.assign(hasil, { errors: errs });
   return { items: [], source: null, errors: errs };
 }
 
@@ -13011,9 +13315,9 @@ async function verifyGuesses(env, args, signal, mode, fetchImpl) {
   const T = withTimeout(signal, Math.max(1000, +env.MUSIC_TIMEOUT_MS || 30000)), items = [], notes = [];
   try {
     for (const c of list) {
-      let hit = null; try { const cat = await catalog(env, { title: c.title, artist: c.artist }, T.signal, fetchImpl); hit = cat.items.find(x => sameTitle(x.title, c.title) && sameArtist(x.artist, c.artist)) || null; } catch (e) { if (isAbort(e, signal)) throw e; notes.push('Katalog tidak terjangkau: ' + clean(e && e.message, 120)); }
-      const song = { title: hit ? hit.title : c.title, artist: hit ? hit.artist : c.artist, genres: [], links: {} }; if (hit) fill(song, hit);
-      items.push(view(song, { source: 'perangkat', via: 'Tebakan AI di perangkat dari lirik yang terdengar', guess: true, verified: !!hit, yakin: hit && c.sure >= 0.7 ? 'sedang' : 'rendah', catalog: hit ? hit.source : null, notes: hit ? [] : ['Judul ini tidak ditemukan di katalog (iTunes/MusicBrainz): kemungkinan tebakan keliru.'] }));
+      let hit = null, gagalSemua = false; try { const cat = await catalog(env, { title: c.title, artist: c.artist }, T.signal, fetchImpl); gagalSemua = !cat.items.length && cat.errors.length >= 2; hit = cat.items.find(x => sameTitle(x.title, c.title) && sameArtist(x.artist, c.artist)) || null; } catch (e) { if (isAbort(e, signal)) throw e; notes.push('Katalog tidak terjangkau: ' + clean(e && e.message, 120)); }
+      const putus = !hit && gagalSemua; const song = { title: hit ? hit.title : c.title, artist: hit ? hit.artist : c.artist, genres: [], links: {} }; if (hit) fill(song, hit);
+      items.push(view(song, { source: 'perangkat', via: 'Tebakan AI di perangkat dari lirik yang terdengar', guess: true, verified: !!hit, yakin: hit && c.sure >= 0.7 ? 'sedang' : 'rendah', catalog: hit ? hit.source : null, notes: hit ? [] : [putus ? 'Katalog lagu tidak terjangkau dari jaringan ini, jadi tebakan ini belum diperiksa.' : 'Judul ini tidak ditemukan di katalog (iTunes/MusicBrainz): kemungkinan tebakan keliru.'] }));
     }
     items.sort((a, b) => (b.verified ? 1 : 0) - (a.verified ? 1 : 0));
     return { ok: true, matched: items.length > 0, items, notes: notes.concat('Ini TEBAKAN dari lirik yang terdengar, bukan pencocokan sidik jari audio. Katalog hanya memastikan lagu itu ada.'), spoken: describe(items[0]) };
@@ -13028,6 +13332,7 @@ async function search(env, args, signal, mode, fetchImpl) {
   try {
     const cat = await catalog(env, { q }, T.signal, fetchImpl);
     const items = cat.items.slice(0, 6).map(x => view(Object.assign({ genres: x.genre ? [x.genre] : [] }, x), { source: 'katalog', via: 'Katalog (' + x.source + ')', yakin: 'tinggi', verified: true, catalog: x.source }));
+    if (!items.length && cat.errors.length >= 2) { const m = 'Katalog lagu tidak terjangkau dari jaringan ini, jadi lagunya belum bisa dicari. Coba pindah dari Wi-Fi ke data seluler, atau sebaliknya.'; return { ok: true, matched: false, terputus: true, items, notes: ['(' + cat.errors.join('; ').replace(/ dari peramban ini\. Periksa sinyal[^;]*/g, '').slice(0, 200) + ')'], spoken: m }; }
     return { ok: true, matched: items.length > 0, items, notes: items.length ? [] : ['Tidak ditemukan di katalog.'].concat(cat.errors.length ? ['(' + cat.errors.join('; ').slice(0, 200) + ')'] : []), spoken: items.length ? describe(items[0]) : describe(null) };
   } catch (e) { throw timeoutErr(e, signal); } finally { T.done(); }
 }
@@ -14179,8 +14484,9 @@ async function wx(path, u, o) {
     } catch (e) {
       if (e && e.name === 'AbortError') throw e;
       if (lib().providers.isNetErr(e)) return failR(503, 'offline', 'Tidak ada koneksi internet di perangkat ini, jadi cuaca/peta tidak bisa diambil.');
-      if (e instanceof TypeError) return failR(502, 'upstream_error', 'Layanan cuaca/peta tidak terjangkau dari peramban ini.');
-      return failR(statusFor(e), (e && e.code) || 'upstream_error', (e && e.message) || 'Galat');
+      const dicoba = (e && e.dicoba) || undefined;
+      if (e instanceof TypeError || (e && e.code === 'lambat')) return failR(502, 'upstream_error', 'Layanan cuaca/peta tidak terjangkau dari peramban ini.', { dicoba });
+      return failR(statusFor(e), (e && e.code) || 'upstream_error', (e && e.message) || 'Galat', { dicoba });
     }
   });
 }
@@ -14720,15 +15026,19 @@ function buildMessages(req, b, sl) {
   const TC = L().toolcall, pr = S.plan.prompt, tiny = !!req.tiny;
   let sys = String(req.system || ''); const maxSys = tiny ? pr.tiny : pr.sysChars; if (sys.length > maxSys) sys = L().providers.cutPrompt(sys, maxSys);
   const canTools = !tiny && b.tools !== false && (req.tools || []).length > 0 && pr.toolsMax > 0;
-  const fixed = canTools ? fixedTools(req.tools, pr.toolsMax) : [];
+  const fixed = canTools && !pr.lean ? fixedTools(req.tools, pr.toolsMax) : [];                          // lean (ponsel dan mesin lambat): daftar alat tidak dibawa di setiap obrolan; yang relevan saja menyusul di pesannya
   const text = lastRealUser(req);
   let extras = [];
-  if (canTools && TC.rankTools) extras = TC.rankTools(req.tools, text).filter(r => r.score >= 10 && !fixed.some(f => f.name === r.tool.name)).slice(0, 2).map(r => r.tool);
+  if (canTools && TC.rankTools) extras = TC.rankTools(req.tools, text).filter(r => r.score >= 10 && !fixed.some(f => f.name === r.tool.name)).slice(0, pr.lean ? 3 : 2).map(r => r.tool);
   const sysFull = sys + (fixed.length ? '\n\n' + TC.toolsPrompt(fixed) : (!tiny && (req.tools || []).length && b.tools === false ? '\n\nCATATAN: kamu belum bisa memakai alat; jangan mengaku sudah mengatur timer/catatan/membuka aplikasi. Sarankan perintah langsung seperti "timer 10 menit".' : ''));
   // toolChars ikut dipangkas separuh HANYA pada mode tiny (konsisten dengan histChars di atas) — sebelumnya dipangkas separuh TANPA SYARAT,
   // membuat anggaran hasil-alat normal jadi sekecil ±separuh dari yang sudah dihitung device.mjs (0.35 tokBudget), sampai berkas pendek sekalipun
   // bisa kehilangan catatan "data tak tepercaya"-nya sendiri gara-gara anggaran yang dipangkas dua kali berturut-turut.
-  const msgs = TC.toChatMessages(req, { histChars: tiny ? pr.histChars / 2 : pr.histChars, toolChars: tiny ? Math.round(pr.toolChars / 2) : pr.toolChars });
+  /* pesan panjang dirapatkan (81-cepat), bukan dipotong: pertanyaan, angka, dan intinya tetap terbaca. Pesan terdahulu cukup ringkas. */
+  const PD = NK.cepat && NK.cepat.padatkan, batas = tiny ? pr.histChars : (pr.msgChars || pr.histChars); let akhirU = -1; (req.messages || []).forEach((m, i) => { if (m.role === 'user' && !(Array.isArray(m.content) && m.content.some(b => b.type === 'tool_result'))) akhirU = i; });
+  const rapat = PD ? Object.assign({}, req, { messages: (req.messages || []).map((m, i) => { const maks = i === akhirU ? batas : Math.max(260, Math.round(pr.histChars * 0.55)); const f = s => s.length > maks ? PD(s, maks) : s; if (m.ext && m.ext.raw && i !== akhirU) return m; return typeof m.content === 'string' ? Object.assign({}, m, { content: f(m.content) }) : Array.isArray(m.content) ? Object.assign({}, m, { content: m.content.map(b => b.type === 'text' ? Object.assign({}, b, { text: f(b.text || '') }) : b) }) : m; }) }) : req;
+  const pjg = text.length > batas; if (!tiny && !req.background) S.rapat = pjg && !!PD; const jatahAkhir = Math.min(text.length, batas);
+  const msgs = TC.toChatMessages(rapat, { histChars: (tiny ? pr.histChars / 2 : pr.histChars) + jatahAkhir, toolChars: tiny ? Math.round(pr.toolChars / 2) : pr.toolChars });
   const plain = msgs.map(m => ({ role: m.role, content: m.content }));
   /* pakai kembali teks yang PERSIS sama dengan yang dikirim terakhir (prefiks stabil → cache KV terpakai) */
   const log = sl.log, sent = []; let i = 0;
@@ -14736,7 +15046,7 @@ function buildMessages(req, b, sl) {
   for (; i < plain.length - 1; i++) sent.push({ role: plain[i].role, content: plain[i].content });
   const lastP = plain[plain.length - 1], isReal = lastP.role === 'user' && !/^<tool_response>/.test(lastP.content);
   const vol = [];
-  if (isReal && req.context && !tiny) { const NN = NK.brain && NK.brain.NET_NOTE, room = (pr.ctxChars || Math.round(pr.histChars * 0.6)) + (NN && String(req.context).includes(NN) ? NN.length + 1 : 0); vol.push('(Info saat ini: ' + short(req.context, room) + ')'); }   // catatan "tanpa internet" (kejujuran) tidak boleh ikut terpotong
+  if (isReal && req.context && !tiny) { const NN = NK.brain && NK.brain.NET_NOTE, room = (/perlu jawaban lebih lengkap/.test(req.context) ? 110 : 0) + (/Pengetahuan terkait/.test(req.context) ? 200 : 0) + (pr.ctxChars || Math.round(pr.histChars * 0.6)) + (NN && String(req.context).includes(NN) ? NN.length + 1 : 0); vol.push('(Info saat ini: ' + short(req.context, room) + ')'); }   // catatan "tanpa internet" (kejujuran) tidak boleh ikut terpotong
   if (extras.length) vol.push(TC.toolsPrompt(extras).replace(/^ALAT[^\n]*\n/, 'ALAT TAMBAHAN untuk pesan ini\n'));
   sent.push({ role: lastP.role, content: (vol.length ? vol.join('\n\n') + '\n\n' : '') + lastP.content });
   const messages = (sysFull ? [{ role: 'system', content: sysFull }] : []).concat(sent);
@@ -15221,7 +15531,7 @@ const INT = { S, mkWorker, vrpc, voiceInit, restartVoice, progress, endProgress,
 
 NK.ia = {
   _int: INT,
-  init, preload, status, register, replan, refreshCache, recheckAssets, benchmark, warm, warmAssets, warmCheck, chat, engines,
+  get dirapatkan() { return !!S.rapat; }, init, preload, status, register, replan, refreshCache, recheckAssets, benchmark, warm, warmAssets, warmCheck, chat, engines,
   transcribe, synth, installLlm, removeLlm, clearUnusedModels, sttEnsure, ttsEnsure, askPersist,
   installStt: () => sttEnsure(), installTts: () => ttsEnsure(),
   get available() { return !!(NK.platform && NK.platform.standalone && L().device) && S.assets !== false; },
@@ -15850,9 +16160,9 @@ async function mic(o) {
   if (g.isSecureContext === false) return { ok: false, code: 'insecure', message: 'Mikrofon hanya bekerja lewat HTTPS atau localhost.' };
   const perm = await permState('microphone'); if (perm === 'denied') return { ok: false, code: 'denied', message: 'Izin mikrofon ditolak. Izinkan di pengaturan situs/aplikasi.' };
   if (perm !== 'granted' && !o.prompt) return { ok: false, code: 'need_gesture', message: 'Butuh izin mikrofon (ketuk Uji mikrofon).' };
-  let stream = null, ac = null;
+  let stream = null, ac = null, sesi = false;
   try {
-    stream = o.stream || await md.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const K = { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }; if (!o.stream && g.NK && g.NK.audio && g.NK.audio.minta) { stream = await g.NK.audio.minta(K); sesi = true; } else stream = o.stream || await md.getUserMedia({ audio: K });
     const track = stream.getAudioTracks()[0]; if (!track) throw new Error('tanpa trek audio');
     const caps = safe(() => track.getCapabilities(), {}) || {}, st = safe(() => track.getSettings(), {}) || {};
     const AC = g.AudioContext || g.webkitAudioContext; ac = new AC(); if (ac.state !== 'running') await withTimeout(ac.resume(), 800, null);
@@ -15871,7 +16181,7 @@ async function mic(o) {
     return Object.assign({ ok: true }, r);
   } catch (e) {
     const n = e && e.name; return { ok: false, code: n === 'NotAllowedError' || n === 'SecurityError' ? 'denied' : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'no_device' : n === 'NotReadableError' ? 'busy' : 'error', message: n === 'NotReadableError' ? 'Mikrofon sedang dipakai aplikasi lain.' : String((e && e.message) || e).slice(0, 160) };
-  } finally { try { if (!o.stream && stream) stream.getTracks().forEach(t => t.stop()); } catch (_) {} try { ac && ac.close(); } catch (_) {} }
+  } finally { try { if (!o.stream && stream) stream.getTracks().forEach(t => t.stop()); } catch (_) {} try { ac && ac.close(); } catch (_) {} if (sesi) g.NK.audio.mikSelesai(); }
 }
 
 /* ---------- uji kamera ---------- */
@@ -17199,10 +17509,10 @@ NK.tools = { build, T };
 (function (NK) {
 'use strict';
 
-const K = { on: 'onlineBrainOn', provider: 'onlineBrainProvider', key: 'onlineBrainKey', model: 'onlineBrainModel', endpoint: 'onlineBrainEndpoint' };
+const K = { on: 'onlineBrainOn', provider: 'onlineBrainProvider', key: 'onlineBrainKey', model: 'onlineBrainModel', endpoint: 'onlineBrainEndpoint', kapan: 'onlineBrainWhen' };
 const PRESETS = {
-  gemini: { label: 'Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai/', model: 'gemini-2.5-flash', vision: true },
-  openrouter: { label: 'OpenRouter', base: 'https://openrouter.ai/api/v1/', model: 'google/gemini-2.0-flash-exp:free', vision: true },
+  gemini: { label: 'Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai/', model: 'gemini-3.5-flash-lite', vision: true },
+  openrouter: { label: 'OpenRouter', base: 'https://openrouter.ai/api/v1/', model: 'openrouter/auto', vision: true },
   custom: { label: 'Kustom', base: '', model: '', vision: true },
 };
 
@@ -17211,6 +17521,13 @@ function cfg() {
   const provider = get(K.provider) || 'gemini', preset = PRESETS[provider] || PRESETS.custom;
   const base = provider === 'custom' ? get(K.endpoint) : preset.base;
   return { on: !!(s && s.get && s.get(K.on)), provider, key: get(K.key), model: get(K.model) || preset.model, base, label: preset.label, vision: preset.vision };
+}
+/* kapan otak online didahulukan: 'cadangan' (bawaan: hanya bila otak perangkat gagal) | 'rumit' (pesan panjang dan pertanyaan rumit) | 'selalu'. Perintah yang butuh alat perangkat tetap di otak perangkat. */
+const kapan = () => { const k = NK.store && NK.store.get && NK.store.get(K.kapan); return k === 'rumit' || k === 'selalu' ? k : 'cadangan'; };
+const ALAT = /\b(?:ingatkan|alarm|timer|catat|simpan|ingat bahwa|cuaca|peta|lokasi saya|foto|kamera|pindai|lagu ini|agenda|laptop|buka aplikasi)\b/i;
+function didahulukan(teks, tier) {
+  if (!ready() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return false; try { if (NK.store.get('netMode') === 'offline') return false; } catch (_) {} const k = kapan(), s = String(teks || ''); if (k === 'cadangan' || ALAT.test(s.slice(0, 200))) return false;
+  return k === 'selalu' || tier === 'complex' || s.length > 160 || (s.match(/\?/g) || []).length > 1 || (tier === 'default' && s.length > 60);
 }
 function ready() { const c = cfg(); return !!(c.on && c.key && c.base && c.model); }
 
@@ -17251,6 +17568,8 @@ async function* chat(req, env, signal) {
     if (!content || (Array.isArray(content) && !content.length)) continue;
     msgs.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content });
   }
+  /* waktu dan bahan pengetahuan ikut; profil dan fakta tersimpan tentang pengguna TIDAK dikirim ke luar perangkat */
+  const info = String(req.context || '').replace(/\s*(?:Profil|Fakta tentang pengguna|Kosakata pengguna):[\s\S]*?(?=\s*Pengetahuan terkait:|$)/, ''), akhir = msgs[msgs.length - 1]; if (info.trim() && akhir && akhir.role === 'user' && typeof akhir.content === 'string') akhir.content = '(Info saat ini: ' + redactText(info.trim()) + ')\n\n' + akhir.content;
   const body = { model: c.model, messages: msgs, stream: true, max_tokens: Math.max(16, Math.min(8192, req.maxTokens || 1024)) };
   let res;
   try {
@@ -17305,7 +17624,7 @@ async function testConnection() {
   } catch (e) { return { ok: false, message: (e && e.message) || 'Gagal terhubung.' }; }
 }
 
-NK.online = { K, PRESETS, cfg, ready, chat, ensureRegistered, testConnection, _redactText: redactText, _toOpenAIContent: toOpenAIContent };
+NK.online = { K, PRESETS, cfg, ready, kapan, didahulukan, chat, ensureRegistered, testConnection, _redactText: redactText, _toOpenAIContent: toOpenAIContent };
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -19177,6 +19496,7 @@ function block(root) {
     wrap.append(field('Model', textInput('model', c.model || 'nama model'), 'Boleh dikosongkan untuk pakai bawaan: ' + (O.PRESETS[c.provider] || O.PRESETS.custom).model + '.'));
     if (c.provider === 'custom') wrap.append(field('Alamat (base URL)', textInput('endpoint', 'https://.../v1/'), 'Alamat dasar yang kompatibel-OpenAI (diakhiri /chat/completions oleh aplikasi secara otomatis).'));
 
+    wrap.append(U.row('Dipakai untuk', U.seg([['cadangan', 'Cadangan saja'], ['rumit', 'Panjang & rumit'], ['selalu', 'Semua obrolan']], O.kapan(), v => { NK.store.set(O.K.kapan, v); rerender(); }, 'onlineWhen'), '“Panjang & rumit” membuat pesan panjang dan pertanyaan berat dijawab jauh lebih cepat, terutama di ponsel. Isi pesannya dikirim ke ' + c.label + '. Obrolan ringan, alarm, catatan, dan perintah perangkat tetap di perangkat ini.'));
     const testBtn = U.btn(UI.testing ? 'Menguji…' : 'Tes koneksi', async () => {
       if (UI.testing) return; UI.testing = true; UI.testMsg = ''; rerender();
       const r = await O.testConnection(); UI.testing = false; UI.testOk = r.ok; UI.testMsg = r.message; rerender();
@@ -20233,7 +20553,7 @@ const RENDER = {
     if ((d.hours || []).length) f.append(h('div', { class: 'wx-hrs', role: 'list', 'aria-label': 'Prakiraan per jam' }, d.hours.map(x => h('div', { class: 'hr', role: 'listitem' }, h('small', { text: x.time }), h('span', { text: x.emoji || '' }), h('b', { text: x.temp != null ? x.temp + '°' : '' }), h('i', { class: 'rp', style: '--p:' + Math.max(0, Math.min(100, x.rainProb || 0)) + '%', title: 'Peluang hujan ' + (x.rainProb || 0) + '%' })))));
     if ((d.days || []).length) f.append(h('div', { class: 'wx-days' }, d.days.slice(0, 7).map((x, i) => h('div', { class: 'dy' }, h('span', { class: 'dn', text: i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : x.day }), h('span', { text: x.emoji || '' }), h('span', { class: 'dd', text: x.desc || '' }), h('span', { class: 'dr', text: x.rainProb != null ? x.rainProb + '%' : '' }), h('b', { text: (x.min != null ? x.min : '–') + '° / ' + (x.max != null ? x.max : '–') + '°' })))));
     f.append(h('div', { class: 'wd-act' }, btn('Bacakan', () => speak(d.spoken || d.shown || '')), d.lat != null ? btn('Lihat peta', () => show('peta', { lat: d.lat, lon: d.lon, name: d.place })) : null));
-    f.append(h('div', { class: 'wd-src', text: 'Sumber: Open-Meteo (model cuaca), bukan prakiraan resmi BMKG. Untuk pelayaran, utamakan peringatan resmi BMKG.' }));
+    f.append(h('div', { class: 'wd-src', text: (d.lama ? 'Data tersimpan pukul ' + NK.fmtClock(d.lama) + '. ' : '') + 'Sumber: ' + (d.sumber === 'MET Norway' ? 'MET Norway (CC BY 4.0)' : 'Open-Meteo') + ', model cuaca, bukan prakiraan resmi BMKG. Untuk pelayaran, utamakan peringatan resmi BMKG.' }));
     return f;
   },
   lokasi(d) { return RENDER.peta(Object.assign({ label: 'Posisi Anda' }, d)); },
@@ -23126,12 +23446,12 @@ function mediaWidget(d, ctl) {
   const recBtn = btn('🎙 Rekam Voice Note', async () => {
     if (rec && rec.state === 'recording') { rec.stop(); return; }
     try {
-      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recStream = await (NK.audio && NK.audio.minta ? NK.audio.minta(true) : navigator.mediaDevices.getUserMedia({ audio: true }));
       recChunks = [];
       rec = new MediaRecorder(recStream);
       rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
       rec.onstop = () => {
-        try { recStream && recStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        try { recStream && recStream.getTracks().forEach(t => t.stop()); } catch (_) {} if (NK.audio && NK.audio.mikSelesai) NK.audio.mikSelesai();
         const blob = new Blob(recChunks, { type: rec.mimeType || 'audio/webm' });
         const file = new File([blob], 'VoiceNote-' + new Date().toTimeString().slice(0, 8).replace(/:/g, '') + '.webm', { type: blob.type });
         recBtn.textContent = '🎙 Rekam Voice Note'; recBtn.classList.remove('sn-stop');
@@ -23368,7 +23688,7 @@ function detak() {
 /* =============== obrolan ringan yang dijawab langsung di perangkat =============== */
 const NAMA = /(?: (?:jarvis|friday|id navy|semua|semuanya|semua nya|ya|dong|sekali|banyak))+$/;
 function cocok(s) {
-  if (!indo()) return null; s = rapi(s).replace(NAMA, ''); let m;
+  if (!indo()) return null; const s0 = s; s = rapi(s).replace(NAMA, ''); let m;
   if ((m = /^selamat (pagi|siang|sore|petang|malam)$/.exec(s))) return { k: 'salam', w: m[1] === 'petang' ? 'sore' : m[1] };
   if (/^(?:halo|hallo|helo|hai|hei|hey|oi|permisi)$/.test(s)) return { k: 'halo' };
   if (/^(?:assalamualaikum|assalamu alaikum|asalamualaikum|assalamualaikum warahmatullahi wabarakatuh)$/.test(s)) return { k: 'islam' };
@@ -23387,6 +23707,7 @@ function cocok(s) {
   if (/^(?:(?:jadi(?:lah)?|jadilah|buat|mode) )*(?:lebih aktif|sangat aktif|aktif lagi|paling aktif)(?: (?:lagi|menyapa|bicara))*$/.test(s)) return { k: 'atur', v: 'sangat' };
   if (/^(?:(?:jangan|tidak usah|nggak usah) (?:terlalu|banyak|sering) (?:aktif|bicara|cerewet|menyapa)|kurangi (?:bicara|sapaan|menyapa)(?:nya)?|(?:mode )?sewajarnya(?: saja)?)$/.test(s)) return { k: 'atur', v: 'wajar' };
   if (/^(?:mode tenang|jangan (?:bicara|menyapa) (?:sendiri|duluan)|hanya (?:jawab|menjawab)(?: saja)?|matikan sapaan)$/.test(s)) return { k: 'atur', v: 'tenang' };
+  { const o = NK.cepat && NK.cepat.obrol(s0, fr(), S()); if (o) return { k: 'obrol', o }; }
   return null;
 }
 function jawabRingan(m) {
@@ -23404,6 +23725,7 @@ function jawabRingan(m) {
     case 'lelah': { const [t, o] = Object.values(jawabLelah()); return X(t, o); }
     case 'kuis': { const q = soal(kata('ks', ['Baik, {S}.'], ['Siap, {S}!'])); return q ? q.m.sapa : X('Kartu pengetahuannya belum termuat, ' + S() + '. Coba lagi sebentar.'); }
     case 'makan': return X(kata('mkn', ['Selamat menikmati, {S}.'], ['Selamat makan, {S}!']));
+    case 'obrol': return X(m.o.t, m.o.ya ? { ya: m.o.ya } : {});
     case 'sapa': return X(null);
     case 'diam': diamSampai = kini() + m.n * MENIT; pasang(null); return X(kata('dm', ['Baik, {S}. Saya tidak akan memulai bicara selama '], ['Oke, {S}. Saya diam dulu selama ']) + (m.n % 60 ? m.n + ' menit' : m.n / 60 + ' jam') + '. Alarm tetap berbunyi.');
     case 'bicara': diamSampai = 0; return X(kata('bcr', ['Baik, {S}. Saya kembali aktif. '], ['Asyik! Saya aktif lagi, {S}. ']) + TANYA(), { ya: silakan });
@@ -23448,7 +23770,7 @@ addEventListener('pagehide', () => { if (sudahKetuk) simpan({ last: kini() }); }
   if (document.hidden) { hilang = kini() - JAM; return; } if (V() && !V().busy && !T && !NK.narasi.jalan) datang('buka');
 })();
 
-NK.sapa = { jawab, selesai, tutup, awalan, persona, suara, bangun, menunggu, pilihan, sambut, cocok, soal, get bicara() { const j = NK.narasi.jalan; return !!(j && /^sapa:/.test(j.key)); }, get tawaran() { return T; }, get menanti() { return tunda && tunda.jenis; }, get tingkat() { return tingkat(); }, get diamSampai() { return diamSampai; }, _: { susun, santai, detak, SANTAI, LANJUT, set surya(v) { surya = v; }, set sentuh(v) { sentuh = v; } } };
+NK.sapa = { tawarkan: f => { tawarT = kini(); pasang({ ya: f }); }, jawab, selesai, tutup, awalan, persona, suara, bangun, menunggu, pilihan, sambut, cocok, soal, get bicara() { const j = NK.narasi.jalan; return !!(j && /^sapa:/.test(j.key)); }, get tawaran() { return T; }, get menanti() { return tunda && tunda.jenis; }, get tingkat() { return tingkat(); }, get diamSampai() { return diamSampai; }, _: { susun, santai, detak, SANTAI, LANJUT, set surya(v) { surya = v; }, set sentuh(v) { sentuh = v; } } };
 })(globalThis.NK = globalThis.NK || {});
 
 /* ===== 98-sense-ui.js ===== */
@@ -24190,6 +24512,7 @@ function songShown(s) {
   return l.join('\n');
 }
 function songSearchShown(r) {
+  if (!r.items.length) return mdSafe(r.spoken || 'Belum dikenali.') + ((r.notes || []).length ? '\n' + r.notes.slice(0, 2).map(mdSafe).join('\n') : '');
   const top = r.items[0], rest = r.items.slice(1, 5).map(x => '- ' + mdSafe(x.title) + ' — ' + mdSafe(x.artist));
   return songShown(top) + (rest.length ? '\nHasil lain:\n' + rest.join('\n') : '') + ((r.notes || []).length ? '\n' + r.notes.slice(0, 2).map(mdSafe).join('\n') : '');
 }
@@ -24245,13 +24568,15 @@ async function selfAction(m, t, same) {
 async function deviceAction(m, t) {
   const D = NK.device, W = NK.widgets, ok = ackId(), same = s => ({ shown: s, spoken: s });
   switch (m.type) {
-    case 'weather': { const d = await D.weather({ q: m.q }); W.show('cuaca', d); return { shown: (d.place ? '**' + d.place + '**\n' : '') + d.shown + '\n' + d.spoken, spoken: d.spoken, tag: 'Cuaca' }; }
+    case 'weather': { const langkah = s => { if (t.ai && !t.aborted) t.ai.stream(s); }; if (SA) langkah(m.q ? 'Mencari ' + m.q + '…' : 'Mencari posisi…'); const d = await D.weather({ q: m.q, onStep: langkah }); if (t.aborted) return same(''); W.show('cuaca', d); const tepat = D.cuacaPilih && D.cuacaPilih(d, m), i1 = tepat ? tepat.indexOf('. ') + 1 || tepat.length : 0; return { shown: tepat ? '**' + tepat.slice(0, i1) + '**' + tepat.slice(i1) + '\n' + (d.place ? d.place + ': ' : 'Sekarang: ') + d.shown : (d.place ? '**' + d.place + '**\n' : '') + d.shown + '\n' + d.spoken, spoken: tepat || d.spoken, tag: 'Cuaca' }; }
     case 'location': {
-      const p = await D.locate(), name = await D.placeName(p.lat, p.lon), cs = p.lat.toFixed(4) + ', ' + p.lon.toFixed(4); W.show('lokasi', Object.assign({ name }, p));
-      return { shown: 'Posisi Anda: ' + (name || cs) + ' (±' + p.acc + ' m)' + (p.cached ? ' — posisi tersimpan, bukan yang terbaru' : '') + '.', spoken: 'Anda berada di ' + (name || 'koordinat ' + cs) + (p.cached ? ', menurut posisi terakhir yang tersimpan' : '') + '.', tag: 'Lokasi' };
+      const langkah = s => { if (t.ai && !t.aborted) t.ai.stream(s); }; langkah('Mencari posisi…'); const p = await D.locate(), cs = D.lintangBujur(p.lat, p.lon); if (t.aborted) return same('');
+      langkah('Posisi: ' + cs + '. Mencari nama tempatnya…'); const name = await D.placeName(p.lat, p.lon); if (t.aborted) return same(''); W.show('lokasi', Object.assign({ name }, p));
+      const jamP = p.cached && p.ts ? NK.fmtClock(p.ts) : '';                                     // posisi lama selalu disebut jamnya
+      return { shown: 'Posisi Anda: ' + (name ? name + '\n' : '') + '**' + cs + '** (±' + p.acc + ' m)' + (p.cached ? '\n_Posisi tersimpan' + (jamP ? ' pukul ' + jamP : '') + ', GPS belum terkunci sekarang._' : ''), spoken: (p.cached ? 'GPS belum terkunci. Posisi terakhir' + (jamP ? ', pukul ' + jamP : '') + ', ' : 'Anda berada di ') + (name || D.lintangLisan(p.lat, p.lon)) + '.', tag: 'Lokasi' };
     }
     case 'map': {
-      let g; if (m.q) g = await D.geocode(m.q); else { g = Object.assign(await D.locate(), { name: null }); g.name = await D.placeName(g.lat, g.lon); }
+      let g; if (t.ai && !t.aborted) t.ai.stream(m.q ? 'Mencari ' + m.q + '…' : 'Mencari posisi…'); if (m.q) g = await D.geocode(m.q); else { g = Object.assign(await D.locate(), { name: null }); g.name = await D.placeName(g.lat, g.lon); }
       const label = g.name || m.q || 'lokasi Anda', L = D.mapLinks(g); W.show('peta', { lat: g.lat, lon: g.lon, name: g.name || m.q || null, acc: g.acc });
       return { shown: (m.earth ? 'Google Earth: ' : 'Peta: ') + label + (m.earth ? '\n[Buka Google Earth](' + L.earth + ')' : ''), spoken: 'Menampilkan peta ' + label + (m.earth ? ', dengan tautan Google Earth' : '') + '.', tag: 'Peta' };
     }
@@ -24336,7 +24661,7 @@ async function runDevice(t, m) {
     if (r.spoken && t.speak) sayChunk(t, r.spoken);
   } catch (e) {
     if (t.aborted) { abortedUI(t); return; }
-    NK.log('warn', 'device ' + m.type, ((e && (e.code || e.message)) || '') + ''); const msg = deviceErr(e, t.lang); ai.fail(msg); if (t.speak) sayChunk(t, msg);
+    NK.log('warn', 'device ' + m.type, ((e && (e.code || e.message)) || '') + ''); const msg = deviceErr(e, t.lang); ai.fail(msg); if (t.speak) sayChunk(t, (e && e.lisan) || msg);
   }
   finishTurn(t);
 }
@@ -24385,8 +24710,16 @@ function whenIdle(fn) { const t0 = Date.now(), iv = setInterval(() => { if (!bus
 function voiceSubmit(text, o) {
   text = String(text || '').trim(); if (!text) return; const P = NK.pilot;
   if (J.buf) { if (/^(?:stop|berhenti|batal|batalkan|jangan)[.!]?$/i.test(text)) { clearTimeout(J.tm); J.buf = ''; NK.widgets.subtitleEnd(); U.toast('Dibatalkan.', { ms: 2000 }); return; } const j = P.join(J.buf, text, onPC()); if (j == null) { jFlush(); whenIdle(() => submit(text, o)); return; } clearTimeout(J.tm); J.buf = ''; text = j; }
-  const p = P.pending(text, onPC(), Date.now() < (A.pcUntil || 0)); if (!p) return submit(text, o);
+  const p = P.pending(text, onPC(), Date.now() < (A.pcUntil || 0)); if (!p) return bicaraPanjang(text, o);
   J.buf = text; J.o = o; NK.widgets.subtitle('“' + text + '” …', { hold: true, ms: 6000 }); clearTimeout(J.tm); J.tm = setTimeout(jFlush, p === 'buka' ? 5000 : 1200);
+}
+/* cerita atau pertanyaan panjang diucapkan dengan jeda: potongannya disatukan dulu. Perintah yang dikenal, pertanyaan yang jelas selesai, dan kalimat pendek tetap langsung dijawab. */
+const PJ = { buf: '', o: null, tm: 0 };
+function pjKirim() { clearTimeout(PJ.tm); const b = PJ.buf, o = PJ.o; PJ.buf = ''; PJ.o = null; if (b) submit(b, o); }
+function bicaraPanjang(text, o) {
+  if (PJ.buf) { clearTimeout(PJ.tm); if (/^(?:stop|berhenti|batal|batalkan)[.!]?$/i.test(text)) { PJ.buf = ''; NK.widgets.subtitleEnd(); return; } text = PJ.buf.replace(/[.,\s]+$/, '') + '. ' + text; PJ.buf = ''; }
+  const kata = text.split(/\s+/).length; if (kata < 7 || /\?\s*$/.test(text) || kata > 220 || (NK.sapa && NK.sapa.tawaran) || NK.intents.match(text) || NK.pilot.split(text, NK.intents.match)) return submit(text, o);
+  PJ.buf = text; PJ.o = o; NK.widgets.subtitle('“' + NK.truncate(text, 110) + '” …', { hold: true, ms: 6000 }); PJ.tm = setTimeout(pjKirim, 1100);
 }
 A.voiceSubmit = voiceSubmit;
 function bootStandalone() {
@@ -24400,7 +24733,7 @@ function bootStandalone() {
     onIgnored: (reason, text, kind) => { U.setTelemetry({ mic: 'ABAI' }); setTimeout(refreshState, 1200); explainIgnored(reason, text, kind); }
   });
   NK.hands.on('stage', e => { refreshState(); if (e && e.stage === 'processing') NK.widgets.subtitle('Memproses suara…', { hold: true, ms: 6000 }); });
-  NK.hands.on('speech', e => { if (e && e.start && J.buf) { clearTimeout(J.tm); J.tm = setTimeout(jFlush, 9000); }                      // masih bicara: tunggu potongan berikutnya
+  NK.hands.on('speech', e => { if (e && e.start && PJ.buf) { clearTimeout(PJ.tm); PJ.tm = setTimeout(pjKirim, 12000); } if (e && e.start && J.buf) { clearTimeout(J.tm); J.tm = setTimeout(jFlush, 9000); }                      // masih bicara: tunggu potongan berikutnya
     if (e && e.start && !busy() && !VO.speaking) NK.widgets.subtitle('Mendengarkan ucapan…', { hold: true, ms: 5000 }); });
   NK.hands.on('partial', e => { if (e && e.text && !busy() && !VO.speaking) NK.widgets.subtitle('“' + e.text + '”', { hold: true, ms: 4000 }); });
   NK.hands.on('fallback', () => { U.toast('Beralih otomatis ke pengenal suara cepat agar perintah suara tetap langsung diproses.', { kind: 'ok', ms: 4500 }); refreshState(); });
@@ -24852,8 +25185,42 @@ const tierList = () => { const t = A.limits && A.limits.modelTiers; return Array
 const NO_NET = new Set(['cuaca', 'peta', 'surel', 'kenali_lagu']);
 const TIERTXT = { quick: 'cepat', default: 'standar', complex: 'mendalam' };
 
+/* ---------- jalur cepat (81-cepat): dijawab tanpa menunggu otak AI ---------- */
+const lama = t => t.kata1 && t.mulai ? ' · mulai ' + ((t.kata1 - t.mulai) / 1000).toFixed(1).replace('.', ',') + ' dtk' : '';
+function kilat(t, teks, ai) {
+  if (!/^(?:id|ms)$/.test(t.lang || 'id')) return false; const C = NK.cepat, beri = (shown, spoken, tag, tawar) => { ai.done(shown, { tag, onReplay: replay }); lastReply = shown; ST.pushTurn('u', t.text.slice(0, 1500)); ST.pushTurn('a', shown); ST.bumpStats(); if (t.speak) for (const k of C.kalimat(spoken)) sayChunk(t, k); if (tawar && NK.sapa) NK.sapa.tawarkan(tawar); return true; };
+  const tg = C.tugas(teks); if (tg) {
+    const L = C.ringkas(tg.badan), n = C.kalimat(tg.badan).length;
+    return beri('**Ringkasan kilat** (' + L.length + ' kalimat asli dari ' + n + ')\n' + L.map(x => '- ' + x).join('\n'), 'Ini intinya. ' + L.join(' ') + ' Mau saya tulis ulang dengan kalimat saya sendiri?', 'Kilat', () => ({ perintah: 'Tulis ulang inti teks berikut dengan kalimatmu sendiri, singkat dan jelas. ' + tg.badan.slice(0, 9000) }));
+  }
+  const k = C.tahu(teks); if (k) return beri(k.jawab + '\n_Dari ' + k.dari + ' di MENU_', k.jawab, 'Kilat', null);
+  return false;
+}
+/* pesan berisi beberapa pertanyaan: yang bisa dijawab perangkat dijawab langsung, sisanya ditanyakan satu per satu supaya otak kecil tidak bingung */
+const BOLEH = new Set(['time', 'date', 'calc', 'knowledge', 'timer', 'timer_list', 'alarm_add', 'alarm_list', 'agenda_add', 'agenda_list', 'note_add', 'note_list', 'weather', 'location', 'anjungan', 'about', 'device_spec']);
+async function jawabBagian(t, B, x) {
+  const n = B.bagian.length, cukup = B.bagian.map(b => { const m = NK.intents.match(b.replace(/[?.!]+$/, '')); return m && BOLEH.has(m.type) && !(m.sapa && m.sapa.k !== 'obrol') ? m : null; });
+  const sample = A.caps.sample; let acc = '', adaAI = 0; const tampil = () => { t.acc = acc; if (acc && !t.kata1) t.kata1 = performance.now(); x.ai.stream(acc); x.feed(acc); };
+  for (let i = 0; i < n; i++) {
+    if (t.aborted) return false; const kepala = (acc ? '\n\n' : '') + '**' + (i + 1) + '.** ', dasar = acc + kepala, tanya = B.bagian[i]; let jawab = '';
+    try {
+      const k = cukup[i] ? null : NK.cepat.tahu(tanya);
+      if (cukup[i]) { const r = await execLocal(cukup[i], Object.assign(newTurn(tanya, {}), { speak: false, quiet: true, lang: t.lang, ai: null, abort: t.abort })); jawab = (r && r.shown) || ''; }
+      else if (k) jawab = k.jawab;
+      else {
+        adaAI++; const r = await NK.brain.ask(sample, (B.konteks ? B.konteks + '\n' : i ? '(Sebelumnya ditanyakan: ' + B.bagian[0] + ')\n' : '') + tanya, { ctx: x.ctx, lang: bahasaJawab(t), tier: x.tier, sel: x.sel, tools: null, signal: t.abort.signal, onText: e => { if (t.aborted || !e || !e.text) return; acc = dasar + e.text; tampil(); } }); jawab = String((r && r.text) || '').trim();
+      }
+    } catch (e) { if (t.aborted || (e && (e.code === 'cancelled' || e.name === 'AbortError'))) return false; if (!adaAI || i === 0 && e && AI_CODES.has(e.code) && !cukup.some(Boolean)) throw e; jawab = AI_CODES.has(e && e.code) ? 'Bagian ini perlu otak AI, dan otaknya belum siap di perangkat ini.' : deviceErr(e, t.lang); }
+    acc = dasar + (jawab || 'Belum ada jawaban.'); tampil();
+  }
+  if (t.aborted) return false; flushSpeech(t); x.ai.done(acc, { tag: n + ' pertanyaan' + lama(t), onReplay: replay }); lastReply = acc; ST.pushTurn('u', t.text.slice(0, 2000)); ST.pushTurn('a', acc); ST.bumpStats(); finishTurn(t); return true;
+}
+/* Bahasa jawaban tetap sama antar giliran bila kalimatnya terlalu pendek untuk ditebak ("terus?"): awal prompt tidak berubah, jadi otak AI tidak membaca ulang semuanya. */
+const bahasaJawab = t => { const l = ST.get('lang'); if (t.langSure) return (A.bahasaAkhir = t.lang); if (l && l !== 'auto') return l; return A.bahasaAkhir || (NK.i18n && NK.i18n.current && NK.i18n.current() === 'id' ? 'id' : l); };
 async function runClaude(t) {
-  const sample = A.caps.sample, ai = t.ai = U.addAssistant(); if (NK.sapa && sample && !t.tgg) t.tgg = NK.sapa.menunggu(t);
+  const sample = A.caps.sample, ai = t.ai = U.addAssistant(), teks = (t.o && t.o.send) || t.raw || t.text, murni = SA && !(t.o && (t.o.send || t.o.images)); t.mulai = performance.now();
+  if (murni && NK.cepat && kilat(t, teks, ai)) { finishTurn(t); return; }                      // sebelum alat dan memori disiapkan: jawabannya sudah ada
+  if (NK.sapa && sample && !t.tgg) t.tgg = NK.sapa.menunggu(t);
   if (!sample) { ai.done(NO_CLAUDE, { tag: 'Tanpa Claude' }); finishTurn(t); return; }
   const host = makeHost(t), useTools = !A.noTools && (A.limits ? !!A.limits.tools : true);
   let tools = null;
@@ -24869,11 +25236,13 @@ async function runClaude(t) {
     laptop: LPon ? { mode: NK.laptop.S.mode, platform: NK.laptop.S.platform, host: NK.laptop.S.host } : undefined };
   const feed = full => { const sp = NK.stripCode(full); if (sp.length > t.fed) { const d = sp.slice(t.fed); t.fed = sp.length; feedSpeech(t, d); } };   // blok kode hanya tampil, tidak dibacakan
   try {
-    const r = await NK.brain.ask(sample, (t.o && t.o.send) || t.text, { ctx, lang: t.langSure ? t.lang : ST.get('lang'), tier, sel, model: sel.model && sel.model.id, effort: sel.effort, tools, images: t.o && t.o.images, signal: t.abort.signal, onEngine: (eng, plan) => {
+    const bagian = murni && NK.cepat && !(NK.online && NK.online.didahulukan(teks, tier)) ? NK.cepat.pecah(teks) : null;
+    if (bagian) { if (await jawabBagian(t, bagian, { ctx, tier, sel, ai, feed })) return; if (t.aborted) { abortedUI(t); return; } }
+    const r = await NK.brain.ask(sample, teks, { ctx, lang: bahasaJawab(t), tier, sel, model: sel.model && sel.model.id, effort: sel.effort, tools, images: t.o && t.o.images, signal: t.abort.signal, onEngine: (eng, plan) => {
       if (U.orb && U.orb.effort && eng && eng.tier) U.orb.effort((NK.orbStates && NK.orbStates.TIER_TO_EFFORT[eng.tier]) || 'normal');
       if (!eng || !plan || !plan.engine || eng === plan.engine) return; const slot = Math.floor(Date.now() / 300000);
       once('ef' + slot, () => U.toast('Otak utama sedang bermasalah. Memakai ' + eng.label + ' sementara; jawabannya bisa lebih sederhana. ID NAVY memperbaikinya sendiri.', { kind: 'warn', ms: 7000 }));
-    }, onText: e => { if (t.aborted || !e) return; t.acc = String(e.text || t.acc); ai.stream(t.acc); feed(t.acc); } });
+    }, onText: e => { if (t.aborted || !e) return; t.acc = String(e.text || t.acc); if (t.acc && !t.kata1) t.kata1 = performance.now(); ai.stream(t.acc); feed(t.acc); } });
     if (t.aborted) { abortedUI(t); return; }
     const out = String((r && r.text) || t.acc || '').trim();
     if (!out) { ai.fail(SA ? 'Otak AI belum menghasilkan jawaban. Coba ulangi, atau katakan "periksa dirimu".' : 'Claude tidak mengirim jawaban. Coba ulangi.'); finishTurn(t); return; }
@@ -24881,7 +25250,7 @@ async function runClaude(t) {
     const applied = r && r.modelApplied ? NK.skills.modelById(r.modelApplied) : null;
     if (!SA && sel.model && !applied) once('mf:' + sel.model.key, () => U.toast(sel.model.name + ' tidak bisa dipakai di akun atau tampilan ini, jadi dijawab dengan tingkat ' + ((r && TIERTXT[r.modelTierApplied]) || 'standar') + '.', { kind: 'warn', ms: 8000 }));
     A.lastModel = SA ? ((NK.core.byId(r && r.engine) || {}).label || '') : applied ? applied.name : '';
-    ai.done(out, { tag: r && r.truncated ? 'terpotong' : r && r.local ? ((NK.core.byId(r.engine) || {}).label || 'Lokal') : applied ? applied.name : (r && TIERTXT[r.modelTierApplied]) || '', onReplay: replay });
+    ai.done(out, { tag: r && r.truncated ? 'terpotong' : r && r.local ? ((NK.core.byId(r.engine) || {}).label || 'Lokal') + lama(t) + (NK.ia && NK.ia.dirapatkan && r.engine !== 'online' ? ' · pesan dirapatkan' : '') : applied ? applied.name : (r && TIERTXT[r.modelTierApplied]) || '', onReplay: replay });
     lastReply = out; ST.pushTurn('u', t.text); ST.pushTurn('a', out); ST.bumpStats();
     finishTurn(t);
   } catch (e) {
@@ -24900,11 +25269,12 @@ async function runClaude(t) {
 }
 
 async function submit(text, o) {
-  o = o || {}; text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 6000); if (!text) return;
+  o = o || {}; const mentah = String(text || '').replace(/[ \t]+/g, ' ').trim().slice(0, 12000); text = mentah.replace(/\s+/g, ' ').trim(); if (!text) return;          // baris baru disimpan untuk otak AI: pesan panjang sering berupa daftar
   if (RING && /^(?:stop|berhenti|diam|cukup|sudah|matikan|hentikan|matikan alarm(?:nya)?|iya|ya|bangun|sudah bangun)[.!]?$/i.test(text)) { ringOff(); U.input = ''; U.toast('Alarm dimatikan.', { kind: 'ok' }); return; }
   const jw = NK.sapa && !(o.send || o.images) ? NK.sapa.jawab(text) : null; if (jw && jw.perintah) text = jw.perintah;                                   // "ya" atau "tidak" atas tawaran JARVIS/FRIDAY (98-sapa)
-  const free = SA && !(o.send || o.images), plan = free && !(jw && jw.m) ? NK.pilot.split(text, NK.intents.match) : null;
-  let m = (o.send || o.images || plan) ? null : jw && jw.m ? jw.m : NK.intents.match(text);
+  const rapat = SA && NK.cepat && NK.cepat.tugas && !(jw && jw.m) && NK.cepat.tugas(mentah);                                                          // "ringkas laporan ini: …": isi laporannya bukan perintah
+  const free = SA && !(o.send || o.images), plan = free && !rapat && !(jw && jw.m) ? NK.pilot.split(text, NK.intents.match) : null;
+  let m = (o.send || o.images || plan || rapat) ? null : jw && jw.m ? jw.m : NK.intents.match(text);
   if (free && !plan && !(m && m.type !== 'pc_run')) {                                       // lanjutan perintah laptop yang baru saja berjalan ("tekan enter"), atau lanjutan langkah ("lalu catat hasilnya")
     const fw = Date.now() < (A.pcUntil || 0) ? NK.pilot.follow(text) : '';
     if (fw && turn && !turn.done && turn.pc) { (A.pcQ = A.pcQ || []).push(fw); U.input = ''; U.toast('“' + NK.truncate(fw, 60) + '” dijalankan setelah langkah ini.', { ms: 3000 }); return; }
@@ -24918,7 +25288,7 @@ async function submit(text, o) {
   if (busy()) cancelTurn(); else VO.stopSpeaking();
   A.voiceWarn = ''; U.input = ''; U.setPartial('');
   const um = U.addUser(text); if (o.tag) um.append(h('div', { class: 'meta' }, h('span', { class: 'tag', text: o.tag })));
-  const t = turn = newTurn(text, o); t.tipe = plan ? 'pilot' : m ? m.type : 'ai'; refreshState();
+  const t = turn = newTurn(text, o); t.tipe = plan ? 'pilot' : m ? m.type : 'ai'; t.raw = jw && jw.perintah ? text : mentah; refreshState();
   try { if (plan) await runPilot(t, plan); else if (m) runLocal(t, m); else await runClaude(t); }
   catch (e) { NK.log('error', 'turn', e && e.message); if (!t.done) { (t.ai || U.addAssistant()).fail('Terjadi kesalahan tak terduga.'); finishTurn(t); } }
 }

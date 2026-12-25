@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi 433dacad15f6 · mesin df5604660f
-// CATATAN: hash aplikasi (433dacad15f6) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi f37ac99759bd · mesin df5604660f
+// CATATAN: hash aplikasi (f37ac99759bd) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -31,7 +31,8 @@
 // 2026-12-25 (9): pemandu suara di MENU: JARVIS dan FRIDAY menjelaskan menu, submenu, tab, dan isi tiap bagian pengetahuan saat diketuk; pilihan Lengkap, Ringkas, Mati. Koreksi referensi: 7 pendek 1 panjang = alarm umum (berkumpul), meninggalkan kapal = perintah lisan.
 // 2026-12-25 (10): Rasi Bintang (folder langit/): garis dan nama rasi langsung di atas gambar kamera, memakai kompas, giroskop, GPS, dan jam; bintang yang tertangkap kamera mengoreksi arahnya; tab di Navigasi Anjungan; tanpa mengambil foto.
 // 2026-12-25 (11): JARVIS dan FRIDAY lebih aktif: menyapa menurut waktu, menyambut saat dibuka dan saat kembali, menawarkan bantuan yang bisa dijawab "ya" atau "tidak", mengabari internet/baterai/matahari terbenam, kuis singkat, dan mengajak bicara saat sepi. Pengaturan: Keaktifan menyapa.
-const V = 'idnavy-app-433dacad15f6', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+// 2026-12-25 (12): cuaca, lokasi, peta, lagu, dan rute punya sumber cadangan dan selalu selesai dengan sebab yang jelas; mikrofon iPhone tidak lagi ditolak setelah suara diputar; kalimat sehari-hari ("lokasi saya dimana?", "besok hujan tidak?") dijawab perangkat; obrolan acak dan ringkasan seketika; pesan panjang dirapatkan, bukan dipotong; beberapa pertanyaan dalam satu pesan dijawab satu per satu
+const V = 'idnavy-app-f37ac99759bd', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
 const NAVV = 'ba12b8d9f16e', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const HOLOV = '67b86cde5c2c', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SIAGAV = '69834d425d2d', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah
