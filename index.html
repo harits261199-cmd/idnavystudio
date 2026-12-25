@@ -660,19 +660,6 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 .tk-kli-ref{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
 .tk-kli-bar{stroke:var(--a1);stroke-width:4;stroke-linecap:round}
 
-/* ---- Kompas animasi (98-hwplus-ui) — kadran berputar, jarum/penunjuk tetap di atas, seperti kompas genggam sungguhan ---- */
-.cp-wrap{width:min(100%,210px);margin:4px auto 2px;aspect-ratio:1}
-.cp-svg{width:100%;height:100%;display:block;overflow:visible}
-.cp-dial{transform-origin:100px 100px;will-change:transform}
-.cp-ring{fill:color-mix(in srgb,var(--surface2) 75%,transparent);stroke:var(--a1);stroke-opacity:.55;stroke-width:1.5}
-.cp-tick-m{stroke:var(--text);stroke-opacity:.85;stroke-width:2}
-.cp-tick{stroke:var(--text);stroke-opacity:.5;stroke-width:1.3}
-.cp-tick-s{stroke:var(--text);stroke-opacity:.25;stroke-width:1}
-.cp-lbl{fill:var(--text);font-size:15px;font-weight:700}
-.cp-lbl-n{fill:#ff5d6c}
-.cp-needle{fill:#ff5d6c;stroke:#fff;stroke-opacity:.4;stroke-width:.5}
-.cp-hub{fill:var(--text)}
-.cp-readout{text-align:center;font-size:13px;font-variant-numeric:tabular-nums;opacity:.85;margin-bottom:4px}
 
 /* ---- Kamera: Ukur/Magnifier/Foto-Video (98-camera-ui) ---- */
 .cm-pane{display:flex;flex-direction:column;gap:6px}
@@ -19423,7 +19410,7 @@ function buildSettings() {
     standaloneBlocks(raw, rerender);
     raw.append(U.sec('Fitur Perangkat Keras & Keamanan'),
       h('div', { class: 'btns' },
-        U.btn('🧭 Navigasi Anjungan: Gyro Error, ETA, Sholat, Pasang Surut', () => { U.closeSheet(); NK.widgets.show('anjungan', {}); }, 'pri'),
+        U.btn('🧭 Navigasi Anjungan: Kompas, Gyro Error, ETA, Sholat, Pasang Surut', () => { U.closeSheet(); NK.widgets.show('anjungan', {}); }, 'pri'),
         U.btn('⏰ Alarm & Agenda', () => { U.closeSheet(); NK.widgets.show('agenda', {}); }, 'pri'),
         U.btn('🗺 Navigasi Maps / Earth / Waze', () => { U.closeSheet(); NK.widgets.show('navigasi', {}); }, 'pri'),
         U.btn('📄 Dokumen & Konverter (Office/PDF)', () => { U.closeSheet(); NK.widgets.show('dokumen', {}); }, 'pri'),
@@ -20464,11 +20451,11 @@ NK.about = { MAKER, YEAR, NOTICE, match, reply, doc, lang, widget };
 /* ID NAVY — 98-anjungan-ui: widget Navigasi Anjungan (kode & data di folder nav/, dimuat hanya saat dipakai) + pemeriksa versi baru dari GitHub Pages. */
 (function (NK) {
 'use strict';
-const NAV_V = '7582f121a1a6', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
+const NAV_V = 'ba12b8d9f16e', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
 let ready = null;
 const script = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'nav/' + f + '?v=' + NAV_V; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Berkas navigasi belum tersimpan di perangkat. Sambungkan internet sekali, lalu buka lagi.')); }; document.head.append(s); });
 function load() { return ready || (ready = script('astronomy.js').then(() => script('tide.js')).then(() => script('magnet.js')).then(() => script('navigasi.js')).then(() => NK.navkalk).catch(e => { ready = null; throw e; })); }
-const VIEWS = ['gyro', 'eta', 'matahari', 'sholat', 'kiblat', 'pasut', 'almanak', 'tata-surya'];
+const VIEWS = ['kompas', 'gyro', 'eta', 'matahari', 'sholat', 'kiblat', 'pasut', 'almanak', 'tata-surya'];
 function anjunganWidget(d, ctl) {
   const box = h('div'), st = h('div', { class: 'wd-note', text: 'Menyiapkan kalkulator navigasi…' }), f = h('div', { class: 'hw-w' }, st, box); let app = null, gone = false;
   ctl.destroy = () => { gone = true; if (app) app.destroy(); };
@@ -20481,7 +20468,7 @@ function anjunganWidget(d, ctl) {
 W().register('anjungan', anjunganWidget, 'Navigasi Anjungan', { sticky: true });
 
 /* perintah suara/teks: buka panel pada bagian yang diminta, dan jawab langsung bila bisa dihitung dari posisi */
-const NAMES = { gyro: 'gyro error', eta: 'ETA', matahari: 'terbit dan terbenam matahari', sholat: 'waktu sholat', kiblat: 'kompas kiblat', pasut: 'pasang surut', almanak: 'almanak', 'tata-surya': 'tata surya' };
+const NAMES = { kompas: 'kompas', gyro: 'gyro error', eta: 'ETA', matahari: 'terbit dan terbenam matahari', sholat: 'waktu sholat', kiblat: 'kompas kiblat', pasut: 'pasang surut', almanak: 'almanak', 'tata-surya': 'tata surya' };
 const WH = { subuh: 'Subuh', shubuh: 'Subuh', dzuhur: 'Dzuhur', zuhur: 'Dzuhur', dhuhur: 'Dzuhur', lohor: 'Dzuhur', ashar: 'Ashar', asar: 'Ashar', maghrib: 'Maghrib', magrib: 'Maghrib', isya: 'Isya', imsak: 'Imsak' };
 function match(s) {
   let m; const P = '^(?:(?:buka|tampilkan|lihat|cek|hitung|hitungkan|kalkulator|jadwal|info|panel|berapa|kapan|jam berapa) )*';
@@ -20491,6 +20478,7 @@ function match(s) {
   if (new RegExp(P + '(?:arah |kompas )*(?:kiblat|qiblat)(?: ke mana| di mana)?' + T).test(s) || /^(?:ke mana|di mana) arah kiblat$/.test(s)) return { type: 'anjungan', view: 'kiblat', ask: 'kiblat' };
   if (new RegExp(P + '(?:waktu |jam )?(?:matahari )?(?:terbit|terbenam|sunrise|sunset|tenggelam)(?: (?:dan|atau) (?:terbit|terbenam|tenggelam|sunset))?(?:nya)?(?: matahari)?' + T).test(s)) return { type: 'anjungan', view: 'matahari', ask: 'matahari' };
   if (new RegExp(P + '(?:tinggi )?(?:pasang surut|pasut|air pasang|air surut|pasang)(?: berikutnya)?' + T).test(s)) return { type: 'anjungan', view: 'pasut', ask: 'pasut' };
+  if (new RegExp(P + '(?:kompas|compass|kompas (?:kapal|magnet|sejati|digital|biasa)|kompas anjungan|haluan|haluan kapal|haluan (?:saya|sekarang)|arah hadap|arah utara|utara(?: ada)? di mana|(?:saya|kita) menghadap(?: ke)? mana)' + T).test(s)) return { type: 'anjungan', view: 'kompas' };
   if (new RegExp(P + '(?:gyro ?error|giro ?error|gairo ?error|galat gyro|kesalahan gyro|kesalahan kompas gyro|azimut matahari|amplitudo matahari)' + T).test(s)) return { type: 'anjungan', view: 'gyro' };
   if (new RegExp(P + '(?:eta|e t a|kalkulator eta|perkiraan tiba)' + T).test(s)) return { type: 'anjungan', view: 'eta' };
   if (new RegExp(P + '(?:almanak|almanac|nautical almanac)(?: nautika)?' + T).test(s)) return { type: 'anjungan', view: 'almanak' };
@@ -21677,53 +21665,9 @@ const hands = NK.hands = {
 (function (NK) {
 'use strict';
 
-const U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets, HP = () => NK.hwplus, TK = () => NK.taktis;
+const U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets, HP = () => NK.hwplus;
 const btn = (label, fn, cls) => h('button', { type: 'button', class: 'wd-btn' + (cls ? ' ' + cls : ''), text: label, on: { click: fn } });
 const note = (t, cls) => h('div', { class: 'wd-note' + (cls ? ' ' + cls : ''), text: t || '' });
-const SVGNS = 'http://www.w3.org/2000/svg';
-const svgEl = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); return e; };
-
-/* ---------- Kadran kompas 16-arah (gunakan titik mata angin yg sama dgn Pusat Taktis: U/T/S/B) ---------- */
-function compassDial() {
-  const svg = svgEl('svg', { viewBox: '0 0 200 200', class: 'cp-svg' });
-  const dial = svgEl('g', { class: 'cp-dial' });
-  dial.append(svgEl('circle', { cx: 100, cy: 100, r: 92, class: 'cp-ring' }));
-  const LBL = ['U', '', 'TL', '', 'T', '', 'TG', '', 'S', '', 'BD', '', 'B', '', 'BL', ''];
-  for (let i = 0; i < 16; i++) {
-    const deg = i * 22.5, rad = deg * Math.PI / 180, major = i % 2 === 0;
-    const r1 = major ? 72 : 78, r2 = 92;
-    dial.append(svgEl('line', {
-      x1: 100 + r1 * Math.sin(rad), y1: 100 - r1 * Math.cos(rad),
-      x2: 100 + r2 * Math.sin(rad), y2: 100 - r2 * Math.cos(rad),
-      class: major ? 'cp-tick-m' : 'cp-tick'
-    }));
-    if (LBL[i]) {
-      const tr = 58, tx = 100 + tr * Math.sin(rad), ty = 100 - tr * Math.cos(rad);
-      const t = svgEl('text', { x: tx, y: ty, class: 'cp-lbl' + (LBL[i] === 'U' ? ' cp-lbl-n' : ''), 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
-      t.textContent = LBL[i]; dial.append(t);
-    }
-  }
-  for (let deg = 0; deg < 360; deg += 10) {
-    if (deg % 22.5 < 1) continue; // sudah ada tick di atas untuk 16 arah utama
-    const rad = deg * Math.PI / 180;
-    dial.append(svgEl('line', { x1: 100 + 86 * Math.sin(rad), y1: 100 - 86 * Math.cos(rad), x2: 100 + 92 * Math.sin(rad), y2: 100 - 92 * Math.cos(rad), class: 'cp-tick-s' }));
-  }
-  svg.append(dial);
-  // jarum/penunjuk arah hadap TETAP di posisi jam-12 (tidak ikut berputar) — yang berputar adalah kadrannya, seperti kompas genggam sungguhan
-  svg.append(svgEl('path', { d: 'M100,14 L92,40 L108,40 Z', class: 'cp-needle' }));
-  svg.append(svgEl('circle', { cx: 100, cy: 100, r: 5, class: 'cp-hub' }));
-  let curRot = 0; // rotasi kumulatif (bisa >360/< 0) agar animasi CSS selalu lewat jalur terpendek, tak "membalik" di titik 0°/360°
-  let shown = 0, raf = 0, tl = 0;      // kadran digambar mengikuti layar (bukan mengikuti datangnya data sensor), jadi geraknya rata
-  const jalan = t => { const dt = tl ? Math.min(0.1, (t - tl) / 1000) : 0.016, e = curRot - shown; tl = t; shown = Math.abs(e) < 0.03 ? curRot : shown + e * (1 - Math.exp(-dt / tau)); dial.style.transform = `rotate(${(-shown).toFixed(2)}deg)`; if (shown !== curRot && dial.isConnected) raf = requestAnimationFrame(jalan); else { raf = 0; tl = 0; } };
-  let tau = 0.06;
-  const setHeading = (deg, gyro) => { tau = gyro ? 0.012 : 0.06;
-    const target = ((Number(deg) || 0) % 360 + 360) % 360;
-    const cur360 = ((curRot % 360) + 360) % 360;
-    let delta = target - cur360; delta = ((delta + 180) % 360 + 360) % 360 - 180; // jalur terpendek, rentang [-180,180)
-    curRot += delta; if (!raf) raf = requestAnimationFrame(jalan);
-  };
-  return { svg, setHeading };
-}
 
 /* =====================================================================
    HUD MENGAMBANG (pil status opsional di puncak layar, dapat diperluas)
@@ -21867,9 +21811,6 @@ function remoteWidget() {
    ===================================================================== */
 function lidarWidget(d, ctl) {
   const f = h('div', { class: 'hw-w' }), info = note('Memeriksa kemampuan LiDAR / WebXR perangkat…');
-  const cp = compassDial();
-  const cpWrap = h('div', { class: 'cp-wrap' }, cp.svg);
-  const cpReadout = h('div', { class: 'cp-readout', text: '—° —' });
   const sensorBox = h('div', { class: 'wx-grid' });
   const pVal = h('b', { text: '—°' }), rVal = h('b', { text: '—°' });
   const calNote = note('⚠ Kompas tampak belum terkalibrasi — gerakkan perangkat membentuk angka 8 beberapa kali.', 'warn'); calNote.hidden = true;
@@ -21880,7 +21821,6 @@ function lidarWidget(d, ctl) {
   const sm = NK.device.orientationSmoother({ alpha: 0.25 });
   const onOri = ev => {
     const r = sm.feed(ev);
-    if (r.heading != null) { cp.setHeading(r.h, r.gyro); cpReadout.textContent = String(r.heading).padStart(3, '0') + '° ' + TK().voyage.compassPoint(r.heading); }
     if (r.pitch != null) pVal.textContent = r.pitch + '°';
     if (r.roll != null) rVal.textContent = r.roll + '°';
     if (r.calKnown) calNote.hidden = !r.calBad;
@@ -21905,7 +21845,7 @@ function lidarWidget(d, ctl) {
   f.append(
     info,
     h('div', { class: 'sn-sec', text: 'Sensor Orientasi & Kompas AR' }),
-    cpWrap, cpReadout,
+    h('div', { class: 'wd-act' }, btn('🧭 ' + (NK.i18n ? NK.i18n.t('qAnjungan') : 'Navigasi Anjungan') + ' › Kompas', () => W().show('anjungan', { view: 'kompas' }), 'pri')),
     sensorBox, calNote,
     h('div', { class: 'wd-act' }, btn('Aktifkan Sensor Kompas/Giroskop', startSensor, 'pri')),
     h('div', { class: 'sn-sec', text: 'Estimasi Jarak Optik' }),
