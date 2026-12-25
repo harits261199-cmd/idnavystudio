@@ -1,0 +1,22 @@
+DATA BINTANG DAN GARIS RASI
+langit/data.js dibuat dari data proyek d3-celestial versi 0.7.35 (https://github.com/ofrohn/d3-celestial). Nama rasi dalam bahasa Indonesia dan catatannya dibuat untuk ID NAVY.
+Lisensi data asalnya:
+
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+JARAK, KELAS SPEKTRUM, MAGNITUDO, DAN GERAK SENDIRI BINTANG
+langit/rinci.js diolah dari HYG Database versi 4.1 oleh David Nash, astronexus (https://github.com/astronexus/HYG-Database). Perubahannya: dipilih bintang sampai magnitudo 6, jarak diubah dari parsek ke tahun cahaya, dan angka dibulatkan.
+Lisensinya Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+Berkas langit/rinci.js juga disebarkan dengan lisensi CC BY-SA 4.0 yang sama. Lisensi ini hanya berlaku untuk berkas itu, bukan untuk bagian lain ID NAVY.

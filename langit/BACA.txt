@@ -1,0 +1,22 @@
+RASI BINTANG, ID NAVY
+Letaknya: MENU, Navigasi Anjungan, tab "Rasi bintang". Kamera menampilkan langit, lalu garis dan nama rasi digambar di atasnya secara langsung. Tidak ada foto yang diambil dan tidak ada gambar yang dikirim.
+    kompas      arah utara di awal (di iPhone: saat ponsel dipegang mendatar 2 detik, dirata-ratakan)
+    giroskop    mengikuti gerakan ponsel sesudahnya
+    GPS, jam    letak bintang di atas pengamat; posisi yang diisi manual di "Posisi dan waktu" didahulukan
+    kamera      titik cahaya bintang dicocokkan dengan katalog, lalu arah, tinggi, dan besar gambar dikoreksi sendiri.
+                Syaratnya sedikitnya 4 bintang cocok serentak dan dua hasil berturut-turut sepakat, supaya lampu tidak dikira bintang.
+    Paskan      koreksi manual memakai Bulan, planet, atau satu bintang terang; perlu bila langit berawan atau kamera tidak menangkap cukup bintang
+Tanpa sensor (laptop) atau tanpa izin kamera, tampilannya menjadi peta langit yang bisa digeser. Semuanya berjalan tanpa internet sesudah sekali dibuka saat ada internet. Otak AI tidak diubah.
+
+ISI
+data.js      5.044 bintang sampai magnitudo 6, 88 rasi, garis dan batas resmi rasi, catatan navigasi
+rinci.js     jarak, kelas spektrum, magnitudo, dan gerak sendiri bintang
+langit.js    layar langit, pencocokan kamera, tab di Navigasi Anjungan, pencarian, rincian dan data almanak, perintah suara dan ketikan
+pasang.mjs   pemasang. holo/pasang.mjs memanggilnya juga.
+Sumber dan lisensi data: LISENSI-DATA.txt
+
+TAB DI NAVIGASI ANJUNGAN
+langit.js membungkus NK.navkalk.mount dan menambah satu tombol serta satu wadah ke panel itu. Berkas nav/ tidak diubah.
+
+SESUDAH index.html, sw.js, ATAU ISI FOLDER INI BERUBAH
+    node holo/pasang.mjs

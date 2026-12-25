@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi 0615b17250ea · mesin df5604660f
-// CATATAN: hash aplikasi (0615b17250ea) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi d407aa8ac20d · mesin df5604660f
+// CATATAN: hash aplikasi (d407aa8ac20d) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -29,10 +29,12 @@
 // 2026-12-25 (7): Kompas umum pindah dari panel LiDAR ke tab pertama Navigasi Anjungan: haluan sejati/magnet, kunci haluan, baringan balik, variasi, kemiringan, dan arah gerak GPS.
 // 2026-12-25 (8): satu tempat bernama MENU untuk semua submenu di ponsel dan PC; panel RJP dan AED dengan pemandu waktu, FFA, LSA, keamanan kapal (SSO, SDSD, SAT), GMDSS dan ORU, COLREG dengan animasi (folder siaga/).
 // 2026-12-25 (9): pemandu suara di MENU: JARVIS dan FRIDAY menjelaskan menu, submenu, tab, dan isi tiap bagian pengetahuan saat diketuk; pilihan Lengkap, Ringkas, Mati. Koreksi referensi: 7 pendek 1 panjang = alarm umum (berkumpul), meninggalkan kapal = perintah lisan.
-const V = 'idnavy-app-0615b17250ea', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+// 2026-12-25 (10): Rasi Bintang (folder langit/): garis dan nama rasi langsung di atas gambar kamera, memakai kompas, giroskop, GPS, dan jam; bintang yang tertangkap kamera mengoreksi arahnya; tab di Navigasi Anjungan; tanpa mengambil foto.
+const V = 'idnavy-app-d407aa8ac20d', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
 const NAVV = 'ba12b8d9f16e', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const HOLOV = '67b86cde5c2c', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const SIAGAV = 'c27baebd9623', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const SIAGAV = '69834d425d2d', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const LANGITV = 'e55435c9a7f0', LANGIT = 'idnavy-langit-' + LANGITV, LANGITF = ['data.js', 'rinci.js', 'langit.js'].map(f => 'langit/' + f + '?v=' + LANGITV);   // Rasi Bintang: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';
 const IOS = /iPhone|iPad|iPod/.test((self.navigator && self.navigator.userAgent) || '');
@@ -48,9 +50,10 @@ self.addEventListener('install', e => { e.waitUntil((async () => {
   { const n = await caches.open(NAV); await Promise.all(NAVF.map(async u => { try { if (!(await n.match(BASE + u))) await n.add(new Request(BASE + u, { cache: 'reload' })); } catch (_) {} })); }
   { const n = await caches.open(HOLO); await Promise.all(HOLOF.map(async u => { try { if (!(await n.match(BASE + u))) await n.add(new Request(BASE + u, { cache: 'reload' })); } catch (_) {} })); }
   { const n = await caches.open(SIAGA); await Promise.all(SIAGAF.map(async u => { try { if (!(await n.match(BASE + u))) await n.add(new Request(BASE + u, { cache: 'reload' })); } catch (_) {} })); }
+  { const n = await caches.open(LANGIT); await Promise.all(LANGITF.map(async u => { try { if (!(await n.match(BASE + u))) await n.add(new Request(BASE + u, { cache: 'reload' })); } catch (_) {} })); }
   await self.skipWaiting();
 })()); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('idnavy-app-') && k !== V) || (k.startsWith('idnavy-ia-') && k !== IA) || (k.startsWith('idnavy-nav-') && k !== NAV) || (k.startsWith('idnavy-siaga-') && k !== SIAGA) || (k.startsWith('idnavy-holo-') && k !== HOLO) || /^idnavy-[0-9a-f]{12}$/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('idnavy-app-') && k !== V) || (k.startsWith('idnavy-ia-') && k !== IA) || (k.startsWith('idnavy-nav-') && k !== NAV) || (k.startsWith('idnavy-langit-') && k !== LANGIT) || (k.startsWith('idnavy-siaga-') && k !== SIAGA) || (k.startsWith('idnavy-holo-') && k !== HOLO) || /^idnavy-[0-9a-f]{12}$/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(BASE) || NEVER(u.pathname)) return;
@@ -90,6 +93,16 @@ self.addEventListener('fetch', e => {
       if (hit) return ISO(hit);
       const res = await fetch(r);
       if (res && res.ok && res.status === 200 && u.search === '?v=' + SIAGAV) { try { await c.put(r.url, res.clone()); } catch (_) {} }
+      return ISO(res);
+    })());
+    return;
+  }
+  if (u.pathname.startsWith(BASE + 'langit/')) {                                                                       // Rasi Bintang: cache-dulu, kunci memuat ?v=
+    e.respondWith((async () => {
+      const c = await caches.open(LANGIT), hit = await c.match(r.url);
+      if (hit) return ISO(hit);
+      const res = await fetch(r);
+      if (res && res.ok && res.status === 200 && u.search === '?v=' + LANGITV) { try { await c.put(r.url, res.clone()); } catch (_) {} }
       return ISO(res);
     })());
     return;

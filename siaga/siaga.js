@@ -19,7 +19,7 @@ if (NK.i18n && NK.i18n.DICT) for (const [l, t] of [['id', 'MENU'], ['ms', 'MENU'
 /* =============== ikon =============== */
 const IK = {
   jantung: 'M12 20s-7.500-4.700-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.300-7.500 10-7.500 10zM7 12h2.500l1.500-2.500 2 4.500 1.300-2H17', api: 'M12 3c1 3.500 5.500 5.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 1-3.500 2-4.500.3 1.500 1 2.300 1.800 2.500C10 9 10.500 5.500 12 3z', lifebuoy: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM6 6l3.500 3.500M18 6l-3.500 3.500M6 18l3.500-3.500M18 18l-3.500-3.500',
-  perisai: 'M12 3l7.500 3v5.500c0 4.500-3.200 7.800-7.500 9.500-4.300-1.700-7.500-5-7.500-9.500V6zM9 12l2.200 2.200L15.500 10', radio: 'M12 13v8M9 21h6M8.500 14.500a5 5 0 1 1 7 0M5.700 17a8.900 8.900 0 1 1 12.600 0M12 11.500v.01', bendera: 'M5 21V4M5 4.500h13l-3 4 3 4H5', kapal: 'M3.500 14h17l-2.500 5.500H6zM7 14V9.500h9V14M11.500 9.500V5M11.500 5h3', kompas: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM15.500 8.500l-2 5-5 2 2-5z',
+  perisai: 'M12 3l7.500 3v5.500c0 4.500-3.200 7.800-7.500 9.500-4.300-1.700-7.500-5-7.500-9.500V6zM9 12l2.200 2.200L15.500 10', radio: 'M12 13v8M9 21h6M8.500 14.500a5 5 0 1 1 7 0M5.700 17a8.900 8.900 0 1 1 12.600 0M12 11.500v.01', bintang: 'M4 17l4.500-8.500 6 3.500L20 5M8.500 8.500L7 4M4 17l5.500 3 5-8', bendera: 'M5 21V4M5 4.500h13l-3 4 3 4H5', kapal: 'M3.500 14h17l-2.500 5.500H6zM7 14V9.500h9V14M11.500 9.500V5M11.500 5h3', kompas: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM15.500 8.500l-2 5-5 2 2-5z',
   peta: 'M9 5L3.500 7v12.500L9 17.500l6 2 5.500-2V5L15 7zM9 5v12.500M15 7v12.500', target: 'M12 4.500a7.500 7.500 0 1 0 0 15 7.500 7.500 0 0 0 0-15zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM12 2v4M12 18v4M2 12h4M18 12h4', jam: 'M12 6.500a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 10v3.500l2.500 1.500M5 4.500L2.500 7M19 4.500L21.500 7', dokumen: 'M6 3.500h8l4 4v13H6zM14 3.500v4h4M9 12h6M9 15.500h6', media: 'M4 6h16v12H4zM10.500 9.500v5l4-2.500z', kamera: 'M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 10.500a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   pindai: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10', nada: 'M9 18V5.500l10-2V16M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z', senter: 'M8 3.500h8v4l-2 3v10h-4v-10l-2-3zM8 7.500h8M12 13v2', jarak: 'M3 16.500L16.500 3 21 7.500 7.500 21zM7 12.500l2 2M10 9.500l2 2M13 6.500l2 2', bulan: 'M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z', remote: 'M8 3h8v18H8zM12 7v.01M10.500 11h3M10.500 14h3M10.500 17h3', chip: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4', gembok: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2', info: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 11v5M12 8v.01', kisi: 'M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z', mundur: 'M14.500 5.500L8 12l6.500 6.500'
 };
@@ -82,9 +82,10 @@ document.head.append(h('style', { id: 'siaga-gaya', text: CSS }));
 
 /* =============== MENU =============== */
 const buka = (k, d) => () => W.show(k, d || {}), kirim = q => () => { W.hide('user'); NK.app && NK.app.submit && NK.app.submit(q); };
+/* unsur ke-7 ("anjungan"): berada di dalam panel lain, jadi tidak tampil di kisi MENU tetapi tetap ditemukan lewat kolom cari */
 const GRUP = [
   ['Darurat dan keselamatan', 'Emergency and safety', [['jantung', 'RJP dan AED', 'CPR and AED', buka('sg-rjp'), 'utama'], ['api', 'Pemadam kebakaran (FFA)', 'Fire-fighting (FFA)', buka('sg-ffa')], ['lifebuoy', 'Alat keselamatan (LSA)', 'Life-saving (LSA)', buka('sg-lsa')]]],
-  ['Navigasi', 'Navigation', [['kapal', 'COLREG', 'COLREG', buka('sg-colreg')], ['kompas', '#qAnjungan', '', buka('anjungan')], ['peta', '#qMap', '', buka('navigasi')]]],
+  ['Navigasi', 'Navigation', [['kapal', 'COLREG', 'COLREG', buka('sg-colreg')], ['kompas', '#qAnjungan', '', buka('anjungan')], ['bintang', 'Rasi Bintang', 'Constellations', () => NK.langit.tampil(), '', () => !!NK.langit, 'anjungan'], ['peta', '#qMap', '', buka('navigasi')]]],
   ['Komunikasi dan keamanan kapal', 'Communications and ship security', [['radio', 'GMDSS dan ORU', 'GMDSS and GOC', buka('sg-gmdss')], ['perisai', 'Keamanan kapal: SSO, SDSD, SAT', 'Ship security: SSO, SDSD, SAT', buka('sg-isps')], ['bendera', 'Isyarat, kapal, dan pangkat', 'Signals, ships and ranks', buka('navyref')], ['target', '#qTaktis', '', buka('taktis')]]],
   ['Kerja harian', 'Daily work', [['jam', '#qAgenda', '', buka('agenda')], ['dokumen', '#qDoc', '', buka('dokumen')], ['media', '#qMedia', '', buka('media')], ['kamera', 'Kamera dan ukur', 'Camera and measure', buka('kamera-pro')], ['pindai', 'Pindai dan kenali', 'Scan and identify', buka('pindai')], ['nada', 'Kenali lagu', 'Identify a song', buka('lagu')]]],
   ['Alat perangkat', 'Device tools', [['senter', '#qFlash', '', buka('senter')], ['jarak', 'LiDAR dan sensor', 'LiDAR and sensors', buka('lidar')], ['bulan', 'Mode malam', 'Night mode', buka('infrared')], ['remote', 'Remote laptop', 'Laptop remote', buka('remote')], ['chip', '#qSpec', '', kirim('Cek spek')], ['gembok', '#qSec', '', buka('keamanan')], ['info', '#qAbout', '', buka('penjelasan')]]]
@@ -96,12 +97,12 @@ function menu() {
   const cari = h('input', { type: 'search', class: 'sg-cari', placeholder: ID() ? 'Cari: APAR, SART, aturan 15' : 'Search', 'aria-label': ID() ? 'Cari di menu' : 'Search the menu', autocomplete: 'off', on: { input: () => {
     const q = rapi(cari.value); isi.hidden = !!q; hasil.replaceChildren(); if (!q) return;
     const kata = q.split(' '), ada = s => kata.every(w => s.includes(w));
-    for (const g of GRUP) for (const u of g[2]) if (ada(rapi(nama(u[1], u[2])))) hasil.append(ubin(u));
+    for (const g of GRUP) for (const u of g[2]) if ((!u[5] || u[5]()) && ada(rapi(nama(u[1], u[2])))) hasil.append(ubin(u));
     const t = []; for (const p in P) for (const s of P[p].sek) { const j = rapi(s.j), k = s.k.join(' '); const n = j.startsWith(q) || s.k.includes(q) ? 3 : ada(j) ? 2 : ada(j + ' ' + k) ? 1 : 0; if (n) t.push([n, p, s]); }
     t.sort((a, b) => b[0] - a[0]).slice(0, 12).forEach(([, p, s]) => hasil.append(h('button', { type: 'button', class: 'sg-u', on: { click: buka('sg-' + p, { view: s.id }) } }, h('span', null, s.j, h('small', { text: P[p].judul })))));
     if (!hasil.firstChild) hasil.append(h('p', { text: ID() ? 'Tidak ada yang cocok. Coba kata lain, atau tanyakan langsung.' : 'No match.' }));
   } } });
-  for (const [a, b, u] of GRUP) isi.append(h('h3', { class: 'sg-g', text: ID() ? a : b }), h('div', { class: 'sg-kisi' }, u.map(ubin)));
+  for (const [a, b, u] of GRUP) isi.append(h('h3', { class: 'sg-g', text: ID() ? a : b }), h('div', { class: 'sg-kisi' }, u.filter(q => !q[6] && (!q[5] || q[5]())).map(ubin)));
   f.append(cari, hasil, isi); return f;
 }
 W.register('menu', menu, 'MENU', { sticky: true });                                       // didaftarkan sebelum kerangka aplikasi membuat menu lamanya, sehingga yang ini yang dipakai
