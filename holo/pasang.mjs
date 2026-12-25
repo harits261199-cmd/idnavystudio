@@ -45,3 +45,6 @@ const app = sha(readFileSync(join(ROOT, 'index.html')), readFileSync(join(ROOT, 
 s = s.replace(/const V = 'idnavy-app-[0-9a-f]{12}'/, () => `const V = 'idnavy-app-${app}'`).replace(/^(\/\/ ID NAVY service worker · aplikasi )[0-9a-f]{12}/, (_, a) => a + app).replace(/^\/\/ CATATAN: hash aplikasi \([0-9a-f]{12}\)/m, () => `// CATATAN: hash aplikasi (${app})`);
 writeFileSync(join(ROOT, 'sw.js'), s);
 console.log('Hologram ' + V + ' terpasang. Aplikasi ' + lama + ' → ' + app);
+
+/* 3. MENU dan panel Siaga ikut dipasang bila foldernya ada */
+if (existsSync(join(ROOT, 'siaga', 'pasang.mjs'))) console.log(execFileSync(process.execPath, [join(ROOT, 'siaga', 'pasang.mjs')], { encoding: 'utf8' }).trim());

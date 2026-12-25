@@ -1,0 +1,18 @@
+MENU DAN PANEL SIAGA, ID NAVY
+Folder ini berisi satu tempat bernama MENU untuk semua submenu (ponsel dan PC), dan enam panel pengetahuan:
+RJP dan AED dengan pemandu waktu, Pemadam kebakaran (FFA), Alat keselamatan (LSA), Keamanan kapal (SSO, SDSD, SAT), GMDSS dan ORU, COLREG dengan animasi.
+Otak AI, pengenal ucapan, mesin suara, dan widget lama tidak diubah. Semuanya berjalan tanpa internet.
+
+SESUDAH index.html ATAU sw.js DIBANGUN ULANG, ATAU ISI FOLDER INI DIUBAH
+    node holo/pasang.mjs        (memasang hologram dan folder ini sekaligus)
+    node siaga/pasang.mjs       (hanya folder ini)
+Perintah ini menambah dua baris skrip sebelum </body>, bagian penyimpanan luring di sw.js, lalu menghitung ulang versi aplikasi. Aman diulang.
+Bila folder ini tidak termuat, aplikasi memakai menu lama.
+
+ISI
+isi.js       pengetahuan: teks, tabel, kartu ingat, sumber. Untuk mengubah atau menambah isi, sunting berkas ini saja.
+siaga.js     MENU, panel, pemandu RJP, animasi COLREG, lampu, isyarat bunyi, penyusun pesan radio, perintah suara dan ketikan.
+pasang.mjs   pemasang.
+
+PEMERIKSAAN ISI
+Sumber tiap panel tertulis di bagian bawah panel dan di isi.js. Dicocokkan 25 Desember 2026. Tinjau lagi bila pedoman RJP, SOLAS, LSA Code, GMDSS, ISPS, atau COLREG berubah.
