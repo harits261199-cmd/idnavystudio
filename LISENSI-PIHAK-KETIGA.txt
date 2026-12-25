@@ -1722,6 +1722,7 @@ MODEL AI YANG DIUNDUH PERANGKAT (tidak ikut dalam paket ini; diunduh langsung da
 - Whisper (OpenAI): MIT License.
 - Kokoro-82M (hexgrad): Apache License 2.0.
 - Suara Piper (rhasspy/piper-voices di Hugging Face): lisensi TIAP SUARA ditentukan pembuat datasetnya dan tertulis di berkas MODEL_CARD suara itu (ada yang CC BY, CC0, MIT, dan seterusnya); periksa sebelum membagikan ulang. Suara tidak ikut dalam paket; diunduh pengguna sendiri ke perangkatnya.
+- Supertonic 3 (Supertone Inc.; dikemas ulang ke int8 oleh proyek sherpa-onnx): model berlisensi BigScience OpenRAIL-M, teks lengkap di https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE ; kode contohnya MIT, Copyright (c) 2025 Supertone Inc. Lisensi model melarang antara lain: melanggar hukum; mengeksploitasi atau membahayakan anak; menyebar kabar bohong untuk merugikan orang; menyebar data pribadi yang merugikan; menerbitkan hasil suara tanpa menyebut bahwa itu buatan mesin; mencemarkan atau melecehkan; meniru orang tanpa izin; keputusan otomatis yang merugikan hak hukum; diskriminasi; nasihat medis; dan prediksi untuk penegakan hukum atau keimigrasian. Pemakai ID NAVY terikat batasan yang sama.
 - Kredit suara: "Jenny (Dioco)" (en_GB-jenny_dioco-medium) — dicantumkan sesuai syarat atribusi pembuat datasetnya (lihat MODEL_CARD suara itu).
 Setiap model punya kartu lisensi sendiri di halaman modelnya; pemakaian model tunduk pada lisensi tersebut.
 

@@ -3678,11 +3678,11 @@ NK.i18n = { UI_LANGS, DICT, current, t, setUiLang, applyChrome, translateTree, t
 
 /* kode, nama (Indonesia), nama asli, nama Whisper, locale, rtl, sapaan JARVIS, sapaan FRIDAY */
 const ROWS = [
-  ['id', 'Indonesia', 'Bahasa Indonesia', 'indonesian', 'id-ID', 0, 'Tuan', 'Bos'],
+  ['id', 'Indonesia', 'Bahasa Indonesia', 'indonesian', 'id-ID', 0, 'Tuan', 'Boss'],
   ['en', 'Inggris', 'English', 'english', 'en-GB', 0, 'Sir', 'Boss'],
-  ['ms', 'Melayu', 'Bahasa Melayu', 'malay', 'ms-MY', 0, 'Tuan', 'Bos'],
-  ['jv', 'Jawa', 'Basa Jawa', 'javanese', 'jv-ID', 0, 'Tuan', 'Bos'],
-  ['su', 'Sunda', 'Basa Sunda', 'sundanese', 'su-ID', 0, 'Juragan', 'Bos'],
+  ['ms', 'Melayu', 'Bahasa Melayu', 'malay', 'ms-MY', 0, 'Tuan', 'Boss'],
+  ['jv', 'Jawa', 'Basa Jawa', 'javanese', 'jv-ID', 0, 'Tuan', 'Boss'],
+  ['su', 'Sunda', 'Basa Sunda', 'sundanese', 'su-ID', 0, 'Juragan', 'Boss'],
   ['es', 'Spanyol', 'Español', 'spanish', 'es-ES', 0, 'señor', 'Boss'],
   ['fr', 'Prancis', 'Français', 'french', 'fr-FR', 0, 'monsieur', 'Boss'],
   ['pt', 'Portugis', 'Português', 'portuguese', 'pt-BR', 0, 'senhor', 'Boss'],
@@ -4204,7 +4204,7 @@ const PROMPT_TINY = {
   friday: 'Gaya FRIDAY: sigap, hangat, ringkas; status dulu; konfirmasi singkat dan sapa "{h}".'
 };
 const who = p => p === 'friday' ? 'friday' : 'jarvis';
-const hon = (p, lang, h) => h || (NK.lang ? NK.lang.honorific(who(p), lang) : (who(p) === 'friday' ? 'Bos' : 'Tuan'));
+const hon = (p, lang, h) => h || (NK.lang ? NK.lang.honorific(who(p), lang) : (who(p) === 'friday' ? 'Boss' : 'Tuan'));
 function promptStyle(persona, lang, o) {
   o = o || {}; const p = who(persona), tiny = o.tiny || (o.budget && o.budget < 1100);
   return (tiny ? PROMPT_TINY : PROMPT)[p].replace(/\{h\}/g, hon(p, lang, o.h));
@@ -10605,7 +10605,7 @@ const CAT_LABEL = { preferensi: 'preferensi', fakta: 'fakta', orang: 'orang', ru
 
 /* kode bahasa giliran ini ('en', 'es', …); kosong bila 'auto' dan belum diketahui */
 const turnCode = c => { const k = c && c.lang && c.lang !== 'auto' ? String(c.lang) : ''; return k && NK.lang && NK.lang.has(NK.lang.norm(k)) ? NK.lang.norm(k) : ''; };
-const honor = (c, persona) => c && c.sapaan ? c.sapaan : (NK.lang ? NK.lang.honorific(persona === 'friday' ? 'friday' : 'jarvis', turnCode(c) || 'id', '') : (persona === 'friday' ? 'Bos' : 'Tuan'));
+const honor = (c, persona) => c && c.sapaan ? c.sapaan : (NK.lang ? NK.lang.honorific(persona === 'friday' ? 'friday' : 'jarvis', turnCode(c) || 'id', '') : (persona === 'friday' ? 'Boss' : 'Tuan'));
 function personaText(p, sapaan, c) {
   if (NK.persona && NK.persona.promptStyle) return 'Kamu berperan sebagai ' + (p === 'friday' ? 'FRIDAY' : 'JARVIS') + '. ' + NK.persona.promptStyle(p, turnCode(c) || 'id', { h: sapaan || undefined });
   const call = sapaan ? `"${sapaan}"` : 'tanpa gelar ("Anda")';
@@ -10791,7 +10791,7 @@ const FALLBACK_ID = {
   err_basics: 'Perintah dasar (timer, catatan, hitung, jam, Terbaru) tetap bisa dipakai.',
   err_default: v => 'Ada kendala' + ((v && v.x) || '') + '. Coba lagi.',
   greet_jarvis: 'Halo, Tuan. Sistem merespons dengan baik. Perintah cepat seperti waktu, timer, catatan, kalkulasi, senter, remote, dan pengecekan spesifikasi sudah aktif. Untuk percakapan penuh luring, silakan pasang Otak AI sekali saja.',
-  greet_friday: 'Halo Bos! Saya siap membantu. Perintah langsung seperti jam, timer, catatan, hitung, senter, remote, dan cek spek sudah aktif. Untuk percakapan penuh tanpa internet, ketuk tombol Pasang Otak AI ya!'
+  greet_friday: 'Halo Boss! Saya siap membantu. Perintah langsung seperti jam, timer, catatan, hitung, senter, remote, dan cek spek sudah aktif. Untuk percakapan penuh tanpa internet, ketuk tombol Pasang Otak AI ya!'
 };
 const withFallback = (kind, v) => { const f = FALLBACK_ID[kind]; return typeof f === 'function' ? f(v) : (f || ''); };
 
@@ -13801,6 +13801,106 @@ function listFor(lang, persona) {
 
 return { titleOf, VOICES, voiceInfo, voicesOf, piperLangs, credit, urlsOf, DEFAULTS, TTS_FALLBACK, pickVoice, listFor };
 })();
+__lib.suara3 = (function () {
+// ID NAVY — suara3: suara neural Supertonic 3 (Supertone Inc.) di perangkat. Satu model untuk 31 bahasa dan 10 karakter (5 pria, 5 wanita), berjalan lewat ONNX Runtime Web.
+// Ditambahkan 25 Des 2026: Indonesia sebelumnya hanya punya satu suara neural (perempuan), sehingga JARVIS dan FRIDAY meminjam suara Inggris yang berlogat asing.
+// Kode contoh Supertone berlisensi MIT; modelnya BigScience OpenRAIL-M (batas pemakaian lihat LISENSI-PIHAK-KETIGA.txt). Model diunduh pengguna sekali dari Hugging Face, tidak ikut dalam paket.
+const { chunkText, trimSilence, joinPcm, levelPcm, pcmToWavBuffer } = __lib.piper;
+
+const R1 = 'https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/';
+const R2 = 'https://huggingface.co/LlamaPal/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/847b09dcf8cd41676257a13af5f826ecdb6fc1af/';
+const ST3 = {
+  rev: 1,                                                                      // naikkan setiap st3-worker.js berubah: nomor ini ikut di alamatnya, sehingga simpanan lama di ponsel tidak terpakai
+  cache: 'idnavy-suara3-v1', mirrors: [R1, R2], sr: 44100, chunk: 512 * 6, latent: 24 * 6, voices: 10, ttl: [50, 256], dp: [8, 16],
+  /* sidik SHA-256 tiap berkas: unduhan yang rusak atau diganti orang ditolak */
+  files: [
+    { k: 'indexer', f: 'unicode_indexer.bin', bytes: 262144, sha: '8402ca48e5189a8950138580b0fff64db6f072f24ac07cd54ba8b2fbb9883b30' },
+    { k: 'style', f: 'voice.bin', bytes: 517168, sha: '67d5209b0ee8ce6c74105ffbe12fe6a7628aea3b4ba2fcb308a4a67938a93ce8' },
+    { k: 'dur', f: 'duration_predictor.int8.onnx', bytes: 3700147, sha: 'c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db' },
+    { k: 'enc', f: 'text_encoder.int8.onnx', bytes: 36416150, sha: 'c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff' },
+    { k: 'vec', f: 'vector_estimator.int8.onnx', bytes: 78400833, sha: '20cd86fa5c6effedfda0e7cffe5b0569ca401c440a0c3a1d72bf39286c0db3fd' },
+    { k: 'voc', f: 'vocoder.int8.onnx', bytes: 25991073, sha: 'e923d60f53f95eb1ce235f1dc33ec56d9c057823c96fa6f8acf98f32b0da6152' }
+  ]
+};
+ST3.bytes = ST3.files.reduce((a, x) => a + x.bytes, 0); ST3.mb = Math.round(ST3.bytes / 1e6);
+
+/* urutan di voice.bin: wanita 1–5 lalu pria 1–5. Watak = nada dasar yang diukur dari contoh berbahasa Indonesia; angka terakhir = lama bicara dibanding rata-rata kesepuluh suara (1,08 = 8% lebih pelan). */
+const W = [['f', 1, 'tinggi', 1.05], ['f', 2, 'paling tinggi', 0.99], ['f', 3, 'rendah, tenang', 1.08], ['f', 4, 'tinggi, tempo cepat', 0.90], ['f', 5, 'paling rendah', 1.02], ['m', 1, 'sedang, tenang', 1.05], ['m', 2, 'paling berat', 1.03], ['m', 3, 'berat, tempo cepat', 0.87], ['m', 4, 'sedang, ringan', 0.99], ['m', 5, 'berat, tempo pelan', 1.05]];
+const ST3_VOICES = W.map(([g, n, w, tempo], sid) => ({ id: 'st3-' + g + n, sid, g, tempo, name: (g === 'm' ? 'Pria ' : 'Wanita ') + n, title: (g === 'm' ? 'Pria ' : 'Wanita ') + n + ', ' + w, quality: 'neural', mb: ST3.mb, bytes: ST3.bytes, st3: true, note: 'Supertonic 3: satu unduhan untuk kesepuluh suara', credit: 'Supertonic 3 © Supertone Inc., OpenRAIL-M' }));
+const ST3_DEFAULT = { jarvis: 'st3-m2', friday: 'st3-f3' };                       // pilihan pengguna, 25 Des 2026
+const isSt3 = id => typeof id === 'string' && /^st3-[fm][1-5]$/.test(id);
+const st3Info = id => ST3_VOICES.find(v => v.id === id) || null;
+const LANGS = new Set('en ko ja ar bg cs da de el es et fi fr hi hr hu id it lt lv nl pl pt ro ru sk sl sv tr uk vi'.split(' ')), SAMA = { ms: 'id', jv: 'id', su: 'id' };
+const st3Lang = l => { const b = String(l || '').toLowerCase().split('-')[0]; return LANGS.has(b) ? b : SAMA[b] || ''; };
+
+/* gaya bicara tokoh di atas suara apa pun: JARVIS datar, tenang, agak lambat, jeda panjang; FRIDAY hangat, hidup, gesit, jeda pendek.
+   `noise` persona (dulu untuk Piper) menjadi ragam intonasi: derau awal yang lebih kecil membuat nada lebih datar. */
+function st3Style(p, voice) {
+  p = p || {}; const tm = (voice && voice.tempo) || 1, sp = +p.speed || 1, rapi = p.persona === 'friday' ? Math.max(1, tm) : p.persona === 'jarvis' ? Math.min(1, tm) : 1;      // tokoh yang gesit tidak menjadi lamban karena suaranya pelan, dan tokoh yang tenang tidak terburu-buru karena suaranya cepat
+  const c = (x, a, b) => Math.min(b, Math.max(a, x)); const n = p.noise == null ? 0.667 : +p.noise;
+  return { speed: c(sp * rapi, 0.6, 1.7), pitch: c(+p.pitch || 1, 0.85, 1.15), pause: p.pause == null ? 1 : +p.pause, temp: c(0.8 + (n - 0.54) / (0.70 - 0.54) * 0.2, 0.7, 1.05) };
+}
+/* teks bersih → masukan model. Angka dan singkatan sudah dieja oleh NK.prosody sebelum sampai ke sini. */
+const GANTI = { '–': '-', '‑': '-', '—': '-', '_': ' ', '“': '"', '”': '"', '‘': "'", '’': "'", '´': "'", '`': "'", '[': ' ', ']': ' ', '|': ' ', '/': ' ', '#': ' ', '→': ' ', '←': ' ', '@': ' at ' };
+function st3Text(text, lang) {
+  let t = String(text || '').normalize('NFKD').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]+/gu, '').replace(/[♥☆♡©\\]/g, '');
+  t = t.replace(/[–‑—_“”‘’´`[\]|/#→←@]/g, c => GANTI[c]).replace(/ ([,.!?;:'])/g, '$1').replace(/"{2,}/g, '"').replace(/'{2,}/g, "'").replace(/\s+/g, ' ').trim();
+  if (!/[\p{L}\p{N}]/u.test(t)) return ''; if (!/[.!?;:,'")\]}…。」』】〉》›»]$/.test(t)) t += '.';
+  return '<' + lang + '>' + t + '</' + lang + '>';
+}
+function st3Ids(s, indexer) { const out = new BigInt64Array(s.length); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i), v = c < indexer.length ? indexer[c] : -1; out[i] = BigInt(v); } return out; }
+
+/* jumlah langkah penghalusan: 8 = paling halus, 4 = tercepat. Dipilih dari kecepatan perangkat yang terukur supaya suara selesai dihitung sebelum potongan sebelumnya habis diputar. */
+function st3Steps(m, o) {
+  o = o || {}; const lo = o.min || 4, hi = o.max || 8; if (!m || !(m.step > 0)) return o.start || 5;
+  return Math.max(lo, Math.min(hi, Math.floor(((o.target || 0.7) - (m.fix || 0)) / m.step + 1e-6)));
+}
+
+/* deps: {ort, bytes(k) → Promise<Uint8Array>, session(bytes) → sesi, now, rand}. Satu mesin = satu pekerja, satu ucapan pada satu waktu. */
+function createSt3Engine(deps) {
+  const ort = deps.ort, now = deps.now || (() => performance.now()); let E = null;
+  const T = (type, data, dims) => new ort.Tensor(type, data, dims);
+  async function load() {
+    if (E) return E; const f32 = u8 => new Float32Array(u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength)), idx = await deps.bytes('indexer'), st = await deps.bytes('style');
+    const e = { indexer: new Int32Array(idx.buffer.slice(idx.byteOffset, idx.byteOffset + idx.byteLength)), st: f32(st.subarray(48)) };
+    for (const k of ['dur', 'enc', 'vec', 'voc']) e[k] = await deps.session(await deps.bytes(k), k);
+    return (E = e);
+  }
+  function style(sid) {
+    const nt = ST3.ttl[0] * ST3.ttl[1], nd = ST3.dp[0] * ST3.dp[1], base = ST3.voices * nt;
+    return { ttl: T('float32', E.st.slice(sid * nt, (sid + 1) * nt), [1, ...ST3.ttl]), dp: T('float32', E.st.slice(base + sid * nd, base + (sid + 1) * nd), [1, ...ST3.dp]) };
+  }
+  /* derau awal yang sama untuk teks yang sama: watak suara tidak berubah-ubah antarucapan */
+  function rng(seed) { let s = seed >>> 0 || 1; return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  /* Model ini menaksir durasi kalimat pendek terlalu singkat, sehingga ujung katanya hilang ("Selamat pagi, Kapten" terdengar "Selamat pagi"). Kalimat di bawah ±90 huruf diperlambat bertahap dan diberi ekor 0,2 detik; keheningan sisanya dibuang lagi. */
+  async function one(text, lang, sty, o, m) {
+    const s = st3Text(text, lang); if (!s) return null; const n = s.length, ids = T('int64', st3Ids(s, E.indexer), [1, n]), mask = T('float32', new Float32Array(n).fill(1), [1, 1, n]);
+    let t = now(); const d = await E.dur.run({ text_ids: ids, style_dp: sty.dp, text_mask: mask }), dur = Math.max(0.2, d.duration.data[0] / o.speed * (1 + o.lama * Math.max(0, 1 - n / 90)) + o.tambah);
+    const emb = (await E.enc.run({ text_ids: ids, style_ttl: sty.ttl, text_mask: mask })).text_emb; m.pre += now() - t;
+    const wl = Math.floor(dur * ST3.sr), L = Math.floor((wl + ST3.chunk - 1) / ST3.chunk), N = ST3.latent * L, r = rng((o.seed || 0) * 7919 + n); let x = new Float32Array(N);
+    for (let i = 0; i < N; i += 2) { const q = Math.sqrt(-2 * Math.log(Math.max(1e-4, r()))) * o.temp, a = 2 * Math.PI * r(); x[i] = q * Math.cos(a); if (i + 1 < N) x[i + 1] = q * Math.sin(a); }
+    const lm = T('float32', new Float32Array(L).fill(1), [1, 1, L]), tot = T('float32', Float32Array.of(o.steps), [1]); t = now();
+    for (let k = 0; k < o.steps; k++) { const y = await E.vec.run({ noisy_latent: T('float32', x, [1, ST3.latent, L]), text_emb: emb, style_ttl: sty.ttl, latent_mask: lm, text_mask: mask, current_step: T('float32', Float32Array.of(k), [1]), total_step: tot }); x = y.denoised_latent.data; }
+    m.vec += now() - t; t = now(); const w = (await E.voc.run({ latent: T('float32', x, [1, ST3.latent, L]) })).wav_tts.data; m.voc += now() - t; m.audio += wl / ST3.sr;
+    return trimSilence(Float32Array.from(w.subarray(0, Math.min(wl, w.length))), ST3.sr, { thr: 0.008, keep: 0.05 });
+  }
+  return {
+    load, get loaded() { return !!E; },
+    async unload() { const e = E; E = null; if (e) for (const k of ['dur', 'enc', 'vec', 'voc']) { try { await e[k].release(); } catch (_) {} } return !!e; },
+    /* o: {sid, lang, steps, speed, pitch, pause, temp} → {pcm, sr, ms, audioMs, fix, step} (fix dan step = detik hitung per detik suara) */
+    async run(text, o) {
+      await load(); const t0 = now(), sty = style(o.sid | 0), pitch = o.pitch || 1, q = { speed: (o.speed || 1) / pitch, temp: o.temp == null ? 1 : o.temp, steps: Math.max(2, Math.min(12, o.steps | 0 || 5)), seed: (o.sid | 0) + 1, lama: 0.35, tambah: 0.2 }, m = { pre: 0, vec: 0, voc: 0, audio: 0 }, parts = [];
+      for (const c of chunkText(text, { max: o.maxChars || 180 })) { const pcm = await one(c.text, o.lang, sty, q, m); if (pcm && pcm.length) parts.push({ pcm, pause: c.pause * (o.pause == null ? 1 : o.pause) }); }
+      if (!parts.length) return { pcm: new Float32Array(0), sr: ST3.sr, ms: now() - t0, audioMs: 0 };
+      const pcm = joinPcm(parts, ST3.sr); levelPcm(pcm); const sr = Math.round(ST3.sr * pitch);                           // nada: laju putar digeser, temponya sudah dikompensasi di speed
+      return { pcm, sr, ms: now() - t0, audioMs: pcm.length / sr * 1000, fix: (m.pre + m.voc) / 1000 / m.audio, step: m.vec / 1000 / m.audio / q.steps, steps: q.steps, chunks: parts.length };
+    },
+    async runWav(text, o) { const r = await this.run(text, o); return Object.assign({}, r, { wav: pcmToWavBuffer(r.pcm, r.sr), pcm: undefined }); }
+  };
+}
+
+return { ST3, ST3_VOICES, ST3_DEFAULT, isSt3, st3Info, st3Lang, st3Style, st3Text, st3Ids, st3Steps, createSt3Engine };
+})();
 NK.lib = __lib;
 })(globalThis.NK = globalThis.NK || {});
 
@@ -15117,7 +15217,7 @@ async function preload() {
 /* jembatan internal untuk 87-piper.js (suara neural multibahasa): hanya fungsi dan keadaan yang dibutuhkan */
 /* hanya bila tidak ada permintaan lain yang sedang berjalan (mis. pengenal suara) */
 function restartVoice() { if (S.voice.pending.size) return false; dropVoiceWorker(new Error('Pekerja suara dimulai ulang')); return true; }
-const INT = { S, vrpc, voiceInit, restartVoice, progress, endProgress, emit, L, short, PErr, baseUrl, kvSet, jget, saveInstalled, saveMeasured, assetsOk, assetsErr, init, replan, status };
+const INT = { S, mkWorker, vrpc, voiceInit, restartVoice, progress, endProgress, emit, L, short, PErr, baseUrl, kvSet, jget, saveInstalled, saveMeasured, assetsOk, assetsErr, init, replan, status };
 
 NK.ia = {
   _int: INT,
@@ -15155,7 +15255,7 @@ const I = ia._int, S = I.S, g = globalThis;
 const K = { have: 'idnavy.piper.have', pref: 'idnavy.piper.pref', speed: 'idnavy.piper.speed' };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const lb = () => I.L();
-const VX = () => lb().voices, PX = () => lb().piper;
+const VX = () => lb().voices, PX = () => lb().piper, SX = () => lb().suara3, isSt = id => { const X = SX(); return !!(X && X.isSt3(id)); };
 const store = k => { try { return NK.store && NK.store.get ? NK.store.get(k) : undefined; } catch (_) { return undefined; } };
 const langOf = l => (NK.lang ? NK.lang.norm(l || 'id') : String(l || 'id').toLowerCase().split('-')[0]);
 const baseRate = persona => persona === 'friday' ? 1.05 : 0.95;                  // laju bawaan per persona (pengaturan "rateJarvis/rateFriday"); Piper memakai tempo persona × (laju pengguna ÷ laju bawaan)
@@ -15179,7 +15279,7 @@ load();
 /* ---------------------------------------------------------------- rencana dan pilihan ---------------------------------------------------------------- */
 const plan = () => (S.plan && S.plan.tts && S.plan.tts.piper) || { ok: false };
 const mode = () => { const m = store('ttsMode'); return m === 'piper' || m === 'system' ? m : 'auto'; };
-const info = id => { const V = VX(); return V && V.voiceInfo ? V.voiceInfo(id) : null; };
+const info = id => { if (isSt(id)) return SX().st3Info(id); const V = VX(); return V && V.voiceInfo ? V.voiceInfo(id) : null; };
 const prefKey = (persona, lang) => (persona === 'friday' ? 'friday' : 'jarvis') + ':' + lang;
 const getPref = (persona, lang) => P.pref[prefKey(persona, langOf(lang))] || '';
 function setPref(persona, lang, id) {
@@ -15194,9 +15294,9 @@ function setPref(persona, lang, id) {
 const BORROWED_ID_VOICE = { jarvis: 'en_GB-alan-medium', friday: 'en_GB-jenny_dioco-medium' };
 const borrowsFor = (V, lang) => lang === 'id' || (V.TTS_FALLBACK && V.TTS_FALLBACK[lang] === 'id');
 /* suara untuk persona + bahasa. {id, voice, exact, lang} atau null (bahasa tanpa suara Piper). Suara yang terbukti lambat → varian lebih ringan. */
-function pick(persona, lang) {
+function pickLama(persona, lang) {
   const V = VX(); if (!V || !V.pickVoice) return null; persona = persona === 'friday' ? 'friday' : 'jarvis'; lang = langOf(lang);
-  const pl = plan(); const pref = getPref(persona, lang);
+  const pl = plan(); let pref = getPref(persona, lang); if (isSt(pref)) pref = '';
   const slowNow = id => !!P.slow[id];
   if (!pref && borrowsFor(V, lang) && BORROWED_ID_VOICE[persona]) {
     const b = info(BORROWED_ID_VOICE[persona]); if (b && !slowNow(b.id)) return { id: b.id, voice: b, exact: true, lang };
@@ -15205,7 +15305,17 @@ function pick(persona, lang) {
   if (r && slowNow(r.id)) r = V.pickVoice(lang, persona, { prefer: '', has: [...P.have].filter(x => !slowNow(x)), lite: true });
   return r;
 }
-const hasId = id => P.have.has(id);
+/* ---------- Supertonic 3 (25 Des 2026): sepuluh suara yang benar-benar berbahasa Indonesia, satu unduhan untuk semuanya. Bawaan Indonesia: Pria 2 = JARVIS, Wanita 3 = FRIDAY (pilihan pengguna).
+   Tidak dipakai bila: RAM < 3 GB, terbukti lambat, atau dua kali membuat halaman tertutup saat dimuat. Selama belum siap, suara lama tetap dipakai. ---------- */
+const STK = { try: 'idnavy.st3.try', off: 'idnavy.st3.off' };
+const stBlocked = () => { const o = I.jget(STK.off, null); return !!(o && Date.now() - (o.at || 0) < 7 * 86400000); };
+const stOk = () => !!(SX() && plan().ok && !((S.hw && S.hw.ramGB) < 3) && !stBlocked());
+const stFor = (persona, lang) => { const X = SX(); if (!X || !X.st3Lang(lang)) return ''; const pref = getPref(persona, lang); if (isSt(pref)) return pref; return !pref && borrowsFor(VX(), lang) ? X.ST3_DEFAULT[persona] : ''; };
+function pick(persona, lang) {
+  persona = persona === 'friday' ? 'friday' : 'jarvis'; lang = langOf(lang); const id = stOk() && !P.slow.st3 ? stFor(persona, lang) : '';
+  return id ? { id, voice: info(id), exact: true, lang } : pickLama(persona, lang);
+}
+const hasId = id => P.have.has(isSt(id) ? 'st3' : id);
 /* keputusan mesin untuk satu ucapan: {engine:'piper'|'kokoro'|'system', id, voice, exact} */
 function route(persona, lang) {
   persona = persona === 'friday' ? 'friday' : 'jarvis'; lang = langOf(lang); const m = mode(), pl = plan();
@@ -15215,6 +15325,7 @@ function route(persona, lang) {
   if (pl.ok && VX()) {
     const v = pick(persona, lang);
     if (v && hasId(v.id) && !slowLang(lang, v.id)) return { engine: 'piper', id: v.id, voice: v.voice, exact: v.exact };
+    if (v && isSt(v.id)) { const o = pickLama(persona, lang); if (o && hasId(o.id) && !slowLang(lang, o.id)) return { engine: 'piper', id: o.id, voice: o.voice, exact: o.exact, interim: v.id }; }      // Supertonic belum diunduh: tetap suara yang sekarang
     /* suara pinjaman (Alan/Jenny) belum selesai diunduh tetapi suara neural Indonesia sudah ada: pakai dulu yang ada. Tanpa ini aplikasi diam-diam pindah ke suara sistem, yang di iPhone kadang macet. */
     if (v && !hasId(v.id) && !getPref(persona, lang) && borrowsFor(VX(), lang)) { const w = VX().pickVoice(lang, persona, { prefer: '', has: [...P.have], lite: !!pl.lite }); if (w && hasId(w.id) && !slowLang(lang, w.id)) return { engine: 'piper', id: w.id, voice: w.voice, exact: false, interim: v.id }; }
   }
@@ -15226,19 +15337,38 @@ const ready = (persona, lang) => route(persona, lang).engine === 'piper';
 /* ---------------------------------------------------------------- unduh / muat / lepas ---------------------------------------------------------------- */
 const online = () => { try { return !g.navigator || g.navigator.onLine !== false; } catch (_) { return true; } };
 async function worker() { await I.init(); if (!(await I.assetsOk())) throw I.assetsErr('Mesin suara neural tidak ada di paket ini.'); await I.voiceInit(); }
+/* pekerja Supertonic: terpisah supaya bisa dimatikan utuh, sehingga memorinya benar-benar kembali di ponsel */
+const ST = { w: null, seq: 0, pend: new Map(), init: null, up: false, idleT: 0, m: I.jget('idnavy.st3.speed', null) };
+function stStop(err) { const p = [...ST.pend.values()]; ST.pend.clear(); try { ST.w && ST.w.terminate(); } catch (_) {} ST.w = null; ST.init = null; ST.up = false; clearTimeout(ST.idleT); for (const id of [...P.loaded.keys()]) if (isSt(id)) P.loaded.delete(id); for (const x of p) x.rej(err || new Error('Pekerja suara berhenti')); }
+function stRpc(msg, o) {
+  o = o || {};
+  return new Promise((res, rej) => {
+    if (!ST.w) { try { ST.w = I.mkWorker('st3-worker.js?v=' + SX().ST3.rev); } catch (e) { return rej(e); } const w = ST.w; w.onmessage = ev => { const m = ev.data || {}, q = ST.pend.get(m.id); if (!q) return; if (m.type === 'progress') { q.arm(); if (q.prog) q.prog(m); return; } ST.pend.delete(m.id); clearTimeout(q.tm); if (m.type === 'error') q.rej(Object.assign(new Error(m.message || 'Galat suara'), { name: m.name })); else q.res(m); }; w.onerror = ev => { if (ST.w === w) stStop(new Error((ev && ev.message) || 'Pekerja suara tidak bisa dijalankan')); }; }
+    const id = ++ST.seq, q = { res, rej, prog: o.onProgress, tm: 0, arm() { clearTimeout(q.tm); if (o.idleMs) q.tm = setTimeout(() => stStop(Object.assign(new Error('Suara neural tidak menjawab selama ' + Math.round(o.idleMs / 1000) + ' detik.'), { code: 'timeout' })), o.idleMs); } };
+    ST.pend.set(id, q); q.arm(); try { ST.w.postMessage(Object.assign({ id }, msg)); } catch (e) { ST.pend.delete(id); clearTimeout(q.tm); rej(e); }
+  });
+}
+async function stInit() { await I.init(); if (!(await I.assetsOk())) throw I.assetsErr('Mesin suara neural tidak ada di paket ini.'); if (!ST.init) ST.init = stRpc({ op: 'init', ort: I.baseUrl() + 'ort/', threads: plan().threads || 1 }, { idleMs: 60000 }).catch(e => { ST.init = null; throw e; }); return ST.init; }
+async function stLoad() {
+  if (ST.up) return; const t = I.jget(STK.try, null) || { n: 0 }; I.kvSet(STK.try, { n: (t.n || 0) + 1, at: Date.now() });             // penanda jatuh: bila halaman ditutup iOS karena memori, angka ini tidak sempat dihapus
+  await stRpc({ op: 'load' }, { idleMs: 120000 }); ST.up = true; I.kvSet(STK.try, null);
+}
+{ const t = I.jget(STK.try, null); if (t && t.n >= 2) { I.kvSet(STK.off, { at: Date.now(), n: t.n }); I.kvSet(STK.try, null); } }
+const stTouch = () => { clearTimeout(ST.idleT); ST.idleT = setTimeout(() => { if (!ST.pend.size) { stStop(); emitP(); } }, (S.hw && S.hw.phone ? 4 : 20) * 60000); if (ST.idleT && ST.idleT.unref) ST.idleT.unref(); };
 const urlsFor = id => { const U = PX() && PX().voiceUrls ? PX().voiceUrls(id) : null; if (!U) throw I.PErr('bad_voice', 'Suara tidak dikenal: ' + id); return U; };
 async function cached(id) {
-  if (hasId(id)) return true; await worker(); const U = urlsFor(id);
+  if (hasId(id)) return true; if (isSt(id)) { await stInit(); const r = await stRpc({ op: 'has' }); if (r.has) { P.have.add('st3'); saveHave(); } return !!r.has; }
+  await worker(); const U = urlsFor(id);
   const r = await I.vrpc({ op: 'piper.has', urls: [U.onnx, U.json] }); if (r && r.has) { P.have.add(id); saveHave(); return true; } return false;
 }
 function touch(id) {
   const e = P.loaded.get(id) || { at: 0, uses: 0 }; e.at = Date.now(); e.uses++; P.loaded.set(id, e);
   if (S.hw && S.hw.phone) { clearTimeout(P.idleT); P.idleT = setTimeout(() => { unloadAll().catch(() => {}); }, 15 * 60000); if (P.idleT && P.idleT.unref) P.idleT.unref(); }   // ponsel: lepas suara dari RAM setelah 15 menit diam
 }
-async function unloadAll() { for (const id of [...P.loaded.keys()]) { try { await I.vrpc({ op: 'piper.unload', voice: id }); } catch (_) {} P.loaded.delete(id); } emitP(); }
+async function unloadAll() { if (ST.w && !ST.pend.size) stStop(); for (const id of [...P.loaded.keys()]) { if (isSt(id)) { P.loaded.delete(id); continue; } try { await I.vrpc({ op: 'piper.unload', voice: id }); } catch (_) {} P.loaded.delete(id); } emitP(); }
 async function trim(keep) {
   const max = Math.max(1, plan().maxLoaded || 1); if (P.loaded.size <= max) return;
-  const order = [...P.loaded.entries()].filter(([id]) => id !== keep).sort((a, b) => a[1].at - b[1].at);
+  const order = [...P.loaded.entries()].filter(([id]) => id !== keep && !isSt(id)).sort((a, b) => a[1].at - b[1].at);
   while (P.loaded.size > max && order.length) { const [id] = order.shift(); try { await I.vrpc({ op: 'piper.unload', voice: id }); } catch (_) {} P.loaded.delete(id); }
 }
 /* unduh (bila belum ada) lalu muat ke memori. onProgress({pct, loaded, total}) */
@@ -15248,7 +15378,8 @@ function ensure(id, o) {
   const pr = (async () => {
     if (!plan().ok) throw I.PErr('unsupported', 'Perangkat ini tidak menjalankan suara neural.');
     const inf = info(id); if (!inf) throw I.PErr('bad_voice', 'Suara tidak dikenal: ' + id);
-    await worker(); const U = urlsFor(id); const have = await cached(id);
+    const st = isSt(id); if (st) { if (o.manual) { I.kvSet(STK.off, null); I.kvSet(STK.try, null); delete P.slow.st3; delete P.rtf.st3; saveSpeed(); } await stInit(); } else await worker();
+    const U = st ? null : urlsFor(id); const have = await cached(id);
     if (!have) {
       if (!online()) throw I.PErr('offline', 'Suara ' + (inf.title || inf.name) + ' belum diunduh dan perangkat sedang luring.');
       const hw = S.hw || {}; if (hw.quotaMB && hw.usageMB != null && hw.quotaMB - hw.usageMB < inf.mb * 1.4) throw I.PErr('storage_full', 'Ruang penyimpanan tidak cukup untuk suara ' + inf.name + ' (' + inf.mb + ' MB).');
@@ -15256,12 +15387,13 @@ function ensure(id, o) {
     P.dl = have ? null : { id, pct: 0, loaded: 0, total: inf.bytes };
     const label = (inf.title || inf.name) + ' (' + inf.mb + ' MB)';
     try {
-      await I.vrpc({ op: 'piper.load', voice: { id, onnx: U.onnx, json: U.json } }, null, m => {
+      const prog = m => {
         const pct = m.total ? m.loaded / m.total : 0; if (P.dl) { P.dl.pct = pct; P.dl.loaded = m.loaded; P.dl.total = m.total || inf.bytes; }
         I.progress('piper', pct, (have ? 'Menyiapkan suara ' : 'Mengunduh suara ') + label + '…', { voice: id }); if (o.onProgress) { try { o.onProgress({ pct, loaded: m.loaded, total: m.total }); } catch (_) {} }
-      });
-      if (!P.have.has(id)) { P.have.add(id); saveHave(); }
-      delete P.err[id]; P.loaded.set(id, { at: Date.now(), uses: 0 }); await trim(id);
+      };
+      if (st) { if (!have) await stRpc({ op: 'fetch' }, { onProgress: prog, idleMs: 90000 }); if (!o.fetchOnly) { await stLoad(); stTouch(); } } else await I.vrpc({ op: 'piper.load', voice: { id, onnx: U.onnx, json: U.json } }, null, prog);
+      const hk = st ? 'st3' : id; if (!P.have.has(hk)) { P.have.add(hk); saveHave(); }
+      delete P.err[id]; if (st && o.fetchOnly) return true; P.loaded.set(id, { at: Date.now(), uses: 0 }); await trim(id);
       return true;
     } catch (e) {
       const SC = lb().selfcheck, cls = SC && SC.classifyError ? SC.classifyError(e) : { kind: 'other', user: '' };
@@ -15274,6 +15406,7 @@ function ensure(id, o) {
   P.loading.set(id, pr); return pr;
 }
 async function drop(id) {
+  if (isSt(id)) { stStop(); await stInit(); const r = await stRpc({ op: 'drop' }); P.have.delete('st3'); saveHave(); for (const k of Object.keys(P.pref)) if (isSt(P.pref[k])) delete P.pref[k]; savePref(); delete P.rtf.st3; delete P.slow.st3; ST.m = null; I.kvSet('idnavy.st3.speed', null); saveSpeed(); stStop(); emitP(); return r && r.dropped ? 1 : 0; }      // satu berkas untuk kesepuluh suara: semuanya ikut terhapus
   await worker(); const U = urlsFor(id);
   try { await I.vrpc({ op: 'piper.unload', voice: id }); } catch (_) {} P.loaded.delete(id);
   const r = await I.vrpc({ op: 'piper.drop', urls: [U.onnx, U.json] }); P.have.delete(id); saveHave();
@@ -15281,14 +15414,15 @@ async function drop(id) {
 }
 /* periksa cache sungguhan (peramban bisa mengosongkannya): buang catatan "sudah ada" yang ternyata hilang */
 async function refresh(all) {
-  await worker(); const V = VX(); const ids = all ? V.VOICES.map(v => v.id) : [...P.have]; let changed = false;
+  await worker(); const V = VX(); const ids = all ? V.VOICES.map(v => v.id) : [...P.have].filter(x => x !== 'st3'); let changed = false;
+  if (P.have.has('st3')) { try { await stInit(); const r = await stRpc({ op: 'has' }); if (!r.has) { P.have.delete('st3'); changed = true; } if (!ST.up) stStop(); } catch (_) {} }
   for (const id of ids) {
     const U = urlsFor(id); const r = await I.vrpc({ op: 'piper.has', urls: [U.onnx, U.json] }); const has = !!(r && r.has);
     if (has && !P.have.has(id)) { P.have.add(id); changed = true; } else if (!has && P.have.has(id)) { P.have.delete(id); P.loaded.delete(id); changed = true; }
   }
   P.checked = true; if (changed) { saveHave(); emitP(); } return [...P.have];
 }
-async function size(id) { await worker(); const U = urlsFor(id); const r = await I.vrpc({ op: 'piper.size', urls: [U.onnx, U.json] }); return (r && r.bytes) || 0; }
+async function size(id) { if (isSt(id)) return hasId(id) ? SX().ST3.bytes : 0; await worker(); const U = urlsFor(id); const r = await I.vrpc({ op: 'piper.size', urls: [U.onnx, U.json] }); return (r && r.bytes) || 0; }
 
 /* unduh di latar belakang suara untuk bahasa + persona (hemat data: tidak lewat seluler/penghemat data kecuali dipaksa) */
 let prepBusy = null;
@@ -15304,10 +15438,11 @@ function prepare(o) {
       if (!o.force && (net.saveData || /(^|-)2g$/.test(String(net.effectiveType || '')) || net.type === 'cellular')) { out.skipped = 'metered'; return out; }
       const lang = langOf(o.lang || store('lang') || 'id'); const personas = (o.personas && o.personas.length ? o.personas : [store('persona') === 'friday' ? 'friday' : 'jarvis']);
       for (const p of personas) {
-        const v = pick(p, lang); if (!v) { out.skipped = out.skipped || 'no_voice'; continue; }
+        let v = pick(p, lang); if (v && isSt(v.id) && !(await cached(v.id))) { out.offer = v.id; v = pickLama(p, lang); }      // 145 MB tidak diunduh diam-diam (iPhone tidak memberi tahu apakah sedang memakai kuota seluler): ditawarkan dulu
+        if (!v) { out.skipped = out.skipped || 'no_voice'; continue; }
         if (hasId(v.id) && P.loaded.has(v.id)) continue;
         const e = P.err[v.id]; if (!o.force && e && Date.now() - e.at < 30 * 60000) continue;
-        if (!(await cached(v.id)) || o.warm) { await ensure(v.id); if (!out.fetched.includes(v.id)) out.fetched.push(v.id); }
+        if (!(await cached(v.id)) || (o.warm && !isSt(v.id))) { await ensure(v.id); if (!out.fetched.includes(v.id)) out.fetched.push(v.id); }
       }
       out.ok = true; return out;
     } catch (e) { out.code = e && e.code; out.message = I.short(e && e.message, 160); return out; }
@@ -15316,10 +15451,18 @@ function prepare(o) {
 }
 /* muat suara persona ke memori lebih awal (tanpa unduh) supaya kalimat pertama tidak menunggu */
 async function warm(persona, lang) {
-  try { if (!plan().ok || mode() === 'system') return false; const v = pick(persona, lang); if (!v || !hasId(v.id)) return false; await ensure(v.id); return true; } catch (_) { return false; }
+  try { if (!plan().ok || mode() === 'system') return false; const r = route(persona, lang); if (r.engine !== 'piper') return false; await ensure(r.id); return true; } catch (_) { return false; }
 }
 
-function resetSpeed() { P.slow = {}; P.rtf = {}; saveSpeed(); emitP(); }
+function resetSpeed() { P.slow = {}; P.rtf = {}; ST.m = null; I.kvSet('idnavy.st3.speed', null); I.kvSet(STK.off, null); saveSpeed(); emitP(); }
+/* kecepatan Supertonic di perangkat ini: detik hitung per detik suara, dipisah menjadi bagian tetap dan bagian per langkah, supaya jumlah langkah bisa dipilih */
+function stSpeed(r) {
+  if (!(r.audioMs > 500) || !(r.step > 0)) return; const m = ST.m && ST.m.n ? ST.m : null, k = 0.35; ST.m = m ? { n: Math.min(m.n + 1, 99), fix: m.fix + k * (r.fix - m.fix), step: m.step + k * (r.step - m.step) } : { n: 1, fix: r.fix, step: r.step };
+  I.kvSet('idnavy.st3.speed', ST.m); const rtf = r.ms / r.audioMs, e = P.rtf.st3 = P.rtf.st3 || { rtf, n: 0, hi: 0, slow: false }; e.n = Math.min(e.n + 1, 50); e.rtf = e.n === 1 ? rtf : e.rtf * 0.65 + rtf * 0.35; e.steps = r.steps;
+  e.hi = rtf > 1.25 && r.steps <= 4 ? e.hi + 1 : 0;
+  if (!e.slow && e.hi >= 3) { e.slow = true; e.at = Date.now(); P.slow.st3 = true; stStop(); (P.H.slow || []).slice().forEach(fn => { try { fn({ id: 'st3', lang: 'id', rtf: e.rtf, lite: true }); } catch (_) {} }); }      // sudah di langkah terendah tetapi tetap lebih lambat daripada suaranya sendiri: kembali ke suara yang ringan
+  if (e.n % 5 === 0 || e.slow) saveSpeed();
+}
 /* ---------------------------------------------------------------- sintesis ---------------------------------------------------------------- */
 const MAX_CHARS = 700;
 function recordSpeed(id, lang, r) {
@@ -15338,7 +15481,7 @@ function synth(text, o) {
   o = o || {}; const persona = o.persona === 'friday' ? 'friday' : 'jarvis', lang = langOf(o.lang || 'en');
   const job = async () => {
     try {
-      const v = o.voice ? { id: o.voice, voice: info(o.voice) } : pick(persona, lang);
+      let v = o.voice ? { id: o.voice, voice: info(o.voice) } : pick(persona, lang); if (!o.voice && v && isSt(v.id) && !(await cached(v.id))) v = pickLama(persona, lang);      // belum diunduh: suara yang sekarang, dengan penjaga kecepatannya sendiri
       if (!v || !v.id) return { ok: false, code: 'no_voice', message: 'Tidak ada suara neural untuk bahasa ini.' };
       if (!plan().ok) return { ok: false, code: 'unsupported', message: 'Perangkat ini tidak menjalankan suara neural.' };
       if (!(await cached(v.id))) return { ok: false, code: 'not_installed', message: 'Suara ' + ((v.voice && v.voice.name) || v.id) + ' belum diunduh.' };
@@ -15347,7 +15490,15 @@ function synth(text, o) {
       const mult = clamp((Number(o.speed) || baseRate(persona)) / baseRate(persona), 0.6, 1.7);
       const opt = { speed: clamp(pr.speed * mult, 0.5, 1.8), pitch: pr.pitch, noise: pr.noise, noiseW: pr.noiseW, pause: pr.pause };
       if (persona === 'jarvis' && v.voice && v.voice.g === 'f' && borrowsFor(VX(), lang)) opt.pitch = Math.min(opt.pitch, 0.72);      // JARVIS memakai suara wanita (sementara, atau dipilih sendiri): nadanya diturunkan
-      const say = String(text || '').slice(0, MAX_CHARS), run = () => I.vrpc({ op: 'piper.run', voice: v.id, text: say, opt }, null, null, { idleMs: 20000 + say.length * 150 });   // macet → pekerja dimulai ulang, bukan menunggu selamanya
+      const say = String(text || '').slice(0, MAX_CHARS);
+      if (isSt(v.id)) {
+        const X = SX(), sty = X.st3Style(Object.assign({}, pr, { speed: opt.speed, persona }), v.voice), so = { sid: v.voice.sid, lang: X.st3Lang(lang) || 'na', steps: X.st3Steps(ST.m, { target: S.hw && S.hw.phone ? 0.7 : 0.8 }), speed: sty.speed, pitch: sty.pitch, pause: sty.pause, temp: sty.temp };
+        const go = () => stRpc({ op: 'run', text: say, opt: so }, { idleMs: 25000 + say.length * 400 });
+        let r; try { r = await go(); } catch (e) { P.lastErr = I.short(e && e.message, 160); stStop(); P.loaded.delete(v.id); await ensure(v.id); r = await go(); }      // pekerja mati atau macet: ulang sekali dari awal
+        if (!r || !(r.audioMs > 0)) return { ok: false, code: 'empty', message: 'Tidak ada yang bisa diucapkan.' };
+        touch(v.id); stTouch(); stSpeed(r); return { ok: true, wav: r.wav, sr: r.sr, ms: r.ms, audioMs: r.audioMs, engine: 'piper', voice: v.id, steps: r.steps };
+      }
+      const run = () => I.vrpc({ op: 'piper.run', voice: v.id, text: say, opt }, null, null, { idleMs: 20000 + say.length * 150 });   // macet → pekerja dimulai ulang, bukan menunggu selamanya
       let r; try { r = await run(); }
       catch (e) {                                                                        // ulang SEKALI: suara sudah dilepas, pekerja mati, macet, atau memori habis
         if (/^(offline|unsupported|bad_voice|storage_full|no_provider)$/.test(String(e && e.code))) throw e;
@@ -15355,11 +15506,15 @@ function synth(text, o) {
         P.loaded.delete(v.id); await ensure(v.id); r = await run();
       }
       if (!r || !(r.audioMs > 0)) return { ok: false, code: 'empty', message: 'Tidak ada yang bisa diucapkan.' };
-      touch(v.id); if (!o.voice) recordSpeed(v.id, lang, r);
+      touch(v.id); if (!o.voice || o._lama) recordSpeed(v.id, lang, r);
       return { ok: true, wav: r.wav, sr: r.sr, ms: r.ms, audioMs: r.audioMs, engine: 'piper', voice: v.id };
     } catch (e) { return { ok: false, code: (e && e.code) || 'piper_failed', message: I.short(e && e.message, 160) }; }
   };
-  const p = P.q.then(job, job); P.q = p.then(() => {}, () => {}); return p;
+  const aman = async () => {                                                             // Supertonic gagal di tengah jalan: kalimat yang sama langsung dibacakan suara lama, bukan hilang
+    const r = await job(); if (r.ok || r.code === 'empty' || o._lama) return r; const w = o.voice ? { id: o.voice } : pick(persona, lang); if (!w || !isSt(w.id) || !hasId(w.id)) return r;
+    NK.log && NK.log('warn', 'suara3', r.message || r.code); const l = pickLama(persona, lang); if (!l || !hasId(l.id)) return r; o = Object.assign({}, o, { voice: l.id, _lama: true }); return job();
+  };
+  const p = P.q.then(aman, aman); P.q = p.then(() => {}, () => {}); return p;
 }
 
 /* NK.ia.synth: satu pintu untuk semua suara neural. engine 'kokoro' (Inggris), 'piper', atau kosong = keputusan otomatis (route). */
@@ -15376,7 +15531,7 @@ ia.synth = function (text, o) {
 function brief() {
   const pl = plan(), V = VX();
   return { ok: !!pl.ok && !!V, lite: !!pl.lite, maxLoaded: pl.maxLoaded || 1, threads: pl.threads || 1, mode: mode(), have: [...P.have], loaded: [...P.loaded.keys()], dl: P.dl ? Object.assign({}, P.dl) : null,
-    rtf: Object.fromEntries(Object.entries(P.rtf).map(([k, v]) => [k, { rtf: Math.round(v.rtf * 100) / 100, n: v.n, slow: !!v.slow }])), slow: Object.assign({}, P.slow), pref: Object.assign({}, P.pref), lastError: P.lastErr, checked: P.checked };
+    rtf: Object.fromEntries(Object.entries(P.rtf).map(([k, v]) => [k, { rtf: Math.round(v.rtf * 100) / 100, n: v.n, slow: !!v.slow }])), slow: Object.assign({}, P.slow), st3: { ok: stOk(), blocked: stBlocked(), have: P.have.has('st3'), up: ST.up, speed: ST.m, steps: P.rtf.st3 && P.rtf.st3.steps }, pref: Object.assign({}, P.pref), lastError: P.lastErr, checked: P.checked };
 }
 /* daftar untuk pemilih suara: bahasa + persona → [{id, name, quality, mb, g, note, credit, have, loaded, chosen, rec}] (+ Kokoro untuk Inggris) */
 function catalog(lang, persona) {
@@ -15386,6 +15541,11 @@ function catalog(lang, persona) {
   if (borrowsFor(V, lang) && BORROWED_ID_VOICE[persona] && !rows.some(r => r.id === BORROWED_ID_VOICE[persona])) {
     const b = info(BORROWED_ID_VOICE[persona]);
     if (b) rows.unshift({ id: b.id, name: b.name, title: b.title || b.name, quality: b.quality, mb: b.mb, g: b.g, note: (b.note ? b.note + ' — ' : '') + 'dipinjam, bawaan baru utk Indonesia (blm ada suara pria resmi)', credit: V.credit ? V.credit(b.id) : '', have: hasId(b.id), loaded: P.loaded.has(b.id), chosen: !!cur && cur.id === b.id && pref !== 'kokoro', rec: !!cur && cur.id === b.id && !pref });
+  }
+  const X = SX(), pf = isSt(pref);
+  if (X && X.st3Lang(lang) && plan().ok && !((S.hw && S.hw.ramGB) < 3)) {
+    const st = X.ST3_VOICES.slice().sort((a, b) => ((b.g === 'm') === (persona === 'jarvis')) - ((a.g === 'm') === (persona === 'jarvis')) || a.sid - b.sid).map(v => ({ id: v.id, name: v.name, title: v.title, quality: v.quality, mb: v.mb, g: v.g, note: v.note + (stBlocked() ? '. Dimatikan sementara karena memori perangkat tidak cukup; ketuk Dengarkan untuk mencoba lagi' : P.slow.st3 ? '. Dinilai terlalu lambat di perangkat ini' : ''), credit: v.credit, have: hasId(v.id), loaded: P.loaded.has(v.id), chosen: !!cur && cur.id === v.id && pref !== 'kokoro', rec: !!cur && cur.id === v.id && !pf }));
+    rows.unshift(...st);
   }
   if (lang === 'en' && S.plan && S.plan.tts && S.plan.tts.kokoro) rows.push({ id: 'kokoro', name: persona === 'friday' ? 'Kokoro (Emma)' : 'Kokoro (George)', title: persona === 'friday' ? 'Kokoro (Emma)' : 'Kokoro (George)', quality: 'neural', mb: 95, g: persona === 'friday' ? 'f' : 'm', note: 'Mesin Kokoro (Inggris)', credit: '', have: !!(S.installed && S.installed.tts) || S.tts.state === 'ready', loaded: S.tts.state === 'ready', chosen: pref === 'kokoro', rec: false });
   return rows;
@@ -18960,10 +19120,10 @@ function voiceBlock(root) {
       list.map(v => h('option', { value: v.uri, text: v.name + ' · ' + v.lang + (v.local ? '' : ' (online)'), selected: v.uri === cur })));
   };
   root.append(U.sec('Suara JARVIS (pria) dan FRIDAY (wanita)'),
-    hint('Daftar di bawah ini HANYA suara bawaan perangkat sendiri (bukan suara neural ID NAVY — itu diatur di bagian "Suara neural JARVIS dan FRIDAY" di atas, dan sejak Desember 2026 JARVIS/FRIDAY Indonesia di sana sudah memakai pasangan suara Inggris, bukan Damayanti lagi). Bahasa Indonesia: iPhone sendiri cuma menyediakan satu suara (Damayanti, wanita) — belum ada suara sistem pria berbahasa Indonesia yang tersedia secara terbuka — jadi daftar di bawah akan tetap menampilkan Damayanti untuk JARVIS maupun FRIDAY; ini batasan iOS sendiri, bukan ID NAVY. Suara ini baru dipakai bila mesin "Neural" di atas sedang tak bisa jalan atau mesin suara diatur ke "Suara sistem". Di Windows, pasang suara "Andika" (pria) lewat Pengaturan › Waktu & Bahasa › Ucapan agar daftar ini juga punya pilihan pria.'),
+    hint('Daftar ini hanya berisi suara bawaan perangkat, yang dipakai bila suara neural di atas tidak bisa jalan atau mesin suara diatur ke “Suara sistem”. iPhone hanya punya satu suara Indonesia (Damayanti, wanita), jadi JARVIS dan FRIDAY menampilkan suara yang sama di sini. Di Windows, pasang suara “Andika” (pria) lewat Pengaturan › Waktu & Bahasa › Ucapan.'),
     U.row('JARVIS (Indonesia)', pick('jarvis', idv, 'devVoiceJarvis')), U.row('FRIDAY (Indonesia)', pick('friday', idv, 'devVoiceFriday')),
     U.row('Suara online', U.sw(st.get('onlineVoices') === true, v => { st.set('onlineVoices', v); rerender(); }, 'Izinkan suara online', 'onlinevoices'), 'Mati (disarankan): hanya suara di perangkat, tak ada teks yang keluar. Nyalakan bila perangkat tak punya suara Indonesia: sebagian suara "natural/Google" dibacakan lewat layanan peramban/sistem sehingga teks jawaban terkirim ke sana.'));
-  if (!idv.length) root.append(hint('Belum ada suara Indonesia terpasang: ' + (/iPhone|iPad/.test(navigator.userAgent) ? 'Pengaturan › Aksesibilitas › Konten Lisan › Suara › Indonesia.' : 'Pengaturan Windows › Waktu & Bahasa › Bahasa › Indonesia › Ucapan.')));
+  if (!idv.length) root.append(hint('Belum ada suara Indonesia terpasang: ' + (/iPhone|iPad/.test(navigator.userAgent) ? 'Pengaturan › Aksesibilitas › Read & Speak (iOS 18 ke bawah: Konten Lisan) › Voices › Indonesia.' : 'Pengaturan Windows › Waktu & Bahasa › Bahasa › Indonesia › Ucapan.')));
 }
 
 NK.aipanel = {
@@ -19063,14 +19223,14 @@ function asyncBtn(label, fn, cls, dis) {
 }
 const hint = t => h('p', { class: 'hint', text: t });
 
-/* kolom Sapaan (dipakai di kedua tata letak): kosong = sapaan bawaan tiap bahasa (JARVIS: Tuan/Sir/señor/…; FRIDAY: Bos/Boss), isi = dipakai di semua bahasa.
+/* kolom Sapaan (dipakai di kedua tata letak): kosong = sapaan bawaan tiap bahasa (JARVIS: Tuan/Sir/señor/…; FRIDAY: Boss), isi = dipakai di semua bahasa.
    data-keep: ketikan yang belum tersimpan bertahan bila lembar digambar ulang di latar (unduhan, pemantauan). */
 function sapaanRow() {
   const st = ST(), own = st.get('sapaan') || '', L = NK.lang, persona = st.get('persona') === 'friday' ? 'friday' : 'jarvis', pl = st.get('lang');
   const code = L && pl && pl !== 'auto' && L.has(pl) ? L.norm(pl) : 'id', def = L && L.honorificDefault ? L.honorificDefault(persona, code) : '';
   const f = h('input', { class: 'inp', value: own, maxLength: 30, placeholder: def ? 'Bawaan: ' + def : 'mis. Pak / nama panggilan', 'aria-label': 'Sapaan', 'data-k': 'sapaan', 'data-keep': '1', on: { change: e => { st.set('sapaan', e.target.value.trim().slice(0, 30)); f.defaultValue = st.get('sapaan') || ''; } } });
   f.defaultValue = own;
-  return U.row('Sapaan', f, 'Cara asisten menyapa Anda. Kosong = sapaan bawaan tiap bahasa (JARVIS: Tuan, Sir, señor, …; FRIDAY: Bos, Boss). Bisa juga lewat suara: “panggil saya Kapten”; “kembali ke sapaan bawaan” membatalkannya.');
+  return U.row('Sapaan', f, 'Cara asisten menyapa Anda. Kosong = sapaan bawaan tiap bahasa (JARVIS: Tuan, Sir, señor, …; FRIDAY: Boss). Bisa juga lewat suara: “panggil saya Kapten”; “kembali ke sapaan bawaan” membatalkannya.');
 }
 const stamp = () => { const d = new Date(); return d.getFullYear() + NK.pad2(d.getMonth() + 1) + NK.pad2(d.getDate()); };
 
@@ -19862,10 +20022,10 @@ function voiceRow(P, persona, lang) {
     h('option', { value: '', text: 'Otomatis' + (chosen ? ' (' + nm(chosen) + ')' : ''), selected: !pref }), rows.map(r => h('option', { value: r.id, text: label(r), selected: r.id === pref })));
   const dl = P.brief().dl, busyId = dl && dl.id, shown = rows.find(r => r.id === busyId) || sel;
   const bits = [];
-  if (!shown.have && !(dl && dl.id === shown.id)) bits.push(abtn('Unduh ' + shown.mb + ' MB', async () => { await P.ensure(shown.id); rerender(); }, 'pri', false, 'piper-get-' + persona));
-  if (shown.have || shown.id === 'kokoro') bits.push(abtn('Dengarkan', async () => { const r = await sayPreview(persona, lang, shown.id); if (r && r.ok === false && r.code !== 'stopped') throw new Error('Suara tidak bisa diputar: ' + (r.message || r.code || 'galat')); }, '', false, 'piper-hear-' + persona));
-  else bits.push(abtn('Unduh dan dengarkan', async () => { await P.ensure(shown.id); rerender(); const r = await sayPreview(persona, lang, shown.id); if (r && r.ok === false && r.code !== 'stopped') throw new Error('Suara tidak bisa diputar: ' + (r.message || r.code || 'galat')); }, '', false, 'piper-getplay-' + persona));
-  if (shown.have && shown.id !== 'kokoro') bits.push(abtn('Hapus', async () => { await P.drop(shown.id); rerender(); U.toast('Suara ' + nm(shown) + ' dihapus dari perangkat.', { kind: 'ok' }); }, 'dng', false, 'piper-drop-' + persona));
+  if (!shown.have && !(dl && dl.id === shown.id)) bits.push(abtn('Unduh ' + shown.mb + ' MB', async () => { await P.ensure(shown.id, { manual: true }); rerender(); }, 'pri', false, 'piper-get-' + persona));
+  if (shown.have || shown.id === 'kokoro') bits.push(abtn('Dengarkan', async () => { if (shown.id !== 'kokoro') await P.ensure(shown.id, { manual: true }); const r = await sayPreview(persona, lang, shown.id); if (r && r.ok === false && r.code !== 'stopped') throw new Error('Suara tidak bisa diputar: ' + (r.message || r.code || 'galat')); }, '', false, 'piper-hear-' + persona));
+  else bits.push(abtn('Unduh dan dengarkan', async () => { await P.ensure(shown.id, { manual: true }); rerender(); const r = await sayPreview(persona, lang, shown.id); if (r && r.ok === false && r.code !== 'stopped') throw new Error('Suara tidak bisa diputar: ' + (r.message || r.code || 'galat')); }, '', false, 'piper-getplay-' + persona));
+  if (shown.have && shown.id !== 'kokoro') bits.push(abtn('Hapus', async () => { await P.drop(shown.id); rerender(); U.toast((/^st3-/.test(shown.id) ? 'Kesepuluh suara Supertonic' : 'Suara ' + nm(shown)) + ' dihapus dari perangkat.', { kind: 'ok' }); }, 'dng', false, 'piper-drop-' + persona));
   const kids = [pickEl, h('div', { class: 'btns' }, bits)];
   if (dl && dl.id && NK.aipanel.bar) kids.push(NK.aipanel.bar(dl.pct || 0, 'Mengunduh'));
   const credit = [shown.note, shown.credit].filter(Boolean).join(' · ');
@@ -19875,7 +20035,7 @@ function neuralBlock(root) {
   const P = PI(); if (!P || !P.brief) return; const b = P.brief(), lang = curLang(), st = ST();
   root.append(U.sec('Suara neural JARVIS dan FRIDAY'));
   if (!b.ok) { root.append(hint('Perangkat ini belum bisa menjalankan suara neural (butuh WebAssembly dan minimal 2 GB RAM). ID NAVY memakai suara sistem terbaik yang terpasang.')); return; }
-  root.append(hint('JARVIS memakai suara pria berlogat Inggris yang tenang dan FRIDAY suara wanita berlogat Irlandia, sedekat yang tersedia secara terbuka dengan film Iron Man; suara aktor aslinya tidak bisa ditiru. Bahasa Indonesia belum punya suara neural pria/wanita resminya sendiri (satu-satunya yang ada, pembaca berita, perempuan) — jadi JARVIS dan FRIDAY berbahasa Indonesia kini memakai pasangan suara Inggris yang sama ini (logat asing saat membaca teks Indonesia, tapi karakter sungguhan berbeda, bukan suara wanita yang nadanya diubah), dengan penormalan angka, singkatan, dan tanda baca agar lancar. Suara pembaca berita Indonesia (perempuan) masih bisa dipilih manual di daftar di bawah bila Bapak lebih suka logat Indonesia asli. Unduhan hanya sekali, lalu berjalan tanpa internet.'),
+  root.append(hint('Bahasa Indonesia memakai Supertonic 3: sepuluh suara pria dan wanita dalam satu unduhan 145 MB, berjalan tanpa internet. Bawaannya Pria 2 untuk JARVIS dan Wanita 3 untuk FRIDAY; ganti di daftar di bawah. Tempo, jeda, dan nadanya mengikuti gaya tokoh: JARVIS tenang dan datar, FRIDAY hangat dan gesit. Selama suara itu belum diunduh, atau bila terlalu berat untuk perangkat ini, dipakai pasangan suara Inggris (Alan dan Jenny). Bahasa Inggris tetap memakai Alan (logat Inggris) dan Jenny (logat Irlandia). Suara aktor film aslinya tidak ditiru.'),
     U.row('Atur suara untuk bahasa', h('select', { class: 'inp', 'aria-label': 'Bahasa yang diatur suaranya', 'data-k': 'voicelang', on: { change: e => { vlang = e.target.value; rerender(); } } },
       NK.lang.options(false).map(o => h('option', { value: o.code, text: o.label, selected: o.code === lang })))),
     voiceRow(P, 'jarvis', lang), voiceRow(P, 'friday', lang),
@@ -23366,7 +23526,7 @@ async function useCap(name) {
 }
 const persona = () => ST.get('persona') === 'friday' ? 'friday' : 'jarvis';
 const isFr = () => persona() === 'friday';
-const ackId = () => NK.persona.say('ack', { persona: persona(), lang: 'id' });           // "Baik, Tuan." (JARVIS) / "Siap, Bos!" (FRIDAY)
+const ackId = () => NK.persona.say('ack', { persona: persona(), lang: 'id' });           // "Baik, Tuan." (JARVIS) / "Siap, Boss!" (FRIDAY)
 const rate2 = r => (Math.round(r * 100) / 100).toString().replace('.', ',') + '×';
 const busy = () => !!(turn && !turn.done);
 Object.defineProperty(A, 'busy', { get: () => busy(), enumerable: true });
@@ -23806,20 +23966,31 @@ function startVoicePrep() {
   const P = NK.ia && NK.ia.piper; if (!P || !P.prepare) return; let timer = 0, notified = false, told = null, failTold = false; const said = new Set();
   const lang = () => { const p = ST.get('lang'); return p && p !== 'auto' && NK.lang.has(p) ? NK.lang.norm(p) : (NK.learn && NK.learn.dominantLang && NK.learn.dominantLang()) || lastLang || 'id'; };
   const run = force => {
-    timer = 0; const l = lang(), per = persona(), want = P.pick(per, l), baru = want && !P.have(want.id), nama = per === 'friday' ? 'FRIDAY' : 'JARVIS', mb = want && want.voice && want.voice.mb;
+    timer = 0; const l = lang(), per = persona(), want = P.pick(per, l), st = want && /^st3-/.test(want.id), baru = want && !st && !P.have(want.id), nama = per === 'friday' ? 'FRIDAY' : 'JARVIS', mb = want && want.voice && want.voice.mb;
     if (baru) told = { id: want.id, text: 'Mengunduh suara ' + nama + (mb ? ' (±' + mb + ' MB)' : '') + '. Sampai selesai, dipakai suara sementara.' };
     P.prepare({ lang: l, personas: [per], force: force === true }).then(r => {
-      told = null; if (r && r.ok) P.warm(per, l); if (!baru) return; refreshState();
+      told = null; if (r && r.ok && !(st && P.have(want.id) && NK.device && NK.device.osKind && /ios|android/i.test(String(NK.device.osKind())))) P.warm(per, l);      // ponsel: Supertonic dimuat saat pertama dipakai, bukan saat aplikasi dibuka, supaya memori lega
+      if (r && r.offer) tawar(r.offer); if (!baru) return; refreshState();
       if (P.have(want.id)) U.toast('Suara ' + nama + ' sudah siap.', { kind: 'ok' });
       else if (r && !r.skipped && !failTold) { failTold = true; U.toast('Suara ' + nama + ' belum terunduh' + (r.message ? ': ' + r.message : '.'), { kind: 'warn', ms: 9000, action: { label: 'Coba lagi', fn: () => { failTold = false; run(true); } } }); }
     }).catch(() => { told = null; });
+  };
+  /* suara Indonesia yang sebenarnya (Supertonic, 145 MB): ditawarkan paling banyak tiga kali, sekali sehari; selebihnya ada di Pengaturan */
+  const OF = 'idnavy.st3.offer', tawar = id => {
+    let o = null; try { o = JSON.parse(localStorage.getItem(OF) || 'null'); } catch (_) {} o = o || { n: 0, at: 0 }; if (o.n >= 3 || Date.now() - o.at < 20 * 3600e3 || (NK.core && NK.core.netless && NK.core.netless())) return;
+    try { localStorage.setItem(OF, JSON.stringify({ n: o.n + 1, at: Date.now() })); } catch (_) {}
+    const en = NK.i18n && !/^(id|ms)$/.test(NK.i18n.current());
+    U.toast(en ? 'New Indonesian voices for JARVIS and FRIDAY are ready to install (145 MB, once).' : 'Suara Indonesia baru untuk JARVIS dan FRIDAY siap dipasang (145 MB, sekali unduh).', { kind: 'ok', ms: 20000, action: { label: en ? 'Install' : 'Pasang', fn: async () => {
+      U.toast(en ? 'Downloading the new voices. The current voice is used until it is done.' : 'Mengunduh suara baru. Suara yang sekarang dipakai sampai selesai.', { kind: 'ok', ms: 6000 });
+      try { await P.ensure(id, { manual: true, fetchOnly: true }); refreshState(); U.toast(en ? 'The new voices are ready.' : 'Suara baru JARVIS dan FRIDAY sudah siap.', { kind: 'ok', ms: 7000, action: { label: en ? 'Listen' : 'Dengarkan', fn: () => { const l = lang(), t = NK.persona.reply('time', {}, { persona: persona(), lang: l }); NK.mouth.say(NK.prosody ? NK.prosody.normalize(t) : t, { persona: persona(), shown: t, lang: l, engine: 'piper' }); } } }); }
+      catch (e) { U.toast((en ? 'The new voices could not be downloaded: ' : 'Suara baru belum terunduh: ') + ((e && e.message) || ''), { kind: 'warn', ms: 9000 }); } } } });
   };
   if (NK.ia.on) NK.ia.on('progress', e => { if (told && e && e.kind === 'piper' && e.voice === told.id && !e.done && !said.has(told.id)) { said.add(told.id); U.toast(told.text, { kind: 'ok', ms: 6000 }); } });
   const later = ms => { clearTimeout(timer); timer = setTimeout(run, ms); };
   later(15000);
   ST.on('change', e => { if (e && e.kind === 'prefs' && !e.remote && (e.key === 'persona' || e.key === 'lang' || e.key === 'ttsMode' || e.key === 'autoVoice')) later(1500); });
   window.addEventListener('online', () => later(3000));
-  P.on('slow', ev => { if (notified) return; notified = true; U.toast('Suara neural terasa berat di perangkat ini; ID NAVY beralih ke ' + (ev && ev.lite ? 'varian yang lebih ringan' : 'suara sistem') + ' untuk bahasa ini. Atur di Pengaturan › Suara.', { kind: 'warn', ms: 8000 }); });
+  P.on('slow', ev => { later(2500); if (notified) return; notified = true; U.toast('Suara neural terasa berat di perangkat ini; ID NAVY beralih ke ' + (ev && ev.lite ? 'varian yang lebih ringan' : 'suara sistem') + ' untuk bahasa ini. Atur di Pengaturan › Suara.', { kind: 'warn', ms: 8000 }); });
 }
 
 function localReply(m, lang) {

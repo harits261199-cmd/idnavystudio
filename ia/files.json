@@ -62,6 +62,11 @@
    "need": "voice"
   },
   {
+   "path": "st3-worker.js?v=1",
+   "bytes": 408277,
+   "need": "voice"
+  },
+  {
    "path": "voice-worker.js",
    "bytes": 2307909,
    "need": "voice"
