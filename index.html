@@ -578,13 +578,15 @@ body[data-locked] #app{filter:blur(6px)}
   body[data-view=home]:not([data-dock]) .orbbox{margin-top:auto}
   body[data-view=home]:not([data-dock]) #subtitle{margin-bottom:auto}
   /* widget dibuka di HP (potret): reaktor & subtitle diciutkan ke ukuran minimum (tetap kelihatan + bisa diketuk), supaya dok mengisi hampir seluruh layar, bukan hanya separuh */
-  body[data-view=home][data-dock] .orbbox{height:clamp(92px,11.5dvh,112px);margin:4px 0 8px}
-  body[data-view=home][data-dock] .subtitle{max-height:1.6em;overflow:hidden;min-height:1.6em;padding:5px 14px}
+  body[data-view=home][data-dock] .orbbox{height:clamp(104px,13.5dvh,126px);margin:4px 0 4px}
+  /* dulu dibatasi 1,6 baris lalu dipotong: tulisan dua baris hilang atas dan bawahnya. Kini teksnya dipecah per dua baris (97-widgets) dan kotaknya selalu cukup */
+  html body[data-view=home][data-dock] #subtitle{min-height:calc(2.6em + 8px);max-height:none;overflow:visible;padding:3px 14px 5px;margin-bottom:6px;font-size:clamp(14.5px,3.9vw,17px);line-height:1.3}
+  html body[data-view=home][data-dock] #subtitle:empty{min-height:0;padding:0;margin-bottom:4px}
   body[data-view=home][data-dock] .dock{margin-top:0}
 }
 /* ---- lanskap pendek (iPhone miring): reaktor kiri; subtitle ≤3 baris + dok di kolom kanan ---- */
 @media (orientation:landscape) and (max-height:520px){
-  html[data-target=standalone] .stage .subtitle{grid-column:2;grid-row:2;width:auto;max-width:none;margin:0;padding:0 10px;min-height:0;max-height:3.9em;overflow:hidden;font-size:clamp(14px,4vh,18px);align-items:flex-start}
+  html[data-target=standalone] .stage .subtitle{grid-column:2;grid-row:2;width:auto;max-width:none;margin:0;padding:0 10px;min-height:0;max-height:none;overflow:visible;font-size:clamp(14px,4vh,18px);align-items:flex-start}
   html[data-target=standalone] .stage .dock{grid-column:2;grid-row:3;width:auto;max-width:none;margin:2px 8px 6px 0;min-height:0}
   body[data-view=home][data-dock] .hud{display:none}
   body[data-view=home][data-dock] .stage .subtitle{grid-row:1}
@@ -20763,32 +20765,42 @@ function setView(v) {
 function badge() { if (W.view === 'chat') return; const b = document.getElementById('chatBadge'); if (b) b.hidden = false; }
 
 /* ---------- subtitle ---------- */
-/* pecah teks panjang menjadi kalimat/klausa pendek agar subtitle tampil bertahap mengikuti suara (maks ±3 baris) */
-function subParts(t) {
-  const sent = []; let cur = '';
-  for (let i = 0; i < t.length; i++) { cur += t[i]; if (/[.!?;]/.test(t[i]) && (i + 1 === t.length || /\s/.test(t[i + 1]))) { sent.push(cur.trim()); cur = ''; } }
-  if (cur.trim()) sent.push(cur.trim());
-  const out = [];
-  for (const x of sent) {
-    if (x.length <= 110) { out.push(x); continue; }
-    let acc = ''; const pieces = x.split(',').map((p, k, a) => p.trim() + (k < a.length - 1 ? ',' : '')).filter(Boolean);
-    for (const piece of pieces) { if (acc && (acc + ' ' + piece).length > 95) { out.push(acc); acc = piece; } else acc = acc ? acc + ' ' + piece : piece; }
-    if (acc) out.push(acc);
-  }
-  const merged = []; for (const x of out) { if (merged.length && merged[merged.length - 1].length < 28) merged[merged.length - 1] += ' ' + x; else merged.push(x); }
-  return merged;
+/* Teks dipecah menurut LEBAR LAYAR yang sebenarnya, supaya tiap potongan muat utuh: dua baris saat panel terbuka, tiga baris di Beranda.
+   Dulu dipecah per 110 huruf, padahal kotaknya bisa lebih sempit, jadi barisnya terpotong di atas dan bawah. */
+let KANVAS = null;
+function ukurSub(t) {
+  const s = W.sub; s.textContent = t;                                      // kotak kosong bisa menyusut jadi beberapa piksel: lebarnya diukur dengan isinya
+  const c = getComputedStyle(s), dok = !!document.body.dataset.dock, lebar = (s.clientWidth || s.parentElement.clientWidth || 360) - (parseFloat(c.paddingLeft) || 0) - (parseFloat(c.paddingRight) || 0), g = (KANVAS = KANVAS || document.createElement('canvas').getContext('2d'));
+  if (g) g.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; const px = parseFloat(c.fontSize) || 17, baris = dok || innerHeight < 430 ? 2 : 3;
+  return { baris, lebar: Math.max(120, lebar) - 4, kata: w => g ? g.measureText(w).width : w.length * px * 0.52 };
 }
-function paint(t) { W.sub.textContent = t.length > 200 ? '… ' + t.slice(-190) : t; W.sub.classList.remove('off'); W.sub.classList.toggle('long', t.length > 70); }
+/* berapa baris yang dipakai teks t bila dibungkus kata demi kata (sama dengan cara peramban) */
+function barisSub(t, u) { let n = 1, x = 0; const sp = u.kata(' '); for (const w of t.split(' ')) { const l = u.kata(w); if (x && x + sp + l > u.lebar) { n += 1; x = 0; } if (l > u.lebar) { n += Math.floor(l / u.lebar); x = l % u.lebar; } else x += (x ? sp : 0) + l; } return n; }
+function subParts(t, u) {
+  const muat = x => barisSub(x, u) <= u.baris; if (muat(t)) return [t]; const out = []; let kata = t.split(' ');
+  while (kata.length) {
+    let n = 1; while (n < kata.length && muat(kata.slice(0, n + 1).join(' '))) n++;
+    if (n < kata.length) {                                                 // potong di akhir kalimat, lalu di koma, bila letaknya tidak terlalu awal; dan jangan menyisakan satu-dua kata
+      const cari = (re, min) => { for (let i = n; i > n * min; i--) if (re.test(kata[i - 1])) return i; return 0; }; n = cari(/[.!?;]["”)]?$/, 0.35) || cari(/,$/, 0.45) || n;
+      if (kata.length - n < 3 && n > 5) n = Math.max(3, Math.ceil(kata.length / 2));
+    }
+    out.push(kata.slice(0, n).join(' ')); kata = kata.slice(n);
+  }
+  return out;
+}
+function paint(t) { W.sub.textContent = t; W.sub.classList.remove('off'); }
 function subtitle(text, o) {
   if (!W.sub) return; clearTimeout(W.subT); (W.segT || []).forEach(clearTimeout); W.segT = []; o = o || {};
   const t = String(text || '').replace(/\s+/g, ' ').trim();
   if (!t) { W.sub.classList.add('off'); W.subT = setTimeout(() => { W.sub.textContent = ''; }, 500); return; }
-  const parts = o.ms && t.length > 70 ? subParts(t) : [t];
-  if (parts.length > 1) {                                                 // beberapa potong: tampilkan bergantian sesuai porsi panjangnya
-    const total = parts.reduce((a, x) => a + x.length, 0); let acc = 0; paint(parts[0]);
-    for (let i = 1; i < parts.length; i++) { acc += parts[i - 1].length; const at = Math.max(300, o.ms * (acc / total) - 120); W.segT.push(setTimeout(() => paint(parts[i]), at)); }
-  } else paint(t);
-  if (o.hold !== false) W.subT = setTimeout(() => subtitle(''), o.ms || Math.min(9000, 2200 + t.length * 45));
+  W.sub.classList.toggle('long', t.length > 70); const u = ukurSub(t), dengar = /^“/.test(t);
+  if (dengar) {                                                            // kata-kata pengguna yang sedang didengar: tampilkan ujungnya, yang terbaru
+    let x = t; if (barisSub(x, u) > u.baris) { let k = t.split(' '); while (k.length > 3 && barisSub('… ' + k.join(' '), u) > u.baris) k = k.slice(1); x = '… ' + k.join(' '); } paint(x);
+  } else {
+    const parts = subParts(t, u), ms = o.ms || Math.min(60000, 1200 + t.length * 62); paint(parts[0]);
+    if (parts.length > 1) { const total = parts.reduce((a, x) => a + x.length, 0); let acc = 0; for (let i = 1; i < parts.length; i++) { acc += parts[i - 1].length; W.segT.push(setTimeout(() => paint(parts[i]), Math.max(300, ms * (acc / total) - 120))); } }   // bergantian menurut porsi panjangnya
+  }
+  if (o.hold !== false) W.subT = setTimeout(() => subtitle(''), o.ms || Math.max(Math.min(9000, 2200 + t.length * 45), dengar ? 0 : 1200 + t.length * 62));
 }
 function subtitleHold() { clearTimeout(W.subT); }
 function subtitleEnd(ms) { clearTimeout(W.subT); W.subT = setTimeout(() => subtitle(''), ms == null ? 1600 : ms); }
@@ -25952,8 +25964,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })(globalThis.NK = globalThis.NK || {});
 
 </script>
-<script src="holo/hologram.js?v=67b86cde5c2c"></script>
-<script src="holo/tampilan.js?v=67b86cde5c2c"></script>
+<script src="holo/hologram.js?v=9d115ed0d7a1"></script>
+<script src="holo/tampilan.js?v=9d115ed0d7a1"></script>
 <script src="siaga/isi.js?v=69834d425d2d"></script>
 <script src="siaga/siaga.js?v=69834d425d2d"></script>
 <script src="langit/langit.js?v=e55435c9a7f0"></script>

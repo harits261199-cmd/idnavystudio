@@ -314,8 +314,8 @@ Engine.prototype.ring = function (f, o) { this.use(this.pRing, { uTilt: o.t || [
 Engine.prototype.rings = function (f, al, front) {
   var gl = this.gl, t = f.t, P2 = Math.PI / 2, red = f.red > .5 ? [1, .25, .27] : f.hue, sec = f.red > .5 ? red : f.hue2, y = f.base, open = f.open;
   this.use(this.pRing, { uVP: f.vp, uTime: t, uLv: f.lvl }); this.attr([[this.bRing, 2, gl.FLOAT, false, 0, 0]]); var S = this, R = function (o) { o.a *= al; o.c = o.c || red; S.ring(f, o); };
-  if (!front) { // gelang kompas di belakang kepala + spektrum suara
-    var c = [f.head[1] * 9, 3, -9]; R({ k: 0, r: 15.2, w: .10, a: .75, o: c }); R({ k: 1, r: 15.5, w: 1.25, a: .75, n: 120, s: -f.head[1] / 6.28 * 2, o: c }); R({ k: 2, r: 17.4 + open, w: .55, a: .85, n: 9, s: t * .018, o: c }); R({ k: 2, r: 18.6 + open * 1.5, w: .16, a: .9, n: 5, s: -t * .03, c: sec, o: c }); R({ k: 3, r: 19.4 + open * 2, w: 4.2, a: .75, n: 150, s: t * .01, o: c }); R({ k: 0, r: 19.2 + open * 2, w: .06, a: .5, o: c });
+  if (!front) { // gelang kompas di belakang kepala + spektrum suara. rk: di kotak kecil gelangnya dirapatkan supaya utuh, tidak terpotong tepi
+    var c = [f.head[1] * 9, 3, -9], rk = f.rk || 1, R0 = R; R = function (o) { o.r *= rk; o.w *= rk; R0(o); }; R({ k: 0, r: 15.2, w: .10, a: .75, o: c }); R({ k: 1, r: 15.5, w: 1.25, a: .75, n: 120, s: -f.head[1] / 6.28 * 2, o: c }); R({ k: 2, r: 17.4 + open, w: .55, a: .85, n: 9, s: t * .018, o: c }); R({ k: 2, r: 18.6 + open * 1.5, w: .16, a: .9, n: 5, s: -t * .03, c: sec, o: c }); R({ k: 3, r: 19.4 + open * 2, w: 4.2, a: .75, n: 150, s: t * .01, o: c }); R({ k: 0, r: 19.2 + open * 2, w: .06, a: .5, o: c }); R = R0;
   }
   // orbit miring yang melintas di depan dan belakang kepala
   R({ k: 5, r: 14.4 + open, w: .20, a: 1.1, s: -t * .11, t: [P2 - .30, .2, .16] }); R({ k: 5, r: 15.6 + open * 1.4, w: .13, a: 1.0, s: t * .15, t: [P2 + .22, -.4, -.24], c: sec }); R({ k: 2, r: 13.2, w: .32, a: .55, n: 24, s: t * .03, t: [P2 - .06, 0, 0], o: [0, -11.6, 0] });
@@ -405,7 +405,7 @@ function create(canvas, opt) {
   var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent || ''));
   var P = { per: opt.persona || 'jarvis', st: 'idle', lvl: 0, inp: 0, inAt: -9, peak: .1, errAt: -9, wakeAt: -9, okAt: -9, hue: opt.hue || [.3, .84, 1], hue2: opt.hue2 || [1, .7, .3], w: 0, h: 0, drag: false };
   var E = null, raf = 0, last = 0, t = 0, q = 0, slow = 0, good = 0, tries = 0, avg = 16, chk = null, lock = false, dead = false, gone = false, lite = false, kind = 'muat', say = null, sayT = 0, fr = 0, off = [], ro = null, rdt = .016;
-  var W = {}, head = [0, 0, 0], gaze = [0, 0], glow = .7, pup = .36, look = [0, 0], sac = [0, 0], nextSac = 1, nextBlink = 1.8, bl = -1, az = 0, el = .02, azT = 0, elT = .02, span = 0, cy = 0, vowel = 'a', vT = 0, mouthL = 0;
+  var W = {}, head = [0, 0, 0], gaze = [0, 0], glow = .7, pup = .36, look = [0, 0], sac = [0, 0], nextSac = 1, nextBlink = 1.8, bl = -1, az = 0, el = .02, azT = 0, elT = .02, span = 0, cy = 0, rk = 1, vowel = 'a', vT = 0, mouthL = 0;
   var build = null, sw = null, scat = 0, net = .1, open = 0, redK = 0, gli = 0, nextG = 3, hue = P.hue.slice(), hue2 = P.hue2.slice(), lv = 0, bloom = 1, red = false;
   var top = 60, topAt = 0, topN = 0, act = 0, rs = 0, ck = 0;
   var QUAL = [2, 1.5, 1.15, .85, .65];                                            // skala ketajaman, dari penuh ke paling ringan
@@ -474,7 +474,7 @@ function create(canvas, opt) {
     az += (azT - az) * (1 - Math.exp(-dt * 9)); el += (elT - el) * (1 - Math.exp(-dt * 9));
 
     // kamera mengikuti kotaknya
-    var F = opt.frame(P.w, P.h), kf = 1 - Math.exp(-rdt * 9); if (!span) { span = F.span; cy = F.cy; }
+    var F = opt.frame(P.w, P.h), kf = 1 - Math.exp(-rdt * 9); if (!span) { span = F.span; cy = F.cy; rk = F.rk || 1; } rk += ((F.rk || 1) - rk) * kf;
     span += (F.span - span) * kf; cy += (F.cy - cy) * kf;
     mouthL = clamp((W.jaw || 0) * 2.2 + (W.lower || 0) * .4 + (W.upper || 0) * .3, 0, 1);
 
@@ -491,7 +491,7 @@ function create(canvas, opt) {
     for (i = 0; i < 3; i++) { hue[i] += (P.hue[i] - hue[i]) * kk; hue2[i] += (P.hue2[i] - hue2[i]) * kk; }
 
     E.draw({ per: P.per, w: out, t: t, glow: glow, head: head, sway: [Math.sin(t * .41) * .06 * mo, Math.sin(t * .9) * .22 * mo, 0], breath: Math.sin(t * 1.25) * mo, fade: F.fade || 30, mouth: mouthL, gaze: [gaze[0], gaze[1]], verge: .035, pupil: pup,
-      lid: .27 + (out.wide || 0) * .12 + (out.lookUp || 0) * .15 - (out.lookDn || 0) * .22 - out.blink * .9, az: az, el: el, span: span, cy: cy, minW: 1, hue: hue, hue2: hue2, red: redK, build: build, base: F.base, scat: scat, net: net, open: open, lvl: lv, gli: gg,
+      lid: .27 + (out.wide || 0) * .12 + (out.lookUp || 0) * .15 - (out.lookDn || 0) * .22 - out.blink * .9, az: az, el: el, span: span, cy: cy, rk: rk, minW: 1, hue: hue, hue2: hue2, red: redK, build: build, base: F.base, scat: scat, net: net, open: open, lvl: lv, gli: gg,
       flick: red ? 1 : .97 + .03 * Math.sin(t * 47) * Math.sin(t * 13), px: canvas.width / Math.max(1, P.w), wire: 1, rings: clamp((build - F.base) / 6 + .35, 0, 1), bloom: bloom });
     if (opt.onframe) opt.onframe(E, { head: head, lvl: lv, build: build, span: span, cy: cy });
   }
