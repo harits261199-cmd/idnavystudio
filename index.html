@@ -4234,7 +4234,7 @@ const bankOf = lang => { const raw = NK.lang ? NK.lang.norm(lang) : String(lang 
 const last = {};
 function pickVariant(list, key) { const n = list.length; if (n === 1) return list[0]; let i = Math.floor(Math.random() * n); if (last[key] === i) i = (i + 1) % n; last[key] = i; return list[i]; }
 const TIME = { id: ['pagi', 'siang', 'sore', 'malam'], en: ['morning', 'afternoon', 'evening', 'evening'] };
-function partOfDay(d) { const h = (d || new Date()).getHours(); return h < 11 ? 0 : h < 15 ? 1 : h < 18 ? 2 : 3; }
+function partOfDay(d) { const h = (d || new Date()).getHours(); return h < 4 ? 3 : h < 11 ? 0 : h < 15 ? 1 : h < 18 ? 2 : 3; }
 /* say('ack', {persona, lang, h, now}) → satu kalimat balasan dengan sapaan persona di bahasa itu (varian bergilir) */
 function say(kind, o) {
   o = o || {}; const p = who(o.persona), L = bankOf(o.lang), row = (BANK[L] || BANK.en)[kind] || BANK.en[kind]; if (!row) return '';
@@ -5607,6 +5607,7 @@ const DEF = {
   uiLang: 'id', sttLang: 'id', sttEngine: 'auto', dynamicIsland: false, irHubUrl: '', devVoiceJarvis: '', devVoiceFriday: '', onlineVoices: false, selfCheckAt: 0,
   /* kosakata/slang buatan pengguna (tersinkron) dan saran otomatis (lokal); suara neural Piper per persona (perangkat ini) */
   lexicon: '', lexAuto: '', pron: '', piperJarvis: '', piperFriday: '', autoVoice: true, ttsMode: 'auto', hearAuto: false,
+  aktif: 'sangat',                                                                         /* seberapa aktif JARVIS/FRIDAY menyapa dan menawarkan bantuan: sangat | wajar | tenang */
   narasi: 'lengkap'                                                                       /* pemandu suara di MENU: lengkap | ringkas | mati (perangkat ini) */
 };
 const SYNCED = ['persona', 'voiceJarvis', 'voiceFriday', 'rateJarvis', 'rateFriday', 'lang', 'sapaan', 'tier', 'learn', 'speak', 'endSilence', 'model', 'effort', 'role', 'codeLang', 'lexicon', 'pron'];
@@ -6131,7 +6132,7 @@ const gcalLink = e => 'https://calendar.google.com/calendar/render?action=TEMPLA
 /* ---------- ringkasan pagi ---------- */
 function brief(o) {
   const now = o.now || Date.now(), d0 = day0(now), ev = listEvents(now, addDays(d0, 1)), al = listAlarms(now).filter(a => a.next && a.next < addDays(d0, 1)), L = [], S = [], d = new Date(now), h = d.getHours();
-  const salam = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
+  const salam = h < 4 ? 'Selamat malam' : h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
   S.push(salam + (o.name ? ', ' + o.name : '') + '. Hari ini ' + d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) + '.');
   L.push('**' + d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '**');
   if (o.weather) { S.push(o.weather); L.push('- Cuaca: ' + o.weather); } else if (o.noWeather) L.push('- Cuaca: ' + o.noWeather);
@@ -19321,6 +19322,7 @@ function standaloneBlocks(root, rerender) {
     h('input', { type: 'range', min: '0.7', max: '1.5', step: '0.05', value: String(st.rate()), 'aria-label': 'Kecepatan bicara', 'data-k': 'rate', on: { input: e => { rv.textContent = rate2(Number(e.target.value)); }, change: e => { st.setRate(Number(e.target.value)); } } }), rv)),
     sapaanRow(),
     U.row('Ucapkan balasan', U.sw(st.get('speak'), v => { a.setSpeak(v); rerender(); }, 'Ucapkan balasan', 'speak')),
+    NK.sapa ? U.row('Keaktifan menyapa', NK.sapa.pilihan('nr-s'), 'Seberapa sering JARVIS dan FRIDAY memulai bicara.') : null,
     NK.narasi ? U.row('Penjelasan suara di menu', NK.narasi.pilihan('nr-s')) : null,
     h('div', { class: 'btns' }, asyncBtn('Uji suara', () => a.testVoice(), 'pri')));
   NK.aipanel.voiceBlock(root);
@@ -20209,7 +20211,7 @@ function show(kind, data, o) {
   return { body, ctl };
 }
 function hide(why, quiet) {
-  clearTimeout(W.timer); if (NK.narasi) try { NK.narasi.tutup(); } catch (_) {} if (W.destroy) { try { W.destroy(); } catch (_) {} W.destroy = null; }
+  clearTimeout(W.timer); if (NK.narasi) try { NK.narasi.tutup(); if (NK.sapa && W.current) NK.sapa.tutup(); } catch (_) {} if (W.destroy) { try { W.destroy(); } catch (_) {} W.destroy = null; }
   if ((W.kind === 'kamera' || W.kind === 'kamera-pro') && NK.device) NK.device.cam.close();
   if (!W.dock) return false; const was = !W.dock.hidden; W.dock.hidden = true; W.dock.replaceChildren(); W.cur = null; W.kind = '';
   if (!quiet) { delete U().els.app.dataset.dock; delete document.body.dataset.dock; }
@@ -20393,6 +20395,7 @@ const DOC = {
       ['Pilot', 'Beberapa perintah dalam satu kalimat, dipisah “lalu”: “cek cuaca Lampung lalu catat hasilnya lalu alarm jam 5 pagi”.'],
       ['Alarm & agenda', '“Alarm jam 5 pagi”, “tambah agenda rapat besok jam 9”, “ringkasan pagi”.'],
       ['Navigasi Anjungan', 'Gyro error, ETA, matahari, waktu sholat, kiblat, pasang surut, almanak: tombolnya di layar utama, atau katakan “gyro error”, “jadwal sholat”, “pasang surut”.'],
+      ['Sapaan dan ajakan bicara', 'JARVIS dan FRIDAY menyapa lebih dulu dan menawarkan bantuan; jawab “ya” atau “tidak”. Coba “apa kabar”, “beri saya kuis”, atau “saya mau tidur”. Atur di Pengaturan, atau katakan “diam dulu satu jam”, “jangan terlalu aktif”, “lebih aktif”.'],
       ['Menghentikan', 'Katakan “stop” atau ketuk STOP.'],
       ['Daftar lengkap', 'Katakan “bantuan”.']]],
     ['laptop', 'Pilot laptop (Windows dan Mac)', ['Perlu program pendamping yang dinyalakan di laptop lewat NYALAKAN-PILOT, lalu dipasangkan di Pengaturan › Sambungan.', 'Awali perintahnya dengan “di laptop”: “di laptop, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Gerakkan mouse untuk menghentikannya. Jangan dinyalakan di laptop yang berisi data dinas.']],
@@ -22373,12 +22376,13 @@ function jelasMenu(o) {
   if (en) isi.push(lagi ? (f ? 'What next, ' + S1 + '?' : 'At your service, ' + S1 + '.') : 'The menu has five groups: emergency, navigation, communications, daily work, and device tools. Pick one and I will explain it.');
   else if (lagi) isi.push(f ? 'Mau buka apa lagi, ' + S1 + '?' : 'Silakan, ' + S1 + '. Mau membuka yang mana?');
   else isi.push(f ? 'Ini menunya, ' + S1 + '. Ada lima kelompok: darurat, navigasi, komunikasi, kerja harian, dan alat perangkat.' : 'Menu terbuka, ' + S1 + '. Ada lima kelompok: darurat, navigasi, komunikasi, kerja harian, dan alat perangkat.', f ? 'Pilih yang mana saja, nanti saya jelaskan isinya.' : 'Silakan pilih, dan saya akan menjelaskan isinya.');
+  { const aw = NK.sapa && !(o && o.paksa) ? NK.sapa.awalan() : ''; if (aw) isi.unshift(aw); }                    // ketukan pertama: "Selamat sore." lebih dulu
   let kenal = null; try { kenal = NK.kv.get('idnavy.narasi.kenal'); } catch (_) {} if (!kenal) { try { NK.kv.set('idnavy.narasi.kenal', '1'); } catch (_) {} isi.push(en ? 'To keep me quiet, choose Off above.' : 'Kalau ingin hening, pilih Mati di atas.'); }
   return mulai('menu', isi, Object.assign({ lang: en ? 'en' : 'id' }, o));
 }
 function jelasPanel(kind, o) {
   if (kind === 'menu') return jelasMenu(o); const a = PANEL[kind]; if (!a) return false; const k = 'p:' + kind, n = naskah(a, (mode() === 'ringkas' || pernah.has(k)) && !(o && o.paksa)); pernah.add(k);
-  return mulai(k, [kind === 'sg-rjp' ? null : buka(), ...n.isi], Object.assign({ lang: n.lang }, o));                   // RJP: langsung ke tindakan, tanpa basa-basi
+  const aw = NK.sapa && !(o && o.paksa) ? NK.sapa.awalan() : ''; return mulai(k, [kind === 'sg-rjp' ? null : aw || buka(), ...n.isi], Object.assign({ lang: n.lang }, o));                   // RJP: langsung ke tindakan, tanpa basa-basi
 }
 const jelasTab = (kind, id, o) => { const a = TAB[kind] && TAB[kind][id]; if (!a) return false; const n = naskah(a, mode() === 'ringkas' && !(o && o.paksa)); return mulai('t:' + kind + ':' + id, n.isi, o); };
 function jelasBagian(d, o) {
@@ -22448,7 +22452,7 @@ if (NK.anjungan && NK.anjungan.match) {
 /* dipanggil 97-widgets saat panel dibuka dan ditutup */
 NK.narasi = {
   panel(kind, data) { bilah(); if (!baruKetuk() || !(PANEL[kind] || kind === 'menu')) return; planetL = -1; if (kind === 'anjungan' && data && TAB.anjungan[data.view]) jadwal(1, () => jelasTab('anjungan', data.view)); else jadwal(1, () => jelasPanel(kind)); },
-  tutup() { henti(); }, dengar, henti, ulang, pilihan, baca, tabel, rapikan, get jalan() { return R ? { key: R.key, i: R.i, isi: R.isi.map(x => typeof x.t === 'string' ? rapikan(x.t) : '(hitungan)') } : null; }, get mode() { return mode(); }, PANEL, TAB, PLANET
+  tutup() { henti(); }, dengar, henti, ulang, ucapkan: mulai, pilihan, baca, tabel, rapikan, get jalan() { return R ? { key: R.key, i: R.i, isi: R.isi.map(x => typeof x.t === 'string' ? rapikan(x.t) : '(hitungan)') } : null; }, get mode() { return mode(); }, PANEL, TAB, PLANET
 };
 })(globalThis.NK = globalThis.NK || {});
 
@@ -23174,6 +23178,279 @@ W().register('media', mediaWidget, T('wMedia'), { sticky: true });
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 98-sapa.js ===== */
+/* ID NAVY — 98-sapa: JARVIS dan FRIDAY yang aktif. Menyapa menurut waktu, menyambut kedatangan, menawarkan bantuan, mengabari hal penting, dan mengajak bicara saat sepi.
+   Aturan mainnya:
+   - Suara hanya keluar setelah layar pernah diketuk (syarat iPhone dan peramban). Sebelum itu sapaannya tampil sebagai tulisan, lalu diucapkan pada ketukan pertama.
+   - Tidak pernah menyela: jawaban, alarm, pemandu RJP, ucapan pengguna, video, atau layar yang terkunci selalu didahulukan.
+   - Setiap tawaran bisa dijawab "ya" atau "tidak". Tawaran yang diabaikan dianggap tidak, dan tidak diulang.
+   - Tiga tingkat (pengaturan "aktif"): sangat | wajar | tenang. Pukul 22.00 sampai 05.00 tidak ada obrolan spontan.
+   - Semuanya berjalan di perangkat ini: tanpa AI, tanpa internet. Izin lokasi tidak pernah diminta dari sini. */
+(function (NK) {
+'use strict';
+if (!NK.narasi || !NK.ui || typeof document === 'undefined' || !document.addEventListener) return;
+const h = (...a) => NK.ui.h(...a), ST = () => NK.store, V = () => NK.app && NK.app.narrator, W = () => NK.widgets, U = () => NK.ui, G = () => NK.agenda;
+const MENIT = 60000, JAM = 60 * MENIT, HARI = 24 * JAM, kini = () => Date.now(), jeda = ms => new Promise(r => setTimeout(r, ms));
+const bhs = () => (NK.i18n && NK.i18n.current ? NK.i18n.current() : 'id') || 'id', indo = () => { const c = bhs(); return c === 'id' || c === 'ms'; };
+const fr = () => ST().get('persona') === 'friday', S = () => { try { return NK.persona.honorific(fr() ? 'friday' : 'jarvis', indo() ? 'id' : bhs()); } catch (_) { return fr() ? 'Boss' : 'Tuan'; } };
+const tingkat = () => { const t = ST().get('aktif'); return t === 'wajar' || t === 'tenang' ? t : 'sangat'; };
+const bagian = d => { const j = d.getHours(); return j < 4 ? 3 : j < 11 ? 0 : j < 15 ? 1 : j < 18 ? 2 : 3; }, WAKTU = ['pagi', 'siang', 'sore', 'malam'], TIME = ['morning', 'afternoon', 'afternoon', 'evening'];
+const jam = t => { const d = new Date(t); return NK.pad2(d.getHours()) + '.' + NK.pad2(d.getMinutes()); }, sunyi = () => { const j = new Date(kini()).getHours(); return j >= 22 || j < 5; };
+
+/* pilihan kalimat bergilir, tidak mengulang yang baru saja dipakai. {S} = Tuan atau Boss */
+const akhir = {}, pilih = (k, a) => { let i = Math.floor(Math.random() * a.length); if (a.length > 1 && i === akhir[k]) i = (i + 1) % a.length; akhir[k] = i; return a[i].replace(/\{S\}/g, S()); };
+const kata = (k, j, f) => pilih(k + (fr() ? 'f' : 'j'), fr() ? f : j);
+
+/* catatan kecil di perangkat ini: kapan terakhir dibuka, supaya sambutannya masuk akal */
+const KV = 'idnavy.sapa', baca = () => { try { const o = JSON.parse(NK.kv.get(KV) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (_) { return {}; } };
+const simpan = o => { try { NK.kv.set(KV, JSON.stringify(Object.assign(baca(), o))); } catch (_) {} };
+const hariIni = () => { const d = new Date(kini()); return d.getFullYear() + '-' + NK.pad2(d.getMonth() + 1) + '-' + NK.pad2(d.getDate()); };
+
+/* =============== boleh bicara? =============== */
+let diamSampai = 0, sentuh = kini(), ucapT = 0, suaraUser = 0, tadi = { t: 0, seq: 0 };
+const rjp = () => !!document.querySelector('body > .sg-p[role=dialog]'), terkunci = () => !!(W().lock && W().lock.on);
+const terbuka = () => { const u = navigator.userActivation, c = NK.audio && NK.audio.ctx && NK.audio.ctx(); return !!((u && u.hasBeenActive) || (c && c.state === 'running') || sudahKetuk); };
+let sudahKetuk = false;
+const memutar = () => [...document.querySelectorAll('audio,video')].some(m => !m.paused && !m.muted && !m.ended) || !!(NK.perform && NK.perform.playing);
+const bebas = () => { const v = V(); return !!(v && v.on && !v.busy && !v.bicara && !v.dengar && !document.hidden && !terkunci() && !rjp() && !memutar() && !NK.narasi.jalan && kini() - suaraUser > 2500); };
+const boleh = min => tingkat() !== 'tenang' && !(min === 'sangat' && tingkat() !== 'sangat') && kini() > diamSampai && terbuka() && bebas();
+
+/* =============== tawaran yang bisa dijawab =============== */
+let T = null;                                                                          // { ya: perintah | fungsi, tidak, jawab(teks), sampai }
+const pasang = t => { T = t ? Object.assign({ sampai: kini() + 75000 }, t) : null; if (T && NK.hands && NK.hands.active) try { NK.hands.arm(40000); } catch (_) {} };
+const YA = /^(?:ya|iya|iyah|yap|yup|yoi|oke|ok|okay|okey|boleh|bolehlah|silakan|silahkan|mau|mau dong|tentu|lanjut|lanjutkan|siap|ayo|gas|baik|baiklah|sure|yes|yeah|please)(?: (?:ya|iya|dong|saja|deh|lah|silakan|boleh|tolong|jarvis|friday|please))*$/;
+const TIDAK = /^(?:tidak|nggak|ngga|gak|ga|enggak|engga|tak|jangan|nanti|nanti saja|nanti dulu|belum|tidak usah|nggak usah|gak usah|tidak perlu|nggak perlu|gak perlu|lain kali|no|nope|not now)(?: (?:ya|dulu|saja|deh|terima kasih|makasih|jarvis|friday|thanks))*$/;
+const rapi = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+const balas = (shown, o) => ({ m: { type: 'anjungan', sapa: Object.assign({ shown }, o) } });
+/* dipanggil submit() lebih dulu: apakah ucapan ini jawaban atas tawaran? → null | { perintah } | { m } */
+function jawab(teks) {
+  sentuh = kini(); if (tunda) { tunda = null; hadir(); } clearTimeout(susulan); const t = T; if (!t) return null; if (kini() > t.sampai) { T = null; return null; }
+  const s = rapi(teks).replace(/^(?:hai |halo |hey )?(?:jarvis|friday|id navy) /, ''); T = null;
+  if (t.jawab) { if (TIDAK.test(s)) return balas(kata('tak', ['Baik, {S}.'], ['Oke, {S}!'])); const m = NK.intents.match(teks); if (m && m.type !== 'calc') return null; return t.jawab(teks); }
+  if (YA.test(s)) return typeof t.ya === 'function' ? t.ya() : { perintah: t.ya };
+  if (TIDAK.test(s)) return balas(kata('tak', ['Baik, {S}. Saya siaga bila diperlukan.', 'Dimengerti, {S}.', 'Baik, {S}. Panggil saja bila perlu.'], ['Oke, {S}! Panggil saja kalau butuh.', 'Siap, {S}. Saya standby.', 'Aman, {S}.']));
+  return null;
+}
+const silakan = () => { return balas(kata('sil', ['Silakan, {S}. Saya mendengarkan.', 'Dengan senang hati. Apa yang diperlukan, {S}?'], ['Siap, {S}! Apa itu?', 'Langsung saja, {S}. Saya dengarkan.'])); };
+
+/* =============== mengucapkan =============== */
+function ucap(kunci, isi, o) {
+  o = o || {}; isi = (Array.isArray(isi) ? isi : [isi]).filter(Boolean); if (!isi.length) return false;
+  if (!NK.narasi.ucapkan('sapa:' + kunci, isi, { lang: o.lang || (indo() ? 'id' : bhs()) })) return false; ucapT = kini();
+  if (o.tawar) { pasang(o.tawar); if (o.tawar.ya) kartu(isi[isi.length - 1]); }
+  else if (/^(?:kabar|santai)$/.test(kunci) && NK.hands && NK.hands.active && !NK.hands.engaged) tutupTelinga(); return true;
+}
+/* kabar tanpa pertanyaan tidak membuka percakapan: obrolan orang di sekitar tetap disaring seperti biasa */
+async function tutupTelinga() { for (let i = 0; i < 160 && NK.narasi.jalan; i++) await jeda(250); await jeda(900); if (!T && !V().busy && kini() - suaraUser > 900) try { NK.hands._S.eng.end(); } catch (_) {} }
+let kartuEl = null; const lepas = () => { if (kartuEl) { kartuEl.remove(); kartuEl = null; } };
+function kartu(tanya) { lepas(); kartuEl = U().toast(tanya, { kind: 'ok', ms: 16000, action: { label: indo() ? 'Ya' : 'Yes', fn: () => { kartuEl = null; if (T) NK.app.submit('ya'); } } }); }
+const tulis = t => { try { W().subtitle(t, { ms: 9000 }); } catch (_) {} };
+
+/* =============== sambutan =============== */
+const TANYA = () => indo() ? kata('tanya', ['Ada yang bisa saya bantu?', 'Apa yang bisa saya kerjakan?', 'Ada yang perlu saya siapkan?', 'Mau mulai dari mana?'], ['Ada yang bisa saya bantu?', 'Mau mulai dari mana?', 'Apa yang kita kerjakan sekarang?', 'Ada tugas buat saya?']) : 'How can I help?';
+const salam = () => (indo() ? 'Selamat ' + WAKTU[bagian(new Date(kini()))] : 'Good ' + TIME[bagian(new Date(kini()))]);
+const seru = () => (fr() ? '!' : '.');
+/* hari penting yang tanggalnya tetap */
+const PENTING = { '01-01': 'Selamat tahun baru', '01-15': 'Hari ini Hari Dharma Samudera', '06-01': 'Hari ini Hari Lahir Pancasila', '08-17': 'Dirgahayu Republik Indonesia', '09-10': 'Hari ini Hari Jadi TNI Angkatan Laut. Jalesveva Jayamahe', '10-05': 'Hari ini Hari Ulang Tahun TNI', '10-28': 'Hari ini Hari Sumpah Pemuda', '11-10': 'Hari ini Hari Pahlawan', '12-05': 'Hari ini Hari Armada', '12-13': 'Hari ini Hari Nusantara' };
+/* satu hal yang paling perlu diketahui sekarang; kosong bila tidak ada */
+async function sorotan() {
+  const t = kini(); try { const e = G().listEvents(t, t + 3 * JAM).filter(x => !x.all && x.start > t)[0]; if (e) { const m = Math.round((e.start - t) / MENIT); return (m <= 60 ? m + ' menit lagi ada ' : 'Pukul ' + jam(e.start) + ' ada ') + e.title + '.'; } } catch (_) {}
+  if (baterai && !baterai.charging && baterai.level <= .2) return 'Baterai tinggal ' + Math.round(baterai.level * 100) + ' persen.';
+  if (navigator.onLine === false) return 'Internet sedang terputus, tetapi saya tetap bekerja di perangkat ini.';
+  if (surya && surya.set > t && surya.set - t < 45 * MENIT) return 'Matahari terbenam pukul ' + jam(surya.set) + '.';
+  return '';
+}
+async function susun(jenis) {
+  if (jenis === 'mik') return { isi: [salam() + ', ' + S() + (indo() ? seru() : '.'), indo() ? kata('mik', ['Silakan.', 'Saya mendengarkan.'], ['Silakan!', 'Saya dengarkan!']) : 'I am listening.'], tawar: { ya: silakan }, polos: 1 };       // ketukan pertama pada orb atau mikrofon: ringkas, karena pengguna mau bicara
+  if (!indo()) { const g = bhs() === 'en' ? [salam() + ', ' + S() + '.', jenis === 'kembali' ? 'Welcome back.' : 'Welcome to ID NAVY.', 'How can I help?'] : [NK.persona.say('greet', { persona: fr() ? 'friday' : 'jarvis', lang: bhs() })]; return { isi: g }; }
+  const r = baca(), t = kini(), d = new Date(t), baru = r.hari !== hariIni(), lama = r.last ? t - r.last : 0, isi = [salam() + ', ' + S() + seru()], larut = d.getHours() >= 23 || d.getHours() < 4;
+  if (jenis === 'bangun') { isi.push('Sekarang pukul ' + jam(t) + '.'); isi.push(kata('bgn', ['Semoga istirahatnya cukup.', 'Hari baru sudah menunggu.'], ['Semangat untuk hari ini!', 'Ayo, kita mulai hari ini!'])); }
+  else if (!r.last) isi.push('Selamat datang di ID NAVY.', fr() ? 'Saya FRIDAY, siap membantu ' + S() + ' kapan saja.' : 'Saya JARVIS, siap mendampingi ' + S() + '.');
+  else if (lama >= 2 * HARI) isi.push(kata('lama', ['Selamat datang kembali. Sudah ' + NK.say.intWords(Math.floor(lama / HARI)) + ' hari.', 'Senang melihat {S} kembali setelah ' + NK.say.intWords(Math.floor(lama / HARI)) + ' hari.'], ['Akhirnya ketemu lagi! Sudah ' + NK.say.intWords(Math.floor(lama / HARI)) + ' hari.', 'Selamat datang kembali! Sudah ' + NK.say.intWords(Math.floor(lama / HARI)) + ' hari, {S}.']));
+  else isi.push(kata('datang', baru ? ['Selamat datang.', 'Senang melihat {S} lagi.', 'Semua sistem siap.'] : ['Selamat datang kembali.', 'Senang melihat {S} kembali.'], baru ? ['Selamat datang!', 'Saya sudah siap dari tadi.', 'Senang ketemu lagi!'] : ['Selamat datang kembali!', 'Nah, sudah kembali!']));
+  if (baru && jenis !== 'bangun' && r.last) isi.push('Hari ini ' + d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) + ', pukul ' + jam(t) + '.');
+  const k = baru && PENTING[hariIni().slice(5)]; if (k) isi.push(k + '.'); if (larut) isi.push(kata('larut', ['Sudah larut. Jangan lupa beristirahat.'], ['Sudah larut, {S}. Jangan lupa istirahat, ya.']));
+  const s = await sorotan(); if (s) isi.push(s);
+  const auto = (() => { try { return G().data().brief.on; } catch (_) { return true; } })();
+  if ((baru && r.last && !larut && !auto) || jenis === 'bangun') { isi.push(kata('brf', ['Mau saya bacakan ringkasan hari ini?', 'Perlu saya bacakan ringkasan hari ini?'], ['Mau dengar ringkasan hari ini?', 'Mau saya bacakan ringkasan hari ini?'])); return { isi, tawar: { ya: 'ringkasan hari ini' } }; }
+  isi.push(TANYA()); return { isi, tawar: { ya: silakan }, polos: 1 };
+}
+let tunda = null, sedang = false;                                                      // sambutan yang menunggu ketukan pertama
+const hadir = () => simpan({ last: kini(), hari: hariIni() });
+async function sambut(jenis) {
+  tunda = null; if (sedang || tingkat() === 'tenang' || kini() < diamSampai) { hadir(); return false; } sedang = true;
+  try { const s = await susun(jenis); for (let i = 0; i < 20 && !bebas() && V().on; i++) await jeda(250); hadir(); if (!V().on) { tulis(s.isi[0] + ' ' + s.isi[s.isi.length - 1]); return false; } if (!bebas()) return false; const ok = ucap('salam', s.isi, { tawar: s.polos ? null : s.tawar }); if (ok && s.polos) pasang(s.tawar); return ok; } finally { sedang = false; }
+}
+/* ketukan pertama ternyata membuka MENU: salamnya digabung ke penjelasan menu, tidak dibacakan dua kali */
+function awalan() { if (!tunda || tingkat() === 'tenang' || kini() < diamSampai) return ''; tunda = null; hadir(); return salam() + (fr() ? '!' : '.'); }
+async function datang(jenis) {                                                         // aplikasi dibuka atau kembali ke layar
+  if (tingkat() === 'tenang' || kini() < diamSampai) { hadir(); return; } tunda = { jenis, t: kini() };
+  tulis(indo() ? salam() + ', ' + S() + seru() + ' ' + (jenis === 'kembali' ? 'Selamat datang kembali.' : 'Ada yang bisa saya bantu?') : (bhs() === 'en' ? salam() + ', ' + S() + '.' : NK.persona.say('greet', { persona: fr() ? 'friday' : 'jarvis', lang: bhs() })));
+  const c = NK.audio && NK.audio.ctx && NK.audio.ctx(); if (!c) return; if (c.state !== 'running') { try { c.resume().catch(() => {}); } catch (_) {} } await jeda(400);
+  if (tunda && c.state === 'running' && bebas()) sambut(jenis);                       // komputer dan aplikasi terpasang yang mengizinkan suara tanpa ketukan
+}
+
+/* =============== ketukan =============== */
+let klikT = 0;
+document.addEventListener('click', e => {
+  if (!e.isTrusted) return; sentuh = klikT = kini(); sudahKetuk = true; urut = 0; clearTimeout(susulan); const el = e.target && e.target.closest ? e.target : null, v = V(); if (!el || !v) return;
+  if (kartuEl && !el.closest('.toast')) lepas();
+  const tb = el.closest('[data-v=chat]'); if (tb && !tunda) sekali('obrolan', () => (indo() ? kata('obr', ['Ini ruang obrolan, {S}. Ketik pertanyaan di bawah, atau ketuk mikrofon untuk bicara.'], ['Ini obrolan kita, {S}! Ketik di bawah, atau ketuk mikrofon untuk bicara.']) : ''));
+  if (!tunda) return; if (v.on) v.siapkan(); const jenis = tunda.jenis;
+  if (el.closest('#homeQuick,#dock') && v.on && NK.narasi.mode !== 'mati') return;                                                                                       // disambut oleh penjelasan menu (awalan)
+  if (el.closest('.toast,.sheet,#lock')) return;
+  setTimeout(async () => { for (let i = 0; i < 24 && NK.hands && NK.hands.stage === 'starting'; i++) await jeda(250); if (tunda) sambut(el.closest('#orbBox,#btnMic,.stage') && NK.hands && NK.hands.wanted ? 'mik' : jenis); }, 260);              // mikrofon dibuka dulu; ucapan sesudahnya tidak terpotong
+}, true);
+document.addEventListener('keydown', e => { if (!e.isTrusted) return; sentuh = kini(); sudahKetuk = true; urut = 0; clearTimeout(susulan); }, true);
+
+/* =============== sesudah selesai membantu: tawarkan lanjutan yang masuk akal =============== */
+let susulan = 0, tawarT = 0;
+const LANJUT = { weather: [['Mau saya cek pasang surutnya juga?'], 'pasang surut'], time: [['Mau saya bacakan ringkasan hari ini?'], 'ringkasan hari ini'], date: [['Mau saya bacakan ringkasan hari ini?'], 'ringkasan hari ini'], alarm_add: [['Mau saya bacakan semua alarm yang aktif?'], 'daftar alarm'], agenda_add: [['Mau saya bacakan agenda hari ini?'], 'agenda hari ini'], note_add: [['Mau saya bacakan semua catatannya?'], 'baca catatan'], ai: [['Mau saya jelaskan lebih rinci?', 'Perlu saya jelaskan lebih rinci, {S}?'], 'Jelaskan lebih rinci jawabanmu yang tadi.'] };
+const TANPA = new Set(['stop', 'mute', 'gagal', 'wake', 'persona', 'pilot', 'pc_run', 'sing', 'beatbox', 'camera', 'song', 'scan', 'see', 'map', 'help', 'timer']);
+function selesai(t) {                                                                  // dipanggil finishTurn()
+  clearTimeout(susulan); if (!t || t.aborted || t.quiet || TANPA.has(t.tipe) || tingkat() !== 'sangat' || !indo() || T || kini() - tawarT < 100000) return;
+  const seq = tadi.seq = t.id; let tenang = 0; const lihat = () => { if (tadi.seq !== seq || T) return; if (!bebas()) { tenang = 0; susulan = setTimeout(lihat, 700); return; } if (++tenang < 7) { susulan = setTimeout(lihat, 700); return; }
+    if (!boleh('sangat') || rjp() || /^sg-(?:rjp|gmdss)$/.test(W().current || '') || kini() - sentuh > 5 * MENIT) return; const L = LANJUT[t.tipe]; tawarT = kini();
+    if (L) ucap('lanjut', pilih('l' + t.tipe, L[0]), { tawar: { ya: L[1] } }); else if (ucap('lanjut', kata('lagi', ['Ada lagi yang bisa saya bantu, {S}?', 'Ada hal lain yang perlu saya kerjakan?'], ['Ada lagi, {S}?', 'Ada lagi yang bisa saya bantu, {S}?']))) pasang({ ya: silakan }); };
+  susulan = setTimeout(lihat, 900);
+}
+/* panel ditutup pengguna */
+function tutup() { if (kini() - klikT > 1300 || tingkat() !== 'sangat' || !indo() || kini() - tawarT < 120000) return; clearTimeout(susulan); susulan = setTimeout(() => { if (W().current || !boleh('sangat')) return; tawarT = kini(); if (ucap('tutup', kata('lagi', ['Ada lagi yang bisa saya bantu, {S}?', 'Selesai di situ, {S}? Saya siap untuk yang berikutnya.'], ['Ada lagi, {S}?', 'Sip. Lanjut ke mana, {S}?']))) pasang({ ya: silakan }); }, 1100); }
+
+/* =============== kuis singkat dari Kartu ingat =============== */
+let kuisT = [];
+const inti = s => new Set((NK.prosody.normalize(s).toLowerCase().match(/\p{L}{2,}/gu) || []).filter(x => !/^(?:dan|atau|yang|di|ke|dari|untuk|per|itu|ini|adalah|sampai|saya|kira|mungkin|jawabannya|the)$/.test(x)));
+function soal(awal) {
+  const P = NK.siaga && NK.siaga.P; if (!P) return null; if (!kuisT.length) kuisT = Object.keys(P).flatMap(k => (P[k].kartu || []).map(c => [P[k].judul.replace(/\s*\([^)]*\)/, ''), c[0], c[1]])).sort(() => Math.random() - .5);
+  const [bab, q, a] = kuisT.pop(); return balas((awal ? awal + ' ' : '') + bab + '. ' + q, { tag: 'Kuis', lalu: () => pasang({ sampai: kini() + 120000, jawab: teks => {
+    const A = inti(a), B = inti(teks); let n = 0; A.forEach(x => { if (B.has(x)) n++; }); const benar = A.size && n / A.size >= .75;
+    return balas((benar ? kata('bnr', ['Tepat, {S}.', 'Benar, {S}.'], ['Tepat, {S}!', 'Betul sekali!']) + ' ' : '') + 'Jawaban di kartunya: ' + a + '. Satu lagi?', { tag: 'Kuis', lalu: () => pasang({ ya: () => soal() || silakan() }) }); } }) });
+}
+
+/* =============== obrolan spontan saat sepi =============== */
+let urut = 0, kantong = [];
+const SANTAI = [
+  { id: 'brf', t: [['{S}, mau saya bacakan ringkasan hari ini?'], ['{S}, mau dengar ringkasan hari ini?']], ya: 'ringkasan hari ini' },
+  { id: 'kuis', t: [['Bila ada waktu, mau satu pertanyaan singkat tentang keselamatan kapal, {S}?'], ['Lagi santai, {S}? Mau satu kuis singkat?']], ya: () => soal() || silakan(), bila: () => !!(NK.siaga && NK.siaga.P) },
+  { id: 'gyro', t: [['Bila sedang jaga, saya bisa membantu menghitung gyro error dari matahari. Mau saya buka?'], ['Mau cek gyro error dari matahari, {S}? Saya bisa hitungkan.']], ya: 'gyro error', bila: j => j >= 7 && j < 17 },
+  { id: 'pasut', t: [['Mau saya periksa pasang surut hari ini, {S}?'], ['Mau cek pasang surut hari ini, {S}?']], ya: 'pasang surut' },
+  { id: 'rasi', t: [['Langitnya sudah gelap. Mau mengenali rasi bintang, {S}?'], ['Sudah gelap, {S}. Mau lihat rasi bintang?']], ya: 'rasi bintang', bila: j => j >= 19 && !!(NK.intents.match('rasi bintang') || {}).langit },
+  { id: 'rjp', t: [['Sudah lama tidak menyegarkan ingatan tentang RJP? Mau saya buka panduannya?'], ['Mau menyegarkan ingatan soal RJP, {S}? Saya bukakan panduannya.']], ya: 'langkah rjp', bila: () => !!(NK.siaga && NK.siaga.P) },
+  { id: 'minum', t: [['Sudah cukup lama, {S}. Jangan lupa minum dan meregangkan badan.'], ['{S}, jangan lupa minum, ya. Regangkan badan sebentar.']] },
+  { id: 'planet', t: [['Sedikit pengetahuan, {S}.'], ['Tahu tidak, {S}?']], tambah: () => NK.narasi.PLANET[Math.floor(Math.random() * NK.narasi.PLANET.length)] },
+  { id: 'siaga', t: [['Saya masih di sini, {S}. Katakan saja bila ada yang diperlukan.'], ['Saya masih standby, {S}. Bilang saja kalau butuh sesuatu.']] }
+];
+const SEPI = [4 * MENIT, 12 * MENIT, 28 * MENIT];
+function santai() {
+  const j = new Date(kini()).getHours(); if (!kantong.length) kantong = SANTAI.slice().sort(() => Math.random() - .5); let x; while ((x = kantong.pop()) && x.bila && !x.bila(j)); if (!x) return false;
+  const t = [kata('s' + x.id, x.t[0], x.t[1]), x.tambah ? x.tambah() : '']; return x.ya ? ucap('santai', t, { tawar: { ya: x.ya } }) : ucap('santai', t);
+}
+
+/* =============== kabar penting: internet, baterai, matahari, pergantian waktu =============== */
+let baterai = null, surya = null, suryaT = 0, netT = 0, netKabar = 0, bagianLalu = -1; const kabarSudah = {};
+const kabar = (k, isi, jarak) => { if (kini() - (kabarSudah[k] || 0) < (jarak || 0) || !boleh()) return false; kabarSudah[k] = kini(); return ucap('kabar', isi); };
+const jaringan = on => { clearTimeout(netT); netT = setTimeout(() => { if (!indo() || navigator.onLine !== on || netKabar === (on ? 1 : -1)) return; if (on && netKabar === 0) return; if (kabar('net' + on, on ? kata('on', ['Internet tersambung kembali, {S}.'], ['Internet sudah nyambung lagi, {S}!']) : kata('off', ['Internet terputus, {S}. Saya tetap bekerja di perangkat ini.'], ['Internet putus, {S}. Tenang, saya tetap jalan di perangkat ini.']), 5 * MENIT)) netKabar = on ? 1 : -1; }, 6000); };
+addEventListener('offline', () => jaringan(false)); addEventListener('online', () => jaringan(true));
+let ambang = 1; const cekBaterai = () => { const b = baterai; if (!b || !indo()) return; const p = Math.round(b.level * 100); if (b.charging) { ambang = 1; return; } const a = p <= 10 ? .1 : p <= 20 ? .2 : 1; if (a < ambang && kabar('bat' + a, kata('bat', ['Baterai tinggal ' + p + ' persen, {S}. Sebaiknya segera diisi.'], ['{S}, baterai tinggal ' + p + ' persen. Waktunya mengisi daya.']))) ambang = a; };
+if (navigator.getBattery) navigator.getBattery().then(b => { baterai = b; if (b.level <= .1) ambang = .1; else if (b.level <= .2) ambang = .2; b.addEventListener('levelchange', cekBaterai); b.addEventListener('chargingchange', () => { cekBaterai(); if (b.charging && indo() && tingkat() === 'sangat') kabar('isi', kata('isi', ['Pengisian daya tersambung, {S}. Baterai ' + Math.round(b.level * 100) + ' persen.'], ['Daya masuk, {S}! Baterai ' + Math.round(b.level * 100) + ' persen.']), 20 * MENIT); }); }).catch(() => {});
+async function hitungSurya() {                                                          // hanya bila izin lokasi SUDAH pernah diberikan; tidak pernah memunculkan permintaan izin
+  if (kini() - suryaT < 3 * JAM || !NK.anjungan || !NK.anjungan.load || !navigator.permissions) return; suryaT = kini();
+  try { const z = await navigator.permissions.query({ name: 'geolocation' }); if (z.state !== 'granted') return; const p = await NK.device.locate(), k = await NK.anjungan.load(), r = k.answer('matahari', { lat: p.lat, lon: p.lon }), m = [...String(r.shown).matchAll(/(\d{1,2})[.:](\d{2})/g)]; if (m.length < 2) return; const t = x => { const d = new Date(kini()); d.setHours(+x[1], +x[2], 0, 0); return d.getTime(); }; surya = { hari: hariIni(), rise: t(m[0]), set: t(m[1]) }; } catch (_) {}
+}
+function detak() {
+  if (document.hidden) return; const t = kini(), b = bagian(new Date(t)); if (tunda && t - tunda.t > 10 * MENIT) tunda = null; if (!indo()) return;
+  if (bagianLalu >= 0 && b !== bagianLalu && t - sentuh < 40 * MENIT) { if (kabar('waktu' + b, salam() + ', ' + S() + seru() + ' ' + kata('wkt' + b, [['Semoga harinya lancar.'], ['Jangan lupa makan siang.'], ['Sudah memasuki sore hari.'], ['Sudah memasuki malam hari.']][b], [['Semangat untuk hari ini!'], ['Jangan lupa makan siang, ya!'], ['Sudah sore. Masih semangat?'], ['Sudah malam. Jangan terlalu memaksakan diri, ya.']][b]), 6 * JAM)) bagianLalu = b; else if (t - sentuh > 30 * MENIT) bagianLalu = b; } else bagianLalu = b;
+  if (t - sentuh < 2 * JAM) hitungSurya();
+  if (surya && surya.hari === hariIni()) { const m = (surya.set - t) / MENIT; if (m > 15 && m <= 25) kabar('surya', 'Matahari terbenam pukul ' + jam(surya.set) + ', sekitar ' + Math.round(m) + ' menit lagi. ' + kata('lmp', ['Bila sedang berlayar, siapkan lampu navigasi, {S}.'], ['Kalau sedang berlayar, siapkan lampu navigasi, {S}!']), 12 * JAM); }
+  const sepi = t - Math.max(sentuh, suaraUser); if (tingkat() === 'sangat' && urut < SEPI.length && sepi > SEPI[urut] && sepi < 45 * MENIT && !sunyi() && W().view === 'home' && (!W().current || W().current === 'menu') && !(U().sheet) && boleh('sangat')) { if (santai()) urut++; }
+}
+
+/* =============== obrolan ringan yang dijawab langsung di perangkat =============== */
+const NAMA = /(?: (?:jarvis|friday|id navy|semua|semuanya|semua nya|ya|dong|sekali|banyak))+$/;
+function cocok(s) {
+  if (!indo()) return null; s = rapi(s).replace(NAMA, ''); let m;
+  if ((m = /^selamat (pagi|siang|sore|petang|malam)$/.exec(s))) return { k: 'salam', w: m[1] === 'petang' ? 'sore' : m[1] };
+  if (/^(?:halo|hallo|helo|hai|hei|hey|oi|permisi)$/.test(s)) return { k: 'halo' };
+  if (/^(?:assalamualaikum|assalamu alaikum|asalamualaikum|assalamualaikum warahmatullahi wabarakatuh)$/.test(s)) return { k: 'islam' };
+  if (/^(?:apa kabar(?:mu| kamu| anda| nya)?|(?:bagaimana|gimana) (?:kabar(?:mu| kamu| anda| nya)?|keadaan(?:mu| kamu| anda)?)|kamu (?:baik baik saja|sehat|baik))$/.test(s)) return { k: 'kabar' };
+  if (/^(?:terima kasih|makasih|terimakasih|trims|thanks|thank you)$/.test(s)) return { k: 'terima' };
+  if (/^(?:selamat (?:tidur|istirahat|beristirahat)|(?:saya|aku) (?:mau|ingin|akan|pergi) (?:tidur|istirahat)(?: dulu)?)$/.test(s)) return { k: 'tidur' };
+  if (/^(?:sampai (?:jumpa|nanti|besok|ketemu lagi)|dadah|dah|bye|bye bye|selamat tinggal|(?:saya|aku) (?:pergi|pamit|berangkat|pulang|cabut|jalan)(?: dulu)?)$/.test(s)) return { k: 'pamit' };
+  if (/^(?:saya|aku) (?:kembali|datang|balik|pulang nih|(?:sudah|udah) (?:pulang|kembali|datang|balik|sampai|di sini|di rumah|di kapal))$/.test(s)) return { k: 'datang' };
+  if (/^(?:(?:kamu|anda) )?(?:lagi|sedang) (?:apa|ngapain|sibuk apa)(?: (?:kamu|anda))?$/.test(s)) return { k: 'apa' };
+  if (/^(?:saya|aku) (?:(?:sedang|lagi|merasa|sangat) )?(?:capek|cape|lelah|ngantuk|mengantuk)(?: (?:nih|banget|sekali))?$/.test(s)) return { k: 'lelah' };
+  if (/^(?:saya|aku) (?:(?:sedang|lagi|merasa) )?(?:bosan|bosen|gabut|tidak ada kegiatan)(?: (?:nih|banget|sekali))?$/.test(s) || /^(?:(?:beri|kasih|ayo|mulai|mau|minta|main|buat) )*(?:(?:saya|aku) )?(?:kuis|tebak tebakan)(?: (?:singkat|pengetahuan|pelaut|keselamatan))?$/.test(s)) return { k: 'kuis' };
+  if (/^(?:(?:saya|aku) (?:mau|ingin) (?:makan|sarapan)(?: (?:dulu|siang|malam|pagi))*|selamat makan)$/.test(s)) return { k: 'makan' };
+  if (/^(?:sapa (?:saya|aku)|sambut (?:saya|aku))$/.test(s)) return { k: 'sapa' };
+  if ((m = /^(?:diam dulu|(?:tolong )?jangan (?:ganggu|bicara|menyapa)(?: (?:saya|aku|dulu))*|(?:saya|aku) (?:sedang|lagi) (?:sibuk|rapat|fokus))(?: (?:selama )?(\d{1,3}|satu|dua|tiga|lima|sepuluh|tiga puluh) (menit|jam))?$/.exec(s))) return { k: 'diam', n: m[1] ? ({ satu: 1, dua: 2, tiga: 3, lima: 5, sepuluh: 10, 'tiga puluh': 30 }[m[1]] || +m[1]) * (m[2] === 'jam' ? 60 : 1) : 60 };
+  if (/^(?:boleh bicara lagi|bicara lagi|(?:saya|aku) (?:sudah )?(?:selesai rapat|tidak sibuk(?: lagi)?|sudah tidak sibuk))$/.test(s)) return { k: 'bicara' };
+  if (/^(?:(?:jadi(?:lah)?|jadilah|buat|mode) )*(?:lebih aktif|sangat aktif|aktif lagi|paling aktif)(?: (?:lagi|menyapa|bicara))*$/.test(s)) return { k: 'atur', v: 'sangat' };
+  if (/^(?:(?:jangan|tidak usah|nggak usah) (?:terlalu|banyak|sering) (?:aktif|bicara|cerewet|menyapa)|kurangi (?:bicara|sapaan|menyapa)(?:nya)?|(?:mode )?sewajarnya(?: saja)?)$/.test(s)) return { k: 'atur', v: 'wajar' };
+  if (/^(?:mode tenang|jangan (?:bicara|menyapa) (?:sendiri|duluan)|hanya (?:jawab|menjawab)(?: saja)?|matikan sapaan)$/.test(s)) return { k: 'atur', v: 'tenang' };
+  return null;
+}
+function jawabRingan(m) {
+  const b = WAKTU[bagian(new Date(kini()))], X = (shown, o) => Object.assign({ shown }, o); hadir();
+  switch (m.k) {
+    case 'salam': { const beda = m.w !== b; return X((beda ? kata('beda', ['Menurut jam saya sudah ' + b + ', {S}. Selamat ' + b + '.'], ['Sudah ' + b + ', {S}! Selamat ' + b + '.']) : 'Selamat ' + b + ', ' + S() + seru()) + ' ' + TANYA(), { ya: silakan }); }
+    case 'halo': return X(kata('halo', ['Halo, {S}. ', 'Ya, {S}. '], ['Hai, {S}! ', 'Halo, {S}! ']) + TANYA(), { ya: silakan });
+    case 'islam': return X('Waalaikumsalam, ' + S() + seru() + ' ' + TANYA(), { ya: silakan });
+    case 'kabar': return X(kata('kbr', ['Semua sistem berjalan baik, {S}. Bagaimana dengan {S} sendiri?'], ['Baik sekali, {S}! Kalau {S} sendiri bagaimana?']), { lalu: () => pasang({ jawab: teks => { const s = rapi(teks); if (/\b(?:baik|sehat|bagus|alhamdulillah|mantap|aman|lancar|luar biasa|puji tuhan)\b/.test(s) && !/\b(?:kurang|tidak|nggak|gak|belum)\b/.test(s)) return balas(kata('kb1', ['Senang mendengarnya, {S}. ', 'Kabar yang baik. '], ['Mantap, {S}! ', 'Senang dengarnya! ']) + TANYA()); if (/\b(?:capek|cape|lelah|ngantuk|mengantuk)\b/.test(s)) return balas(...Object.values(jawabLelah())); return null; } }) });
+    case 'terima': return X(kata('trm', ['Dengan senang hati, {S}.', 'Sama-sama, {S}. Senang bisa membantu.', 'Itu sudah tugas saya, {S}.'], ['Sama-sama, {S}!', 'Kapan saja, {S}!', 'Senang bisa bantu!']) + (tingkat() === 'sangat' && Math.random() < .5 ? ' Ada lagi?' : ''), { ya: silakan });
+    case 'tidur': return X(kata('tdr', ['Selamat beristirahat, {S}. Mau saya pasang alarm?'], ['Selamat istirahat, {S}! Mau dipasangi alarm?']), { ya: () => balas('Untuk jam berapa, ' + S() + '?', { lalu: () => pasang({ sampai: kini() + 90000, jawab: teks => ({ perintah: 'alarm ' + (/\b(?:jam|pukul|menit)\b/i.test(teks) ? '' : 'jam ') + teks }) }) }) });
+    case 'pamit': return X(kata('pmt', ['Sampai jumpa, {S}. Hati-hati di jalan.', 'Sampai nanti, {S}. Saya tetap siaga.'], ['Sampai jumpa, {S}! Hati-hati, ya.', 'Oke, {S}! Sampai nanti.']));
+    case 'datang': return X('Selamat datang kembali, ' + S() + seru() + ' ' + TANYA(), { ya: silakan });
+    case 'apa': return X(kata('apa', ['Menunggu perintah {S}, sambil memastikan semuanya siap. ', 'Sedang berjaga, {S}. '], ['Lagi standby nunggu {S}! ', 'Jaga posisi, {S}. ']) + TANYA(), { ya: silakan });
+    case 'lelah': { const [t, o] = Object.values(jawabLelah()); return X(t, o); }
+    case 'kuis': { const q = soal(kata('ks', ['Baik, {S}.'], ['Siap, {S}!'])); return q ? q.m.sapa : X('Kartu pengetahuannya belum termuat, ' + S() + '. Coba lagi sebentar.'); }
+    case 'makan': return X(kata('mkn', ['Selamat menikmati, {S}.'], ['Selamat makan, {S}!']));
+    case 'sapa': return X(null);
+    case 'diam': diamSampai = kini() + m.n * MENIT; pasang(null); return X(kata('dm', ['Baik, {S}. Saya tidak akan memulai bicara selama '], ['Oke, {S}. Saya diam dulu selama ']) + (m.n % 60 ? m.n + ' menit' : m.n / 60 + ' jam') + '. Alarm tetap berbunyi.');
+    case 'bicara': diamSampai = 0; return X(kata('bcr', ['Baik, {S}. Saya kembali aktif. '], ['Asyik! Saya aktif lagi, {S}. ']) + TANYA(), { ya: silakan });
+    case 'atur': ST().set('aktif', m.v); diamSampai = 0; return X(m.v === 'sangat' ? kata('at1', ['Baik, {S}. Saya akan lebih sering menyapa dan menawarkan bantuan.'], ['Siap, {S}! Saya bakal lebih aktif.']) : m.v === 'wajar' ? 'Baik, ' + S() + '. Saya hanya menyambut dan mengabari hal penting.' : 'Baik, ' + S() + '. Saya hanya bicara bila ditanya.');
+  }
+  return X('Ya, ' + S() + '?');
+}
+const jawabLelah = () => ({ t: kata('llh', ['Istirahatlah sebentar bila memungkinkan, {S}. Mau saya pasang timer dua puluh menit?'], ['Istirahat dulu, {S}. Mau saya pasang timer dua puluh menit?']), o: { ya: 'timer 20 menit' } });
+if (NK.anjungan && NK.anjungan.match) {                                                 // menumpang jalur perintah Navigasi Anjungan, sama seperti 98-narasi
+  const AJ = NK.anjungan, m0 = AJ.match, a0 = AJ.act;
+  AJ.match = s => { const m = m0(s); if (m) return m; const k = cocok(s); return k ? { type: 'anjungan', sapa: k } : null; };
+  AJ.act = async m => {
+    if (!m.sapa) return a0(m); let r = m.sapa.k ? null : m.sapa; if (!r) { if (m.sapa.k === 'sapa') { const s = await susun('buka'); hadir(); r = { shown: s.isi.join(' '), ya: s.tawar && s.tawar.ya }; } else r = jawabRingan(m.sapa); }
+    tawarT = kini(); if (r.lalu) r.lalu(); else if (r.ya) pasang({ ya: r.ya }); return { shown: r.shown, spoken: r.shown, tag: r.tag || (fr() ? 'FRIDAY' : 'JARVIS') };
+  };
+}
+
+/* =============== hal lain yang ikut disapa =============== */
+const pernah = new Set(), sekali = (k, isi) => { if (pernah.has(k) || tingkat() !== 'sangat') return; setTimeout(() => { if (pernah.has(k) || !boleh('sangat')) return; const t = isi(); if (t && ucap(k, t)) pernah.add(k); }, 350); };
+const LEMBAR = { settings: ['Ini pengaturan, {S}. Di sini {S} bisa mengganti suara, persona, bahasa, dan seberapa aktif saya.'], brain: ['Di sini {S} memilih model dan peran saya.'], panel: ['Di sini ada yang terbaru, catatan, timer, dan hal yang saya ingat tentang {S}.'], sync: ['Di sini {S} menghubungkan perangkat lain, supaya datanya sama.'] };
+if (NK.panels && NK.panels.open) { const o0 = NK.panels.open; NK.panels.open = function (n) { const r = o0.apply(this, arguments), L = LEMBAR[n]; if (L && indo() && kini() - klikT < 1300) sekali('lbr' + n, () => pilih('lbr' + n, L)); return r; }; }
+/* chip persona diketuk: yang baru memperkenalkan diri */
+function persona() { if (tingkat() === 'tenang') return; setTimeout(() => { if (!boleh()) return; ucap('persona', indo() ? [fr() ? 'FRIDAY di sini, ' + S() + '!' : 'JARVIS di sini, ' + S() + '.', salam() + seru(), TANYA()] : [NK.persona.say('greet', { persona: fr() ? 'friday' : 'jarvis', lang: bhs() })]); pasang({ ya: silakan }); }, 500); }
+/* suara balasan dinyalakan lagi */
+function suara() { if (tingkat() === 'tenang') return; tunda = null; setTimeout(() => { if (boleh() && indo() && ucap('suara', kata('sr', ['Suara saya sudah menyala, {S}.', 'Saya bisa bicara lagi, {S}.'], ['Suara saya nyala lagi, {S}!']) + ' ' + TANYA())) pasang({ ya: silakan }); }, 400); }
+/* alarm pagi dimatikan */
+function bangun(a) { const j = new Date(kini()).getHours(); if (j < 3 || j >= 11 || tingkat() === 'tenang') return; setTimeout(() => sambut('bangun'), 900); }
+/* otak AI sedang menyusun jawaban lama: jangan biarkan pengguna menunggu dalam diam */
+function menunggu(t) { if (!indo() || tingkat() === 'tenang') return 0; return setTimeout(() => { if (t.done || t.aborted || t.firstSay || !t.speak || !V() || V().bicara) return; V().say(kata('tgg', ['Sebentar, {S}. Sedang saya susun.', 'Mohon tunggu sebentar, {S}.', 'Sedang saya pikirkan, {S}.'], ['Sebentar, {S}, lagi saya cari.', 'Tunggu sebentar, ya, {S}.', 'Lagi saya pikirkan, {S}.']), 'id'); }, 4500); }
+
+const PILIH = () => indo() ? [['sangat', 'Sangat aktif'], ['wajar', 'Sewajarnya'], ['tenang', 'Hanya menjawab']] : [['sangat', 'Very active'], ['wajar', 'Moderate'], ['tenang', 'Only answers']];
+const pilihan = cls => { const s = h('select', { class: cls, 'aria-label': indo() ? 'Keaktifan menyapa' : 'How active', on: { change: () => { ST().set('aktif', s.value); diamSampai = 0; if (s.value === 'tenang') { pasang(null); tunda = null; NK.narasi.henti(); } } } }, PILIH().map(([v, t]) => h('option', { value: v, text: t }))); s.value = tingkat(); return s; };
+
+/* =============== mulai =============== */
+let hilang = 0;
+document.addEventListener('visibilitychange', () => { const t = kini(); if (document.hidden) { hilang = t; tunda = null; clearTimeout(susulan); simpan({ last: t }); return; } sentuh = t; urut = 0; const l = hilang ? t - hilang : 0, min = tingkat() === 'sangat' ? 5 * MENIT : JAM; hilang = 0; if (l >= min) setTimeout(() => { if (!document.hidden && V() && !V().busy) datang('kembali'); }, 700); else if (l) simpan({ last: t }); });
+addEventListener('pagehide', () => { if (sudahKetuk) simpan({ last: kini() }); });
+(async () => {
+  for (let i = 0; i < 300 && !(NK.app && NK.app.ready && W().view); i++) await jeda(100); if (!NK.app || !NK.app.ready) return; await jeda(900);
+  if (NK.hands && NK.hands.on) { NK.hands.on('speech', e => { if (e && e.start) { suaraUser = sentuh = kini(); urut = 0; clearTimeout(susulan); } }); NK.hands.on('partial', () => { suaraUser = kini(); }); }
+  bagianLalu = bagian(new Date(kini())); setInterval(() => { try { detak(); } catch (e) { NK.log('error', 'sapa', e && e.message); } }, 15000);
+  if (document.hidden) { hilang = kini() - JAM; return; } if (V() && !V().busy && !T && !NK.narasi.jalan) datang('buka');
+})();
+
+NK.sapa = { jawab, selesai, tutup, awalan, persona, suara, bangun, menunggu, pilihan, sambut, cocok, soal, get bicara() { const j = NK.narasi.jalan; return !!(j && /^sapa:/.test(j.key)); }, get tawaran() { return T; }, get menanti() { return tunda && tunda.jenis; }, get tingkat() { return tingkat(); }, get diamSampai() { return diamSampai; }, _: { susun, santai, detak, SANTAI, LANJUT, set surya(v) { surya = v; }, set sentuh(v) { sentuh = v; } } };
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 98-sense-ui.js ===== */
 /* ID NAVY — 98-sense-ui: kartu "Pindai & Kenali" (kamera pintar: barcode/QR dibaca DI PERANGKAT, lalu gambar dikenali model) dan "Kenali lagu" untuk dok widget,
    serta alur (flows) yang dipakai perintah suara dan alat model. Tanpa innerHTML untuk isi dinamis. Tautan tidak pernah dibuka otomatis. */
@@ -23872,7 +24149,7 @@ function replay(text) {
 A.speak = text => replay(text);
 /* pemandu suara di MENU (98-narasi): potongan demi potongan, bahasa dikunci; tidak pernah menyela jawaban atau alarm yang sedang berjalan */
 A.narrator = {
-  get on() { return canSpeak(); }, get busy() { return busy() || !!RING; },
+  get on() { return canSpeak(); }, get busy() { return busy() || !!RING; }, get bicara() { return !!VO.speaking; }, get dengar() { return !!L.active; },
   siapkan() { try { VO.unlockBrowser(); const c = NK.audio && NK.audio.ctx(); if (c && c.state !== 'running') c.resume().catch(() => {}); } catch (_) {} },     // dipanggil di dalam ketukan: iPhone hanya mengizinkan suara yang dibuka dari ketukan. Kategori sesi tidak disentuh, supaya mikrofon yang terbuka tidak terputus
   begin() { if (L.active) cancelListening(); VO.stopSpeaking(); A.voiceWarn = ''; },
   say: (text, lang) => VO.say(text, Object.assign(speakOpts(), { lang })),
@@ -24506,11 +24783,12 @@ async function runPilot(t, plan) {
 let RING = null;
 function ringStart(a, at) {
   ringStop(); const d = new Date(at), lb = a.label || '', me = RING = { a, iv: 0, end: 0 }; const bunyi = () => { chime(); try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (_) {} };
-  NK.pilotui.ring({ time: NK.pad2(d.getHours()) + '.' + NK.pad2(d.getMinutes()), label: lb || 'Alarm', off: () => ringStop(), snooze: n => { ringSnooze(n); U.toast('Alarm ditunda ' + n + ' menit.', { kind: 'ok' }); } });
+  NK.pilotui.ring({ time: NK.pad2(d.getHours()) + '.' + NK.pad2(d.getMinutes()), label: lb || 'Alarm', off: () => ringOff(), snooze: n => { ringSnooze(n); U.toast('Alarm ditunda ' + n + ' menit.', { kind: 'ok' }); } });
   bunyi(); me.iv = setInterval(bunyi, 2200); me.end = setTimeout(() => { ringStop(); U.addSystem('Alarm ' + G.hhmm(d.getHours(), d.getMinutes()) + (lb ? ' ' + lb : '') + ' berbunyi 3 menit tanpa dimatikan.'); }, 180000); notify('Alarm ' + (lb || G.hhmm(d.getHours(), d.getMinutes())));
   if (canSpeak() && !L.active) setTimeout(() => { if (RING === me) VO.say('Sekarang ' + NK.say.clockWords(d.getHours(), d.getMinutes()) + (lb ? '. ' + lb : '') + '.', Object.assign(speakOpts(), { lang: 'id' })); }, 1500);
 }
 function ringStop() { if (!RING) return false; clearInterval(RING.iv); clearTimeout(RING.end); RING = null; NK.pilotui.unring(); return true; }
+function ringOff() { const a = RING && RING.a; if (ringStop() && NK.sapa) NK.sapa.bangun(a); }                    // dimatikan pengguna: pagi hari disambut selamat pagi
 function ringSnooze(n) { if (!RING) return false; const a = RING.a, d = new Date(Date.now() + n * 60000); ringStop(); d.setSeconds(0, 0); G.addAlarm({ h: d.getHours(), m: d.getMinutes(), day: G.day0(d.getTime()), days: [], label: a.label }); return true; }
 let briefBusy = false;
 function agendaTick(now) {
@@ -24524,7 +24802,7 @@ A.wakeLock = async () => { const on = !!NK.kv.get('idnavy.wake'); if (!on) { try
 /* perintah tanpa layar (Telegram): hanya yang aman; tidak ada persetujuan, kamera, lokasi, berkas, atau laptop */
 const REMOTE_OK = new Set(['time', 'date', 'timer', 'timer_list', 'timer_cancel', 'alarm_add', 'alarm_list', 'alarm_del', 'agenda_add', 'agenda_list', 'note_add', 'note_list', 'calc', 'knowledge', 'help', 'about', 'device_spec', 'recent']);
 A.headless = async text => {
-  const m = NK.intents.match(text), t = Object.assign(newTurn(text, {}), { speak: false, quiet: true, lang: 'id' });
+  const m0 = NK.intents.match(text), m = m0 && m0.sapa ? null : m0, t = Object.assign(newTurn(text, {}), { speak: false, quiet: true, lang: 'id' });
   if (m && m.type === 'weather') { if (!m.q) return 'Sebutkan kotanya, misalnya “cuaca Surabaya”. Lokasi perangkat tidak saya kirim lewat Telegram.'; const w = await NK.device.weather({ q: m.q }); return (w.place ? w.place + '\n' : '') + w.spoken; }
   if (m && REMOTE_OK.has(m.type)) { if (m.type === 'recent') m.open = m.mode = ''; const r = await execLocal(m, t); return r.shown; }
   if (m && m.type === 'brief') return G.brief({ noWeather: 'katakan “cuaca <kota>”', notes: [] }).shown;
@@ -24546,7 +24824,7 @@ function runLocal(t, m) {
 /* =====================================================================
    Giliran: kirim → lokal / Claude
    ===================================================================== */
-function finishTurn(t) { if (t.done) return; t.done = true; clearTimeout(t.wd); if (turn === t) { refreshState(); if (!t.aborted) { setTimeout(() => maybeReflect(), 1500); maybeConverse(); } } }
+function finishTurn(t) { if (t.done) return; t.done = true; clearTimeout(t.wd); clearTimeout(t.tgg); if (NK.sapa && turn === t) try { NK.sapa.selesai(t); } catch (_) {} if (turn === t) { refreshState(); if (!t.aborted) { setTimeout(() => maybeReflect(), 1500); maybeConverse(); } } }
 function abortedUI(t) {
   if (t.done) return;
   const partial = (t.acc || '').trim();
@@ -24575,7 +24853,7 @@ const NO_NET = new Set(['cuaca', 'peta', 'surel', 'kenali_lagu']);
 const TIERTXT = { quick: 'cepat', default: 'standar', complex: 'mendalam' };
 
 async function runClaude(t) {
-  const sample = A.caps.sample, ai = t.ai = U.addAssistant();
+  const sample = A.caps.sample, ai = t.ai = U.addAssistant(); if (NK.sapa && sample && !t.tgg) t.tgg = NK.sapa.menunggu(t);
   if (!sample) { ai.done(NO_CLAUDE, { tag: 'Tanpa Claude' }); finishTurn(t); return; }
   const host = makeHost(t), useTools = !A.noTools && (A.limits ? !!A.limits.tools : true);
   let tools = null;
@@ -24613,7 +24891,7 @@ async function runClaude(t) {
     if (e && e.code === 'tools_unavailable' && tools && !t.retried) { A.noTools = true; t.retried = true; ai.remove(); t.ai = null; t.fed = 0; t.acc = ''; return runClaude(t); }
     const fbLang = t.langSure ? t.lang : ST.get('lang');
     const fb = NK.brain.offlineFallback ? NK.brain.offlineFallback(t.text, e, fbLang) : { text: NK.brain.errText(e, fbLang), action: null };
-    ai.done(fb.text, { tag: 'Respon cepat', onReplay: replay });
+    t.tipe = 'gagal'; ai.done(fb.text, { tag: 'Respon cepat', onReplay: replay });
     lastReply = fb.text;
     if (t.speak) { feed(fb.text); flushSpeech(t); }
     if (fb.action === 'setup' && SA && NK.installui) U.toast('Pasang Otak AI sekali agar bisa menjawab semua pertanyaan tanpa internet.', { kind: 'warn', ms: 8000, action: { label: 'Pasang', fn: () => NK.installui.openSetup() } });
@@ -24623,9 +24901,10 @@ async function runClaude(t) {
 
 async function submit(text, o) {
   o = o || {}; text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 6000); if (!text) return;
-  if (RING && /^(?:stop|berhenti|diam|cukup|sudah|matikan|hentikan|matikan alarm(?:nya)?|iya|ya|bangun|sudah bangun)[.!]?$/i.test(text)) { ringStop(); U.input = ''; U.toast('Alarm dimatikan.', { kind: 'ok' }); return; }
-  const free = SA && !(o.send || o.images), plan = free ? NK.pilot.split(text, NK.intents.match) : null;
-  let m = (o.send || o.images || plan) ? null : NK.intents.match(text);
+  if (RING && /^(?:stop|berhenti|diam|cukup|sudah|matikan|hentikan|matikan alarm(?:nya)?|iya|ya|bangun|sudah bangun)[.!]?$/i.test(text)) { ringOff(); U.input = ''; U.toast('Alarm dimatikan.', { kind: 'ok' }); return; }
+  const jw = NK.sapa && !(o.send || o.images) ? NK.sapa.jawab(text) : null; if (jw && jw.perintah) text = jw.perintah;                                   // "ya" atau "tidak" atas tawaran JARVIS/FRIDAY (98-sapa)
+  const free = SA && !(o.send || o.images), plan = free && !(jw && jw.m) ? NK.pilot.split(text, NK.intents.match) : null;
+  let m = (o.send || o.images || plan) ? null : jw && jw.m ? jw.m : NK.intents.match(text);
   if (free && !plan && !(m && m.type !== 'pc_run')) {                                       // lanjutan perintah laptop yang baru saja berjalan ("tekan enter"), atau lanjutan langkah ("lalu catat hasilnya")
     const fw = Date.now() < (A.pcUntil || 0) ? NK.pilot.follow(text) : '';
     if (fw && turn && !turn.done && turn.pc) { (A.pcQ = A.pcQ || []).push(fw); U.input = ''; U.toast('“' + NK.truncate(fw, 60) + '” dijalankan setelah langkah ini.', { ms: 3000 }); return; }
@@ -24639,7 +24918,7 @@ async function submit(text, o) {
   if (busy()) cancelTurn(); else VO.stopSpeaking();
   A.voiceWarn = ''; U.input = ''; U.setPartial('');
   const um = U.addUser(text); if (o.tag) um.append(h('div', { class: 'meta' }, h('span', { class: 'tag', text: o.tag })));
-  const t = turn = newTurn(text, o); refreshState();
+  const t = turn = newTurn(text, o); t.tipe = plan ? 'pilot' : m ? m.type : 'ai'; refreshState();
   try { if (plan) await runPilot(t, plan); else if (m) runLocal(t, m); else await runClaude(t); }
   catch (e) { NK.log('error', 'turn', e && e.message); if (!t.done) { (t.ai || U.addAssistant()).fail('Terjadi kesalahan tak terduga.'); finishTurn(t); } }
 }
@@ -24697,6 +24976,7 @@ function onDictIdle(reason) {
   if (text) submit(text, { via: 'voice' });
 }
 function onOrbSA() {
+  if (NK.sapa && NK.sapa.bicara && !busy()) { NK.narasi.henti(); if (NK.hands.active) { NK.hands.arm(); return; } }                                // sapaan sedang berjalan: ketukan ini berarti "saya mau bicara", bukan sekadar menghentikan
   if (busy() || VO.speaking) { cancelTurn(); return; }
   NK.audio.unlock(); A.audio = NK.audio.ctx();
   NK.hands.toggle().then(r => { if (r === 'on') U.toast('Mendengarkan. Silakan bicara; lain kali awali dengan “Jarvis,” atau “ID NAVY,”.', { ms: 3200 }); else if (r === 'off') U.toast('Mikrofon dibisukan. Ketuk reaktor untuk menyalakan lagi.', { ms: 3200 }); refreshState(); renderFoot(); });
@@ -24902,8 +25182,8 @@ function boot() {
   U.on('mic', onMic); U.on('orb', onOrb);
   U.on('chip', txt => submit(txt));
   U.on('open', name => NK.panels.open(name));
-  U.on('persona-toggle', () => { A.setPersona(persona() === 'jarvis' ? 'friday' : 'jarvis'); U.toast('Persona: ' + (isFr() ? 'FRIDAY' : 'JARVIS')); });
-  U.on('toggle-speak', () => { A.setSpeak(!ST.get('speak')); U.toast(ST.get('speak') ? 'Suara balasan dinyalakan.' : 'Suara balasan dimatikan.'); });
+  U.on('persona-toggle', () => { A.setPersona(persona() === 'jarvis' ? 'friday' : 'jarvis'); U.toast('Persona: ' + (isFr() ? 'FRIDAY' : 'JARVIS')); if (NK.sapa) NK.sapa.persona(); });
+  U.on('toggle-speak', () => { A.setSpeak(!ST.get('speak')); U.toast(ST.get('speak') ? 'Suara balasan dinyalakan.' : 'Suara balasan dimatikan.'); if (NK.sapa && ST.get('speak')) NK.sapa.suara(); });
   U.on('escape', () => { if (L.active) cancelListening(); else if (busy() || VO.speaking) cancelTurn(); });
   U.els.input.addEventListener('input', updateChips);
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, unlockAudio, { once: true, capture: true }));
