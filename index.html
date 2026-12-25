@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="ID NAVY">
 <meta name="format-detection" content="telephone=no">
 <title>ID NAVY — Asisten Suara AI</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://tiles.openseamap.org https://server.arcgisonline.com https://tiles.arcgis.com https://*.basemaps.cartocdn.com https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com https://*.mzstatic.com https://*.scdn.co https://*.dzcdn.net https://*.deezer.com https://coverartarchive.org https://*.archive.org https://*.openfoodfacts.org https://*.openfoodfacts.net https://*.openbeautyfacts.org https://*.openpetfoodfacts.org https://*.openproductsfacts.org https://*.openlibrary.org https://books.google.com https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data: https://*.mzstatic.com https://*.itunes.apple.com https://*.scdn.co https://*.dzcdn.net https://*.deezer.com; connect-src 'self' https: http:; frame-src 'self' blob: https://www.openstreetmap.org https://maps.google.com https://www.google.com https://embed.waze.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://tiles.openseamap.org https://server.arcgisonline.com https://services.arcgisonline.com https://tiles.maps.eox.at https://tiles.arcgis.com https://*.basemaps.cartocdn.com https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com https://*.mzstatic.com https://*.scdn.co https://*.dzcdn.net https://*.deezer.com https://coverartarchive.org https://*.archive.org https://*.openfoodfacts.org https://*.openfoodfacts.net https://*.openbeautyfacts.org https://*.openpetfoodfacts.org https://*.openproductsfacts.org https://*.openlibrary.org https://books.google.com https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data: https://*.mzstatic.com https://*.itunes.apple.com https://*.scdn.co https://*.dzcdn.net https://*.deezer.com; connect-src 'self' https: http:; frame-src 'self' blob: https://www.openstreetmap.org https://maps.google.com https://www.google.com https://embed.waze.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-512.png">
@@ -602,6 +602,17 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 .tmap:active{cursor:grabbing}
 .tmap-tiles,.tmap-svg,.tmap-pins{position:absolute;inset:0;width:100%;height:100%}
 .tmap-svg,.tmap-pins{pointer-events:none}
+.tmap-t{position:absolute;width:256px;height:256px;pointer-events:none}
+.tmap-msg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 48px 24px 14px;text-align:center;color:var(--text);font-size:13px;line-height:1.4;background:rgba(6,17,32,.86);pointer-events:none}
+.tmap-msg[hidden]{display:none}
+.tmap-msg[data-k=muat]{background:none;color:var(--muted)}
+.tmap-msg small{color:var(--muted);font-size:11.5px;white-space:pre-line}
+.tmap-msg button{pointer-events:auto;min-height:40px;padding:0 18px;border-radius:8px;border:1px solid var(--a1);background:rgba(4,12,24,.88);color:var(--text);font-size:14px;font-weight:600}
+.hq-all{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hq-all .wd-btn{min-height:52px;white-space:normal;margin:0}
+.hq-all .wd-btn[data-k=qAnjungan]{grid-column:1/-1;border-color:var(--a1)}
+.hq-btn[data-k=qMenu]{display:none}
+@media(max-width:979px){.hq-btn[data-k=qMenu]{display:inline-flex;align-items:center;order:-3}.hq-btn[data-k=qAnjungan]{order:-2}.hq-btn[data-k=qMap]{order:-1}}
 .tmap-pin{position:absolute;transform:translate(-50%,-100%);font-size:20px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.75))}
 .tmap-pin.me{transform:translate(-50%,-50%);color:#38d0ff;font-size:18px;text-shadow:0 0 12px #38d0ff}
 .tmap-pin.hz{transform:translate(-50%,-50%);font-size:16px}
@@ -1591,7 +1602,7 @@ const DICT = {
     searchSet: 'Cari pengaturan (bahasa, suara, peta, dokumen, media, senter)…',
     uiLangLbl: 'Bahasa antarmuka & perintah', uiLangHint: 'Mengganti bahasa seluruh menu, tombol, kartu, perintah, serta bahasa bicara JARVIS & FRIDAY.',
     diSpeak: 'Bicara', diFlash: 'Senter', diMap: 'Peta/Rute', diDoc: 'Dokumen', diMedia: 'Media/VN', diRemote: 'Remote', diLidar: 'LiDAR', diSec: 'Aman', diTaktis: 'Taktis AL',
-    qSpec: 'Cek spek', qAnjungan: 'Navigasi Anjungan', qAgenda: 'Alarm & Agenda', qAbout: 'Penjelasan', qMap: 'Navigasi & Peta', qDoc: 'Dokumen & Convert', qMedia: 'Media & Voice Note', qFlash: 'Senter', qSec: 'Keamanan', qTaktis: 'Taktis Laut',
+    qSpec: 'Cek spek', qMenu: 'Menu', qAnjungan: 'Navigasi Anjungan', qAgenda: 'Alarm & Agenda', qAbout: 'Penjelasan', qMap: 'Navigasi & Peta', qDoc: 'Dokumen & Convert', qMedia: 'Media & Voice Note', qFlash: 'Senter', qSec: 'Keamanan', qTaktis: 'Taktis Laut',
     wNav: 'Navigasi · Peta · Satelit · Rute', wDoc: 'Dokumen & Konverter (Word/PPT/Excel/PDF)', wMedia: 'Studio Video, Lagu & Voice Note → Teks', wTaktis: 'Pusat Taktis Angkatan Laut',
     wFlash: 'Flash & Senter', wRemote: 'Remote Kontrol', wLidar: 'LiDAR & Sensor AR', wIr: 'Mode Malam & Visual IR', wSec: 'Pusat Keamanan Perangkat',
     wOtak: 'Pasang otak AI (sekali saja)', wInstal: 'Pasang di layar utama',
@@ -1609,7 +1620,7 @@ const DICT = {
     searchSet: 'Search settings (language, voice, maps, docs, media, flash)…',
     uiLangLbl: 'Interface & command language', uiLangHint: 'Switches all menus, cards, buttons, commands, and JARVIS/FRIDAY speech language.',
     diSpeak: 'Speak', diFlash: 'Flash', diMap: 'Maps/Nav', diDoc: 'Docs', diMedia: 'Media/VN', diRemote: 'Remote', diLidar: 'LiDAR', diSec: 'Security', diTaktis: 'Naval',
-    qSpec: 'Device specs', qAnjungan: 'Bridge Navigation', qAgenda: 'Alarm & Agenda', qAbout: 'About', qMap: 'Maps & Route', qDoc: 'Docs & Convert', qMedia: 'Media & Voice Note', qFlash: 'Flashlight', qSec: 'Security', qTaktis: 'Naval Tactical',
+    qSpec: 'Device specs', qMenu: 'Menu', qAnjungan: 'Bridge Navigation', qAgenda: 'Alarm & Agenda', qAbout: 'About', qMap: 'Maps & Route', qDoc: 'Docs & Convert', qMedia: 'Media & Voice Note', qFlash: 'Flashlight', qSec: 'Security', qTaktis: 'Naval Tactical',
     wNav: 'Navigation · Maps · Satellite · Route', wDoc: 'Office Docs & Converter (Word/PPT/Excel/PDF)', wMedia: 'Video, Music & Voice Note → Text Studio', wTaktis: 'Naval Tactical Center',
     wFlash: 'Flashlight & SOS', wRemote: 'Remote Control', wLidar: 'LiDAR & AR Sensors', wIr: 'Night Vision & IR Visual', wSec: 'Device Security Center',
     wOtak: 'Install AI Brain (One-Time)', wInstal: 'Add to Home Screen',
@@ -1627,7 +1638,7 @@ const DICT = {
     searchSet: 'Cari tetapan (bahasa, suara, peta, dokumen, media)…',
     uiLangLbl: 'Bahasa antara muka & arahan', uiLangHint: 'Menukar bahasa menu, butang, arahan serta pertuturan JARVIS & FRIDAY.',
     diSpeak: 'Cakap', diFlash: 'Lampu', diMap: 'Peta', diDoc: 'Dokumen', diMedia: 'Media/VN', diRemote: 'Kawalan', diLidar: 'LiDAR', diSec: 'Keselamatan', diTaktis: 'Taktikal',
-    qSpec: 'Semak spek', qAnjungan: 'Navigasi Anjungan', qAgenda: 'Penggera & Agenda', qAbout: 'Penerangan', qMap: 'Peta & Laluan', qDoc: 'Dokumen & Tukar', qMedia: 'Media & Nota Suara', qFlash: 'Lampu Suluh', qSec: 'Keselamatan', qTaktis: 'Taktikal Laut',
+    qSpec: 'Semak spek', qMenu: 'Menu', qAnjungan: 'Navigasi Anjungan', qAgenda: 'Penggera & Agenda', qAbout: 'Penerangan', qMap: 'Peta & Laluan', qDoc: 'Dokumen & Tukar', qMedia: 'Media & Nota Suara', qFlash: 'Lampu Suluh', qSec: 'Keselamatan', qTaktis: 'Taktikal Laut',
     wNav: 'Navigasi · Peta · Satelit · Laluan', wDoc: 'Dokumen & Penukar Fail (Word/PPT/Excel/PDF)', wMedia: 'Studio Video, Lagu & Nota Suara → Teks', wTaktis: 'Pusat Taktikal Tentera Laut',
     wFlash: 'Lampu Suluh & SOS', wRemote: 'Kawalan Jauh', wLidar: 'LiDAR & Sensor AR', wIr: 'Mod Malam & Visual IR', wSec: 'Pusat Keselamatan Peranti',
     wOtak: 'Pasang Otak AI (Sekali Sahaja)', wInstal: 'Tambah ke Skrin Utama',
@@ -1645,7 +1656,7 @@ const DICT = {
     searchSet: '設定を検索（言語、音声、地図、文書、メディア）…',
     uiLangLbl: '表示言語とコマンド言語', uiLangHint: 'メニュー、カード、音声コマンド、JARVIS/FRIDAYの言語を切り替えます。',
     diSpeak: '話す', diFlash: 'ライト', diMap: '地図', diDoc: '文書', diMedia: 'メディア', diRemote: 'リモコン', diLidar: 'LiDAR', diSec: '安全', diTaktis: '海軍戦術',
-    qSpec: 'スペック確認', qAnjungan: '船橋航法', qAgenda: 'アラーム・予定', qAbout: '説明', qMap: '地図・ルート', qDoc: '文書変換', qMedia: '動画・音声文字起こし', qFlash: 'ライト', qSec: 'セキュリティ', qTaktis: '海軍戦術',
+    qSpec: 'スペック確認', qMenu: 'メニュー', qAnjungan: '船橋航法', qAgenda: 'アラーム・予定', qAbout: '説明', qMap: '地図・ルート', qDoc: '文書変換', qMedia: '動画・音声文字起こし', qFlash: 'ライト', qSec: 'セキュリティ', qTaktis: '海軍戦術',
     wNav: 'ナビゲーション · 地図 · 衛星 · ルート', wDoc: '文書処理＆変換 (Word/PPT/Excel/PDF)', wMedia: '動画・音楽・音声メモ文字起こし', wTaktis: '海軍戦術センター',
     wFlash: 'フラッシュ・SOS', wRemote: 'リモート制御', wLidar: 'LiDAR・ARセンサー', wIr: 'ナイトモード・IR視覚', wSec: 'デバイスセキュリティ',
     wOtak: 'AIブレインをインストール（初回のみ）', wInstal: 'ホーム画面に追加',
@@ -1663,7 +1674,7 @@ const DICT = {
     searchSet: '搜索设置（语言、语音、地图、文档、媒体）…',
     uiLangLbl: '界面与指令语言', uiLangHint: '切换所有菜单、卡片、指令及 JARVIS/FRIDAY 语音语言。',
     diSpeak: '说话', diFlash: '手电筒', diMap: '导航', diDoc: '文档', diMedia: '媒体/语音', diRemote: '遥控', diLidar: '激光雷达', diSec: '安全', diTaktis: '海军战术',
-    qSpec: '设备规格', qAnjungan: '驾驶台导航', qAgenda: '闹钟与日程', qAbout: '说明', qMap: '地图与路线', qDoc: '文档与转换', qMedia: '影音与语音转文字', qFlash: '手电筒', qSec: '安全中心', qTaktis: '海军战术',
+    qSpec: '设备规格', qMenu: '菜单', qAnjungan: '驾驶台导航', qAgenda: '闹钟与日程', qAbout: '说明', qMap: '地图与路线', qDoc: '文档与转换', qMedia: '影音与语音转文字', qFlash: '手电筒', qSec: '安全中心', qTaktis: '海军战术',
     wNav: '导航 · 地图 · 卫星 · 路线', wDoc: '办公文档与转换 (Word/PPT/Excel/PDF)', wMedia: '视频、音乐与语音转文字工作室', wTaktis: '海军战术中心',
     wFlash: '手电筒与 SOS', wRemote: '远程控制', wLidar: 'LiDAR 与 AR 传感器', wIr: '夜视与红外视觉', wSec: '设备安全中心',
     wOtak: '安装 AI 大脑（仅需一次）', wInstal: '添加到主屏幕',
@@ -1681,7 +1692,7 @@ const DICT = {
     searchSet: 'ابحث في الإعدادات…',
     uiLangLbl: 'لغة الواجهة والأوامر', uiLangHint: 'تغيير لغة القوائم والبطاقات والأوامر وصوت JARVIS و FRIDAY.',
     diSpeak: 'تحدث', diFlash: 'كشاف', diMap: 'خرائط', diDoc: 'مستندات', diMedia: 'وسائط', diRemote: 'تحكم', diLidar: 'LiDAR', diSec: 'أمان', diTaktis: 'بحرية',
-    qSpec: 'مواصفات الجهاز', qAnjungan: 'ملاحة برج القيادة', qAgenda: 'المنبه والمواعيد', qAbout: 'الشرح', qMap: 'خرائط ومسار', qDoc: 'مستندات وتحويل', qMedia: 'فيديو وصوتيات', qFlash: 'كشاف', qSec: 'الأمان', qTaktis: 'التكتيك البحري',
+    qSpec: 'مواصفات الجهاز', qMenu: 'القائمة', qAnjungan: 'ملاحة برج القيادة', qAgenda: 'المنبه والمواعيد', qAbout: 'الشرح', qMap: 'خرائط ومسار', qDoc: 'مستندات وتحويل', qMedia: 'فيديو وصوتيات', qFlash: 'كشاف', qSec: 'الأمان', qTaktis: 'التكتيك البحري',
     wNav: 'الملاحة · خرائط · قمر صناعي · مسار', wDoc: 'معالجة وتحويل المستندات (Word/PPT/Excel/PDF)', wMedia: 'مشغل الفيديو والصوت وتحويل الرسائل الصوتية لنص', wTaktis: 'مركز التكتيك البحري',
     wFlash: 'الكشاف و SOS', wRemote: 'التحكم عن بعد', wLidar: 'LiDAR ومستشعرات AR', wIr: 'الرؤية الليلية', wSec: 'مركز أمان الجهاز',
     wOtak: 'تثبيت عقل الذكاء الاصطناعي (مرة واحدة)', wInstal: 'إضافة للشاشة الرئيسية',
@@ -1699,7 +1710,7 @@ const DICT = {
     searchSet: 'Buscar ajustes (idioma, voz, mapas, documentos, medios)…',
     uiLangLbl: 'Idioma de interfaz y comandos', uiLangHint: 'Cambia menús, tarjetas, comandos y voz de JARVIS y FRIDAY.',
     diSpeak: 'Hablar', diFlash: 'Linterna', diMap: 'Mapas', diDoc: 'Docs', diMedia: 'Medios/VN', diRemote: 'Remoto', diLidar: 'LiDAR', diSec: 'Seguridad', diTaktis: 'Naval',
-    qSpec: 'Especificaciones', qAnjungan: 'Navegación de puente', qAgenda: 'Alarma y agenda', qAbout: 'Explicación', qMap: 'Mapas y Rutas', qDoc: 'Docs y Convertir', qMedia: 'Video y Nota de Voz', qFlash: 'Linterna', qSec: 'Seguridad', qTaktis: 'Táctico Naval',
+    qSpec: 'Especificaciones', qMenu: 'Menú', qAnjungan: 'Navegación de puente', qAgenda: 'Alarma y agenda', qAbout: 'Explicación', qMap: 'Mapas y Rutas', qDoc: 'Docs y Convertir', qMedia: 'Video y Nota de Voz', qFlash: 'Linterna', qSec: 'Seguridad', qTaktis: 'Táctico Naval',
     wNav: 'Navegación · Mapas · Satélite · Ruta', wDoc: 'Documentos y Conversor (Word/PPT/Excel/PDF)', wMedia: 'Estudio Video, Música y Nota de Voz → Texto', wTaktis: 'Centro Táctico Naval',
     wFlash: 'Linterna y SOS', wRemote: 'Control Remoto', wLidar: 'LiDAR y Sensores AR', wIr: 'Visión Nocturna / IR', wSec: 'Centro de Seguridad',
     wOtak: 'Instalar Cerebro IA (Una vez)', wInstal: 'Añadir a inicio',
@@ -1717,7 +1728,7 @@ const DICT = {
     searchSet: 'Rechercher un paramètre…',
     uiLangLbl: 'Langue de l’interface et des commandes', uiLangHint: 'Change la langue des menus, cartes, commandes et voix de JARVIS/FRIDAY.',
     diSpeak: 'Parler', diFlash: 'Lampe', diMap: 'Cartes', diDoc: 'Docs', diMedia: 'Média/VN', diRemote: 'Télécom.', diLidar: 'LiDAR', diSec: 'Sécurité', diTaktis: 'Naval',
-    qSpec: 'Spécifications', qAnjungan: 'Navigation passerelle', qAgenda: 'Alarme & agenda', qAbout: 'Explications', qMap: 'Cartes & Trajet', qDoc: 'Docs & Convertir', qMedia: 'Vidéo & Note Vocale', qFlash: 'Lampe torche', qSec: 'Sécurité', qTaktis: 'Tactique Naval',
+    qSpec: 'Spécifications', qMenu: 'Menu', qAnjungan: 'Navigation passerelle', qAgenda: 'Alarme & agenda', qAbout: 'Explications', qMap: 'Cartes & Trajet', qDoc: 'Docs & Convertir', qMedia: 'Vidéo & Note Vocale', qFlash: 'Lampe torche', qSec: 'Sécurité', qTaktis: 'Tactique Naval',
     wNav: 'Navigation · Cartes · Satellite · Trajet', wDoc: 'Documents & Convertisseur (Word/PPT/Excel/PDF)', wMedia: 'Studio Vidéo, Musique & Note Vocale → Texte', wTaktis: 'Centre Tactique Naval',
     wFlash: 'Lampe & SOS', wRemote: 'Télécommande', wLidar: 'LiDAR & Capteurs AR', wIr: 'Vision Nocturne / IR', wSec: 'Centre de Sécurité',
     wOtak: 'Installer le Cerveau IA (Une fois)', wInstal: 'Ajouter à l’écran d’accueil',
@@ -1735,7 +1746,7 @@ const DICT = {
     searchSet: 'Einstellungen suchen…',
     uiLangLbl: 'Oberflächen- & Befehlssprache', uiLangHint: 'Ändert Menüs, Karten, Befehle und die Stimme von JARVIS & FRIDAY.',
     diSpeak: 'Sprechen', diFlash: 'Licht', diMap: 'Karten', diDoc: 'Docs', diMedia: 'Medien/VN', diRemote: 'Remote', diLidar: 'LiDAR', diSec: 'Schutz', diTaktis: 'Marine',
-    qSpec: 'Gerätedaten', qAnjungan: 'Brückennavigation', qAgenda: 'Wecker & Termine', qAbout: 'Erklärung', qMap: 'Karten & Route', qDoc: 'Docs & Konvert.', qMedia: 'Video & Sprachnotiz', qFlash: 'Taschenlampe', qSec: 'Sicherheit', qTaktis: 'Marine-Taktik',
+    qSpec: 'Gerätedaten', qMenu: 'Menü', qAnjungan: 'Brückennavigation', qAgenda: 'Wecker & Termine', qAbout: 'Erklärung', qMap: 'Karten & Route', qDoc: 'Docs & Konvert.', qMedia: 'Video & Sprachnotiz', qFlash: 'Taschenlampe', qSec: 'Sicherheit', qTaktis: 'Marine-Taktik',
     wNav: 'Navigation · Karten · Satellit · Route', wDoc: 'Dokumente & Konverter (Word/PPT/Excel/PDF)', wMedia: 'Video-, Musik- & Sprachnotiz → Text Studio', wTaktis: 'Marine-Taktikzentrum',
     wFlash: 'Taschenlampe & SOS', wRemote: 'Fernsteuerung', wLidar: 'LiDAR & AR-Sensoren', wIr: 'Nachtsicht & IR', wSec: 'Sicherheitszentrum',
     wOtak: 'KI-Gehirn installieren (Einmalig)', wInstal: 'Zum Startbildschirm',
@@ -1753,7 +1764,7 @@ const DICT = {
     searchSet: '설정 검색…',
     uiLangLbl: '인터페이스 및 명령 언어', uiLangHint: '모든 메뉴, 카드, 명령어, JARVIS 및 FRIDAY 음성의 언어를 변경합니다.',
     diSpeak: '말하기', diFlash: '손전등', diMap: '지도', diDoc: '문서', diMedia: '미디어', diRemote: '리모컨', diLidar: 'LiDAR', diSec: '보안', diTaktis: '해군 전술',
-    qSpec: '기기 사양', qAnjungan: '함교 항법', qAgenda: '알람 및 일정', qAbout: '설명', qMap: '지도 및 경로', qDoc: '문서 변환', qMedia: '영상·음성 텍스트 변환', qFlash: '손전등', qSec: '보안', qTaktis: '해군 전술',
+    qSpec: '기기 사양', qMenu: '메뉴', qAnjungan: '함교 항법', qAgenda: '알람 및 일정', qAbout: '설명', qMap: '지도 및 경로', qDoc: '문서 변환', qMedia: '영상·음성 텍스트 변환', qFlash: '손전등', qSec: '보안', qTaktis: '해군 전술',
     wNav: '내비게이션 · 지도 · 위성 · 경로', wDoc: '오피스 문서 및 변환기 (Word/PPT/Excel/PDF)', wMedia: '비디오·음악·음성메모 텍스트 변환', wTaktis: '해군 전술 센터',
     wFlash: '손전등 및 SOS', wRemote: '원격 제어', wLidar: 'LiDAR 및 AR 센서', wIr: '야간 모드 및 IR', wSec: '기기 보안 센터',
     wOtak: 'AI 두뇌 설치 (1회)', wInstal: '홈 화면에 추가',
@@ -1771,7 +1782,7 @@ const DICT = {
     searchSet: 'Поиск настроек…',
     uiLangLbl: 'Язык интерфейса и команд', uiLangHint: 'Меняет язык меню, карточек, команд и голоса JARVIS и FRIDAY.',
     diSpeak: 'Говорить', diFlash: 'Фонарь', diMap: 'Карты', diDoc: 'Доки', diMedia: 'Медиа', diRemote: 'Пульт', diLidar: 'LiDAR', diSec: 'Защита', diTaktis: 'Флот',
-    qSpec: 'Характеристики', qAnjungan: 'Навигация мостика', qAgenda: 'Будильник и дела', qAbout: 'Справка', qMap: 'Карты и маршрут', qDoc: 'Документы и конв.', qMedia: 'Видео и голос в текст', qFlash: 'Фонарик', qSec: 'Безопасность', qTaktis: 'Морская тактика',
+    qSpec: 'Характеристики', qMenu: 'Меню', qAnjungan: 'Навигация мостика', qAgenda: 'Будильник и дела', qAbout: 'Справка', qMap: 'Карты и маршрут', qDoc: 'Документы и конв.', qMedia: 'Видео и голос в текст', qFlash: 'Фонарик', qSec: 'Безопасность', qTaktis: 'Морская тактика',
     wNav: 'Навигация · Карты · Спутник · Маршрут', wDoc: 'Документы и конвертер (Word/PPT/Excel/PDF)', wMedia: 'Видео, музыка и расшифровка голосовых', wTaktis: 'Центр морской тактики',
     wFlash: 'Фонарик и SOS', wRemote: 'Удалённое управление', wLidar: 'LiDAR и AR-датчики', wIr: 'Ночной режим / ИК', wSec: 'Центр безопасности',
     wOtak: 'Установить мозг ИИ (один раз)', wInstal: 'На главный экран',
@@ -3591,8 +3602,7 @@ function applyChrome() {
   }
   const quick = byId('homeQuick');
   if (quick) {
-    const labels = [t('qSpec'), t('qMap'), t('qDoc'), t('qMedia'), t('qFlash'), t('qSec'), t('qTaktis'), t('qAnjungan'), t('qAgenda'), t('qAbout')];
-    quick.querySelectorAll('button').forEach((b, i) => { if (labels[i]) b.textContent = labels[i]; });
+    quick.querySelectorAll('button[data-k]').forEach(b => { b.textContent = t(b.dataset.k); });
   }
   if (NK.island && NK.island.relabel) NK.island.relabel();
   if (NK.island && NK.island.update) NK.island.update();
@@ -8300,17 +8310,25 @@ const num = v => { const x = Number(v); return isFinite(x) ? x : NaN; };
 
 /* ---------- lokasi ---------- */
 let lastPos = null;
+/* Beberapa perangkat mengirim 0°, 0° (Teluk Guinea) sebelum GPS terkunci atau saat lokasi disamarkan. Itu bukan posisi: jangan dipakai untuk peta, waktu sholat, atau pasut. */
+const sah = (la, lo) => typeof la === 'number' && typeof lo === 'number' && isFinite(la) && isFinite(lo) && !(Math.abs(la) < 5e-4 && Math.abs(lo) < 5e-4);
+const NOL = 'Perangkat mengirim posisi 0°, 0°, artinya GPS belum terkunci. Tunggu sebentar di tempat terbuka, lalu coba lagi.';
 function locate(o) {
   o = o || {};
   return new Promise((res, rej) => {
     const g = globalThis.navigator && globalThis.navigator.geolocation;
     if (!g || !P().secure) { if (lastPos && o.allowCached !== false) return res(Object.assign({ cached: true }, lastPos)); return rej(err('unavailable', 'Lokasi butuh HTTPS/localhost dan izin Layanan Lokasi.')); }
-    const ok = p => { lastPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0), alt: p.coords.altitude != null ? Math.round(p.coords.altitude) : null, altAcc: p.coords.altitudeAccuracy != null ? Math.round(p.coords.altitudeAccuracy) : null, ts: Date.now() }; emit('position', lastPos); res(Object.assign({}, lastPos)); };
+    const ok = p => { if (!sah(p.coords.latitude, p.coords.longitude)) return kosong(); lastPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0), alt: p.coords.altitude != null ? Math.round(p.coords.altitude) : null, altAcc: p.coords.altitudeAccuracy != null ? Math.round(p.coords.altitudeAccuracy) : null, ts: Date.now() }; emit('position', lastPos); res(Object.assign({}, lastPos)); };
     const fail = e => {
       if (lastPos && o.allowCached !== false && Date.now() - lastPos.ts < 3600e3) return res(Object.assign({ cached: true }, lastPos));
       rej(err(e && e.code === 1 ? 'not_granted' : e && e.code === 3 ? 'timeout' : 'unavailable', e && e.code === 1 ? 'Izin lokasi ditolak. Izinkan Lokasi di ikon gembok peramban / Pengaturan Lokasi Windows/iOS.' : 'Lokasi belum tersedia (pastikan Location Services aktif di OS).'));
     };
-    const high = o.precise !== false;
+    const high = o.precise !== false; let ulang = false;
+    function kosong() {                                                                  // posisi 0,0: minta sekali lagi yang baru, lalu berterus terang
+      if (lastPos && o.allowCached !== false && Date.now() - lastPos.ts < 3600e3) return res(Object.assign({ cached: true }, lastPos));
+      if (ulang) return rej(err('unavailable', NOL)); ulang = true;
+      g.getCurrentPosition(ok, e => rej(err(e && e.code === 1 ? 'not_granted' : 'unavailable', NOL)), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+    }
     g.getCurrentPosition(ok, e => {
       if (e && e.code === 1) return fail(e);
       if (high) {
@@ -8346,6 +8364,7 @@ function locateAvg(o) {
     };
     try {
       wid = g.watchPosition(p => {
+        if (!sah(p.coords.latitude, p.coords.longitude)) return;
         pts.push({ lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy || 50), alt: p.coords.altitude != null ? Math.round(p.coords.altitude) : null, altAcc: p.coords.altitudeAccuracy != null ? Math.round(p.coords.altitudeAccuracy) : null });
         if (pts.length >= maxN) finish();
       }, () => { if (!pts.length) { done = true; try { wid != null && g.clearWatch(wid); } catch (_) {} locate(o).then(resolve, reject); } }, { enableHighAccuracy: true, maximumAge: 0, timeout: windowMs });
@@ -8364,6 +8383,7 @@ function watchLocation(onUpdate, onError, o) {
   let wid = null;
   try {
     wid = g.watchPosition(p => {
+      if (!sah(p.coords.latitude, p.coords.longitude)) return;
       const pos = {
         lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0),
         heading: (p.coords.heading != null && isFinite(p.coords.heading)) ? p.coords.heading : null,
@@ -9446,7 +9466,7 @@ function linksFor(lat, lon, name, fromPos, mode) {
 
 /* =====================================================================
    INTERACTIVE SLIPPY TILE MAP (ZERO IFRAME REFUSAL — Works in ALL browsers!)
-   Layers: road, earth (satelit), dark (ECDIS) — SEMUA dari Esri/ArcGIS World (server.arcgisonline.com), keyless & bebas kuota wajar.
+   Layers: road, earth (satelit), dark (ECDIS) — SEMUA dari Esri/ArcGIS World (server.arcgisonline.com), keyless & bebas kuota wajar; cadangannya lihat SOURCES.
    CATATAN (Des 2026): road sebelumnya memakai tile.openstreetmap.org langsung dari peramban — DIBLOKIR server OSM
    ("App is not following the tile usage policy of OpenStreetMap's volunteer-run servers") karena kebijakan OSM memang
    melarang pemakaian produksi/banyak pengguna langsung dari browser tanpa server-sisi. dark/ecdis sebelumnya memakai
@@ -9454,12 +9474,56 @@ function linksFor(lat, lon, name, fromPos, mode) {
    (tak lagi bisa dipakai tanpa itu). Keduanya diganti ke layanan Esri yang sudah terbukti jalan tanpa kunci apa pun
    (dipakai juga oleh 'earth' di bawah).
    ===================================================================== */
-const TILE_URL = {
-  road: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
-  earth: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
-  dark: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`,
-  ecdis: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}` // dasar gelap yang sama; gaya ECDIS/WECDIS dibentuk oleh overlay seamark + simbol haluan + cincin jarak + filter Siang/Senja/Malam di bawah
+/* Tiap lapisan punya beberapa SUMBER berurutan (25 Des 2026: di iPhone pengguna semua ubin Esri gagal dan peta hanya
+   menampilkan tanda "?", padahal dari laptop server yang sama menjawab normal). Bila satu server tidak menjawab, ubin
+   diambil dari server berikutnya, dan server yang gagal dilewati sementara. OpenStreetMap hanya cadangan: kebijakannya
+   mewajibkan alamat situs (Referer) ikut dikirim, karena itu ref: 1. Citra cadangan: Sentinel-2 cloudless 2016 (EOX, CC BY 4.0). */
+const esri = (host, svc, name) => ({ host: host + '.arcgisonline.com', attr: '© Esri ' + name, url: (z, x, y) => `https://${host}.arcgisonline.com/ArcGIS/rest/services/${svc}/MapServer/tile/${z}/${y}/${x}` });
+const osm = filter => ({ host: 'tile.openstreetmap.org', attr: '© OpenStreetMap', ref: 1, filter, url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png` });
+const GELAP = 'invert(1) hue-rotate(180deg) grayscale(.55) brightness(.9) contrast(.88)';
+const dasar = (svc, name, cadangan) => [esri('server', svc, name), esri('services', svc, name), cadangan];
+const SOURCES = {
+  road: dasar('World_Street_Map', 'World Street Map', osm()),
+  earth: dasar('World_Imagery', 'World Imagery', { host: 'tiles.maps.eox.at', attr: '© Sentinel-2 cloudless 2016, EOX (Copernicus)', url: (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg` }),
+  dark: dasar('Canvas/World_Dark_Gray_Base', 'World Dark Gray', osm(GELAP))
 };
+SOURCES.ecdis = SOURCES.dark; // dasar gelap yang sama; gaya ECDIS/WECDIS dibentuk oleh overlay seamark + simbol haluan + cincin jarak + filter Siang/Senja/Malam di bawah
+
+/* ---------- kesehatan server peta: server yang gagal 2x berturut-turut dilewati 60 detik ---------- */
+const HOSTS = new Map();
+const hostOf = n => { let r = HOSTS.get(n); if (!r) HOSTS.set(n, r = { ok: 0, fail: 0, streak: 0, until: 0 }); return r; };
+const hostUp = n => hostOf(n).until <= Date.now();
+const hostOk = n => { const r = hostOf(n); r.ok++; r.streak = 0; r.until = 0; };
+const hostBad = n => { const r = hostOf(n); r.fail++; if (++r.streak >= 2) r.until = Date.now() + 60000; };
+const TILE = { hedge: 4000, limit: 20000 };   // belum dijawab 4 detik: coba server berikutnya sambil tetap menunggu; 20 detik: dianggap gagal
+/* Isi satu kotak ubin. Gambar baru terlihat setelah benar-benar jadi, sehingga ikon gambar rusak tidak pernah tampil. */
+function fillTile(box, srcs, z, x, y, done) {
+  const up = srcs.filter(s => hostUp(s.host)), list = up.slice(), live = new Set(); let i = 0, over = false, hedge = null;
+  const end = src => { if (over) return; over = true; clearTimeout(hedge); for (const a of live) a.stop(!!src && a.src !== src); live.clear(); done(src || null); };
+  const next = () => {
+    clearTimeout(hedge); if (over) return;
+    if (i >= list.length) { if (!live.size) end(null); return; }
+    const src = list[i++], img = document.createElement('img'); let lim = null;
+    const t0 = Date.now(), a = { src, stop(kalah) { clearTimeout(lim); img.onload = img.onerror = null; if (kalah && Date.now() - t0 >= TILE.hedge) hostBad(src.host); if (over && img.dataset.ok !== '1') { img.removeAttribute('src'); img.remove(); } } };
+    const bad = () => { clearTimeout(lim); if (!live.delete(a)) return; img.onload = img.onerror = null; img.remove(); hostBad(src.host); next(); };
+    img.alt = ''; img.draggable = false; img.decoding = 'async'; img.referrerPolicy = src.ref ? 'strict-origin-when-cross-origin' : 'no-referrer';
+    img.style.cssText = 'position:absolute;inset:0;width:256px;height:256px;opacity:0' + (src.filter ? ';filter:' + src.filter : '');
+    img.onload = () => { if (!img.naturalWidth) return bad(); live.delete(a); clearTimeout(lim); img.dataset.ok = '1'; img.style.opacity = '1'; hostOk(src.host); end(src); };
+    img.onerror = bad; lim = setTimeout(bad, TILE.limit); live.add(a);
+    img.src = src.url(z, x, y); box.append(img);
+    if (i < list.length) hedge = setTimeout(next, TILE.hedge);
+  };
+  next();
+  return () => { if (over) return; over = true; clearTimeout(hedge); for (const a of live) a.stop(false); live.clear(); };
+}
+/* Periksa sendiri kenapa peta kosong: internetnya mati, atau hanya server peta yang terhalang. */
+async function checkSources(layer) {
+  const ask = async (url, o) => { const t = Date.now(), c = new AbortController(), k = setTimeout(() => c.abort(), 8000); try { const r = await fetch(url, Object.assign({ cache: 'no-store', credentials: 'omit', signal: c.signal }, o)); return { ok: r.ok, status: r.status, ms: Date.now() - t }; } catch (e) { return { ok: false, status: 0, ms: Date.now() - t, slow: c.signal.aborted }; } finally { clearTimeout(k); } };
+  const list = SOURCES[layer] || SOURCES.road;
+  const [net, ...hosts] = await Promise.all([ask('sw.js?cek=' + Date.now()), ...list.map(s => ask(s.url(5, 25, 16), { referrerPolicy: s.ref ? 'strict-origin-when-cross-origin' : 'no-referrer' }).then(r => Object.assign(r, { host: s.host })))]);
+  return { net: net.status > 0, hosts };
+}
+const dua = (id, en) => { const c = NK.i18n && NK.i18n.current ? NK.i18n.current() : 'id'; return c === 'id' || c === 'ms' ? id : en; };
 /* Lapisan laut (seamark): mercusuar, pelampung, alur pelayaran — overlay transparan dari proyek OpenSeaMap (data OSM),
    DITUMPUK di atas lapisan dasar (bukan pengganti). Pemakaian skala pribadi/kecil sesuai kebijakan server mereka.
    Lapisan kedalaman (depth): KONTUR kedalaman laut (meter, berlabel angka) dari grid GEBCO — kompilasi batimetri
@@ -9496,6 +9560,7 @@ function mountTileMap(host, state) {
   const wrap = document.createElement('div');
   wrap.className = 'tmap';
   const tiles = document.createElement('div'); tiles.className = 'tmap-tiles';
+  const msg = document.createElement('div'); msg.className = 'tmap-msg'; msg.hidden = true; msg.setAttribute('role', 'status');
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'tmap-svg');
   const pins = document.createElement('div'); pins.className = 'tmap-pins';
   // Lapisan TERPISAH khusus marker live: render() TIDAK PERNAH membersihkannya (beda dari 'pins' yang dibangun ulang
@@ -9508,7 +9573,7 @@ function mountTileMap(host, state) {
   const bOut = document.createElement('button'); bOut.type = 'button'; bOut.textContent = '−'; bOut.title = 'Zoom out';
   const attr = document.createElement('div'); attr.className = 'tmap-attr';
   ctl.append(bIn, bOut);
-  wrap.append(tiles, svg, pins, ringsLayer, liveLayer, ctl, attr);
+  wrap.append(tiles, svg, pins, ringsLayer, liveLayer, msg, ctl, attr);
   host.replaceChildren(wrap);
 
   let lat = state.lat != null ? state.lat : -6.17539;
@@ -9565,6 +9630,54 @@ function mountTileMap(host, state) {
     return { x, y, W: W2, H: H2 };
   };
 
+  /* ---------- ubin: kolam kotak 256x256 + keadaan muat ---------- */
+  const pool = new Map(); let retryT = null, waitT = null, tries = 0, diag = null, diagFor = '';
+  const startBase = (t, srcs, z, x, y) => {
+    t.state = 'wait'; t.srcs = srcs; t.at = [z, x, y]; t.el.replaceChildren();
+    t.stop = fillTile(t.el, srcs, z, x, y, src => { t.stop = null; t.state = src ? 'ok' : 'fail'; t.src = src; if (src) tries = 0; showState(); });
+  };
+  const startOverlay = (t, name, z, x, y) => {
+    const maxZ = OVERLAY_MAXZ[name], fn = OVERLAY_URL[name], ov = document.createElement('img');
+    ov.alt = ''; ov.draggable = false; ov.referrerPolicy = 'no-referrer';
+    if (maxZ != null && z > maxZ) {
+      // Overzoom: layanan tak punya ubin asli sedekat ini (lihat komentar OVERLAY_MAXZ) — ambil ubin INDUK
+      // terakhir yg ada di maxZ, lalu perbesar+potong hanya bagian yg relevan agar tetap pas di kotak 256x256 ini.
+      const zd = z - maxZ, scale = Math.pow(2, zd), px = x >> zd, py = y >> zd, subX = x - (px << zd), subY = y - (py << zd);
+      t.el.style.overflow = 'hidden';
+      ov.style.cssText = `position:absolute;width:${256 * scale}px;height:${256 * scale}px;left:${-subX * 256}px;top:${-subY * 256}px;image-rendering:pixelated;opacity:0`;
+      ov.src = fn(maxZ, px, py);
+    } else { ov.style.cssText = 'position:absolute;inset:0;width:256px;height:256px;opacity:0'; ov.src = fn(z, x, y); }
+    ov.onload = () => { ov.style.opacity = '1'; }; ov.onerror = () => { ov.style.visibility = 'hidden'; };   // lapisan tambahan yang gagal cukup tidak tampil
+    t.el.append(ov);
+  };
+  const retry = force => { clearTimeout(retryT); retryT = null; if (!wrap.isConnected) return; if (force) { tries = 0; diag = null; diagFor = ''; for (const s of SOURCES[layer] || []) hostOf(s.host).until = 0; } for (const t of pool.values()) if (t.state === 'fail') startBase(t, t.srcs, ...t.at); showState(); };
+  const baseAttr = () => { const l = [...pool.values()].filter(t => t.base && t.src).map(t => t.src.attr); return (l.length ? [...new Set(l)] : [(SOURCES[layer] || SOURCES.road)[0].attr]).join(' · ') + overlays.map(o => OVERLAY_ATTR[o] ? ' · ' + OVERLAY_ATTR[o] : '').join(''); };
+  function showState() {
+    const b = [...pool.values()].filter(t => t.base), ok = b.filter(t => t.state === 'ok').length, fail = b.filter(t => t.state === 'fail').length;
+    attr.textContent = baseAttr(); wrap.dataset.peta = ok ? (fail ? 'sebagian' : 'ok') : fail && fail === b.length ? 'gagal' : 'memuat';
+    clearTimeout(waitT);
+    if (ok || !b.length) msg.hidden = true;
+    else if (fail === b.length) drawFail();
+    else { if (msg.dataset.k !== 'muat') msg.hidden = true; waitT = setTimeout(() => { if ([...pool.values()].some(t => t.state === 'ok')) return; msg.dataset.k = 'muat'; msg.replaceChildren(Object.assign(document.createElement('b'), { textContent: dua('Memuat peta…', 'Loading map…') })); msg.hidden = false; }, 1200); }
+    if (fail && !retryT && tries < 10) { tries++; retryT = setTimeout(() => retry(false), Math.min(61000, 5000 * tries)); }   // coba sendiri, makin jarang
+  }
+  function drawFail() {
+    const el = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; };
+    msg.dataset.k = 'gagal'; msg.hidden = false; const again = el('button', dua('Coba lagi', 'Try again')); again.type = 'button'; again.addEventListener('click', () => retry(true));
+    const why = el('span', diag ? '' : dua('Memeriksa penyebabnya…', 'Checking why…')), rows = el('small');
+    if (diag) {
+      const some = diag.hosts.some(h => h.ok);
+      why.textContent = !diag.net ? dua('Perangkat ini tidak tersambung ke internet.', 'This device is not connected to the internet.')
+        : some ? dua('Server peta menjawab, tetapi gambarnya tidak bisa ditampilkan. Ketuk Coba lagi.', 'The map server answers, but its images could not be shown. Tap Try again.')
+          : dua('Internet jalan, tetapi server peta tidak bisa dihubungi dari jaringan ini. Matikan dulu VPN, pemblokir iklan, atau DNS khusus, atau pindah dari Wi-Fi ke data seluler.', 'The internet works, but the map servers cannot be reached from this network. Turn off any VPN, ad blocker or custom DNS, or switch from Wi-Fi to mobile data.');
+      rows.textContent = diag.hosts.map(h => h.host + ': ' + (h.ok ? 'OK' : h.status ? 'HTTP ' + h.status : h.slow ? dua('tidak menjawab', 'no answer') : dua('tidak terjangkau', 'unreachable'))).join('\n');
+    }
+    msg.replaceChildren(el('b', dua('Peta belum bisa dimuat', 'The map could not be loaded')), why, rows, again);
+    if (!diag && diagFor !== layer) { const l = diagFor = layer; checkSources(l).then(r => { if (diagFor !== l) return; diag = r; if (msg.dataset.k === 'gagal' && !msg.hidden) drawFail(); NK.log && NK.log('error', 'peta', JSON.stringify(r)); }); }
+  }
+  const back = () => { if (!wrap.isConnected) { removeEventListener('online', back); return; } if ([...pool.values()].some(t => t.state === 'fail')) retry(true); };
+  addEventListener('online', back);
+
   const render = () => {
     const W = wrap.clientWidth || 360, H = wrap.clientHeight || 220;
     const [cx, cy] = project(lat, lon, zoom);
@@ -9572,44 +9685,27 @@ function mountTileMap(host, state) {
     const tx0 = Math.floor(left / 256), ty0 = Math.floor(top / 256);
     const tx1 = Math.floor((left + W) / 256), ty1 = Math.floor((top + H) / 256);
     const maxT = Math.pow(2, zoom);
-    const urlFn = TILE_URL[layer] || TILE_URL.road;
-    const ovFns = overlays.filter(o => OVERLAY_URL[o]).map(o => ({ name: o, fn: OVERLAY_URL[o], maxZ: OVERLAY_MAXZ[o] })); // beberapa overlay bisa aktif sekaligus (kedalaman + seamark, dll)
+    const srcs = SOURCES[layer] || SOURCES.road;
+    const ovFns = overlays.filter(o => OVERLAY_URL[o]); // beberapa overlay bisa aktif sekaligus (kedalaman + seamark, dll)
     tiles.style.filter = layer === 'ecdis' ? (CHART_FILTER[chartMode] || CHART_FILTER.day) : 'none';
-    tiles.replaceChildren();
+    const need = new Set();
+    // Ubin yang masih terpakai cukup digeser (tidak dibuat ulang), jadi menggeser peta tidak mengulang unduhan.
+    const put = (key, tx, ty, make) => {
+      need.add(key); let t = pool.get(key);
+      if (!t) { t = { el: document.createElement('div') }; t.el.className = 'tmap-t'; pool.set(key, t); make(t); }
+      t.el.style.left = Math.round(tx * 256 - left) + 'px'; t.el.style.top = Math.round(ty * 256 - top) + 'px';
+      if (!t.el.parentNode) tiles.append(t.el);
+    };
     for (let tx = tx0; tx <= tx1; tx++) {
       for (let ty = ty0; ty <= ty1; ty++) {
         if (ty < 0 || ty >= maxT) continue;
         const wx = ((tx % maxT) + maxT) % maxT;
-        const css = `position:absolute;width:256px;height:256px;left:${Math.round(tx * 256 - left)}px;top:${Math.round(ty * 256 - top)}px`;
-        const img = document.createElement('img');
-        img.src = urlFn(zoom, wx, ty);
-        img.alt = ''; img.draggable = false; img.referrerPolicy = 'no-referrer';
-        img.style.cssText = css;
-        tiles.append(img);
-        for (const { fn: ovFn, maxZ } of ovFns) {
-          if (maxZ != null && zoom > maxZ) {
-            // Overzoom: layanan tak punya ubin asli sedekat ini (lihat komentar OVERLAY_MAXZ) — ambil ubin INDUK
-            // terakhir yg ada di maxZ, lalu perbesar+potong hanya bagian yg relevan agar tetap pas di kotak 256x256 ini.
-            const zd = zoom - maxZ, scale = Math.pow(2, zd);
-            const px = wx >> zd, py = ty >> zd, subX = wx - (px << zd), subY = ty - (py << zd);
-            const box = document.createElement('div');
-            box.style.cssText = css + ';overflow:hidden';
-            const ov = document.createElement('img');
-            ov.src = ovFn(maxZ, px, py);
-            ov.alt = ''; ov.draggable = false; ov.referrerPolicy = 'no-referrer';
-            ov.style.cssText = `position:absolute;width:${256 * scale}px;height:${256 * scale}px;left:${-subX * 256}px;top:${-subY * 256}px;image-rendering:pixelated`;
-            box.appendChild(ov);
-            tiles.append(box);
-          } else {
-            const ov = document.createElement('img');
-            ov.src = ovFn(zoom, wx, ty);
-            ov.alt = ''; ov.draggable = false; ov.referrerPolicy = 'no-referrer';
-            ov.style.cssText = css;
-            tiles.append(ov);
-          }
-        }
+        put(['b', srcs === SOURCES.dark ? 'dark' : layer, zoom, tx, ty].join('|'), tx, ty, t => { t.base = 1; startBase(t, srcs, zoom, wx, ty); });
+        for (const name of ovFns) put(['o' + name, zoom, tx, ty].join('|'), tx, ty, t => { t.el.style.zIndex = '1'; startOverlay(t, name, zoom, wx, ty); });
       }
     }
+    for (const [k, t] of pool) if (!need.has(k)) { t.stop && t.stop(); t.el.remove(); pool.delete(k); }
+    showState();
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.replaceChildren();
     if (route && route.poly && route.poly.length >= 2) {
@@ -9648,8 +9744,6 @@ function mountTileMap(host, state) {
     if (destPos) putPin(destPos.lat, destPos.lon, 'dst', '📍');
     for (const hz of hazards) if (hz.lat != null && hz.lon != null) putPin(hz.lat, hz.lon, 'hz', '⚠');
     waypoints.forEach((w, i) => putPin(w.lat, w.lon, 'wp', String(i + 1)));
-    const ovAttr = overlays.map(o => OVERLAY_ATTR[o] ? ' · ' + OVERLAY_ATTR[o] : '').join('');
-    attr.textContent = (layer === 'earth' ? '© Esri World Imagery' : layer === 'dark' || layer === 'ecdis' ? '© Esri World Dark Gray' : '© Esri World Street Map') + ovAttr;
     placeLive();
   };
 
@@ -9694,7 +9788,7 @@ function mountTileMap(host, state) {
       if (next.lat != null) lat = next.lat;
       if (next.lon != null) lon = next.lon;
       if (next.zoom != null) zoom = next.zoom;
-      if (next.layer) layer = next.layer;
+      if (next.layer && next.layer !== layer) { layer = next.layer; diag = null; diagFor = ''; tries = 0; clearTimeout(retryT); retryT = null; }
       if ('overlays' in next) overlays = Array.isArray(next.overlays) ? next.overlays.slice() : [];
       if ('route' in next) route = next.route;
       if ('fromPos' in next) fromPos = next.fromPos;
@@ -9723,7 +9817,7 @@ function mountTileMap(host, state) {
 }
 
 NK.navpro = {
-  geocodePlace, calcRoute, estimateTraffic, linksFor, getHazards, addHazard, mountTileMap, createLiveTracker,
+  geocodePlace, calcRoute, estimateTraffic, linksFor, getHazards, addHazard, mountTileMap, checkSources, mapHosts: HOSTS, mapTiming: TILE, createLiveTracker,
   getWaypoints, addWaypoint, removeWaypoint, clearWaypoints, moveWaypoint, waypointLegs
 };
 
@@ -19851,7 +19945,9 @@ function mount() {
     ['qAbout', () => show('penjelasan', {})]
   ];
   W.quick = h('div', { id: 'homeQuick', class: 'home-quick', 'aria-label': 'Perintah cepat' },
-    qActions.map(([k, fn]) => h('button', { type: 'button', class: 'hq-btn', text: T(k), on: { click: () => { try { fn(); } catch (_) {} } } })));
+    [...qActions, ['qMenu', () => show('menu', {})]].map(([k, fn]) => h('button', { type: 'button', class: 'hq-btn', 'data-k': k, text: T(k), on: { click: () => { try { fn(); } catch (_) {} } } })));
+  /* Di ponsel deretan tombol harus digeser, sehingga yang di ujung tidak ketahuan ada: tombol Menu menampilkan semuanya sekaligus. */
+  register('menu', () => h('div', { class: 'hq-all' }, qActions.slice().sort((a, b) => (b[0] === 'qAnjungan') - (a[0] === 'qAnjungan')).map(([k, fn]) => h('button', { type: 'button', class: 'wd-btn', 'data-k': k, text: T(k), on: { click: () => { if (k === 'qSpec') hide('user'); try { fn(); } catch (_) {} } } }))), T('qMenu'), { sticky: true });
   W.dock = h('section', { id: 'dock', class: 'dock', hidden: true, 'aria-label': 'Panel widget' });
   stage.insertBefore(W.dock, E.partial); stage.insertBefore(W.quick, E.partial); stage.insertBefore(W.sub, E.partial);
   W.tabs = h('nav', { id: 'tabs', class: 'tabs', 'aria-label': 'Tampilan' },
@@ -22461,7 +22557,7 @@ function navigasiWidget(d, ctl) {
   depthBtn.setAttribute('aria-pressed', String(S.overlays.includes('depth')));
   f.append(
     layerBar,
-    h('div', { class: 'wd-act' }, seaBtn, depthBtn),
+    h('div', { class: 'wd-act' }, seaBtn, depthBtn, btn('🧭 ' + T('qAnjungan'), () => W().show('anjungan', {}))),
     note('Simbol navigasi laut (mercusuar, pelampung, alur) dari OpenSeaMap — referensi tambahan, BUKAN pengganti peta laut resmi/ENC untuk bernavigasi.', 'small'),
     depthNote,
     ecdisBar, ecdisNote,
