@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pembaruan-cek"
+description = "Enables the pembaruan_cek command without any pre-configured scope."
+commands.allow = ["pembaruan_cek"]
+
+[[permission]]
+identifier = "deny-pembaruan-cek"
+description = "Denies the pembaruan_cek command without any pre-configured scope."
+commands.deny = ["pembaruan_cek"]

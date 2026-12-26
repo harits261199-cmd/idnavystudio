@@ -1,0 +1,27 @@
+# Uji pembaruan dari ujung ke ujung: merakit ID NAVY "versi lama" (0.9.0), membukanya di Windows, menekan Pasang, lalu memastikan versi terbaru dari rilis resmi yang terbuka.
+# Dijalankan dengan mendorong cabang "uji-pembaruan" setelah rilis terbaru lengkap dengan versi.json.
+name: aplikasi-pembaruan
+on:
+  push: { branches: [uji-pembaruan] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node aplikasi/siapkan.mjs
+      - run: npm ci --prefix aplikasi/alat --no-audit --no-fund
+      - name: Rakit pemasang versi 0.9.0
+        shell: bash
+        working-directory: aplikasi/src-tauri
+        run: |
+          sed -i 's/^version = "[0-9.]*"/version = "0.9.0"/' Cargo.toml
+          sed -i 's/"version": "[0-9.]*"/"version": "0.9.0"/' tauri.conf.json
+          npx --prefix ../alat tauri build --bundles nsis --features uji
+      - name: Pasang versi lama, perbarui, periksa
+        timeout-minutes: 10
+        run: node aplikasi/uji/pembaruan.mjs

@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/remote-schema.json",
+  "identifier": "utama",
+  "description": "Hanya halaman ID NAVY yang resmi, di jendela utama, yang boleh memanggil kemampuan aplikasi. Tauri hanya mencocokkan nama situsnya; foldernya (/idnavystudio/) diperiksa lagi di src/lib.rs (halaman_sah). Tidak ada izin inti Tauri lain yang dibuka.",
+  "local": false,
+  "windows": ["utama"],
+  "remote": { "urls": ["https://harits261199-cmd.github.io"] },
+  "permissions": [
+    "allow-app-info",
+    "allow-laptop-info",
+    "allow-laptop-rpc",
+    "allow-setelan-ubah",
+    "allow-pengingat-atur",
+    "allow-beri-tahu",
+    "allow-jendela",
+    "allow-pembaruan-cek",
+    "allow-pembaruan-pasang"
+  ]
+}

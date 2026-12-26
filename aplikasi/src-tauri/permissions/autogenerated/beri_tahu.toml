@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-beri-tahu"
+description = "Enables the beri_tahu command without any pre-configured scope."
+commands.allow = ["beri_tahu"]
+
+[[permission]]
+identifier = "deny-beri-tahu"
+description = "Denies the beri_tahu command without any pre-configured scope."
+commands.deny = ["beri_tahu"]

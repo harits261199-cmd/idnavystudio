@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-laptop-info"
+description = "Enables the laptop_info command without any pre-configured scope."
+commands.allow = ["laptop_info"]
+
+[[permission]]
+identifier = "deny-laptop-info"
+description = "Denies the laptop_info command without any pre-configured scope."
+commands.deny = ["laptop_info"]

@@ -1,0 +1,7 @@
+html, body { height: 100%; margin: 0; background: #02060c; color: #f4e6cf; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; box-sizing: border-box; text-align: center; }
+h1 { font-size: 22px; letter-spacing: .12em; margin: 6px 0 0; font-weight: 650; }
+p { margin: 0; max-width: 34em; color: #c9b58f; }
+button { margin-top: 10px; font: inherit; font-weight: 600; color: #1a1205; background: #ffb13d; border: 0; border-radius: 4px; padding: 10px 22px; cursor: pointer; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+[hidden] { display: none; }

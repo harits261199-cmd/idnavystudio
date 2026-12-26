@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-setelan-ubah"
+description = "Enables the setelan_ubah command without any pre-configured scope."
+commands.allow = ["setelan_ubah"]
+
+[[permission]]
+identifier = "deny-setelan-ubah"
+description = "Denies the setelan_ubah command without any pre-configured scope."
+commands.deny = ["setelan_ubah"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pengingat-atur"
+description = "Enables the pengingat_atur command without any pre-configured scope."
+commands.allow = ["pengingat_atur"]
+
+[[permission]]
+identifier = "deny-pengingat-atur"
+description = "Denies the pengingat_atur command without any pre-configured scope."
+commands.deny = ["pengingat_atur"]
