@@ -1,0 +1,1 @@
+{ "name": "idnavy-alat", "private": true, "license": "UNLICENSED", "devDependencies": { "@tauri-apps/cli": "2.13.1", "playwright-core": "1.57.0" } }

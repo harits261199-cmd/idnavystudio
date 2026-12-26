@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi 8c961dc0a2e2 · mesin df5604660f
-// CATATAN: hash aplikasi (8c961dc0a2e2) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi 1eb66fbd1109 · mesin df5604660f
+// CATATAN: hash aplikasi (1eb66fbd1109) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -35,7 +35,7 @@
 // 2026-12-25 (13): Navigasi: pilihan tempat terdekat muncul saat mengetik tujuan (juga "SPBU terdekat" dan "nomor dua" dengan suara); rute memakai garis jalan utuh dan mesin yang sesuai modanya (mobil, motor, sepeda, jalan kaki), feri dan bagian tanpa jalan digambar terpisah, rute yang memutar tidak wajar ditolak, navigasi live mengikuti jalan dan menghitung ulang bila keluar rute
 // 2026-12-25 (14): tulisan yang diucapkan tidak lagi terpotong saat panel terbuka (dipecah menurut lebar layar, dua baris utuh), dan gelang suara hologram tampil utuh di kotak kecil, tidak menabrak deretan tombol
 // 2026-12-26: panel tidak lagi memendek saat asisten bicara; hologram dan tulisan diperkecil dan dirapatkan (dua baris tetap); pilihan panel layar penuh (tombol di kepala panel, Pengaturan > Tampilan > Ukuran panel, suara "panel layar penuh" / "panel biasa"), diingat untuk semua panel.
-const V = 'idnavy-app-8c961dc0a2e2', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+const V = 'idnavy-app-1eb66fbd1109', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
 const NAVV = 'ba12b8d9f16e', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const HOLOV = '2d36a86f1214', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SIAGAV = '69834d425d2d', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah

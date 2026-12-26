@@ -1,0 +1,25 @@
+{
+  "$schema": "../gen/schemas/remote-schema.json",
+  "identifier": "uji",
+  "description": "HANYA untuk pengujian (fitur \"uji\").",
+  "local": false,
+  "windows": [
+    "utama"
+  ],
+  "remote": {
+    "urls": [
+      "http://127.0.0.1:8123/*"
+    ]
+  },
+  "permissions": [
+    "allow-app-info",
+    "allow-laptop-info",
+    "allow-laptop-rpc",
+    "allow-setelan-ubah",
+    "allow-pengingat-atur",
+    "allow-beri-tahu",
+    "allow-jendela",
+    "allow-pembaruan-cek",
+    "allow-pembaruan-pasang"
+  ]
+}

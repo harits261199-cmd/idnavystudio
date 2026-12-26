@@ -1197,7 +1197,7 @@ const L = {
 const P = NK.platform = {
   target, standalone: target === 'standalone', claude: target === 'claude', link: L,
   ios: /iPhone|iPad|iPod/.test(ua) || (g.navigator && g.navigator.platform === 'MacIntel' && g.navigator.maxTouchPoints > 1),
-  get homeScreen() { try { return !!((g.navigator && g.navigator.standalone) || (g.matchMedia && g.matchMedia('(display-mode: standalone)').matches)); } catch (_) { return false; } },
+  get homeScreen() { try { return !!(NK.native || (g.navigator && g.navigator.standalone) || (g.matchMedia && g.matchMedia('(display-mode: standalone)').matches)); } catch (_) { return false; } },
   get secure() { return g.isSecureContext !== false; },
   get canMic() { return P.standalone && P.secure && !!(g.navigator && g.navigator.mediaDevices && g.navigator.mediaDevices.getUserMedia); },
   get canCamera() { return P.canMic; },
@@ -1210,6 +1210,7 @@ const P = NK.platform = {
     if (!P.standalone) { const e = new Error('Fitur ini hanya ada di versi mandiri (iPhone/laptop).'); e.code = 'unavailable'; throw e; }
     const D = NK.direct;
     if (D && D.handles(path)) return D.handle(path, o);
+    if (NK.native && /^\/api\/laptop(?:\/rpc)?$/.test(path)) return NK.native.api(path, o);                             // aplikasi komputer: berkas dan Pilot komputer ini, tanpa server
     if (!L.linked) { const e = new Error('Fitur ini butuh laptop pendamping, dan aplikasi sedang berdiri sendiri. Sambungkan di Pengaturan › Laptop pendamping.'); e.code = 'not_linked'; throw e; }
     const h = Object.assign({}, o.headers); const k = getKey(); if (k) h.authorization = 'Bearer ' + k;
     let body = o.body;
@@ -1232,6 +1233,70 @@ const P = NK.platform = {
 };
 
 if (P.standalone) adoptKeyFromHash();
+
+})(globalThis.NK = globalThis.NK || {});
+
+/* ===== 13-native.js ===== */
+/* ID NAVY — 13-native: jembatan ke aplikasi ID NAVY untuk komputer (Windows; proyeknya di folder aplikasi/).
+   Di peramban biasa modul ini kosong (NK.native = null) dan tidak mengubah apa pun. Di dalam aplikasi, window.IDNAVY_APP disediakan oleh aplikasinya
+   dan hanya bisa memanggil sembilan perintah; menyalakan Pilot atau izin mengubah berkas selalu ditanyakan lewat kotak milik Windows, bukan oleh halaman ini. */
+(function (NK) {
+'use strict';
+const B = globalThis.IDNAVY_APP;
+if (!B || typeof B.panggil !== 'function' || !NK.platform || !NK.platform.standalone) { NK.native = null; return; }
+
+const S = { versi: String(B.versi || ''), os: String(B.os || ''), siap: false, tampak: true, mulaiDiam: false, webview: '', setelan: {}, baru: null, galat: '' }, H = {}, kv = () => NK.kv;
+const emit = (e, p) => (H[e] || []).slice().forEach(fn => { try { fn(p); } catch (x) { NK.log && NK.log('warn', 'native ' + e, x && x.message); } });
+const galat = e => { const o = e && typeof e === 'object' ? e : { message: String(e || 'gagal') }, x = new Error(String(o.message || 'Gagal.')); x.code = String(o.code || 'error'); return x; };
+const panggil = (c, a) => Promise.resolve().then(() => B.panggil(c, a)).catch(e => { throw galat(e); });
+const ganti = s => { if (s && typeof s === 'object') { S.setelan = s; emit('setelan', s); } return S.setelan; };
+
+async function segarkan() { try { const d = await panggil('app_info'); S.siap = true; S.galat = ''; S.versi = d.versi || S.versi; S.os = d.os || S.os; S.webview = d.webview || ''; S.tampak = d.tampak !== false; S.mulaiDiam = !!d.mulai_diam; ganti(d.setelan); } catch (e) { S.galat = e.message; } return S; }
+
+/* /api/laptop dan /api/laptop/rpc dijawab aplikasi sendiri: tanpa server, tanpa kode pasangan */
+const J = (d, st) => new Response(JSON.stringify(d), { status: st || 200, headers: { 'content-type': 'application/json' } });
+const batal = (p, sig) => !sig ? p : new Promise((a, b) => { const f = () => { const x = new Error('Dibatalkan.'); x.code = 'cancelled'; b(x); }; if (sig.aborted) return f(); sig.addEventListener('abort', f, { once: true }); p.then(a, b); });
+async function api(path, o) {
+  o = o || {}; if (path === '/api/laptop') return J(await batal(panggil('laptop_info'), o.signal));
+  const q = o.json || {}, detik = Math.max(1, Math.min(120, Math.round((o.timeout || 30000) / 1000)));
+  try { return J({ ok: true, result: await batal(panggil('laptop_rpc', { op: String(q.op || ''), args: q.args || {}, detik }), o.signal) }); }
+  catch (e) { if (e.code === 'cancelled') throw e; return J({ ok: false, code: e.code, message: PESAN[e.code] || e.message }); }
+}
+const PESAN = {
+  pilot_off: 'Pilot belum dinyalakan. Buka Pengaturan › Aplikasi › Pilot, atau katakan “nyalakan pilot laptop”.',
+  read_only: 'ID NAVY hanya boleh melihat berkas di komputer ini. Ubah di Pengaturan › Aplikasi › Izin berkas.',
+  laptop_off: 'Akses berkas dimatikan. Ubah di Pengaturan › Aplikasi › Izin berkas.'
+};
+
+async function ubah(kunci, nilai) { const s = await panggil('setelan_ubah', { kunci, nilai }); ganti(s); if (/^(?:pilot|akses)$/.test(kunci) && NK.laptop) await NK.laptop.refresh(); return s; }
+const kabar = o => panggil('beri_tahu', { id: o.id || null, judul: String(o.judul || 'ID NAVY'), isi: String(o.isi || ''), tampil: !!o.tampil }).catch(() => false);
+
+/* waktu alarm dan agenda 14 hari ke depan: dijaga aplikasi, jadi tetap datang walau jendela ditutup */
+const idAlarm = (a, t) => 'a:' + a.id + ':' + t, idAgenda = e => 'e:' + e.id + ':' + e.start;
+function jadwal(now) {
+  const G = NK.agenda, out = [], akhir = now + 14 * 86400000;
+  for (const a of G.listAlarms(now)) { if (!a.on) continue; let t = now; for (let i = 0; i < 14; i++) { t = G.nextFire(a, t); if (!t || t > akhir) break; out.push({ id: idAlarm(a, t), at: t, judul: 'Alarm ' + G.hhmm(a.h, a.m), isi: a.label || 'ID NAVY', tampil: true }); if (!a.days.length) break; } }
+  for (const e of G.listEvents(now, akhir)) { if (e.all || e.told || !e.remind) continue; const t = e.start - e.remind * 60000; if (t > now) out.push({ id: idAgenda(e), at: t, judul: e.remind + ' menit lagi: ' + e.title, isi: e.loc || 'Agenda ID NAVY', tampil: false }); }
+  return out.sort((x, y) => x.at - y.at).slice(0, 400);
+}
+let jt = 0; const kirimJadwal = () => { clearTimeout(jt); jt = setTimeout(() => { panggil('pengingat_atur', { daftar: jadwal(Date.now()) }).catch(e => NK.log && NK.log('warn', 'jadwal', e.message)); }, 400); };
+
+/* siaga: mikrofon menyala sejak aplikasi dibuka, juga saat jendela ditutup. Mati bawaan. */
+const siaga = { get on() { return !!kv().get('idnavy.siaga'); }, set(v) { if (v) kv().set('idnavy.siaga', '1'); else kv().del('idnavy.siaga'); emit('siaga', !!v); } };
+
+const perbarui = {
+  async cek(diam) { try { const r = await panggil('pembaruan_cek'); S.baru = r && r.ada ? r : null; kv().set('idnavy.cekVersi', String(Date.now())); emit('baru', S.baru); return S.baru; } catch (e) { if (!diam) throw e; return null; } },
+  perlu() { return Date.now() - (+kv().get('idnavy.cekVersi') || 0) > 20 * 3600000; },
+  pasang: () => panggil('pembaruan_pasang')
+};
+
+globalThis.addEventListener('idnavy-app', ev => {
+  const d = (ev && ev.detail) || {}; if (d.jenis === 'tampil') S.tampak = true; else if (d.jenis === 'sembunyi') S.tampak = false; else if (d.jenis === 'setelan') { ganti(d.isi); if (NK.laptop) NK.laptop.refresh(); }
+  emit(d.jenis, d.isi);
+});
+
+NK.native = { S, on: (e, fn) => { (H[e] = H[e] || []).push(fn); }, segarkan, api, ubah, kabar, jadwal, kirimJadwal, idAlarm, idAgenda, siaga, perbarui, jendela: a => panggil('jendela', { aksi: a }).catch(() => false), get tampak() { return S.tampak; }, get windows() { return S.os === 'windows'; } };
+segarkan();
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -6128,8 +6193,8 @@ function delAlarm(x) { const d = data(), n = d.alarms.length; d.alarms = x === '
 function setAlarm(x, p) { const a = data().alarms.find(y => y.id === x); if (!a) return false; Object.assign(a, p); save(); return true; }
 /* alarm yang waktunya tiba sejak pemeriksaan terakhir: ≤ 2 menit = bunyikan; lebih lama = terlewat (aplikasi tertutup) */
 function dueAlarms(now) {
-  const d = data(), from = d.seen && d.seen <= now ? Math.max(d.seen, now - 2 * DAY) : now - 1000, out = [];
-  for (const a of d.alarms) { if (!a.on) continue; const t = nextFire(a, Math.max(from, (a.made || 0) - 1)); if (t && t <= now && t !== a.last) { a.last = t; out.push({ alarm: a, at: t, late: now - t > 120000 }); if (!a.days.length) a.on = false; } }
+  const d = data(), from = d.seen && d.seen <= now ? Math.max(d.seen, now - 2 * DAY) : 0, out = [];
+  for (const a of d.alarms) { if (!a.on) continue; const t = nextFire(a, Math.max(from || (a.made ? now - 2 * DAY : now - 1000), (a.made || 0) - 1)); if (t && t <= now && t !== a.last) { a.last = t; out.push({ alarm: a, at: t, late: now - t > 120000 }); if (!a.days.length) a.on = false; } }
   if (out.length || now - d.seen > 30000 || d.seen > now) { d.seen = now; if (out.length) { d.alarms = d.alarms.filter(a => a.on || a.days.length || now - (a.last || a.made) < DAY); save(); } else try { NK.kv.set(KEY, JSON.stringify(d)); } catch (_) {} } else d.seen = now;
   return out;
 }
@@ -6952,6 +7017,9 @@ NK.install = {
   kindOf, stepsFor,
   get kind() { return kind(); },
   get installed() { return !!P.homeScreen || justInstalled; },
+  /* aplikasi Windows: alamat tetap ke rilis terbaru */
+  unduhWindows: 'https://github.com/harits261199-cmd/idnavystudio/releases/latest/download/ID-NAVY-Setup.exe',
+  get bisaWindows() { return !NK.native && /Windows NT/.test((g.navigator && g.navigator.userAgent) || ''); },
   get canPrompt() { return !!deferred; },
   get snoozed() { return snoozed(); },
   steps() { return stepsFor(kind(), { canPrompt: !!deferred }); },
@@ -8063,7 +8131,7 @@ const ears = NK.ears = {
   /* paksa buka ulang (tombol "Perbaiki" di panel) */
   async reconnect() { S.userStopped = false; S.fails = 0; if (S.on) { lost('manual'); return true; } return ears.start(); },
   /* untuk uji unit */
-  _sttLang: sttLang, _learn: () => learn(Date.now())
+  _sttLang: sttLang, _emit: emit, _learn: () => learn(Date.now())
 };
 
 function onSeg(out) {
@@ -9004,7 +9072,7 @@ const desktop = {
 };
 
 const on = () => !!(P && P.standalone && S.enabled && NK.store && NK.store.get('laptopOn') !== false);
-const label = () => (S.host ? 'laptop ' + S.host : 'laptop pengguna');
+const label = () => (NK.native ? 'komputer ini' : S.host ? 'laptop ' + S.host : 'laptop pengguna');
 const modeText = m => (m === 'penuh' ? 'penuh (dengan konfirmasi di layar)' : m === 'baca' ? 'hanya-baca' : 'mati');
 const platformText = p => (p === 'win32' ? 'Windows' : p === 'darwin' ? 'macOS' : p === 'linux' ? 'Linux' : p || '—');
 
@@ -14692,6 +14760,7 @@ function join(a, b, local) { const x = CUT(a), y = CUT(b); if (!y) return x; if 
 function matchPC(raw, on, local) {
   const s = String(raw || '').trim(); let m;
   if (local && DESK.test(s) && bitsOf(s).every(x => parseCmd(x))) return { type: 'pc_run', goal: CUT(s) };
+  if (NK.native && (m = /^(?:tolong )?(nyalakan|aktifkan|hidupkan|matikan|nonaktifkan)\s+(?:mode )?pilot$/i.exec(s))) return { type: 'pc_mode', on: !/^(?:mati|non)/i.test(m[1]) };
   if ((m = /^(?:tolong )?(nyalakan|aktifkan|hidupkan|matikan|nonaktifkan)\s+(?:mode )?pilot (?:di )?(?:laptop|komputer|pc|mac|windows)$/i.exec(s))) return { type: 'pc_mode', on: !/^(?:mati|non)/i.test(m[1]) };
   if (/^(?:apa (?:yang ada |isi )?(?:di )?layar(?:ku| saya| laptop| ini)?|baca(?:kan)? layar(?:ku| saya| laptop| ini)?|jelaskan (?:isi )?layar(?:ku| saya| laptop| ini)?|apa (?:isi|yang tampil di) layar(?: laptop| ini| saya)?)$/i.test(s)) return { type: 'screen_ask', q: '' };
   if ((m = /^(?:lihat|baca|dari) layar(?:ku| saya| laptop)?\s*[:,]?\s+(?:lalu\s+)?(.{3,300})$/i.exec(s))) return { type: 'screen_ask', q: m[1] };
@@ -19773,6 +19842,37 @@ NK.aipanel = {
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 96-nativepanel.js ===== */
+/* ID NAVY — 96-nativepanel: Pengaturan › Aplikasi. Hanya tampil di dalam aplikasi ID NAVY untuk komputer (13-native). */
+(function (NK) {
+'use strict';
+if (!NK.native) return;
+const N = NK.native, PINTAS = [['Ctrl+Alt+N', 'Ctrl + Alt + N'], ['Ctrl+Alt+J', 'Ctrl + Alt + J'], ['Ctrl+Shift+F9', 'Ctrl + Shift + F9'], ['', 'Mati']];
+const os = () => (N.windows ? 'Windows' : 'komputer');
+function block(root, rerender) {
+  const U = NK.ui, h = U.h, s = N.S.setelan || {}, hint = t => h('p', { class: 'hint', text: t });
+  const ubah = async (k, v) => { try { await N.ubah(k, v); } catch (e) { U.toast(e.message, { kind: e.code === 'ditolak' ? 'ok' : 'warn', ms: 7000 }); } rerender(); };
+  root.append(U.sec('Aplikasi ID NAVY'));
+  if (!N.S.siap) { root.append(U.row('Status', h('span', { class: 'mid', text: N.S.galat || 'Memeriksa…' })), h('div', { class: 'btns' }, U.btn('Periksa lagi', () => N.segarkan().then(rerender)))); return; }
+  root.append(U.row('Versi aplikasi', h('span', { class: 'ok', text: N.S.versi }), N.S.baru ? 'Versi ' + N.S.baru.versi + ' tersedia.' + (N.S.baru.catatan ? ' ' + N.S.baru.catatan : '') : 'Tampilan, menu, dan pengetahuan diperbarui sendiri saat ada internet. Bagian yang menyentuh ' + os() + ' diperbarui lewat tombol ini.'),
+    h('div', { class: 'btns' }, U.btn(N.S.baru ? 'Pasang versi ' + N.S.baru.versi : 'Periksa pembaruan', async () => {
+      try { if (N.S.baru) { U.toast('Mengunduh pembaruan. Kotak persetujuan akan muncul lebih dulu.', { ms: 8000 }); await N.perbarui.pasang(); } else { const b = await N.perbarui.cek(); U.toast(b ? 'Versi ' + b.versi + ' tersedia.' : 'Ini sudah versi terbaru.', { kind: 'ok' }); } } catch (e) { U.toast(e.message, { kind: 'warn', ms: 8000 }); } rerender();
+    }, 'pri')),
+    U.row('Mulai bersama ' + os(), U.sw(!!s.mulai_bersama, v => ubah('mulai_bersama', v), 'Mulai bersama ' + os(), 'app-mulai'), 'ID NAVY siap di dekat jam sejak komputer menyala, tanpa membuka jendela. Alarm jadi tidak bergantung pada Anda membukanya dulu.'),
+    U.row('Tetap siaga saat jendela ditutup', U.sw(s.baki !== false, v => ubah('baki', v), 'Tetap siaga saat jendela ditutup', 'app-baki'), 'Tombol ✕ hanya menyembunyikan jendela; alarm dan pengingat tetap datang. Untuk benar-benar keluar, klik kanan ikon ID NAVY di dekat jam.'),
+    U.row('Panggil kapan saja', U.sw(N.siaga.on, v => { N.siaga.set(v); rerender(); }, 'Panggil kapan saja', 'app-siaga'), 'Mikrofon menyala sejak aplikasi dibuka, juga saat jendela tersembunyi, dan hanya menanggapi setelah “Jarvis”, “Friday”, atau “ID NAVY”. Suara dikenali di komputer ini. Mati sejak awal; saat mati, menutup jendela juga mematikan mikrofon.'),
+    U.row('Tombol pintas', h('select', { class: 'inp', 'aria-label': 'Tombol pintas', 'data-k': 'app-pintas', on: { change: e => ubah('pintas', e.target.value) } }, PINTAS.map(([v, t]) => h('option', { value: v, text: t, selected: (s.pintas || '') === v }))), s.pintas_galat || 'Dari aplikasi mana pun: memunculkan ID NAVY dan langsung mendengarkan.'),
+    U.row('Selalu di atas jendela lain', U.sw(!!s.atas, v => ubah('atas', v), 'Selalu di atas jendela lain', 'app-atas')));
+  const LS = NK.laptop.S;
+  root.append(U.sec('Pilot dan berkas di komputer ini (aplikasi)'),
+    U.row('Pilot', U.sw(!!s.pilot, v => ubah('pilot', v), 'Pilot', 'app-pilot'), s.pilot ? 'Siap. Katakan “di komputer, buka kalkulator lalu ketik 12+30”, “apa isi layar”, atau “status komputer”.' : 'Menggerakkan aplikasi lain sesuai perintah Anda. ' + os() + ' akan menampilkan kotak persetujuan saat dinyalakan.'),
+    U.row('Izin berkas', U.seg([['mati', 'Mati'], ['baca', 'Lihat'], ['penuh', 'Ubah']], s.akses || 'baca', v => ubah('akses', v), 'app-akses'), 'Hanya folder pribadi Anda. Folder rahasia, program, dan berkas sistem selalu ditolak. Setiap perubahan tetap meminta konfirmasi di layar.'),
+    LS.checked && LS.reachable === false ? hint('Pendamping di dalam aplikasi tidak menjawab. Tutup ID NAVY lewat ikon di dekat jam, lalu buka lagi.') : null,
+    hint('Pilot masih tahap uji coba: awasi saat bekerja. Gerakkan mouse atau tekan STOP untuk berhenti. Ia menolak aplikasi bank, pengelola sandi, terminal, dan pengaturan sistem, serta bertanya dulu sebelum mengirim, menghapus, membeli, atau memasang. Jangan dinyalakan di komputer yang berisi data dinas.'));
+}
+NK.nativepanel = { block };
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 96-onlinepanel.js ===== */
 /* ID NAVY — 96-onlinepanel: bagian "Otak cadangan online (opsional)" di Pengaturan (lihat 91-online.js).
    Beda dari 96-peerpanel.js (yang meminjam otak PERANGKAT LAIN MILIK SENDIRI, tanpa server): panel ini memanggil
@@ -19965,7 +20065,7 @@ function standaloneBlocks(root, rerender) {
   if (NK.voicepanel) NK.voicepanel.all(root);                       // bahasa jawaban/pendengaran, suara neural, kosakata, pelafalan, penyesuaian perangkat
 
   root.append(U.sec('Mendengarkan (tanpa tombol bicara)'),
-    U.row('Dengarkan terus', U.sw(st.get('handsFree'), v => { st.set('handsFree', v); if (!v) NK.hands.stop(true); rerender(); }, 'Dengarkan terus', 'handsfree'), 'Mikrofon aktif sejak ketukan pertama di Beranda. iOS menghentikannya saat layar terkunci atau aplikasi ke latar belakang; ID NAVY menyambungnya lagi sendiri saat Anda kembali.'),
+    U.row('Dengarkan terus', U.sw(st.get('handsFree'), v => { st.set('handsFree', v); if (!v) NK.hands.stop(true); rerender(); }, 'Dengarkan terus', 'handsfree'), NK.native ? 'Mikrofon aktif sejak ketukan pertama di Beranda. Agar tetap mendengar walau jendela ditutup, nyalakan “Panggil kapan saja” di tab Aplikasi.' : 'Mikrofon aktif sejak ketukan pertama di Beranda. iOS menghentikannya saat layar terkunci atau aplikasi ke latar belakang; ID NAVY menyambungnya lagi sendiri saat Anda kembali.'),
     U.row('Mesin pengenal suara', U.seg([['auto', 'Otomatis'], ['whisper', 'Whisper Luring'], ['browser', 'Cepat']], st.get('sttEngine') || 'auto', v => { st.set('sttEngine', v); if (NK.hands.active) NK.ears.reconnect().catch(() => {}); rerender(); }, 'sttengine'), 'Otomatis: langsung memakai pengenal suara cepat bila Whisper belum terunduh, lalu beralih ke Whisper luring setelah terpasang.'),
     U.row('Siapa yang ditanggapi', U.seg([['smart', 'Cerdas'], ['wake_only', 'Bila dipanggil'], ['all', 'Semua']], st.get('listenMode'), v => { st.set('listenMode', v); NK.hands.applyCfg(); rerender(); }, 'listenmode'),
       'Cerdas: menanggapi bila dipanggil, saat percakapan berjalan, atau bila jelas berupa perintah; ucapan pertama setelah Anda mengetuk reaktor/layar selalu diterima. Obrolan dengan orang lain diabaikan (teks yang terdengar dan alasannya tampil sebentar, dengan tombol Proses). Bila dipanggil: hanya setelah “ID NAVY”, “Jarvis”, atau “Friday”, tanpa pengecualian.'),
@@ -19992,9 +20092,11 @@ function standaloneBlocks(root, rerender) {
     }, 'Kunci Face ID', 'facelock'), 'Memakai Face ID/Touch ID bawaan iPhone (WebAuthn) sebagai kunci layar aplikasi. Ini pengenalan pemilik oleh iOS, bukan pengenalan wajah buatan ID NAVY.'),
     U.row('Kunci ulang setelah', U.seg([['30', '30 dtk'], ['120', '2 mnt'], ['600', '10 mnt']], String(st.get('lockAfter')), v => { st.set('lockAfter', Number(v)); rerender(); }, 'lockafter')));
 
+  if (NK.nativepanel) NK.nativepanel.block(root, rerender);
   if (NK.peerpanel) NK.peerpanel.block(root, rerender);
   if (NK.onlinepanel) NK.onlinepanel.block(root, rerender);
   if (NK.pilotui) NK.pilotui.connBlock(root, rerender);
+  if (NK.native) return;                                                      // di aplikasi komputer: tanpa pendamping terpisah, kode pasangan, dan panduan pasang
   pairBlocks(root, rerender);
 
   if (LK.linked) {
@@ -20033,10 +20135,11 @@ const SET_TABS = () => {
     ['perangkat', T('tabDev')],
     ['sambungan', T('tabConn')],
     ['umum', T('tabGen')]
-  ];
+  ].concat(NK.native ? [['aplikasi', T('Aplikasi')]] : []);
 };
 function classifySec(title) {
   const t = String(title || '').toLowerCase();
+  if (NK.native && /aplikasi id navy|\(aplikasi\)/.test(t)) return 'aplikasi';
   if (/persona|suara|bahasa|kosakata|pelafalan/.test(t)) return 'suara';
   if (/mendengarkan|mikrofon|kunci suara/.test(t)) return 'mik';
   if (/sesuaikan|ai di perangkat|perangkat ini|pemeriksaan|riwayat perbaikan|fitur perangkat/.test(t)) return 'perangkat';
@@ -21053,9 +21156,9 @@ const DOC = {
       ['Sapaan dan ajakan bicara', 'JARVIS dan FRIDAY menyapa lebih dulu dan menawarkan bantuan; jawab “ya” atau “tidak”. Coba “apa kabar”, “beri saya kuis”, atau “saya mau tidur”. Atur di Pengaturan, atau katakan “diam dulu satu jam”, “jangan terlalu aktif”, “lebih aktif”.'],
       ['Menghentikan', 'Katakan “stop” atau ketuk STOP.'],
       ['Daftar lengkap', 'Katakan “bantuan”.']]],
-    ['laptop', 'Pilot laptop (Windows dan Mac)', ['Perlu program pendamping yang dinyalakan di laptop lewat NYALAKAN-PILOT, lalu dipasangkan di Pengaturan › Sambungan.', 'Awali perintahnya dengan “di laptop”: “di laptop, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Gerakkan mouse untuk menghentikannya. Jangan dinyalakan di laptop yang berisi data dinas.']],
+    NK.native ? ['laptop', 'Pilot di komputer ini', ['Nyalakan di Pengaturan › Aplikasi › Pilot, atau katakan “nyalakan pilot laptop”. ' + (NK.native.windows ? 'Windows' : 'Komputer') + ' menampilkan kotak persetujuan lebih dulu.', 'Awali perintahnya dengan “di komputer”: “di komputer, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Gerakkan mouse untuk menghentikannya. Jangan dinyalakan di komputer yang berisi data dinas.']] : ['laptop', 'Pilot laptop (Windows dan Mac)', ['Di Windows paling mudah lewat aplikasi ID NAVY: unduh di MENU › Pasang di layar utama. Pilot sudah ada di dalamnya.', 'Perlu program pendamping yang dinyalakan di laptop lewat NYALAKAN-PILOT, lalu dipasangkan di Pengaturan › Sambungan.', 'Awali perintahnya dengan “di laptop”: “di laptop, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Gerakkan mouse untuk menghentikannya. Jangan dinyalakan di laptop yang berisi data dinas.']],
     ['privasi', 'Privasi', ['Percakapan, catatan, alarm, dan agenda tersimpan di perangkat ini.', 'Internet dipakai untuk mengunduh otak AI dan suara, serta untuk cuaca, peta, katalog lagu, dan kode produk.', 'Saat mencari tujuan, yang dikirim ke layanan peta hanya kata yang Anda ketik dan posisi yang dibulatkan sekitar 100 meter. Untuk menghitung rute, dikirim titik awal dan titik tujuannya.', 'Otak cadangan online, Telegram, dan tautan jarak jauh mati sejak awal. Bila Anda menyalakannya, sebagian pesan keluar dari perangkat ini.']],
-    ['batas', 'Yang perlu diingat', ['Otak AI bisa keliru atau mengarang jawaban. Periksa lagi untuk hal penting, terutama keselamatan, navigasi, dan kesehatan.', 'Alarm hanya berbunyi selama ID NAVY terbuka. Untuk yang wajib berbunyi, simpan ke Kalender.', 'Peta dan cuaca di sini bukan pengganti peta resmi dan peringatan resmi BMKG.']],
+    ['batas', 'Yang perlu diingat', ['Otak AI bisa keliru atau mengarang jawaban. Periksa lagi untuk hal penting, terutama keselamatan, navigasi, dan kesehatan.', NK.native ? 'Alarm berbunyi selama ikon ID NAVY ada di dekat jam dan komputer tidak tidur.' : 'Alarm hanya berbunyi selama ID NAVY terbuka. Untuk yang wajib berbunyi, simpan ke Kalender.', 'Peta dan cuaca di sini bukan pengganti peta resmi dan peringatan resmi BMKG.']],
     ['hak', 'Pembuat dan hak cipta', [
       ['Pembuat', MAKER], ['Hak cipta', NOTICE + '. Seluruh hak dilindungi.'],
       'Kode, desain, dan teks ID NAVY karya ' + MAKER + ' tidak boleh disalin, diubah, atau disebarkan tanpa izin ' + MAKER + '.',
@@ -22214,7 +22317,7 @@ const S = { hooks: null, on: false, eng: null, tail: 0, held: false, poll: 0, wa
 
 const ST = () => NK.store;
 function cfg() {
-  const s = ST(); return { mode: ['smart', 'wake_only', 'all'].includes(s.get('listenMode')) ? s.get('listenMode') : 'smart', noWake: !!s.get('noWake'),
+  const s = ST(); return { mode: NK.native && !NK.native.tampak ? 'wake_only' : ['smart', 'wake_only', 'all'].includes(s.get('listenMode')) ? s.get('listenMode') : 'smart', noWake: !!s.get('noWake'),
     engageSec: Math.max(5, Math.min(120, +s.get('engageSec') || 25)), lock: !!s.get('voiceLock'), strict: s.get('voiceStrict') || 'normal', arbitrate: s.get('arbitrate') !== false };
 }
 function applyCfg() { const c = cfg(); NK.ears.configure({ strict: c.strict, lock: c.lock }); }
@@ -22272,7 +22375,7 @@ function pollHold() {
     if (now - S.talkSince > cap) { if (!S.talkFree) { S.talkFree = true; try { NK.log('warn', 'hands: status berbicara macet, mikrofon dibuka lagi'); } catch (_) {} emit('stuck', { ms: now - S.talkSince }); } talking = false; }
   } else { S.talkSince = 0; S.talkFree = false; }
   if (talking) S.tail = now + 450;
-  const want = !!(talking || now < S.tail || document.visibilityState === 'hidden' || (NK.widgets && NK.widgets.lock && NK.widgets.lock.on));
+  const want = !!(talking || now < S.tail || (NK.native ? !NK.native.tampak && !NK.native.siaga.on : document.visibilityState === 'hidden') || (NK.widgets && NK.widgets.lock && NK.widgets.lock.on));
   if (want !== S.held) { S.held = want; try { NK.ears.hold(want); } catch (_) {} emit('hold', { held: want, talking }); if (!want) S.eng.engage(); }
 }
 
@@ -22686,7 +22789,8 @@ function thisBody(close, rerender) {
     if (share) out.push(h('div', { class: 'wd-act' }, btn('Pasang di iPhone lain', () => W().show('instal', { for: 'iphone' }))));
     return out;
   }
-  out.push(h('p', { class: 'wd-p in-lead', text: LEAD[k] || LEAD.other }));
+  if (I().bisaWindows) out.push(...windowsBody());
+  out.push(h('p', { class: 'wd-p in-lead', text: I().bisaWindows ? 'Atau pasang versi ringan dari peramban ini (tanpa Pilot, dan alarm hanya berbunyi selagi terbuka):' : LEAD[k] || LEAD.other }));
   if (!NK.platform.secure) out.push(note('Halaman ini dibuka lewat http://, bukan https://. iPhone hanya mengizinkan mikrofon dan kamera di alamat https://, jadi pasanglah dari alamat https:// (lihat PASANG-DI-SINI.txt).', 'warn'));
   const status = note(LAST.msg);
   if (k === 'chromium' && can) {
@@ -22700,6 +22804,12 @@ function thisBody(close, rerender) {
   if (share) row.append(btn('Bagikan ke iPhone lain', () => W().show('instal', { for: 'iphone' })));
   out.push(row);
   return out;
+}
+/* aplikasi Windows: pemasang biasa dari halaman rilis */
+function windowsBody() {
+  return [h('p', { class: 'wd-p in-lead', text: 'Aplikasi ID NAVY untuk Windows: Pilot menyatu, alarm tetap berbunyi walau jendela ditutup, bisa dipanggil kapan saja, dan bisa mulai bersama Windows.' }),
+    h('div', { class: 'wd-act' }, anchor('Unduh aplikasi Windows', I().unduhWindows, 'pri big')),
+    note('Windows bisa menampilkan “Windows melindungi PC Anda” karena pembuatnya belum terdaftar berbayar. Klik “Info selengkapnya”, lalu “Tetap jalankan”. Data di peramban ini tidak ikut berpindah ke aplikasi.')];
 }
 function iphoneBody() {
   const url = I().shareUrl(), L = NK.platform.link, out = [];
@@ -23281,7 +23391,8 @@ function agendaWidget(d, ctl, body) {
       root.append(h('div', { class: 'ag-add' }, t, r, l, btn('Pasang', () => { const p = /^(\d\d):(\d\d)$/.exec(t.value); if (!p) return; const x = G.addAlarm({ h: +p[1], m: +p[2], days: [...r.value].map(Number), label: l.value.trim() }); U.toast(x.ok ? 'Alarm dipasang: ' + G.dayText(x.at) + ' pukul ' + p[1] + '.' + p[2] + '.' : 'Alarm penuh (maksimal 40).', { kind: x.ok ? 'ok' : 'warn' }); paint(); }, 'pri')));
       for (const a of al) root.append(li(G.hhmm(a.h, a.m) + (a.label ? ' · ' + a.label : ''), a.on ? (a.days.length ? G.daysText(a.days) : a.next ? G.dayText(a.next, now) : 'lewat') : 'mati', () => { G.delAlarm(a.id); paint(); }, a.days.length ? U.sw(a.on, v => { G.setAlarm(a.id, { on: v }); paint(); }, 'Alarm ' + G.hhmm(a.h, a.m)) : null));
       if (!al.length) root.append(h('div', { class: 'wd-p', text: 'Belum ada alarm. Katakan “alarm jam 5 pagi” atau pasang di atas.' }));
-      root.append(h('div', { class: 'wd-note warn', text: 'Alarm di sini berbunyi selama ID NAVY terbuka dan layar menyala. Untuk yang harus berbunyi walau aplikasi tertutup, simpan ke Kalender.' }), h('div', { class: 'wd-act' }, btn('Simpan ke Kalender', () => saveCal(al.map(a => G.alarmAsEvent(a, now)).filter(Boolean), 'alarm-idnavy.ics')),
+      if (NK.native) root.append(h('div', { class: 'wd-note', text: 'Alarm tetap berbunyi walau jendela ID NAVY ditutup, selama ikonnya masih ada di dekat jam dan komputer tidak tidur.' })); else root.append(h('div', { class: 'wd-note warn', text: 'Alarm di sini berbunyi selama ID NAVY terbuka dan layar menyala. Untuk yang harus berbunyi walau aplikasi tertutup, simpan ke Kalender.' }));
+      root.append(h('div', { class: 'wd-act' }, btn('Simpan ke Kalender', () => saveCal(al.map(a => G.alarmAsEvent(a, now)).filter(Boolean), 'alarm-idnavy.ics')),
         NK.platform.ios ? btn('Buat alarm iPhone (Pintasan)', () => { const a = al.find(x => x.next); if (!a) { U.toast('Pasang alarmnya dulu.', { kind: 'warn' }); return; } NK.device.launch('shortcuts://run-shortcut?name=' + encodeURIComponent('Alarm ID NAVY') + '&input=text&text=' + encodeURIComponent(String(a.h).padStart(2, '0') + ':' + String(a.m).padStart(2, '0'))); }) : null));
       if (NK.platform.ios) root.append(h('div', { class: 'wd-src', text: 'Pintasan perlu dibuat sekali: aplikasi Pintasan › + › aksi “Dapatkan Tanggal dari Masukan”, lalu “Buat Alarm” memakai tanggal itu, beri nama “Alarm ID NAVY”.' }));
     } else {
@@ -23309,7 +23420,7 @@ function block(root, rerender) {
 }
 function connBlock(root, rerender) {
   const L = NK.laptop, P = L && L.S.pilot;
-  if (L && L.S.enabled) root.append(U.sec('Pilot laptop (Windows/Mac)'), U.row('Status', h('span', { class: P && P.on ? 'ok' : 'mid', text: P && P.on ? 'siap' : 'belum dinyalakan di laptop' }), P && P.on ? 'Katakan “di laptop, buka kalkulator lalu ketik 12+30”, “apa isi layar”, atau “status laptop”.' : 'Di laptop, klik dua kali “NYALAKAN-PILOT” di folder ID NAVY. Sengaja terpisah karena Pilot bisa menggerakkan mouse dan mengetik.'),
+  if (NK.native) { /* diatur di bagian Aplikasi */ } else if (L && L.S.enabled) root.append(U.sec('Pilot laptop (Windows/Mac)'), U.row('Status', h('span', { class: P && P.on ? 'ok' : 'mid', text: P && P.on ? 'siap' : 'belum dinyalakan di laptop' }), P && P.on ? 'Katakan “di laptop, buka kalkulator lalu ketik 12+30”, “apa isi layar”, atau “status laptop”.' : 'Di laptop, klik dua kali “NYALAKAN-PILOT” di folder ID NAVY. Sengaja terpisah karena Pilot bisa menggerakkan mouse dan mengetik.'),
     hint('Pilot laptop masih tahap uji coba: awasi saat bekerja. Gerakkan mouse atau tekan STOP untuk berhenti. Ia menolak aplikasi bank, pengelola sandi, terminal, dan pengaturan sistem, tidak pernah mengisi kata sandi, dan bertanya dulu sebelum mengirim, menghapus, membeli, atau memasang sesuatu.'));
   const TG = NK.telegram, c = TG.cfg(), wrap = h('div', { 'data-panel': 'telegram' }); root.append(wrap);
   wrap.append(U.sec('Telegram: tautan jarak jauh lewat bot sendiri (opsional)'), hint('Mati bawaan. Selama ID NAVY terbuka di perangkat ini, Anda bisa bertanya dari Telegram di mana saja dan dijawab otak di perangkat ini. Pesannya melewati server Telegram, jadi jangan dipakai untuk data dinas.'), U.row('Nyalakan', U.sw(!!c.on, v => { TG.setOn(v); rerender(); }, 'Nyalakan bot Telegram', 'tgOn')));
@@ -23939,7 +24050,7 @@ const rjp = () => !!document.querySelector('body > .sg-p[role=dialog]'), terkunc
 const terbuka = () => { const u = navigator.userActivation, c = NK.audio && NK.audio.ctx && NK.audio.ctx(); return !!((u && u.hasBeenActive) || (c && c.state === 'running') || sudahKetuk); };
 let sudahKetuk = false;
 const memutar = () => [...document.querySelectorAll('audio,video')].some(m => !m.paused && !m.muted && !m.ended) || !!(NK.perform && NK.perform.playing);
-const bebas = () => { const v = V(); return !!(v && v.on && !v.busy && !v.bicara && !v.dengar && !document.hidden && !terkunci() && !rjp() && !memutar() && !NK.narasi.jalan && kini() - suaraUser > 2500); };
+const bebas = () => { const v = V(); return !!(v && v.on && !v.busy && !v.bicara && !v.dengar && !(NK.native ? !NK.native.tampak : document.hidden) && !terkunci() && !rjp() && !memutar() && !NK.narasi.jalan && kini() - suaraUser > 2500); };
 const boleh = min => tingkat() !== 'tenang' && !(min === 'sangat' && tingkat() !== 'sangat') && kini() > diamSampai && terbuka() && bebas();
 
 /* =============== tawaran yang bisa dijawab =============== */
@@ -25190,12 +25301,25 @@ function bootStandalone() {
     try { NK.calib.init(); } catch (e) { NK.log('warn', 'calib', e && e.message); }
     try { NK.self.start(); } catch (e) { NK.log('warn', 'self', e && e.message); }
   }
-  NK.laptop.subscribe(() => U.refreshSheet('settings')); NK.laptop.refresh(); offerPendingLink();
+  NK.laptop.subscribe(() => U.refreshSheet('settings')); NK.laptop.refresh(); offerPendingLink(); if (NK.native) mulaiNative();
   window.addEventListener('hashchange', () => { try { NK.platform.adoptKeyFromHash(); } catch (_) {} offerPendingLink(); });          // tautan #sambung= ditempel di tab yang sudah terbuka: tidak ada muat-ulang, jadi dengarkan perubahan fragmen
   try { if (NK.self && NK.self.autoIsolate) NK.self.autoIsolate().catch(e => NK.log('warn', 'sw', e && e.message)); } catch (_) {}          // kerangka aplikasi tetap terbuka tanpa internet, dan isolasi lintas-asal (WASM multi-inti) diaktifkan bila peramban mengizinkan
   document.addEventListener('visibilitychange', () => { if (!document.hidden) NK.laptop.refresh(); });
 }
 
+/* aplikasi ID NAVY untuk komputer: alarm walau jendela tertutup, tombol pintas, siaga, dan pembaruan */
+function mulaiNative() {
+  const N = NK.native; G.on('change', N.kirimJadwal); N.kirimJadwal(); setInterval(N.kirimJadwal, 6 * 3600000);
+  N.on('pengingat', () => agendaTick(Date.now())); N.on('setelan', () => U.refreshSheet('settings'));
+  N.on('dengar', () => { if (busy() || VO.speaking) cancelTurn(); NK.audio.unlock(); A.audio = NK.audio.ctx(); if (NK.hands.active) { NK.hands.arm(); return; } NK.hands.start({ arm: true }).then(() => { refreshState(); renderFoot(); }); });
+  const telinga = () => { if (N.siaga.on && !NK.hands.active) NK.hands.start().then(() => { refreshState(); renderFoot(); }); };
+  N.on('sembunyi', () => { NK.hands.applyCfg(); if (!N.siaga.on && NK.hands.active) { A.lanjutMik = true; NK.hands.stop(true); refreshState(); } });          // jendela ditutup tanpa siaga: mikrofon benar-benar mati
+  N.on('tampil', () => { NK.hands.applyCfg(); NK.laptop.refresh(); if (A.lanjutMik) { A.lanjutMik = false; if (ST.get('handsFree')) NK.hands.start().then(refreshState); } });
+  N.on('siaga', v => { if (v) telinga(); }); setTimeout(telinga, 1500);
+  NK.hands.on('heard', e => { if (!N.tampak && e && e.wake) N.jendela('tampil'); });                                                    // dipanggil saat tersembunyi: muncul
+  const cek = () => { if (N.windows && N.perbarui.perlu() && navigator.onLine !== false) N.perbarui.cek(true).then(b => { if (b) U.toast('ID NAVY ' + b.versi + ' tersedia.' + (b.catatan ? ' ' + b.catatan : ''), { kind: 'ok', ms: 20000, action: { label: 'Pasang', fn: () => { U.toast('Mengunduh pembaruan…', { ms: 8000 }); N.perbarui.pasang().catch(e => U.toast(e.message, { kind: 'warn', ms: 8000 })); } } }); }); };
+  setTimeout(cek, 20000); setInterval(cek, 6 * 3600000);
+}
 /* suara neural: unduh otomatis (sekali) untuk persona dan bahasa yang dipakai, lalu muat ke memori agar kalimat pertama tidak menunggu.
    Jalan di waktu senggang (setelah aplikasi tenang), tidak pernah saat hemat data/seluler, dan diulang saat persona atau bahasa berganti. Suara yang lambat → penjaga kecepatan 87-piper.js turun tingkat. */
 function startVoicePrep() {
@@ -25476,9 +25600,14 @@ const brainErr = e => (e && AI_CODES.has(e.code) && NK.brain.errText ? NK.brain.
 
 async function pcAction(m, t) {
   const L2 = NK.laptop, say = (s, sp, tag) => ({ shown: s, spoken: sp == null ? s : sp, tag: tag || 'Laptop' }); if (L2 && !L2.S.checked) await L2.refresh();
+  if (NK.native && m.type === 'pc_mode' && !(L2.S.pilot && L2.S.pilot.on)) {                                 // aplikasi komputer: dinyalakan lewat kotak tanya milik Windows
+    if (!m.on) return say('Pilot memang sedang mati.'); try { await NK.native.ubah('pilot', true); } catch (e) { return say(e.message); }
+  }
+  if (NK.native && m.type === 'pc_mode' && !m.on) { await NK.native.ubah('pilot', false); L2.pilotMode = false; return say('Pilot dimatikan.'); }
+  if (NK.native && !L2.on()) return say('Akses komputer sedang mati. Nyalakan di Pengaturan › Aplikasi › Izin berkas.');
   if (!L2 || !L2.on()) return say('Itu butuh pendamping ID NAVY yang berjalan di laptop (Windows atau Mac) dan sudah dipasangkan. Buka Pengaturan › Sambungan › Pendamping laptop.');
   if (m.type === 'pc_status') { const s = await L2.rpc('sys.status', {}), bt = s.battery != null ? 'baterai ' + s.battery + '%' + (s.charging ? ' (mengisi)' : '') : ''; return say('**' + (s.host || 'Laptop') + '**\n- Prosesor terpakai ' + s.cpu + '%\n- RAM tersedia ' + NK.fmtNum(s.ramFreeGB) + ' dari ' + NK.fmtNum(s.ramGB) + ' GB' + (s.diskGB ? '\n- Penyimpanan kosong ' + s.diskFreeGB + ' dari ' + s.diskGB + ' GB' : '') + (bt ? '\n- ' + bt.charAt(0).toUpperCase() + bt.slice(1) : '') + '\n- Menyala ' + NK.fmtNum(s.uptimeH) + ' jam', 'Prosesor terpakai ' + s.cpu + ' persen, RAM tersedia ' + NK.say.numWords(Math.round(s.ramFreeGB)) + ' gigabita' + (bt ? ', ' + bt.replace('%', ' persen') : '') + '.'); }
-  if (!(L2.S.pilot && L2.S.pilot.on)) { await L2.refresh(); if (!(L2.S.pilot && L2.S.pilot.on)) return say(L2.S.pilot && !L2.S.pilot.supported ? 'Pilot laptop hanya ada untuk Windows dan Mac.' : 'Pilot laptop belum dinyalakan. Di laptop, klik dua kali “NYALAKAN-PILOT” di folder ID NAVY, lalu ulangi perintahnya.'); }
+  if (!(L2.S.pilot && L2.S.pilot.on)) { await L2.refresh(); if (!(L2.S.pilot && L2.S.pilot.on)) return say(L2.S.pilot && !L2.S.pilot.supported ? 'Pilot laptop hanya ada untuk Windows dan Mac.' : NK.native ? 'Pilot belum dinyalakan. Katakan “nyalakan pilot laptop”, atau buka Pengaturan › Aplikasi › Pilot.' : 'Pilot laptop belum dinyalakan. Di laptop, klik dua kali “NYALAKAN-PILOT” di folder ID NAVY, lalu ulangi perintahnya.'); }
   if (m.type === 'pc_mode') { L2.pilotMode = m.on; clearTimeout(A.pcT); if (m.on) A.pcT = setTimeout(() => { L2.pilotMode = false; }, 300000); return say(m.on ? 'Pilot laptop menyala selama lima menit. Katakan “klik Simpan”, “ketik halo”, “tekan enter”, atau “di laptop, buka kalkulator”.' : 'Pilot laptop dimatikan.'); }
   if (m.type === 'pc_clip') { const c = await L2.rpc('pilot.clip', {}); return say(c.text ? 'Isi papan klip:\n' + mdSafe(c.text).slice(0, 1500) : 'Papan klip kosong.', c.text ? 'Papan klip berisi: ' + NK.truncate(c.text, 300) : null); }
   if (m.type === 'screen_ask') {
@@ -25526,7 +25655,7 @@ let RING = null;
 function ringStart(a, at) {
   ringStop(); const d = new Date(at), lb = a.label || '', me = RING = { a, iv: 0, end: 0 }; const bunyi = () => { chime(); try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (_) {} };
   NK.pilotui.ring({ time: NK.pad2(d.getHours()) + '.' + NK.pad2(d.getMinutes()), label: lb || 'Alarm', off: () => ringOff(), snooze: n => { ringSnooze(n); U.toast('Alarm ditunda ' + n + ' menit.', { kind: 'ok' }); } });
-  bunyi(); me.iv = setInterval(bunyi, 2200); me.end = setTimeout(() => { ringStop(); U.addSystem('Alarm ' + G.hhmm(d.getHours(), d.getMinutes()) + (lb ? ' ' + lb : '') + ' berbunyi 3 menit tanpa dimatikan.'); }, 180000); notify('Alarm ' + (lb || G.hhmm(d.getHours(), d.getMinutes())));
+  bunyi(); me.iv = setInterval(bunyi, 2200); me.end = setTimeout(() => { ringStop(); U.addSystem('Alarm ' + G.hhmm(d.getHours(), d.getMinutes()) + (lb ? ' ' + lb : '') + ' berbunyi 3 menit tanpa dimatikan.'); }, 180000); if (NK.native) NK.native.kabar({ id: NK.native.idAlarm(a, at), judul: 'Alarm ' + G.hhmm(d.getHours(), d.getMinutes()), isi: lb || 'ID NAVY', tampil: true }); else notify('Alarm ' + (lb || G.hhmm(d.getHours(), d.getMinutes())));
   if (canSpeak() && !L.active) setTimeout(() => { if (RING === me) VO.say('Sekarang ' + NK.say.clockWords(d.getHours(), d.getMinutes()) + (lb ? '. ' + lb : '') + '.', Object.assign(speakOpts(), { lang: 'id' })); }, 1500);
 }
 function ringStop() { if (!RING) return false; clearInterval(RING.iv); clearTimeout(RING.end); RING = null; NK.pilotui.unring(); return true; }
@@ -25535,7 +25664,7 @@ function ringSnooze(n) { if (!RING) return false; const a = RING.a, d = new Date
 let briefBusy = false;
 function agendaTick(now) {
   for (const x of G.dueAlarms(now)) { if (x.late) { const s = 'Alarm ' + G.hhmm(x.alarm.h, x.alarm.m) + (x.alarm.label ? ' ' + x.alarm.label : '') + ' terlewat karena ID NAVY tertutup.'; U.toast(s, { kind: 'warn', ms: 12000 }); U.addSystem(s); } else ringStart(x.alarm, x.at); }
-  if (now - (A.evAt || 0) > 15000) { A.evAt = now; for (const e of G.dueEvents(now)) { const mn = Math.max(0, Math.round((e.start - now) / 60000)), s = (mn ? mn + ' menit lagi: ' : 'Sekarang: ') + e.title + (e.loc ? ' di ' + e.loc : '') + '.'; chime(); U.toast(s, { kind: 'ok', ms: 15000 }); U.addSystem(s); notify(s); if (canSpeak() && !L.active && !busy()) VO.say(s, Object.assign(speakOpts(), { lang: 'id' })); }
+  if (now - (A.evAt || 0) > 15000) { A.evAt = now; for (const e of G.dueEvents(now)) { const mn = Math.max(0, Math.round((e.start - now) / 60000)), s = (mn ? mn + ' menit lagi: ' : 'Sekarang: ') + e.title + (e.loc ? ' di ' + e.loc : '') + '.'; chime(); U.toast(s, { kind: 'ok', ms: 15000 }); U.addSystem(s); if (NK.native) NK.native.kabar({ id: NK.native.idAgenda(e), judul: s, isi: 'Agenda ID NAVY' }); else notify(s); if (canSpeak() && !L.active && !busy()) VO.say(s, Object.assign(speakOpts(), { lang: 'id' })); }
     if (!briefBusy && !busy() && !L.active && !document.hidden && G.briefDue(now)) { briefBusy = true; makeBrief().then(b => { const ai = U.addAssistant(); ai.done(b.shown, { tag: 'Ringkasan', onReplay: replay }); lastReply = b.shown; if (canSpeak()) VO.say(b.spoken, Object.assign(speakOpts(), { lang: 'id' })); }).catch(() => {}).then(() => { briefBusy = false; }); } }
 }
 /* layar tetap menyala (Wake Lock); dilepas sistem saat pindah aplikasi, jadi diminta lagi ketika kembali */
@@ -25807,6 +25936,7 @@ function chime() {
   } catch (_) {}
 }
 function notify(body) {
+  if (NK.native) { if (!(NK.native.tampak && document.hasFocus())) NK.native.kabar({ judul: 'ID NAVY', isi: NK.truncate(body, 280) }); return; }
   const d = A.caps.desktop; if (!A.desktopMode || !d || !d.notification || !A.perm || A.perm.notifications !== 'granted') return;
   if (document.visibilityState === 'visible' && document.hasFocus()) return;
   d.notification.show({ body: NK.truncate(body, 280) }).catch(() => {});

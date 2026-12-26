@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pembaruan-pasang"
+description = "Enables the pembaruan_pasang command without any pre-configured scope."
+commands.allow = ["pembaruan_pasang"]
+
+[[permission]]
+identifier = "deny-pembaruan-pasang"
+description = "Denies the pembaruan_pasang command without any pre-configured scope."
+commands.deny = ["pembaruan_pasang"]
