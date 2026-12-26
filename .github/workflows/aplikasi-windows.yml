@@ -34,11 +34,13 @@ jobs:
         run: npx --prefix ../alat tauri build --no-bundle --features uji --config tauri.uji.conf.json
         working-directory: aplikasi/src-tauri
       - name: Uji nyata di Windows
+        timeout-minutes: 14
         run: node aplikasi/uji/nyata-windows.mjs
       - name: Rakit pemasang
         run: npx --prefix ../alat tauri build --bundles nsis
         working-directory: aplikasi/src-tauri
       - name: Uji pemasang (pasang, buka, hapus)
+        timeout-minutes: 8
         run: node aplikasi/uji/pemasang.mjs
       - uses: actions/upload-artifact@v4
         if: always()
