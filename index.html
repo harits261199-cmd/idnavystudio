@@ -7842,10 +7842,11 @@ const S = {
 };
 const webSpeechCtor = () => globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition || null;
 const sttEnginePref = () => { try { const v = NK.store && NK.store.get && NK.store.get('sttEngine'); return ['auto', 'whisper', 'browser'].includes(v) ? v : 'auto'; } catch (_) { return 'auto'; } };
-const canWebSpeech = () => !!(webSpeechCtor() && (typeof navigator === 'undefined' || navigator.onLine !== false));
+const canWebSpeech = () => !!(webSpeechCtor() && !S.webRusak && (typeof navigator === 'undefined' || navigator.onLine !== false));
 const whisperInstalled = () => { try { const st = NK.ia && NK.ia.status ? NK.ia.status() : null; return !!(st && (st.stt.state === 'ready' || (st.cache && st.cache.stt))); } catch (_) { return false; } };
 const wantWebSpeech = () => {
   if (S.enroll || (S.lock && S.owner)) return false;
+  if (NK.native && NK.native.siaga.on) return false;                                  // mendengar terus di komputer: suara tidak pernah dikirim ke pengenal milik peramban
   const pref = sttEnginePref();
   if (pref === 'whisper') return false;
   if (pref === 'browser') return canWebSpeech();
@@ -7977,6 +7978,7 @@ function startWebSpeech(gen) {
         stopWebSpeech(); S.on = false; S.userStopped = true;
         emit('error', { code: 'not_granted', message: 'Izin mikrofon ditolak' }); emit('state', { state: 'idle' }); return;
       }
+      if (NK.native && (err === 'network' || err === 'audio-capture' || err === 'language-not-supported')) { S.webRusak = true; NK.log('warn', 'pengenal suara peramban tidak ada di aplikasi, memakai pengenal di perangkat', err); lost('webspeech_tidak_ada'); return; }
       if (err === 'audio-capture') { lost('no_device'); return; }
       if (err === 'network' && whisperInstalled()) { NK.log('warn', 'webspeech offline, beralih ke whisper luring'); lost('webspeech_offline'); }
     };
@@ -19860,7 +19862,7 @@ function block(root, rerender) {
     }, 'pri')),
     U.row('Mulai bersama ' + os(), U.sw(!!s.mulai_bersama, v => ubah('mulai_bersama', v), 'Mulai bersama ' + os(), 'app-mulai'), 'ID NAVY siap di dekat jam sejak komputer menyala, tanpa membuka jendela. Alarm jadi tidak bergantung pada Anda membukanya dulu.'),
     U.row('Tetap siaga saat jendela ditutup', U.sw(s.baki !== false, v => ubah('baki', v), 'Tetap siaga saat jendela ditutup', 'app-baki'), 'Tombol ✕ hanya menyembunyikan jendela; alarm dan pengingat tetap datang. Untuk benar-benar keluar, klik kanan ikon ID NAVY di dekat jam.'),
-    U.row('Panggil kapan saja', U.sw(N.siaga.on, v => { N.siaga.set(v); rerender(); }, 'Panggil kapan saja', 'app-siaga'), 'Mikrofon menyala sejak aplikasi dibuka, juga saat jendela tersembunyi, dan hanya menanggapi setelah “Jarvis”, “Friday”, atau “ID NAVY”. Suara dikenali di komputer ini. Mati sejak awal; saat mati, menutup jendela juga mematikan mikrofon.'),
+    U.row('Panggil kapan saja', U.sw(N.siaga.on, v => { N.siaga.set(v); rerender(); }, 'Panggil kapan saja', 'app-siaga'), 'Mikrofon menyala sejak aplikasi dibuka, juga saat jendela tersembunyi, dan hanya menanggapi setelah “Jarvis”, “Friday”, atau “ID NAVY”. Suara dikenali di komputer ini, tidak dikirim ke mana pun; pertama kali perlu mengunduh pengenal suaranya. Mati sejak awal; saat mati, menutup jendela juga mematikan mikrofon.'),
     U.row('Tombol pintas', h('select', { class: 'inp', 'aria-label': 'Tombol pintas', 'data-k': 'app-pintas', on: { change: e => ubah('pintas', e.target.value) } }, PINTAS.map(([v, t]) => h('option', { value: v, text: t, selected: (s.pintas || '') === v }))), s.pintas_galat || 'Dari aplikasi mana pun: memunculkan ID NAVY dan langsung mendengarkan.'),
     U.row('Selalu di atas jendela lain', U.sw(!!s.atas, v => ubah('atas', v), 'Selalu di atas jendela lain', 'app-atas')));
   const LS = NK.laptop.S;

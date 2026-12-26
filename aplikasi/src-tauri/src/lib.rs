@@ -434,11 +434,18 @@ fn buat_jendela(app: &AppHandle, diam: bool) -> tauri::Result<WebviewWindow> {
         std::env::consts::OS,
         json!(alamat())
     );
+    // ukuran awal menyesuaikan layar; setelah itu ukuran dan letak terakhir diingat
+    let (mut l, mut t) = (1180.0_f64, 780.0_f64);
+    if let Ok(Some(m)) = app.primary_monitor() {
+        let u = m.size().to_logical::<f64>(m.scale_factor());
+        l = l.min((u.width * 0.94).max(360.0));
+        t = t.min((u.height * 0.86).max(560.0));
+    }
     let a1 = app.clone();
     let a2 = app.clone();
     let mut b = WebviewWindowBuilder::new(app, JENDELA, WebviewUrl::App("index.html".into()))
         .title("ID NAVY")
-        .inner_size(1180.0, 780.0)
+        .inner_size(l, t)
         .min_inner_size(360.0, 560.0)
         .center()
         .visible(!diam)
