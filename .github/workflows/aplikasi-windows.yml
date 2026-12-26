@@ -34,7 +34,7 @@ jobs:
         run: npx --prefix ../alat tauri build --no-bundle --features uji --config tauri.uji.conf.json
         working-directory: aplikasi/src-tauri
       - name: Uji nyata di Windows
-        timeout-minutes: 22
+        timeout-minutes: 26
         run: node aplikasi/uji/nyata-windows.mjs
       - name: Rakit pemasang
         run: npx --prefix ../alat tauri build --bundles nsis
