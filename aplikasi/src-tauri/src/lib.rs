@@ -147,6 +147,15 @@ fn setelan_json(app: &AppHandle) -> Value {
     json!({ "akses": s.akses, "pilot": s.pilot, "pintas": s.pintas, "pintas_galat": galat, "baki": s.baki, "atas": s.atas, "mulai_bersama": mulai })
 }
 
+/// Izin di capabilities/utama.json berlaku per situs. Di sini dipastikan jendelanya memang sedang menampilkan folder ID NAVY, bukan halaman lain di situs yang sama.
+fn halaman_sah(app: &AppHandle) -> Result<(), Galat> {
+    let u = jendela_utama(app).and_then(|w| w.url().ok());
+    match u {
+        Some(u) if u.as_str().starts_with(&alamat()) => Ok(()),
+        _ => Err(Galat::baru("ditolak", "Halaman ini bukan ID NAVY.")),
+    }
+}
+
 /* ---------------- perintah untuk halaman ---------------- */
 
 #[tauri::command]
@@ -166,11 +175,13 @@ fn app_info(app: AppHandle) -> Value {
 
 #[tauri::command]
 async fn laptop_info(app: AppHandle) -> Result<Value, Galat> {
+    halaman_sah(&app)?;
     pendamping::panggil(&app, json!({ "t": "info" }), 15).await
 }
 
 #[tauri::command]
 async fn laptop_rpc(app: AppHandle, op: String, args: Option<Value>, detik: Option<u64>) -> Result<Value, Galat> {
+    halaman_sah(&app)?;
     if op.len() > 40 {
         return Err(Galat::baru("bad_request", "Operasi tidak dikenal."));
     }
@@ -187,6 +198,12 @@ async fn laptop_rpc(app: AppHandle, op: String, args: Option<Value>, detik: Opti
 
 #[tauri::command]
 async fn setelan_ubah(app: AppHandle, kunci: String, nilai: Value) -> Result<Value, Galat> {
+    halaman_sah(&app)?;
+    ubah(app, kunci, nilai).await
+}
+
+/// Juga dipakai menu ikon di dekat jam.
+async fn ubah(app: AppHandle, kunci: String, nilai: Value) -> Result<Value, Galat> {
     let salah = || Galat::baru("bad_request", "Pengaturan tidak dikenal.");
     let ya = nilai.as_bool();
     let k = app.state::<Keadaan>();
@@ -299,6 +316,7 @@ fn jendela(app: AppHandle, aksi: String) -> bool {
 
 #[tauri::command]
 async fn pembaruan_cek(app: AppHandle) -> Result<Value, Galat> {
+    halaman_sah(&app)?;
     pendamping::panggil(&app, json!({ "t": "perbarui-cek", "versi": VERSI }), 25).await
 }
 
@@ -404,7 +422,7 @@ fn buat_baki(app: &AppHandle) -> tauri::Result<()> {
                     } else {
                         ("mulai_bersama", app.autolaunch().is_enabled().unwrap_or(false))
                     };
-                    let _ = setelan_ubah(app.clone(), kunci.into(), json!(!kini)).await;
+                    let _ = ubah(app.clone(), kunci.into(), json!(!kini)).await;
                     segarkan_baki(&app);
                     kabari_halaman(&app, "setelan", setelan_json(&app));
                 });
