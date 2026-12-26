@@ -746,7 +746,7 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 /* ===== target ===== */
 globalThis.NK_TARGET = "standalone";
 globalThis.NK_ORIGIN = "static";
-globalThis.NK_BUILD = "9b5d6279bb2f";
+globalThis.NK_BUILD = "a50e98f32d61";
 /* ===== 00-util.js ===== */
 /* ID NAVY — 00-util: pembantu murni (tanpa DOM) */
 (function (NK) {
@@ -25281,7 +25281,7 @@ function coreStatus() {
   const S = NK.core.S, act = { label: 'Pengaturan', fn: () => NK.panels.open('settings') };
   if (S.error === 'not_installed' || S.error === 'no_provider') {
     const UI = NK.installui;                                          // otak AI belum diunduh: kartu "Pasang otak AI" muncul sendiri (sekali); bila tidak bisa, toast dengan tombol yang sama
-    if (!(UI && UI.promptSetup())) U.toast('Otak AI belum terpasang di perangkat ini. Unduh sekali, lalu bekerja tanpa internet.', { kind: 'warn', ms: 10000, action: UI ? { label: 'Pasang otak AI', fn: () => UI.openSetup() } : act });
+    if (NK.segar && NK.segar.lanjut) { /* baru memperbarui diri: ajakan ini sudah tampil tadi */ } else if (!(UI && UI.promptSetup())) U.toast('Otak AI belum terpasang di perangkat ini. Unduh sekali, lalu bekerja tanpa internet.', { kind: 'warn', ms: 10000, action: UI ? { label: 'Pasang otak AI', fn: () => UI.openSetup() } : act });
   }
   else if (S.error) U.toast('Mesin AI di perangkat ini bermasalah (' + S.error + '). ID NAVY mencoba memperbaiki dirinya; lihat Pengaturan › Pemeriksaan & perbaikan diri.', { kind: 'warn', ms: 9000, action: act });
   if (NK.installui) NK.installui.start();                           // tawaran pasang-sebagai-aplikasi: sekali, setelah kartu pasang otak (bila ada) selesai
