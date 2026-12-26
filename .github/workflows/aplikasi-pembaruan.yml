@@ -21,7 +21,7 @@ jobs:
         run: |
           sed -i 's/^version = "[0-9.]*"/version = "0.9.0"/' Cargo.toml
           sed -i 's/"version": "[0-9.]*"/"version": "0.9.0"/' tauri.conf.json
-          npx --prefix ../alat tauri build --bundles nsis
+          npx --prefix ../alat tauri build --bundles nsis --features uji
       - name: Pasang versi lama, perbarui, periksa
         timeout-minutes: 10
         run: node aplikasi/uji/pembaruan.mjs
