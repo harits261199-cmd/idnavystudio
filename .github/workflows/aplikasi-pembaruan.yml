@@ -1,5 +1,5 @@
 # Uji pembaruan dari ujung ke ujung: merakit ID NAVY "versi lama" (0.9.0), membukanya di Windows, menekan Pasang, lalu memastikan versi terbaru dari rilis resmi yang terbuka.
-# Dijalankan dengan mendorong cabang "uji-pembaruan" setelah rilis dan aplikasi/versi.json tayang.
+# Dijalankan dengan mendorong cabang "uji-pembaruan" setelah rilis terbaru lengkap dengan versi.json.
 name: aplikasi-pembaruan
 on:
   push: { branches: [uji-pembaruan] }

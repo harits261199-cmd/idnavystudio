@@ -746,7 +746,7 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 /* ===== target ===== */
 globalThis.NK_TARGET = "standalone";
 globalThis.NK_ORIGIN = "static";
-globalThis.NK_BUILD = "a50e98f32d61";
+globalThis.NK_BUILD = "861fc7ed4b7b";
 /* ===== 00-util.js ===== */
 /* ID NAVY — 00-util: pembantu murni (tanpa DOM) */
 (function (NK) {
@@ -7022,7 +7022,10 @@ NK.install = {
   get installed() { return !!P.homeScreen || justInstalled; },
   /* aplikasi Windows: alamat tetap ke rilis terbaru */
   unduhWindows: 'https://github.com/harits261199-cmd/idnavystudio/releases/latest/download/ID-NAVY-Setup.exe',
-  get bisaWindows() { return !NK.native && /Windows NT/.test((g.navigator && g.navigator.userAgent) || ''); },
+  /* pemasangnya sudah ada di rilis terbaru? (sekali per sesi; gagal = dianggap belum ada) */
+  async adaWindows() { if (this._adaW == null) { try { const r = await fetch('https://api.github.com/repos/harits261199-cmd/idnavystudio/releases/latest', { signal: AbortSignal.timeout(8000) }), d = r.ok ? await r.json() : null; this._adaW = !!(d && (d.assets || []).some(a => a.name === 'ID-NAVY-Setup.exe' && a.state === 'uploaded')); } catch (_) { return false; } } return this._adaW; },
+  _adaW: null,
+  get bisaWindows() { return this._adaW === true && !NK.native && /Windows NT/.test((g.navigator && g.navigator.userAgent) || ''); },
   get canPrompt() { return !!deferred; },
   get snoozed() { return snoozed(); },
   steps() { return stepsFor(kind(), { canPrompt: !!deferred }); },
@@ -22783,7 +22786,7 @@ function thisBody(close, rerender) {
     if (share) out.push(h('div', { class: 'wd-act' }, btn('Pasang di iPhone lain', () => W().show('instal', { for: 'iphone' }))));
     return out;
   }
-  if (I().bisaWindows) out.push(...windowsBody());
+  if (I().bisaWindows) out.push(...windowsBody()); else if (I()._adaW == null && !NK.native && /Windows NT/.test(navigator.userAgent)) I().adaWindows().then(ada => { if (ada) rerender(); });
   out.push(h('p', { class: 'wd-p in-lead', text: I().bisaWindows ? 'Atau pasang versi ringan dari peramban ini (tanpa Pilot, dan alarm hanya berbunyi selagi terbuka):' : LEAD[k] || LEAD.other }));
   if (!NK.platform.secure) out.push(note('Halaman ini dibuka lewat http://, bukan https://. iPhone hanya mengizinkan mikrofon dan kamera di alamat https://, jadi pasanglah dari alamat https:// (lihat PASANG-DI-SINI.txt).', 'warn'));
   const status = note(LAST.msg);
@@ -24319,7 +24322,7 @@ function tandai() { if (S.siap) return; S.siap = true; S.siapT = kini(); S.ditaw
 sw.addEventListener('controllerchange', async () => { S.cocok = false; for (const ms of [400, 1200, 4000, 10000]) { await jeda(ms); if (S.siap || S.memuat) return; if (await bedaVersi()) { tandai(); return; } } S.cocok = true; });
 
 /* ---------- apakah sekarang tenang? → '' atau alasannya ---------- */
-const REPOT = /^(?:kamera|kamera-pro|lidar|infrared|suara|pindai|lagu|media|dokumen|senter|sg-|rasi|langit|otak)/;
+const REPOT = /^(?:kamera|kamera-pro|lidar|infrared|suara|pindai|lagu|media|dokumen|senter|sg-|rasi|langit)/;
 const diisi = new Set(); addEventListener('input', e => { const t = e.target; if (t && /^(?:INPUT|TEXTAREA)$/.test(t.tagName) && !/^(?:checkbox|radio|range|file|search)$/.test(t.type)) diisi.add(t); }, true);
 const formulir = () => { for (const i of diisi) if (!i.isConnected || !i.value) diisi.delete(i); if ([...diisi].some(i => i.offsetParent)) return true; return W().current === 'navigasi' && [...document.querySelectorAll('#dock input')].some(i => /^(?:text|search)$/.test(i.type) && i.value.trim()); };
 function sibuk() {

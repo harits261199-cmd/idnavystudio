@@ -176,6 +176,15 @@ TERBARU & GRUP (mengelompokkan data)
   - Cadangan (Pengaturan > Data > Ekspor cadangan) membawa grup dan penandanya bersama memori, catatan, rutinitas, dan profil. Riwayat percakapan
     dan model yang diunduh tidak ikut cadangan.
 
+APLIKASI ID NAVY UNTUK WINDOWS (Windows 10/11, 64-bit)
+  Unduh: https://github.com/harits261199-cmd/idnavystudio/releases/latest/download/ID-NAVY-Setup.exe
+  1. Buka berkasnya. Bila muncul "Windows melindungi PC Anda", klik "Info selengkapnya", lalu "Tetap jalankan" (pembuatnya belum memakai sertifikat berbayar).
+  2. Pembukaan pertama membutuhkan internet sekali. Setelah itu tetap terbuka tanpa internet.
+  Yang ditambahkan dibanding peramban: Pilot tanpa program terpisah, alarm tetap berbunyi walau jendela ditutup (selama ikonnya ada di dekat jam dan komputer tidak tidur),
+  tombol pintas Ctrl+Alt+N, "Panggil kapan saja", dan mulai bersama Windows. Semuanya diatur di Pengaturan > Aplikasi. Pilot dan "Panggil kapan saja" mati sejak awal.
+  Data di peramban tidak ikut pindah: di peramban buka Pengaturan > Data > Ekspor cadangan, lalu di aplikasi pilih Impor cadangan. Otak AI diunduh lagi di dalam aplikasi.
+  Kode aplikasinya ada di folder aplikasi/ (Tauri). Tampilan dan pengetahuan tetap dari alamat ini, jadi pembaruan di sini langsung masuk ke aplikasi.
+
 MEMPERBARUI APLIKASI
   Unggah folder versi baru ke alamat yang SAMA. Tutup ID NAVY sepenuhnya lalu buka lagi (kadang perlu dua kali: versi baru diambil di belakang
   layar dan aktif pada pembukaan berikutnya). Data dan model yang sudah diunduh tetap ada karena alamatnya sama.

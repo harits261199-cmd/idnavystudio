@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 /* ---------- pembaruan ---------- */
-export const SUMBER = 'https://harits261199-cmd.github.io/idnavystudio/aplikasi/versi.json';
+export const SUMBER = 'https://github.com/harits261199-cmd/idnavystudio/releases/latest/download/versi.json';
 export const RILIS = 'https://github.com/harits261199-cmd/idnavystudio/releases/download/';
 const E = (code, message) => Object.assign(new Error(message), { code });
 export const lebihBaru = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
