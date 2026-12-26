@@ -578,18 +578,43 @@ body[data-locked] #app{filter:blur(6px)}
   body[data-view=home]:not([data-dock]) .orbbox{margin-top:auto}
   body[data-view=home]:not([data-dock]) #subtitle{margin-bottom:auto}
   /* widget dibuka di HP (potret): reaktor & subtitle diciutkan ke ukuran minimum (tetap kelihatan + bisa diketuk), supaya dok mengisi hampir seluruh layar, bukan hanya separuh */
-  body[data-view=home][data-dock] .orbbox{height:clamp(104px,13.5dvh,126px);margin:4px 0 4px}
-  /* dulu dibatasi 1,6 baris lalu dipotong: tulisan dua baris hilang atas dan bawahnya. Kini teksnya dipecah per dua baris (97-widgets) dan kotaknya selalu cukup */
-  html body[data-view=home][data-dock] #subtitle{min-height:calc(2.6em + 8px);max-height:none;overflow:visible;padding:3px 14px 5px;margin-bottom:6px;font-size:clamp(14.5px,3.9vw,17px);line-height:1.3}
-  html body[data-view=home][data-dock] #subtitle:empty{min-height:0;padding:0;margin-bottom:4px}
+  body[data-view=home][data-dock] .orbbox{height:clamp(66px,9.2dvh,80px);margin:2px 0 0}
   body[data-view=home][data-dock] .dock{margin-top:0}
 }
+/* ---- HP tegak dengan panel terbuka: hologram dan tulisan kecil dan rapat, di ruang yang TETAP (34 px, dua baris). Panel tidak pernah memendek saat bicara.
+   Label status ("Ketuk untuk mendengarkan") memakai ruang tulisan yang sama dan bersembunyi selama ada tulisan. ---- */
+@media (orientation:portrait) and (max-width:719px){
+  html body[data-view=home][data-dock] #app .orbbox{height:clamp(66px,9.2dvh,80px)!important;margin:2px 0 0!important}
+  html body[data-view=home][data-dock] #app .statelbl{display:block;bottom:-27px;font-size:12.5px;line-height:20px;z-index:1}
+  html body[data-view=home][data-dock] #subtitle,html body[data-view=home][data-dock] #subtitle:empty{height:auto;min-height:34px;max-height:none;overflow:visible;padding:0 10px;margin:0 0 4px;font-size:clamp(12.5px,3.15vw,14px);line-height:1.2;font-weight:600}
+  html body[data-view=home][data-dock] #app.kb .orbbox{height:50px!important}
+  html body[data-view=home][data-dock] #app.kb #subtitle:empty{min-height:4px}html body[data-view=home][data-dock] #app.kb .statelbl{display:none}
+}
+body[data-bicara][data-dock][data-view=home] .statelbl{visibility:hidden}
+
+/* ---- PANEL LAYAR PENUH (tombol di kepala panel, diingat): panel menutup seluruh layar, menyisakan satu bilah tipis di bawah berisi hologram mini (ketuk untuk bicara) dan tulisannya ---- */
+.wd-h>b{flex:1 1 auto;min-width:0}.wd-h .wd-pn{order:2}.wd-h .sg-kbl{order:1}.wd-h .wd-x:not(.wd-pn){order:3}
+.wd-pn svg{width:17px;height:17px}.wd-pn[aria-pressed=true]{color:var(--a1);border-color:var(--a1)}
+body[data-penuh]{--bl:52px;--bb:max(6px,calc(var(--sb,0px) - 14px))}
+html body[data-view=home][data-dock][data-penuh] .stage{position:static!important;z-index:auto!important}
+html body[data-view=home][data-dock][data-penuh] #dock,html body[data-view=home][data-dock][data-penuh] #app .orbbox,html body[data-view=home][data-dock][data-penuh] #app #subtitle{grid-area:auto!important}   /* #app juga grid: tanpa ini letaknya mengikuti kolom, bukan layar */
+html body[data-view=home][data-dock][data-penuh] .top,html body[data-view=home][data-dock][data-penuh] #tabs,html body[data-view=home][data-dock][data-penuh] .hud,html body[data-view=home][data-dock][data-penuh] .tele,html body[data-view=home][data-dock][data-penuh] .home-quick,html body[data-view=home][data-dock][data-penuh] .composer,html body[data-view=home][data-dock][data-penuh] .hl-row,html body[data-view=home][data-dock][data-penuh] .hl-side,html body[data-view=home][data-dock][data-penuh] .hl-pane,html body[data-view=home][data-dock][data-penuh] .hl-call{visibility:hidden!important;pointer-events:none!important}
+html body[data-view=home][data-dock][data-penuh] #dock{position:absolute!important;top:var(--st,0px)!important;left:0!important;right:0!important;bottom:calc(var(--bl) + var(--bb))!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;padding-left:var(--sl,0px);padding-right:var(--sr,0px);z-index:20!important;border-width:0 0 1px;border-radius:0;clip-path:none!important;box-shadow:none;background:var(--bg)}
+html body[data-view=home][data-dock][data-penuh] #dock .wd-body{padding-left:max(14px,calc((100% - 1080px)/2));padding-right:max(14px,calc((100% - 1080px)/2))}
+html body[data-view=home][data-dock][data-penuh] #app .orbbox{position:absolute!important;left:calc(10px + var(--sl,0px));bottom:var(--bb);width:52px!important;height:50px!important;min-height:0!important;max-width:none;margin:0!important;z-index:21}
+html body[data-view=home][data-dock][data-penuh] #app .statelbl{display:block!important;left:62px;right:auto;bottom:15px;font-size:13px;line-height:20px;text-align:left}html body[data-view=home][data-dock][data-penuh] #app .statelbl::before,html body[data-view=home][data-dock][data-penuh] #app .statelbl::after{display:none}
+html body[data-view=home][data-dock][data-penuh] #app #subtitle{position:absolute!important;left:calc(70px + var(--sl,0px));right:calc(12px + var(--sr,0px));bottom:var(--bb);width:auto;max-width:none;height:50px;min-height:0;max-height:none;margin:0!important;padding:0!important;display:flex!important;align-items:center;justify-content:flex-start;text-align:left;text-wrap:wrap;font-size:14px;line-height:1.25;font-weight:600;overflow:visible;background:none;z-index:21}
+html body[data-view=home][data-dock][data-penuh] #app.kb{--bl:0px;--bb:0px}html body[data-view=home][data-dock][data-penuh] #app.kb .orbbox,html body[data-view=home][data-dock][data-penuh] #app.kb #subtitle{visibility:hidden!important}html body[data-view=home][data-dock][data-penuh] #app.kb .statelbl{display:none!important}
+html body[data-view=home][data-dock][data-penuh] .mp-fr{height:clamp(240px,56dvh,760px)}html body[data-view=home][data-dock][data-penuh] .cm-fr{max-height:62dvh}html body[data-view=home][data-dock][data-penuh] .wd-h{padding-top:9px}
+
 /* ---- lanskap pendek (iPhone miring): reaktor kiri; subtitle ≤3 baris + dok di kolom kanan ---- */
 @media (orientation:landscape) and (max-height:520px){
   html[data-target=standalone] .stage .subtitle{grid-column:2;grid-row:2;width:auto;max-width:none;margin:0;padding:0 10px;min-height:0;max-height:none;overflow:visible;font-size:clamp(14px,4vh,18px);align-items:flex-start}
   html[data-target=standalone] .stage .dock{grid-column:2;grid-row:3;width:auto;max-width:none;margin:2px 8px 6px 0;min-height:0}
   body[data-view=home][data-dock] .hud{display:none}
-  body[data-view=home][data-dock] .stage .subtitle{grid-row:1}
+  /* tulisan di kaki hologram (kolom kiri), jadi panel memakai seluruh tinggi kolom kanan */
+  html[data-target=standalone] body[data-view=home][data-dock]:not([data-penuh]) .stage #subtitle{grid-column:1;grid-row:1/-1;align-self:end;z-index:2;min-height:0;padding:2px 6px 4px;margin:0;font-size:13px;line-height:1.22;font-weight:600;align-items:center}
+  html[data-target=standalone] body[data-view=home][data-dock]:not([data-penuh]) .stage .dock{grid-row:1/-1}
 }
 /* tab di dalam lembar (Terbaru, Memori, Catatan, Rutinitas, Timer): bukan bilah navigasi bawah, jadi tanpa sela area aman & latar; lima tab muat satu baris di iPhone 14 Pro Max */
 html[data-target=standalone] .sheet .tabs{padding:2px 0 8px;background:none;gap:4px;flex-wrap:nowrap;justify-content:stretch;margin:6px 0 4px}
@@ -1828,7 +1853,7 @@ PHRASE_MAP.en = {
   'Google Maps': 'Google Maps', 'Google Earth Satelit': 'Google Earth Satellite', 'Waze Live Traffic': 'Waze Live Traffic',
   'Asal (kosong = GPS posisi saya)': 'Origin (blank = My GPS location)',
   'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)': 'Destination (e.g., Airport, City Center…)',
-  '🚗 Mobil': '🚗 Car', '🏍 Motor': '🏍 Motorcycle', '🚲 Sepeda': '🚲 Bicycle', '🚶 Jalan Kaki': '🚶 Walk',
+  '🚗 Mobil': '🚗 Car', '🏍 Motor': '🏍 Motorcycle', '🚲 Sepeda': '🚲 Bicycle', 'Layar penuh': 'Full screen', 'Ukuran biasa': 'Normal size', 'Ukuran panel': 'Panel size', '🚶 Jalan Kaki': '🚶 Walk',
   'Buat Rute & Cek Macet': 'Build Route & Check Traffic', '📍 Posisi GPS Saya': '📍 My GPS Location',
   'Jarak': 'Distance', 'Estimasi Tiba': 'ETA', 'Lalu Lintas': 'Traffic', 'Lalu Lintas (perkiraan)': 'Traffic (estimate)', 'Kecepatan Rata2': 'Avg Speed',
   '🔊 Bacakan Rute': '🔊 Speak Route', 'Petunjuk Belokan (Turn-by-Turn)': 'Turn-by-Turn Directions',
@@ -1957,7 +1982,7 @@ PHRASE_MAP.es = {
   'Google Maps': 'Google Maps', 'Google Earth Satelit': 'Google Earth Satélite', 'Waze Live Traffic': 'Tráfico en vivo de Waze',
   'Asal (kosong = GPS posisi saya)': 'Origen (vacío = mi ubicación GPS)',
   'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)': 'Destino (p. ej. aeropuerto, centro de la ciudad…)',
-  '🚗 Mobil': '🚗 Coche', '🏍 Motor': '🏍 Moto', '🚲 Sepeda': '🚲 Bici', '🚶 Jalan Kaki': '🚶 A pie',
+  '🚗 Mobil': '🚗 Coche', '🏍 Motor': '🏍 Moto', '🚲 Sepeda': '🚲 Bici', 'Layar penuh': 'Pantalla completa', 'Ukuran biasa': 'Tamaño normal', 'Ukuran panel': 'Tamaño del panel', '🚶 Jalan Kaki': '🚶 A pie',
   'Buat Rute & Cek Macet': 'Calcular ruta y ver tráfico', '📍 Posisi GPS Saya': '📍 Mi ubicación GPS',
   'Jarak': 'Distancia', 'Estimasi Tiba': 'Llegada estimada', 'Lalu Lintas': 'Tráfico', 'Lalu Lintas (perkiraan)': 'Tráfico (estimado)', 'Kecepatan Rata2': 'Velocidad media',
   '🔊 Bacakan Rute': '🔊 Leer la ruta en voz alta', 'Petunjuk Belokan (Turn-by-Turn)': 'Indicaciones paso a paso',
@@ -2081,7 +2106,7 @@ PHRASE_MAP.fr = {
   'Google Maps': 'Google Maps', 'Google Earth Satelit': 'Google Earth Satellite', 'Waze Live Traffic': 'Trafic en direct Waze',
   'Asal (kosong = GPS posisi saya)': 'Origine (vide = ma position GPS)',
   'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)': 'Destination (ex. aéroport, centre-ville…)',
-  '🚗 Mobil': '🚗 Voiture', '🏍 Motor': '🏍 Moto', '🚲 Sepeda': '🚲 Vélo', '🚶 Jalan Kaki': '🚶 À pied',
+  '🚗 Mobil': '🚗 Voiture', '🏍 Motor': '🏍 Moto', '🚲 Sepeda': '🚲 Vélo', 'Layar penuh': 'Plein écran', 'Ukuran biasa': 'Taille normale', 'Ukuran panel': 'Taille du panneau', '🚶 Jalan Kaki': '🚶 À pied',
   'Buat Rute & Cek Macet': "Calculer l'itinéraire et vérifier le trafic", '📍 Posisi GPS Saya': '📍 Ma position GPS',
   'Jarak': 'Distance', 'Estimasi Tiba': 'Arrivée estimée', 'Lalu Lintas': 'Trafic', 'Lalu Lintas (perkiraan)': 'Trafic (estimation)', 'Kecepatan Rata2': 'Vitesse moyenne',
   '🔊 Bacakan Rute': "🔊 Lire l'itinéraire à voix haute", 'Petunjuk Belokan (Turn-by-Turn)': 'Instructions tournant par tournant',
@@ -2205,7 +2230,7 @@ PHRASE_MAP.de = {
   'Google Maps': 'Google Maps', 'Google Earth Satelit': 'Google Earth Satellit', 'Waze Live Traffic': 'Waze Live-Verkehr',
   'Asal (kosong = GPS posisi saya)': 'Start (leer = mein GPS-Standort)',
   'Tujuan (mis. Monas, Bandara Soekarno-Hatta…)': 'Ziel (z. B. Flughafen, Stadtzentrum…)',
-  '🚗 Mobil': '🚗 Auto', '🏍 Motor': '🏍 Motorrad', '🚲 Sepeda': '🚲 Fahrrad', '🚶 Jalan Kaki': '🚶 Zu Fuß',
+  '🚗 Mobil': '🚗 Auto', '🏍 Motor': '🏍 Motorrad', '🚲 Sepeda': '🚲 Fahrrad', 'Layar penuh': 'Vollbild', 'Ukuran biasa': 'Normale Größe', 'Ukuran panel': 'Panelgröße', '🚶 Jalan Kaki': '🚶 Zu Fuß',
   'Buat Rute & Cek Macet': 'Route berechnen & Verkehr prüfen', '📍 Posisi GPS Saya': '📍 Mein GPS-Standort',
   'Jarak': 'Entfernung', 'Estimasi Tiba': 'Voraussichtl. Ankunft', 'Lalu Lintas': 'Verkehr', 'Lalu Lintas (perkiraan)': 'Verkehr (geschätzt)', 'Kecepatan Rata2': 'Durchschnittsgeschw.',
   '🔊 Bacakan Rute': '🔊 Route vorlesen', 'Petunjuk Belokan (Turn-by-Turn)': 'Abbiegehinweise',
@@ -2372,7 +2397,7 @@ PHRASE_MAP.ja = {
   "Asal (kosong = GPS posisi saya)": "出発地（空欄=現在地のGPS）",
   "Tujuan (mis. Monas, Bandara Soekarno-Hatta…)": "目的地（例：空港、市街中心部…）",
   "🚗 Mobil": "🚗 車",
-  '🏍 Motor': '🏍 バイク', '🚲 Sepeda': '🚲 自転車',
+  '🏍 Motor': '🏍 バイク', '🚲 Sepeda': '🚲 自転車', 'Layar penuh': '全画面', 'Ukuran biasa': '通常サイズ', 'Ukuran panel': 'パネルのサイズ',
   "🚶 Jalan Kaki": "🚶 徒歩",
   "Buat Rute & Cek Macet": "ルート作成＆渋滞確認",
   "📍 Posisi GPS Saya": "📍 現在のGPS位置",
@@ -2612,7 +2637,7 @@ PHRASE_MAP.zh = {
   "Asal (kosong = GPS posisi saya)": "起点（留空=使用我的GPS位置）",
   "Tujuan (mis. Monas, Bandara Soekarno-Hatta…)": "目的地（例如：机场、市中心…）",
   "🚗 Mobil": "🚗 汽车",
-  '🏍 Motor': '🏍 摩托车', '🚲 Sepeda': '🚲 自行车',
+  '🏍 Motor': '🏍 摩托车', '🚲 Sepeda': '🚲 自行车', 'Layar penuh': '全屏', 'Ukuran biasa': '正常大小', 'Ukuran panel': '面板大小',
   "🚶 Jalan Kaki": "🚶 步行",
   "Buat Rute & Cek Macet": "生成路线并查看路况",
   "📍 Posisi GPS Saya": "📍 我的GPS位置",
@@ -2852,7 +2877,7 @@ PHRASE_MAP.ko = {
   "Asal (kosong = GPS posisi saya)": "출발지 (공란 = 내 GPS 위치)",
   "Tujuan (mis. Monas, Bandara Soekarno-Hatta…)": "목적지 (예: 공항, 시내 중심가…)",
   "🚗 Mobil": "🚗 자동차",
-  '🏍 Motor': '🏍 오토바이', '🚲 Sepeda': '🚲 자전거',
+  '🏍 Motor': '🏍 오토바이', '🚲 Sepeda': '🚲 자전거', 'Layar penuh': '전체 화면', 'Ukuran biasa': '기본 크기', 'Ukuran panel': '패널 크기',
   "🚶 Jalan Kaki": "🚶 도보",
   "Buat Rute & Cek Macet": "경로 생성 및 정체 확인",
   "📍 Posisi GPS Saya": "📍 내 GPS 위치",
@@ -3092,7 +3117,7 @@ PHRASE_MAP.ru = {
   "Asal (kosong = GPS posisi saya)": "Откуда (пусто = моё местоположение GPS)",
   "Tujuan (mis. Monas, Bandara Soekarno-Hatta…)": "Куда (напр., аэропорт, центр города…)",
   "🚗 Mobil": "🚗 Машина",
-  '🏍 Motor': '🏍 Мотоцикл', '🚲 Sepeda': '🚲 Велосипед',
+  '🏍 Motor': '🏍 Мотоцикл', '🚲 Sepeda': '🚲 Велосипед', 'Layar penuh': 'Во весь экран', 'Ukuran biasa': 'Обычный размер', 'Ukuran panel': 'Размер панели',
   "🚶 Jalan Kaki": "🚶 Пешком",
   "Buat Rute & Cek Macet": "Построить маршрут и проверить трафик",
   "📍 Posisi GPS Saya": "📍 Моё местоположение GPS",
@@ -3332,7 +3357,7 @@ PHRASE_MAP.ar = {
   "Asal (kosong = GPS posisi saya)": "نقطة الانطلاق (فارغ = موقعي عبر GPS)",
   "Tujuan (mis. Monas, Bandara Soekarno-Hatta…)": "الوجهة (مثال: المطار، وسط المدينة…)",
   "🚗 Mobil": "🚗 سيارة",
-  '🏍 Motor': '🏍 دراجة نارية', '🚲 Sepeda': '🚲 دراجة هوائية',
+  '🏍 Motor': '🏍 دراجة نارية', '🚲 Sepeda': '🚲 دراجة هوائية', 'Layar penuh': 'ملء الشاشة', 'Ukuran biasa': 'الحجم العادي', 'Ukuran panel': 'حجم اللوحة',
   "🚶 Jalan Kaki": "🚶 سيرًا على الأقدام",
   "Buat Rute & Cek Macet": "إنشاء المسار وفحص الازدحام",
   "📍 Posisi GPS Saya": "📍 موقعي عبر GPS",
@@ -5049,6 +5074,10 @@ function matchOne(text) {
 
   if (/^(?:stop|berhenti|diam|cukup|sudah cukup|hentikan|tutup mulut|sudah|batal|cancel|senyap sebentar)$/.test(s)) return { type: 'stop' };
   if (/^(?:ulangi(?: lagi)?|bilang lagi|apa katamu|ulang|coba ulangi|bisa diulang|ulangi jawabanmu|katakan lagi)$/.test(s)) return { type: 'repeat' };
+  if (NK.platform && NK.platform.standalone) {
+    if (/^(?:tolong |coba )?(?:(?:buat |jadikan |buka |tampilkan |ubah )?(?:panel|menu|jendela|peta|layar)(?:nya)?(?: (?:ini|jadi|menjadi|ke|dibuat|secara))* (?:layar )?penuh|(?:mode |buat |jadikan )?layar penuh|perbesar (?:panel|menu|jendela|peta)(?:nya)?(?: ini)?|(?:panel|menu)(?:nya)? (?:di)?perbesar)$/.test(s)) return { type: 'panel_size', penuh: true };
+    if (/^(?:tolong |coba )?(?:(?:buat |jadikan |ubah )?(?:panel|menu|jendela|peta)(?:nya)?(?: (?:ini|jadi|menjadi|ke|ukuran))* (?:biasa|normal|kecil)|(?:perkecil|kecilkan) (?:panel|menu|jendela|peta)(?:nya)?(?: ini)?|(?:keluar|tutup|matikan)(?: dari)? (?:mode )?layar penuh|ukuran biasa)$/.test(s)) return { type: 'panel_size', penuh: false };
+  }
   if (NK.navpro && NK.navpro.aktif && NK.navpro.aktif.n) {                                   // daftar tempat sedang terbuka di Navigasi: "nomor dua", "yang pertama", "yang terdekat"
     const A = ['satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas', 'dua belas'], x = s.replace(/^(?:ya |oke )?(?:saya )?(?:pilih|ambil|pakai|ke|mau|yang|nomor|nomer|no|pilihan|ke-| )+/, '').replace(/^ke ?(?=\w)/, '').replace(/ (?:saja|aja|itu)$/, '').trim();
     if (/^(?:terdekat|paling dekat|dekat)$/.test(x)) return { type: 'nav_pick', n: 1 }; const n = x === 'pertama' ? 1 : /^\d{1,2}$/.test(x) ? +x : A.indexOf(x) + 1; if (n > 0) return { type: 'nav_pick', n };
@@ -5657,6 +5686,7 @@ const DEF = {
   uiLang: 'id', sttLang: 'id', sttEngine: 'auto', dynamicIsland: false, irHubUrl: '', devVoiceJarvis: '', devVoiceFriday: '', onlineVoices: false, selfCheckAt: 0,
   /* kosakata/slang buatan pengguna (tersinkron) dan saran otomatis (lokal); suara neural Piper per persona (perangkat ini) */
   lexicon: '', lexAuto: '', pron: '', piperJarvis: '', piperFriday: '', autoVoice: true, ttsMode: 'auto', hearAuto: false,
+  panelPenuh: false,                                                                       /* panel (dok) dibuka layar penuh; diubah lewat tombol di kepala panel, Pengaturan, atau suara */
   aktif: 'sangat',                                                                         /* seberapa aktif JARVIS/FRIDAY menyapa dan menawarkan bantuan: sangat | wajar | tenang */
   narasi: 'lengkap'                                                                       /* pemandu suara di MENU: lengkap | ringkas | mati (perangkat ini) */
 };
@@ -10070,6 +10100,7 @@ function mountTileMap(host, state) {
 
   if (state.muat) muat(state.muat, state);
   render();
+  let ukL = wrap.clientWidth, ukT = wrap.clientHeight; if (typeof ResizeObserver !== 'undefined') try { new ResizeObserver(() => { const l = wrap.clientWidth, t = wrap.clientHeight; if (!l || (l === ukL && t === ukT)) return; const dulu = ukL * ukT; ukL = l; ukT = t; if (route && route.poly && (!dulu || Math.abs(l * t - dulu) > dulu * 0.2)) muat(route.poly.concat(destPos ? [[destPos.lat, destPos.lon]] : [])); render(); }).observe(wrap); } catch (_) {}      // panel dibuat layar penuh atau HP diputar: peta digambar ulang seukuran wadahnya
   return {
     get zoom() { return zoom; },
     update(next) {
@@ -19201,6 +19232,7 @@ const ICON = {
   cloud: '<path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5a4.5 4.5 0 0 1-.5 8.5H7z"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  penuh: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>', biasa: '<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
   play: '<path d="M8 5l11 7-11 7V5z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -20072,6 +20104,7 @@ function buildSettings() {
   raw.append(U.sec('Tampilan'),
     U.row('Tema', U.seg([['auto', 'Otomatis'], ['dark', 'Gelap'], ['light', 'Terang']], st.get('theme'), v => { st.set('theme', v); a.applyTheme(); rerender(); }, 'theme')),
     ...(NK.holo ? [NK.holo.row(rerender)] : []),
+    NK.widgets && NK.widgets.setPenuh ? U.row('Ukuran panel', U.seg([['biasa', 'Biasa'], ['penuh', 'Layar penuh']], NK.widgets.penuh() ? 'penuh' : 'biasa', v => { NK.widgets.setPenuh(v === 'penuh'); rerender(); }, 'panel'), 'Panel seperti MENU, Navigasi, dan Cuaca dibuka biasa atau memenuhi layar. Bisa juga lewat tombol di kepala panel, atau dengan suara: "panel layar penuh", "panel biasa".') : null,
     U.row('HUD Mengambang', U.sw(st.get('dynamicIsland') === true, v => { st.set('dynamicIsland', v); NK.island && NK.island.update(); rerender(); }, 'HUD Mengambang', 'di-sw'), 'Pil status mengambang opsional di puncak layar untuk kontrol cepat Bicara, Senter, Remote, LiDAR, dan Keamanan. Mati secara bawaan (banyak perangkat sudah punya Dynamic Island asli perangkat keras).'));
 
   raw.append(U.sec('Otak & belajar mandiri'),
@@ -20788,11 +20821,11 @@ function subParts(t, u) {
   }
   return out;
 }
-function paint(t) { W.sub.textContent = t; W.sub.classList.remove('off'); }
+function paint(t) { W.sub.textContent = t; W.sub.classList.remove('off'); document.body.dataset.bicara = '1'; }
 function subtitle(text, o) {
   if (!W.sub) return; clearTimeout(W.subT); (W.segT || []).forEach(clearTimeout); W.segT = []; o = o || {};
   const t = String(text || '').replace(/\s+/g, ' ').trim();
-  if (!t) { W.sub.classList.add('off'); W.subT = setTimeout(() => { W.sub.textContent = ''; }, 500); return; }
+  if (!t) { W.sub.classList.add('off'); W.subT = setTimeout(() => { W.sub.textContent = ''; delete document.body.dataset.bicara; }, 500); return; }
   W.sub.classList.toggle('long', t.length > 70); const u = ukurSub(t), dengar = /^“/.test(t);
   if (dengar) {                                                            // kata-kata pengguna yang sedang didengar: tampilkan ujungnya, yang terbaru
     let x = t; if (barisSub(x, u) > u.baris) { let k = t.split(' '); while (k.length > 3 && barisSub('… ' + k.join(' '), u) > u.baris) k = k.slice(1); x = '… ' + k.join(' '); } paint(x);
@@ -20805,6 +20838,14 @@ function subtitle(text, o) {
 function subtitleHold() { clearTimeout(W.subT); }
 function subtitleEnd(ms) { clearTimeout(W.subT); W.subT = setTimeout(() => subtitle(''), ms == null ? 1600 : ms); }
 
+/* ---------- panel layar penuh: pilihan pengguna, diingat, berlaku untuk semua panel ---------- */
+const penuh = () => !!(NK.store && NK.store.get('panelPenuh'));
+function pasangPenuh() {
+  const p = penuh(), T = s => NK.i18n && NK.i18n.translateStr ? NK.i18n.translateStr(s) : s, t = T(p ? 'Ukuran biasa' : 'Layar penuh'); if (p) document.body.dataset.penuh = '1'; else delete document.body.dataset.penuh;
+  const b = W.dock && W.dock.querySelector('.wd-pn'); if (b) { b.setAttribute('aria-pressed', String(p)); b.setAttribute('aria-label', t); b.title = t; b.replaceChildren(U().icon(p ? 'biasa' : 'penuh')); }
+}
+function setPenuh(v) { NK.store.set('panelPenuh', !!v); pasangPenuh(); try { window.dispatchEvent(new Event('resize')); } catch (_) {} return penuh(); }
+
 /* ---------- dok ---------- */
 const TITLE = { cuaca: 'Cuaca', lokasi: 'Lokasi', peta: 'Peta', kamera: 'Kamera', berkas: 'Berkas', notifikasi: 'Notifikasi', surel: 'Surel', aplikasi: 'Aplikasi', pengetahuan: 'Pengetahuan', suara: 'Kunci suara', pasang: 'Pasang di iPhone' };
 const STICKY = new Set(['kamera', 'suara', 'berkas', 'pasang']);                  // panel interaktif: tidak ditutup otomatis oleh pewaktu
@@ -20816,9 +20857,9 @@ function show(kind, data, o) {
   if (out && out.nodeType) body.append(out);
   const rawTitle = (data && data.title) || TITLE[kind] || kind;
   const locTitle = (NK.i18n && NK.i18n.translateStr) ? NK.i18n.translateStr(rawTitle) : rawTitle;
-  const head = h('div', { class: 'wd-h' }, h('b', { text: locTitle }), h('button', { type: 'button', class: 'wd-x', 'aria-label': 'Close', title: NK.i18n ? NK.i18n.t('close') : 'Tutup', on: { click: () => hide('user') } }, U().icon('x')));
+  const head = h('div', { class: 'wd-h' }, h('b', { text: locTitle }), h('button', { type: 'button', class: 'wd-x wd-pn', on: { click: () => setPenuh(!penuh()) } }), h('button', { type: 'button', class: 'wd-x', 'aria-label': 'Close', title: NK.i18n ? NK.i18n.t('close') : 'Tutup', on: { click: () => hide('user') } }, U().icon('x')));
   W.dock.replaceChildren(head, body); W.dock.hidden = false; W.dock.dataset.kind = kind; W.kind = kind; W.cur = body; W.destroy = (out && out.destroy) || ctl.destroy || null; W.lastShow = Date.now();
-  U().els.app.dataset.dock = kind; document.body.dataset.dock = kind;
+  pasangPenuh(); U().els.app.dataset.dock = kind; document.body.dataset.dock = kind;
   if (o.view !== false && W.view !== 'home' && !(document.activeElement && document.activeElement.id === 'input')) setView('home');
   clearTimeout(W.timer); if (!STICKY.has(kind) && !o.sticky) W.timer = setTimeout(() => { if (Date.now() - W.lastShow >= AUTO_MS - 200) hide('timeout'); }, AUTO_MS);
   if (NK.narasi) try { NK.narasi.panel(kind, data || {}); } catch (e) { NK.log('error', 'narasi', e && e.message); }
@@ -20975,7 +21016,7 @@ function lockInit(getAfterMs) {
 /* modul lain (98-sense-ui) menambahkan penyaji kartunya sendiri tanpa menyentuh berkas ini */
 function register(kind, fn, title, o) { if (!kind || typeof fn !== 'function' || RENDER[kind]) return false; RENDER[kind] = fn; if (title) TITLE[kind] = title; if (o && o.sticky) STICKY.add(kind); return true; }
 
-NK.widgets = { mount, setView, get view() { return W.view; }, badge, subtitle, subtitleHold, subtitleEnd, show, hide, register, get current() { return W.kind; }, get ctl() { return W.cur; }, get kinds() { return Object.keys(RENDER); }, lock: { show: lockShow, unlock: unlockNow, init: lockInit, get on() { return LK.on; } }, _W: W };
+NK.widgets = { penuh, setPenuh, mount, setView, get view() { return W.view; }, badge, subtitle, subtitleHold, subtitleEnd, show, hide, register, get current() { return W.kind; }, get ctl() { return W.cur; }, get kinds() { return Object.keys(RENDER); }, lock: { show: lockShow, unlock: unlockNow, init: lockInit, get on() { return LK.on; } }, _W: W };
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -25303,6 +25344,7 @@ function localReply(m, lang) {
       SA && NK.widgets.show('navigasi', { dest: m.dest || '', layer: m.layer || 'gmaps' });
       return same(ok + (m.dest ? ' Mencari ' + m.dest + ' di sekitar Anda.' : ' Panel Navigasi Google Maps, Earth, dan Waze dibuka.'));
     }
+    case 'panel_size': { const W1 = NK.widgets; W1.setPenuh(m.penuh); const buka = !!W1.current; return same(m.penuh ? (buka ? ok + ' Panelnya layar penuh.' : ok + ' Panel berikutnya dibuka layar penuh.') : ok + ' Panel kembali ke ukuran biasa.'); }
     case 'nav_pick': { const a = NK.navpro && NK.navpro.aktif; if (!a || !a.n) return same('Belum ada daftar tempat yang terbuka.'); if (m.n > a.n) return same('Pilihannya hanya ' + a.n + '.'); const nama = a.nama(m.n - 1); a.pilih(m.n - 1); return same(ok + ' ' + nama + '. Rutenya saya hitung.'); }
     case 'doc_open': {
       SA && NK.widgets.show('dokumen', {});
@@ -25964,8 +26006,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })(globalThis.NK = globalThis.NK || {});
 
 </script>
-<script src="holo/hologram.js?v=9d115ed0d7a1"></script>
-<script src="holo/tampilan.js?v=9d115ed0d7a1"></script>
+<script src="holo/hologram.js?v=2d36a86f1214"></script>
+<script src="holo/tampilan.js?v=2d36a86f1214"></script>
 <script src="siaga/isi.js?v=69834d425d2d"></script>
 <script src="siaga/siaga.js?v=69834d425d2d"></script>
 <script src="langit/langit.js?v=e55435c9a7f0"></script>

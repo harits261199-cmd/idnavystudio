@@ -130,15 +130,15 @@ function lebar() { try { return matchMedia('(min-width:980px) and (min-height:52
 /* ---------- letak: hologram berdiri di atas tombol mikrofon, atau di dasar kotaknya bila tombol itu tak tampil ---------- */
 function ukur() {
   var a = D.app.getBoundingClientRect(), o = D.box.getBoundingClientRect(), m = D.mic.getBoundingClientRect(), cx = o.left + o.width / 2 - a.left, ada = m.height > 0 && Math.abs(m.left + m.width / 2 - a.left - cx) < 30;
-  var half = Math.max(60, Math.min(cx, a.width - cx)), top = o.top - a.top, base = ada ? m.top + m.height / 2 - a.top : o.bottom - a.top - 16, x = Math.round(cx - half), w = Math.round(half * 2), h = Math.round(a.height);
+  var half = Math.max(60, Math.min(cx, a.width - cx)), top = o.top - a.top, base = ada ? m.top + m.height / 2 - a.top : o.bottom - a.top - (o.height < 100 ? 3 : 16), x = Math.round(cx - half), w = Math.round(half * 2), h = Math.round(a.height);
   if (!S.m || S.m.x !== x || S.m.w !== w || S.m.h !== h) { D.L.style.left = x + 'px'; D.L.style.width = w + 'px'; D.L.style.height = h + 'px'; }
   S.m = { x: x, w: w, h: h, top: top, base: base, bw: o.width, ada: ada }; S.mAt = performance.now();
   if (!H || H.kind !== '3D') diam();
 }
 function frame(w, h) {
-  if (!S.m || performance.now() - S.mAt > 180) ukur(); var m = S.m, pad = Math.min(26, (m.base - m.top) * .05), top = m.top + pad, d = Math.max(50, m.base - top), foto = !H || H.kind !== '3D', kecil = m.base - m.top < 170,
+  if (!S.m || performance.now() - S.mAt > 180) ukur(); var m = S.m, pad = Math.min(26, (m.base - m.top) * .05), top = m.top + pad, foto = !H || H.kind !== '3D', kecil = m.base - m.top < 170, d = Math.max(kecil ? 34 : 50, m.base - top),
     atas = kecil ? (foto ? 21 : 25.5) : 14.8, bawah = foto ? 30 : m.ada ? 28.2 : 22.2;                                       // kotak kecil (panel terbuka): puncak gelang suara ikut dihitung, supaya tidak terpotong deretan tombol di atasnya
-  var k = Math.max(kecil ? 1 : 1.4, Math.min(d / (atas + bawah), m.bw / (m.ada ? 28 : 20), h / 34)), dasar = atas - d / k;
+  var k = Math.max(kecil ? .7 : 1.4, Math.min(d / (atas + bawah), m.bw / (m.ada ? 28 : 20), h / 34)), dasar = atas - d / k;
   return { span: h / k, cy: atas + top / k - h / k / 2, base: dasar, rk: kecil ? .84 : Math.max(.84, Math.min(1, w / 2 / k / 25)), fade: Math.min(30, -dasar - 3) };
 }
 function diam() { if (!S.m) return; var F = frame(S.m.w, S.m.h), k = S.m.h / F.span; D.im.forEach(function (i) { i.style.width = i.style.height = 60 * k + 'px'; i.style.left = '50%'; i.style.top = S.m.h / 2 + (F.cy - 22) * k + 'px'; }); }
