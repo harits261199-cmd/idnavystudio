@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi 40ddc4cf7464 · mesin df5604660f
-// CATATAN: hash aplikasi (40ddc4cf7464) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi 4e8dbf8bc826 · mesin df5604660f
+// CATATAN: hash aplikasi (4e8dbf8bc826) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -36,10 +36,11 @@
 // 2026-12-25 (14): tulisan yang diucapkan tidak lagi terpotong saat panel terbuka (dipecah menurut lebar layar, dua baris utuh), dan gelang suara hologram tampil utuh di kotak kecil, tidak menabrak deretan tombol
 // 2026-12-26: panel tidak lagi memendek saat asisten bicara; hologram dan tulisan diperkecil dan dirapatkan (dua baris tetap); pilihan panel layar penuh (tombol di kepala panel, Pengaturan > Tampilan > Ukuran panel, suara "panel layar penuh" / "panel biasa"), diingat untuk semua panel.
 // 2026-12-26 (2): pembaruan kini masuk sendiri saat online, tanpa menutup aplikasi; dipasang di saat tenang dan bisa dimatikan di Pengaturan > Umum > Pembaruan. Aplikasi ID NAVY untuk Windows (folder aplikasi/): Pilot menyatu, alarm saat jendela ditutup, tombol pintas, panggil kapan saja, mulai bersama Windows.
-const V = 'idnavy-app-40ddc4cf7464', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
-const NAVV = 'ba12b8d9f16e', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const HOLOV = '2d36a86f1214', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const SIAGAV = '69834d425d2d', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+// 2026-12-27: JARVIS dan FRIDAY kini bicara sampai selesai, punya gerak tangan dan emosi, dan ada Mode Pilot tanpa sentuh; di HP mikrofon ditutup selama bicara dan dibuka lagi sesudahnya (ketukan tetap menyela); bibir memakai jam audio; panah peta menghadap jalur dengan pilihan arah jalan di atas; LiDAR pindah ke submenu Kompas
+const V = 'idnavy-app-4e8dbf8bc826', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+const NAVV = '016f8136f79d', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const HOLOV = 'b9eabf0bbbc7', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['emosi.js', 'tangan.js', 'hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'emosi-wajah.json', 'emosi-wajah.bin', 'tangan.json', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const SIAGAV = '3ef72f5aa7c0', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const LANGITV = 'e55435c9a7f0', LANGIT = 'idnavy-langit-' + LANGITV, LANGITF = ['data.js', 'rinci.js', 'langit.js'].map(f => 'langit/' + f + '?v=' + LANGITV);   // Rasi Bintang: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';

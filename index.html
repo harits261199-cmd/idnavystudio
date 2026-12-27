@@ -529,7 +529,7 @@ div.cm-tap-b{background:#ffb648}
 .sn-prod-top{display:flex;gap:12px;align-items:flex-start}.sn-art{flex:none;width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#fff}
 .sn-badges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sn-pill{padding:3px 10px;border-radius:999px;border:1px solid var(--line2);font-size:12px;color:var(--muted)}.sn-pill.warn{border-color:var(--warn,#ffb454);color:var(--warn,#ffb454)}
 .sn-nut{padding:3px 12px;border-radius:999px;font-weight:700;font-size:12.5px;color:#06121c}.sn-nut.nA{background:#3fbf6a}.sn-nut.nB{background:#9bd44a}.sn-nut.nC{background:#f2d43d}.sn-nut.nD{background:#f29a3d}.sn-nut.nE{background:#ef5a4a}
-.sn-det{margin:8px 0;font-size:13.5px}.sn-det summary{cursor:pointer;color:var(--a3);min-height:32px}
+.sn-det{margin:8px 0;font-size:13.5px}.kp-ld{border:1px solid var(--line2);border-radius:10px;padding:0 12px}.kp-ld>summary{min-height:48px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;list-style:none}.kp-ld>summary::-webkit-details-marker{display:none}.kp-ld>summary::after{content:'';margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.kp-ld[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.kp-ld[open]{padding-bottom:12px}.sn-det summary{cursor:pointer;color:var(--a3);min-height:32px}
 .sn-multi{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.sn-care{width:100%}
 .sn-meter{display:flex;align-items:center;justify-content:center;gap:3px;height:64px;margin:8px 0;opacity:.45}.sn-meter.on{opacity:1}
 .sn-meter i{width:5px;height:100%;border-radius:3px;background:var(--a1);transform-origin:center;transform:scaleY(calc(.08 + var(--lv,0) * var(--k,.5)));transition:transform .09s linear;box-shadow:0 0 8px color-mix(in srgb,var(--a1) 50%,transparent)}
@@ -640,20 +640,22 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 .hq-all .wd-btn[data-k=qAnjungan]{grid-column:1/-1;border-color:var(--a1)}
 .hq-btn[data-k=qMenu]{display:none}
 @media(max-width:979px){.hq-btn[data-k=qMenu]{display:inline-flex;align-items:center;order:-3}.hq-btn[data-k=qAnjungan]{order:-2}.hq-btn[data-k=qMap]{order:-1}}
-.tmap-pin{position:absolute;transform:translate(-50%,-100%);font-size:20px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.75))}
+.tmap-rot{position:absolute;inset:0;transform-origin:50% 50%}.tmap[data-arah=haluan] .tmap-t{transform:scale(1.006)}.tmap-arah[aria-pressed=true]{border-color:var(--a1)}.tmap-ctl button[hidden]{display:none}.tmap-arah svg{display:block}
+.tmap-pin{position:absolute;transform:translate(-50%,-100%) rotate(var(--r,0deg));transform-origin:50% 100%;font-size:20px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.75))}
+.tmap-pin.me,.tmap-pin.hz,.tmap-pin.pk,.tmap-pin.wp,.tmap-pin.live{transform-origin:50% 50%}
 .tmap-pin.me{transform:translate(-50%,-50%);color:#38d0ff;font-size:18px;text-shadow:0 0 12px #38d0ff}
-.tmap-pin.hz{transform:translate(-50%,-50%);font-size:16px}
-.tmap-pin.live{color:#3ee6a0;font-size:22px;text-shadow:0 0 14px #3ee6a0;transition:left .3s linear,top .3s linear}
+.tmap-pin.hz{transform:translate(-50%,-50%) rotate(var(--r,0deg));font-size:16px}
+.tmap-pin.live{left:0;top:0;line-height:0;will-change:transform}.tmap-pin.live svg,.tmap-pin.me.arah svg{display:block;overflow:visible}.tmap-pin.me.arah{line-height:0;text-shadow:none}
+.tm-denyut{animation:tmDenyut 1.8s ease-out infinite}@keyframes tmDenyut{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.5);opacity:0}}@media (prefers-reduced-motion:reduce){.tm-denyut{animation:none}}
 .tmap-ctl{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:4px}
 .tmap-ctl button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);background:rgba(4,12,24,.88);color:var(--text);font-size:18px;font-weight:700;display:grid;place-items:center}
 .tmap-attr{position:absolute;left:6px;bottom:4px;z-index:2;padding:1px 6px;border-radius:6px;background:rgba(2,8,16,.72);color:var(--muted);font-size:10px;pointer-events:none}
 .tmap-rings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tmap-ring{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed color-mix(in srgb,#3ee6a0 55%,transparent)}
 .tmap-ring-lbl{position:absolute;transform:translate(-50%,-100%);font-size:10px;color:#3ee6a0;background:rgba(2,8,16,.72);padding:0 4px;border-radius:4px;white-space:nowrap}
-.tmap-pin.live.ecdis-ship{color:#ffb454;text-shadow:0 0 14px #ffb454;font-size:18px}
 .tmap-msg[data-k=gagal][data-r='1']{inset:auto 8px 26px 8px;padding:8px 12px;flex-direction:row;flex-wrap:wrap;gap:4px 10px;border-radius:10px;font-size:12px}.tmap-msg[data-k=gagal][data-r='1'] small,.tmap-msg[data-k=gagal][data-r='1'] span{display:none}.tmap-msg[data-k=gagal][data-r='1'] button{min-height:32px;font-size:12.5px}   /* gambar peta gagal, tetapi garis rutenya tetap terlihat */
 .tmap-pin.dst{line-height:0}.tmap-pin.dst svg{display:block}
-.tmap-pin.pk{transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--a1);color:#07111c;font-size:13px;font-weight:800;display:grid;place-items:center;filter:none;box-shadow:0 0 0 2px rgba(2,8,16,.8);cursor:pointer}
+.tmap-pin.pk{transform:translate(-50%,-50%) rotate(var(--r,0deg));width:26px;height:26px;border-radius:50%;background:var(--a1);color:#07111c;font-size:13px;font-weight:800;display:grid;place-items:center;filter:none;box-shadow:0 0 0 2px rgba(2,8,16,.8);cursor:pointer}
 .tp{display:flex;flex-direction:column;gap:6px;min-width:0}.tp[hidden]{display:none}.tp-l{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--surface)}
 .tp-r{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;align-items:center;min-height:52px;padding:8px 12px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);text-align:left;font-size:15px}.tp-r:first-child{border-top:0}
 .tp-r:active,.tp-r[aria-pressed=true]{background:color-mix(in srgb,var(--a1) 16%,transparent)}
@@ -661,7 +663,7 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 .tp-t{min-width:0}.tp-t b{display:block;font-weight:600;overflow-wrap:anywhere}.tp-t small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
 .tp-j{text-align:right;font-size:13.5px;color:var(--a3);white-space:nowrap}.tp-j small{display:block;color:var(--muted);font-size:12px}
 .tp-i{padding:9px 12px;color:var(--muted);font-size:13px}
-.tmap-pin.wp{transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#ffd23f;color:#1a1400;font-size:11px;font-weight:800;display:grid;place-items:center;filter:none;box-shadow:0 0 0 2px rgba(2,8,16,.72)}
+.tmap-pin.wp{transform:translate(-50%,-50%) rotate(var(--r,0deg));width:18px;height:18px;border-radius:50%;background:#ffd23f;color:#1a1400;font-size:11px;font-weight:800;display:grid;place-items:center;filter:none;box-shadow:0 0 0 2px rgba(2,8,16,.72)}
 
 /* ---- HUD Navigasi Live Turn-by-Turn ---- */
 .nav-hud{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:8px 0;border-radius:14px;background:rgba(62,230,160,.1);border:1px solid rgba(62,230,160,.35)}
@@ -746,7 +748,7 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 /* ===== target ===== */
 globalThis.NK_TARGET = "standalone";
 globalThis.NK_ORIGIN = "static";
-globalThis.NK_BUILD = "861fc7ed4b7b";
+globalThis.NK_BUILD = "4a72eae75a6d";
 /* ===== 00-util.js ===== */
 /* ID NAVY — 00-util: pembantu murni (tanpa DOM) */
 (function (NK) {
@@ -5183,6 +5185,7 @@ function matchOne(text) {
   if ((m = /^(?:aktifkan |nyalakan |pakai |gunakan |beralih ke |ganti ke |ubah ke )?mode (luring|offline|daring|online)$/.exec(s)) || (m = /^(?:aktifkan |nyalakan |pakai |gunakan |beralih ke |ganti ke |ubah ke )(luring|offline|daring|online)$/.exec(s))) return { type: 'netmode', value: /^(luring|offline)$/.test(m[1]) ? 'offline' : 'online' };
   if (/^(?:aktifkan |nyalakan |pakai |gunakan |beralih ke |ganti ke |ubah ke )?(?:mode )?jaringan (?:otomatis|auto)$/.test(s)) return { type: 'netmode', value: 'auto' };
   if ((m = /^(mulai|aktifkan|nyalakan|hidupkan|matikan|nonaktifkan) mode percakapan$/.exec(s))) return { type: 'converse', on: !/^(matikan|nonaktifkan)/.test(m[1]) };
+  if (NK.modePilot && NK.platform && NK.platform.standalone) { const mp = NK.modePilot.cocok(raw); if (mp) return mp; }          // "mode pilot": dipakai tanpa sentuh (98-mode-pilot)
   if (NK.pilot && NK.platform && NK.platform.standalone) { const pc = NK.pilot.matchPC(norm(raw, true), !!(NK.laptop && NK.laptop.pilotMode), !!(NK.device && NK.device.osKind && NK.device.osKind() === 'komputer')); if (pc) return pc; const cp = /\b(?:whatsapp|wa|telegram|surel|email|e-mail|gmail|sms)$|^(?:siapkan|buat(?:kan)?|tulis(?:kan)?|kirim(?:kan)?)\s+(?:draf |draft )?(?:pesan|surel|email|sms)\b.*\b(?:whatsapp|wa|telegram|surel|email|gmail|sms|ke \S+@)/.test(s) && NK.pilot.compose(norm(raw, true)); if (cp && cp.text !== 'hasilnya') return cp; }
   const dv = deviceMatch(s, raw); if (dv) return dv;                       // perintah perangkat (hanya versi iPhone mandiri)
   if (NK.knowledge) { const k = NK.knowledge.match(raw); if (k) return Object.assign({ type: 'knowledge' }, k); }   // tabel yang Anda kirim: model AI, alat AI, editor
@@ -7388,6 +7391,15 @@ function pulseLevel() {                                                      // 
   if (lvlTimer) return; let t = 0;
   lvlTimer = setInterval(() => { t++; const on = Date.now() < lvlUntil; emit('level', on ? 0.35 + 0.4 * Math.abs(Math.sin(t * 0.9)) * (0.6 + Math.random() * 0.4) : 0); if (!on && !V.bq) { clearInterval(lvlTimer); lvlTimer = 0; emit('level', 0); } }, 60);
 }
+/* posisi ucapan suara sistem. Peramban hanya memberi tahu awal tiap kata, jadi di antaranya diperkirakan dari laju yang terus dipelajari per suara, dan menunggu di ujung kata bila suaranya berhenti sejenak. */
+const UC = { id: 0, text: '', i: 0, at: 0, ujung: 0, jalan: false, kata: false, laju: {}, kunci: '' };
+const lajuAwal = rate => 1 / (66 / Math.max(.5, rate || 1));
+const UT = {
+  mulai(text, rate, kunci) { UC.id++; UC.text = text; UC.i = 0; UC.at = Date.now(); UC.jalan = true; UC.kata = false; UC.kunci = kunci; UC.v = UC.laju[kunci] || lajuAwal(rate); UC.ujung = text.length; },
+  kata(i) { const n = Date.now(), dt = n - UC.at, di = i - UC.i; if (UC.kata && dt > 60 && dt < 900 && di > 1) { const v = di / dt; if (v > .004 && v < .05) UC.v = UC.v * .8 + v * .2; } UC.kata = true; UC.i = Math.max(UC.i, i); UC.at = n; const m = /^\S*\s?/.exec(UC.text.slice(UC.i)); UC.ujung = UC.i + (m ? m[0].length : 0); },
+  selesai(ok, mulai) { if (ok && mulai && UC.text.length > 24) { const v = UC.text.length / Math.max(1, Date.now() - mulai); if (v > .004 && v < .05) UC.laju[UC.kunci] = UC.laju[UC.kunci] ? UC.laju[UC.kunci] * .5 + v * .5 : v; } UC.jalan = false; },
+  kini(maju) { if (!UC.jalan || !UC.text) return null; const i = Math.min(UC.ujung, UC.i + (Date.now() - UC.at + (maju || 0) * 1000) * UC.v), habis = i >= UC.ujung && (UC.kata || i >= UC.text.length); return { id: 's' + UC.id, text: UC.text, huruf: i < UC.text.length ? Math.min(i, UC.ujung - .5) : i, f: i / UC.text.length, lvl: habis ? .05 : .8, bersuara: true }; }
+};
 function voiceSetting(persona) { try { return NK.store.get(persona === 'friday' ? 'devVoiceFriday' : 'devVoiceJarvis') || ''; } catch (_) { return ''; } }
 function browserSay(text, o) {
   return new Promise(res => {
@@ -7424,20 +7436,20 @@ function systemSpeak(text, o) {
     const v = pickVoice(want, persona, voiceSetting(persona)); if (!v && !allowOnline() && V.browserVoices && !V.noVoiceNoted) { V.noVoiceNoted = true; emit('no-voice', { lang: want }); }
     const pr = prosodyFor(persona, v, want); let ur = 1; try { const r = +NK.store.get(persona === 'friday' ? 'rateFriday' : 'rateJarvis'); if (r > 0.5 && r < 2) ur = r; } catch (_) {}
     const rate = NK.clamp((o.rate || 1) * pr.rate * ur, 0.6, 1.6);
-    let rest = String(NK.stripMd(text)).trim(), u = null, tries = 0, fin = false, timer = 0, at = 0, begun = 0, last = 0, idx = 0, quiet = 0; if (!rest) return res({ ok: true });
-    const end = r => { if (fin) return; fin = true; clearInterval(timer); u = null; V.live = null; V.bq = Math.max(0, V.bq - 1); res(r); };
-    const hush = () => { u = null; try { ss.cancel(); } catch (_) {} };
+    let rest = String(NK.stripMd(text)).trim(), u = null, tries = 0, ulangan = 0, fin = false, timer = 0, at = 0, begun = 0, last = 0, idx = 0, quiet = 0; if (!rest) return res({ ok: true });
+    const end = r => { if (fin) return; fin = true; clearInterval(timer); UT.selesai(r.ok && !tries, begun); u = null; V.live = null; V.bq = Math.max(0, V.bq - 1); res(r); };
+    const hush = () => { u = null; UT.selesai(false); try { ss.cancel(); } catch (_) {} };
     const again = why => {
       const left = begun && idx > 0 ? rest.slice(idx).trim() : rest;
       if (begun && last && left.length < 12) { hush(); return end({ ok: true }); }                  // tinggal satu kata terakhir: anggap selesai
-      hush(); if (++tries > 2) return end({ ok: false, code: why }); rest = left; at = Date.now(); begun = 0;
+      const maju = begun && idx > 12; hush(); if (maju) tries = 0; if (++tries > 2 || ++ulangan > 7) return end({ ok: false, code: why }); rest = left;                  // setiap kali ada kemajuan, hitungan gagal dimulai lagi: kalimat panjang tetap selesai walau beberapa kali terpotong at = Date.now(); begun = 0;
       setTimeout(() => { if (fin) return; if (V.gen !== gen) return end({ ok: false, code: 'stopped' }); go(); }, 120);
     };
     function go() {
       const me = u = V.live = new SpeechSynthesisUtterance(rest);                                   // V.live: pegang rujukannya, kalau tidak peramban bisa membuang objek ini sebelum onend
       if (v) me.voice = v; me.lang = v ? v.lang : (want === 'en' ? 'en-GB' : (NK.lang ? NK.lang.locale(want) : 'id-ID')); me.rate = rate; me.pitch = pr.pitch; at = Date.now(); begun = last = idx = quiet = 0;
-      const start = () => { if (u !== me || begun) return; begun = Date.now(); V.heard = true; if (o.started) o.started(); pulseLevel(); };
-      me.onstart = start; me.onboundary = e => { if (u !== me) return; start(); last = Date.now(); if (e && e.charIndex >= 0) idx = e.charIndex; pulseLevel(); };
+      const start = () => { if (u !== me || begun) return; begun = Date.now(); V.heard = true; UT.mulai(rest, rate, persona + '|' + want + '|' + (v ? v.name : '')); if (o.started) o.started(); if (o.terdengar) o.terdengar(rest); pulseLevel(); };
+      me.onstart = start; me.onboundary = e => { if (u !== me) return; start(); last = Date.now(); if (e && e.charIndex >= 0) { idx = e.charIndex; UT.kata(idx); } pulseLevel(); };
       me.onend = () => { if (u === me) end({ ok: true }); };
       me.onerror = e => { if (u !== me) return; const c = String((e && e.error) || 'error'); if (V.gen !== gen) return end({ ok: false, code: 'stopped' }); if (c === 'not-allowed') return end({ ok: false, code: 'no_gesture' }); again(/cancel|interrupt/i.test(c) ? 'timeout' : c); };
       try { if (ss.paused && ss.resume) ss.resume(); ss.speak(me); } catch (e) { end({ ok: false, code: 'error', message: e && e.message }); }
@@ -7449,7 +7461,8 @@ function systemSpeak(text, o) {
       if (ss.paused && ss.resume) { try { ss.resume(); } catch (_) {} }
       if (!begun) { if (now - at > (V.wd.start || 3800)) again('timeout'); return; } pulseLevel();
       if (ss.speaking === false && !ss.pending) { if (++quiet >= 3) { const full = last ? idx >= rest.length * 0.7 && rest.slice(idx).trim().length < 40 : now - begun > rest.length * 40 / rate; if (full) end({ ok: true }); else again('timeout'); } return; } quiet = 0;
-      if (last && now - last > 4500) return again('timeout');
+      const lama = rest.length * V.wd.perChar / rate + 4000;                                                    // penanda kata sering berhenti datang di iPhone padahal suaranya masih berjalan: selama mesinnya bilang "masih bicara", beri waktu sewajarnya dulu
+      if (last && now - last > 4500 && (ss.speaking !== true || now - begun > lama || (V.wd.kataMs && now - last > V.wd.kataMs))) return again('timeout');
       if (!last && now - begun > rest.length * V.wd.perChar / rate + 4000) { hush(); end({ ok: true, late: true }); }                     // tanpa penanda kata: sudah lewat dari lama wajarnya
     }, 250);
   });
@@ -7489,7 +7502,10 @@ function splitSay(text) {
 function deviceSay(text, o) {
   const parts = splitSay(text); if (parts.length < 2) return deviceSayPart(text, o);
   const L = NK.lang, lang = L ? L.norm(!o.lang || o.lang === 'auto' ? (L.detect(text, o.hint) || o.hint || 'id') : o.lang) : o.lang;                          // satu bahasa untuk seluruh teks
-  return Promise.all(parts.map(p => deviceSayPart(p, Object.assign({}, o, { lang })))).then(rs => rs.find(r => !r.ok) || { ok: true, ms: rs.reduce((n, r) => n + (r.ms || 0), 0) });
+  return Promise.all(parts.map(p => deviceSayPart(p, Object.assign({}, o, { lang })))).then(rs => {
+    const x = rs.filter(r => !r.ok), ringan = x.length === 1 && rs.length > 2 && x[0].code === 'timeout';                                                      // satu kalimat tersendat di tengah laporan panjang bukan alasan menghentikan sisanya
+    return x.length && !ringan ? x[0] : { ok: true, ms: rs.reduce((n, r) => n + (r.ms || 0), 0) };
+  });
 }
 function deviceSayPart(text, o) {
   const persona = o.persona === 'friday' ? 'friday' : 'jarvis', PR = NK.prosody, L = NK.lang;
@@ -7503,7 +7519,9 @@ function deviceSayPart(text, o) {
     if (V.gen !== gen) return Promise.resolve({ ok: false, code: 'stopped' }); if (V.sysDead === gen) return Promise.resolve({ ok: false, code: 'timeout' });       // suara sistem sudah terbukti mati di giliran ini: jangan menunggu lagi per potongan
     if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return Promise.resolve({ ok: false, code: 'no_tts' });
     emit('subtitle', { text: shown, ms: Math.round(shown.length * 68 / (NK.clamp(o.rate || 1, 0.6, 1.6))) });          // suara sistem tak punya garis waktu: perkirakan lama ucapan
-    return systemSpeak(spoken, { lang, rate: o.rate, persona, started: slot && slot.started }).then(r => { if (!r.ok && r.code !== 'stopped') V.sysDead = gen; return r; });
+    return systemSpeak(spoken, { lang, rate: o.rate, persona, started: slot && slot.started }).then(r => {
+      if (r.ok) V.sysGagal = 0; else if (r.code !== 'stopped') { V.sysGagal = V.sysGagalGen === gen ? (V.sysGagal || 0) + 1 : 1; V.sysGagalGen = gen; if (V.sysGagal > 1 || r.code === 'no_gesture') V.sysDead = gen; }                // satu potongan gagal: lanjut ke kalimat berikutnya; baru menyerah bila dua berturut-turut gagal
+      return r; });
   };
   const PP = NK.ia && NK.ia.piper; let rt = null; try { rt = PP && NK.mouth && PP.route ? PP.route(persona, lang) : null; } catch (_) {}
   const kok = lang === 'en' && kokoroReady() && !!NK.mouth;
@@ -7613,6 +7631,8 @@ NK.voice = {
   },
 
   get kind() { return V.kind; },
+  /* apa yang sedang terdengar SAAT INI, dari jam audionya sendiri (dipakai bibir hologram) */
+  kini(maju) { try { return UT.kini(maju) || (NK.mouth && NK.mouth.kini ? NK.mouth.kini(maju) : null); } catch (_) { return null; } },
   get canListen() { return V.server ? !!(NK.platform && NK.platform.canMic) : (!!V.dict && !V.dBlocked); },
   get server() { return !!V.server; },
   get dictKind() { return V.dKind; },
@@ -7713,7 +7733,7 @@ const audio = NK.audio = {
 
 /* ---------- mulut ---------- */
 const H = {}; const emit = (e, p) => (H[e] || []).slice().forEach(fn => { try { fn(p); } catch (x) { NK.log('error', 'mouth ' + e, x && x.message); } });
-const Q = { items: [], next: 0, state: 'idle', chain: null, tick: 0, lvl: 0, cur: null, inflight: 0, wait: [], slot: null, ct: 0, still: 0 };
+const Q = { items: [], next: 0, state: 'idle', chain: null, tick: 0, lvl: 0, cur: null, inflight: 0, wait: [], slot: null, ct: 0, still: 0, pra: null };
 let an = null, gain = null, seq = 0;
 
 function setState(s, reason) { if (Q.state === s) return; Q.state = s; emit('state', { state: s, reason }); }
@@ -7762,7 +7782,18 @@ async function fetchAudio(it) {
     return await decode(c, r.wav);
   } finally { release(); }
 }
+/* peta satu potongan suara: per 10 md seberapa keras (0..1) dan sudah berapa bagian yang benar-benar "bersuara" (jeda dan hening tidak dihitung). Dengan ini bibir hologram berhenti tepat saat suaranya berhenti. */
+function petaSuara(buf) {
+  try {
+    const x = buf.getChannelData(0), n = Math.max(1, Math.round(buf.sampleRate / 100)), m = Math.ceil(x.length / n), k = new Float32Array(m), f = new Float32Array(m); let pk = 0, i, j;
+    for (i = 0; i < m; i++) { let s = 0, c = 0; for (j = i * n; j < Math.min(x.length, i * n + n); j += 2) { s += x[j] * x[j]; c++; } k[i] = Math.sqrt(s / Math.max(1, c)); if (k[i] > pk) pk = k[i]; }
+    if (pk < 1e-4) return null; const urut = Float32Array.from(k).sort(), acuan = Math.max(pk * .35, urut[Math.floor(m * .9)]); let sum = 0;
+    for (i = 0; i < m; i++) { k[i] = Math.min(1, k[i] / acuan); sum += k[i] > .07 ? 1 : 0; f[i] = sum; } if (!sum) return null; for (i = 0; i < m; i++) f[i] /= sum; return { k, f };
+  } catch (_) { return null; }
+}
+const pra = () => { try { return M.pra ? M.pra() : null; } catch (_) { return null; } };
 function pump() {
+  if (Q.pra) return; { const p = Q.items.some(i => i.buf && !i.scheduled) ? pra() : null; if (p && p.then) { const lanjut = () => { Q.pra = null; pump(); }; Q.pra = p; p.then(lanjut, lanjut); return; } }       // mikrofon ditutup dulu, baru suara keluar
   const c = audio.ctx(); if (!c) return; chainNodes(c); if (c.state !== 'running' && c.resume) { try { c.resume().catch(() => {}); } catch (_) {} }
   for (const it of Q.items) {
     if (it.scheduled) continue; if (!it.buf) break;                       // urutan dijaga: item belum siap menahan yang di belakangnya
@@ -7778,6 +7809,7 @@ async function runSlot(it, fn) {
   it.hold = true; const before = () => { const i = Q.items.indexOf(it); return i <= 0 || Q.items.slice(0, i).every(x => x.done); };
   while (!it.cancelled && !before()) await new Promise(r => setTimeout(r, 30));
   let r = { ok: false, code: 'stopped' };
+  if (!it.cancelled) { const p = pra(); if (p && p.then) { try { await p; } catch (_) {} } }
   if (!it.cancelled) {
     Q.slot = it; try { r = (await fn({ started() { if (!it.cancelled) { Q.cur = it; setState('speaking'); } } })) || { ok: true }; } catch (e) { r = { ok: false, code: 'error', message: e && e.message }; }
     if (Q.slot === it) Q.slot = null;
@@ -7792,6 +7824,12 @@ const M = NK.mouth = {
   get speaking() { return Q.state !== 'idle'; },
   get level() { return Q.lvl; },
   get state() { return Q.state; },
+  pra: null,
+  /* potongan yang SEDANG terdengar: {id, text, f: bagian yang sudah diucapkan 0..1, lvl: keras suara saat ini}. Dihitung dari jam audio dikurangi jeda keluarannya (mis. earphone Bluetooth), bukan dari jam layar. */
+  kini(maju) {
+    const c = _ctx; if (!c || Q.slot || !Q.items.length) return null; const lat = Math.min(.5, Math.max(0, (c.outputLatency || c.baseLatency || 0))), now = c.currentTime - lat + (maju || 0), it = Q.items.find(i => i.scheduled && i.buf && i.start <= now && now < i.end); if (!it) return null;
+    const t = now - it.start, p = it.peta, i = p ? Math.min(p.k.length - 1, Math.floor(t * 100)) : 0; return { id: it.id, text: it.spoken, f: p ? p.f[i] : t / Math.max(.01, it.end - it.start), lvl: p ? p.k[i] : Q.lvl, bersuara: !!p };
+  },
   /* fn(slot) → Promise<{ok,code}>: ucapan dari mesin lain (suara sistem) pada gilirannya sendiri. Tanpa konteks audio pun tetap berurutan. */
   slot(fn) { const it = mkItem({}); Q.items.push(it); setState(Q.state === 'idle' ? 'starting' : Q.state); startTick(); return runSlot(it, fn); },
   /* o.alt: mesin neural kedua; o.fallback(slot): dipanggil pada giliran potongan ini bila neural tetap gagal.
@@ -7805,7 +7843,7 @@ const M = NK.mouth = {
     Q.items.push(it); setState(Q.state === 'idle' ? 'starting' : Q.state); startTick();
     return fetchAudio(it).then(buf => {
       if (it.cancelled) return { ok: false, code: 'stopped' };
-      it.buf = buf; pump();
+      it.buf = buf; it.peta = petaSuara(buf); pump();
       return new Promise(res => { const t = setInterval(() => { if (it.done || it.cancelled) { clearInterval(t); res(it.cancelled ? { ok: false, code: it.failed || 'stopped' } : { ok: true, ms: Math.round((it.end - it.start) * 1000) }); } }, 60); });
     }, e => {
       if (!it.cancelled && e && e.code === 'empty') { it.done = true; it.scheduled = true; pump(); if (Q.items.every(x => x.done) && !Q.items.some(x => x.end)) finish('completed'); return { ok: true, empty: true }; }   // potongan tanpa kata (mis. hanya simbol): lewati
@@ -7844,8 +7882,11 @@ const S = {
   stream: null, src: null, node: null, proc: null, mute: null, seg: null, on: false, hold: false, starting: null, lvl: 0, wake: null, busy: 0, owner: null, strict: 'normal', lock: false,
   bytes: 0, mode: '', gen: 0, userStopped: true, frames: 0, lastFrameAt: 0, startedAt: 0, drops: 0, restarts: 0, fails: 0, lastError: '', needGesture: false, retryTimer: 0, watch: 0,
   floorDb: null, clip: 0, clipFrames: 0, muted: false, devSig: '', loadedStt: false, vad: null, constraints: null, label: '', sr: 0,
-  webRec: null, webRestart: 0, webInterim: ''
+  webRec: null, webRestart: 0, webInterim: '',
+  parkir: false, sunyiAt: 0, tertunda: '', webTutup: null, webBeres: null
 };
+/* HP dan tablet: mikrofon dan suara berebut satu perangkat audio. Kalau mikrofon tetap terbuka (atau dibuka ulang) saat ID NAVY bicara, iPhone memotong suaranya. */
+const HP = () => !!(NK.platform && NK.platform.ios) || /Android/i.test((globalThis.navigator && globalThis.navigator.userAgent) || '');
 const webSpeechCtor = () => globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition || null;
 const sttEnginePref = () => { try { const v = NK.store && NK.store.get && NK.store.get('sttEngine'); return ['auto', 'whisper', 'browser'].includes(v) ? v : 'auto'; } catch (_) { return 'auto'; } };
 const canWebSpeech = () => !!(webSpeechCtor() && !S.webRusak && (typeof navigator === 'undefined' || navigator.onLine !== false));
@@ -7989,6 +8030,7 @@ function startWebSpeech(gen) {
       if (err === 'network' && whisperInstalled()) { NK.log('warn', 'webspeech offline, beralih ke whisper luring'); lost('webspeech_offline'); }
     };
     r.onend = () => {
+      if (S.webBeres) S.webBeres();
       if (S.webRec === r) S.webRec = null;
       const tail = S.webInterim.trim(); S.webInterim = '';
       if (tail && !S.hold && S.on && S.gen === gen) {
@@ -8025,6 +8067,7 @@ async function open() {
   const ac = NK.audio.ctx(); if (!ac) throw mkErr('unavailable', 'Audio tidak tersedia');
   NK.audio.unlock(); const buka0 = !S.mikBuka; if (buka0) { S.mikBuka = true; NK.audio.mikMulai(); } else NK.audio.session('play-and-record');
   let stream; try { stream = await openMic(); } catch (e) { if (buka0) { S.mikBuka = false; NK.audio.mikSelesai(); } throw e; } const gen = ++S.gen;
+  if (S.userStopped) { try { stream.getTracks().forEach(t => t.stop()); } catch (_) {} if (S.mikBuka) { S.mikBuka = false; NK.audio.mikSelesai(); } throw mkErr('stopped', 'Dibatalkan'); }          // sempat dibisukan saat izin/perangkat masih disiapkan: jangan menyala sendiri
   if (ac.state !== 'running') { try { await withTimeout(ac.resume(), 2500, 'resume_timeout'); } catch (_) {} }
   teardown(); S.stream = stream; S.seg = makeSeg(); if (S.hold) S.seg.hold(true); S.frames = 0; S.lastFrameAt = Date.now(); S.startedAt = Date.now(); S.muted = false;
   try { if (micSafe()) throw mkErr('safe_mode', 'mode aman'); await setupWorklet(ac, stream); } catch (e) { NK.log('warn', 'AudioWorklet tak dipakai', e && (e.code || e.message)); try { S.node && S.node.disconnect(); } catch (_) {} S.node = null; setupScript(ac, stream); }
@@ -8035,8 +8078,26 @@ async function open() {
     t.onunmute = () => { S.muted = false; };
   });
   S.devSig = await deviceSig();
-  S.on = true; S.fails = 0; S.needGesture = false; acquireWake(); startWatch(); emit('state', { state: 'listening' });
+  S.on = true; S.fails = 0; S.needGesture = false; S.parkir = false; S.tertunda = ''; acquireWake(); startWatch(); emit('state', { state: 'listening' });
+  if (S.hold) tahan();                                                                 // ID NAVY mulai bicara saat mikrofon sedang dibuka
   prewarmStt();
+}
+/* selama ID NAVY bicara. HP: aliran mikrofon ditutup sungguhan, jadi suara keluar penuh lewat pengeras dan tidak terpotong. Komputer: cukup dibisukan, supaya langsung siap lagi. */
+function hidupkan(on) { try { if (S.stream) S.stream.getAudioTracks().forEach(t => { t.enabled = on; }); } catch (_) {} }
+function tahan() {
+  if (!S.on) return; if (!HP()) { hidupkan(false); return; }
+  if (S.mode === 'webspeech') { if (S.mikBuka) { S.mikBuka = false; NK.audio.mikSelesai(); } return; }
+  if (!S.stream) return; S.parkir = true; S.gen++; teardown(); if (S.mikBuka) { S.mikBuka = false; NK.audio.mikSelesai(); } S.sunyiAt = Date.now();
+}
+async function lepas() {
+  if (!S.on) return; S.lastFrameAt = Date.now(); S.startedAt = Date.now();
+  if (S.mode === 'webspeech') { if (!S.mikBuka) { S.mikBuka = true; NK.audio.mikMulai(); } return; }
+  if (S.parkir) {
+    if (S.starting) return; S.starting = open().finally(() => { S.starting = null; });
+    try { await S.starting; } catch (e) { S.parkir = false; if (S.userStopped || (e && e.code === 'stopped')) return; S.on = true; lost((e && e.code) || 'mic_error'); }
+    return;
+  }
+  hidupkan(true); if (S.tertunda) { const r = S.tertunda; S.tertunda = ''; lost(r); }
 }
 function prewarmStt() {                                                                // muat pengenal suara sambil menunggu pengguna bicara (jangan menunda ucapan pertama)
   const ia = NK.ia; if (!ia || !ia.sttEnsure || S.loadedStt) return; S.loadedStt = true;
@@ -8048,6 +8109,7 @@ function startWatch() {
   if (S.watch) return;
   S.watch = setInterval(() => {
     if (!S.on) return; const now = Date.now(), ac = NK.audio.ctx();
+    if (S.hold || S.parkir) { S.lastFrameAt = S.startedAt = now; return; }              // ID NAVY sedang bicara: jangan menyentuh perangkat audio (inilah yang dulu memotong suara di HP)
     if (ac && ac.state !== 'running') { if (ac.state === 'closed') return lost('ctx_closed'); S.needGesture = true; ac.resume().then(() => { if (ac.state === 'running') S.needGesture = false; }).catch(() => {}); if (now - S.lastFrameAt > 6000) emit('error', { code: 'needs_tap' }); return; }
     if (now - S.lastFrameAt > 3200 && now - S.startedAt > 3500) lost('stalled');
     if (now - (S.learnAt || 0) > 30000 && S.frames > 150) learn(now);                               // belajar dari pemakaian nyata: lantai derau, clipping, pengaturan yang benar-benar diberikan perangkat
@@ -8064,7 +8126,7 @@ function learn(now) {
 }
 /* mikrofon hilang: bersihkan lalu buka ulang dengan jeda bertahap (0,6 → 1,2 → 2,4 → … maks 15 dtk). Tanpa batas percobaan selama pengguna tidak mematikannya. */
 function lost(reason) {
-  if (!S.on && !S.starting) return; S.drops++; S.lastError = reason; NK.log('warn', 'mikrofon terputus', reason);
+  if (!S.on && !S.starting) return; if ((S.hold || S.parkir) && reason !== 'manual') { S.tertunda = reason; return; } S.drops++; S.lastError = reason; NK.log('warn', 'mikrofon terputus', reason);
   const wasOn = S.on; S.on = false; teardown(); stopWatch(); try { S.wake && S.wake.release(); } catch (_) {} S.wake = null;
   if (wasOn) emit('state', { state: 'recovering', reason });
   schedule(reason);
@@ -8074,7 +8136,7 @@ function schedule(reason) {
   const wait = Math.min(15000, 600 * Math.pow(2, Math.min(S.fails, 5)));
   S.retryTimer = setTimeout(async () => {
     S.retryTimer = 0; if (S.userStopped || S.on) return;
-    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') { schedule(reason); return; }      // di latar belakang iOS tidak boleh merekam: tunggu kembali
+    if (S.hold || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) { schedule(reason); return; }      // di latar belakang iOS tidak boleh merekam: tunggu kembali
     try { S.restarts++; await ears.start(true); }
     catch (e) {
       S.fails++; S.lastError = (e && e.code) || 'mic_error';
@@ -8086,7 +8148,7 @@ function schedule(reason) {
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible' || S.userStopped) return;
+    if (document.visibilityState !== 'visible' || S.userStopped || S.hold || S.parkir) return;                       // ditahan: dibuka lagi oleh hold(false)
     const ac = NK.audio.ctx(); if (ac && ac.state !== 'running') ac.resume().catch(() => {});
     if (S.on) { acquireWake(); setTimeout(() => { const t = S.stream && S.stream.getAudioTracks()[0]; if (S.on && (!t || t.readyState !== 'live')) lost('resume_dead'); }, 800); }
     else if (!S.starting) { S.fails = 0; schedule('visible'); }
@@ -8122,24 +8184,30 @@ const ears = NK.ears = {
     try { return await S.starting; } catch (e) { if (!auto) { S.userStopped = true; } throw e; }
   },
   stop(silent) {
-    S.userStopped = true; clearTimeout(S.retryTimer); S.retryTimer = 0; S.on = false; stopWatch(); S.gen++; teardown();
+    S.userStopped = true; clearTimeout(S.retryTimer); S.retryTimer = 0; S.on = false; S.parkir = false; S.tertunda = ''; stopWatch(); S.gen++; teardown();
     try { S.wake && S.wake.release(); } catch (_) {} S.wake = null; S.seg = null; S.lvl = 0; if (S.mikBuka) { S.mikBuka = false; NK.audio.mikSelesai(); } else NK.audio.session('playback');
     if (!silent) emit('state', { state: 'idle' });
   },
   /* jeda penangkapan saat ID NAVY sendiri berbicara (cegah mendengar suaranya sendiri) */
   hold(h) {
-    S.hold = !!h; if (S.seg) S.seg.hold(!!h);
+    const beda = S.hold !== !!h; S.hold = !!h; if (S.seg) S.seg.hold(!!h);
+    if (beda) { if (S.hold) tahan(); else lepas(); }
     if (S.mode === 'webspeech' && S.on) {
-      if (S.hold && S.webRec) { try { S.webRec.abort(); } catch (_) {} }
+      if (S.hold && S.webRec) { if (!S.webTutup) S.webTutup = new Promise(res => { const t = setTimeout(() => S.webBeres && S.webBeres(), 900); S.webBeres = () => { clearTimeout(t); S.webBeres = null; setTimeout(() => { S.webTutup = null; res(); }, HP() ? 140 : 0); }; }); try { S.webRec.abort(); } catch (_) {} }
       else if (!S.hold && !S.webRec && !S.webRestart) { const g = S.gen; S.webRestart = setTimeout(() => { if (S.on && !S.hold && S.gen === g && S.mode === 'webspeech') startWebSpeech(g); }, 180); }
     }
+  },
+  get ditahan() { return S.hold || S.parkir; },
+  /* dipanggil tepat sebelum suara keluar: janji yang selesai setelah mikrofon benar-benar diam, atau null bila sudah */
+  sunyi() {
+    if (S.webTutup) return S.webTutup; const sisa = S.parkir ? 150 - (Date.now() - S.sunyiAt) : 0; return sisa > 0 ? new Promise(r => setTimeout(r, sisa)) : null;
   },
   /* uji: dorong PCM 16 kHz langsung ke alur ucapan (dipakai uji otomatis & pendaftaran manual) */
   injectUtterance(pcm) { return handle(pcm, Math.round(pcm.length / D().SR * 1000)); },
   /* paksa buka ulang (tombol "Perbaiki" di panel) */
   async reconnect() { S.userStopped = false; S.fails = 0; if (S.on) { lost('manual'); return true; } return ears.start(); },
   /* untuk uji unit */
-  _sttLang: sttLang, _emit: emit, _learn: () => learn(Date.now())
+  _sttLang: sttLang, _emit: emit, _uji: { S, lost }, _learn: () => learn(Date.now())
 };
 
 function onSeg(out) {
@@ -9763,9 +9831,19 @@ function lacakGaris(route, o) {
     if (sisa <= tiba || hav(pos, { lat: P[n - 1][0], lon: P[n - 1][1] }) <= tiba) { idx = steps.length; return { arrived: true, idx, distM: 0, remainingKm: 0, offM: Math.round(q.d), di }; }
     idx = mulai; while (idx < steps.length - 1 && cum[steps[idx].at] <= s + 4) idx++;
     const t = steps[idx], dx = (b[1] - a[1]) * Math.cos(a[0] * rad), dy = b[0] - a[0];
-    return { arrived: false, idx, distM: Math.max(0, Math.round(cum[t.at] - s)), bearing: ((Math.atan2(dx, dy) / rad) + 360) % 360, text: t.text, icon: t.icon || '⬆', remainingKm: +(sisa / 1000).toFixed(1), sisaBagian: total ? sisa / total : 0, offM: Math.round(q.d), keluar: !ada, di: ada ? di : null };
+    return { arrived: false, idx, distM: Math.max(0, Math.round(cum[t.at] - s)), bearing: ((Math.atan2(dx, dy) / rad) + 360) % 360, s, text: t.text, icon: t.icon || '⬆', remainingKm: +(sisa / 1000).toFixed(1), sisaBagian: total ? sisa / total : 0, offM: Math.round(q.d), keluar: !ada, di: ada ? di : null };
   }
-  return { update, reset() { idx = mulai; seg = 0; s = 0; }, get curIdx() { return idx; } };
+  /* titik dan arah jalan pada jarak m dari awal rute. Arahnya diambil dari 12 m ke depan, jadi panah menoleh mengikuti tikungan, bukan melompat di tiap patahan garis. */
+  const di = m => { m = Math.max(0, Math.min(total, m)); let a = 0, b = n - 1; while (b - a > 1) { const c = (a + b) >> 1; if (cum[c] <= m) a = c; else b = c; } const L = cum[b] - cum[a] || 1, t = (m - cum[a]) / L; return [P[a][0] + (P[b][0] - P[a][0]) * t, P[a][1] + (P[b][1] - P[a][1]) * t]; };
+  function titik(m) { const p = di(m), q = m + 12 <= total ? di(m + 12) : null, r = q ? p : di(total - 12), e = q || di(total), dx = (e[1] - r[1]) * Math.cos(p[0] * rad), dy = e[0] - r[0]; return { lat: p[0], lon: p[1], bearing: ((Math.atan2(dx, dy) / rad) + 360) % 360 }; }
+  return { update, titik, total, reset() { idx = mulai; seg = 0; s = 0; }, get curIdx() { return idx; } };
+}
+/* arah yang ditampilkan panah: mengikuti jalurnya. GPS hanya menang bila memang melaju ke arah lain (salah arah) atau sudah keluar dari jalur; saat diam arah terakhir dipertahankan. */
+const sudut = (a, b) => { const dx = (b.lon - a.lon) * Math.cos(a.lat * Math.PI / 180), dy = b.lat - a.lat; return ((Math.atan2(dx, dy) * 180 / Math.PI) + 360) % 360; };
+const beda = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+function hadapan(o) {
+  const v = o.speed == null ? null : o.speed, gps = o.gps != null && isFinite(o.gps) && o.gps >= 0 && (v == null || v > 1) ? o.gps : null, jalan = o.jalan != null && isFinite(o.jalan) ? o.jalan : null;
+  if (jalan != null && !(gps != null && v != null && v > 2.5 && beda(gps, jalan) > 75)) return jalan; if (gps != null) return gps; if (o.gerak != null) return o.gerak; return o.lama != null ? o.lama : 0;
 }
 function createLiveTracker(route, o) {
   o = o || {};
@@ -9925,6 +10003,12 @@ function unproject(x, y, z) {
   return [latRad * 180 / Math.PI, lon];
 }
 
+/* penanda posisi: ujung lancipnya SELALU bagian depan (menghadap utara pada 0°), dengan sorot cahaya ke arah hadap. Tanda panah lama memakai huruf yang aslinya menghadap ke kanan, jadi selalu meleset 90°. */
+const PENANDA = {
+  panah: '<svg viewBox="-32 -44 64 76" width="64" height="76" style="transform:translateY(-6px)" aria-hidden="true"><defs><linearGradient id="tmSorot" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3ee6a0" stop-opacity=".55"/><stop offset="1" stop-color="#3ee6a0" stop-opacity="0"/></linearGradient></defs><path class="tm-sorot" d="M0 0L-20 -42A46 46 0 0 1 20 -42Z" fill="url(#tmSorot)"/><circle class="tm-denyut" r="16" fill="#3ee6a0" fill-opacity=".22"/><path d="M0 -19L13.5 14L0 7L-13.5 14Z" fill="#fff" stroke="#04101c" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 -14.5L10 10.4L0 5.2Z" fill="#17b97a"/><path d="M0 -14.5L-10 10.4L0 5.2Z" fill="#3ee6a0"/></svg>',
+  kapal: '<svg viewBox="-32 -44 64 76" width="64" height="76" style="transform:translateY(-6px)" aria-hidden="true"><path class="tm-sorot" d="M0 -20V-42" stroke="#ffb454" stroke-width="2"/><circle class="tm-denyut" r="17" fill="#ffb454" fill-opacity=".16"/><path d="M0 -20C5 -13 7 -6 7 3V16H-7V3C-7 -6 -5 -13 0 -20Z" fill="#ffb454" stroke="#04101c" stroke-width="1.6" stroke-linejoin="round"/><path d="M-4 -2H4M-4 5H4" stroke="#04101c" stroke-width="1.6"/></svg>'
+};
+const arahAwal = P => { let i = 1; while (i < P.length - 1 && hav({ lat: P[0][0], lon: P[0][1] }, { lat: P[i][0], lon: P[i][1] }) < 15) i++; return sudut({ lat: P[0][0], lon: P[0][1] }, { lat: P[i][0], lon: P[i][1] }); };
 function mountTileMap(host, state) {
   const NS = 'http://www.w3.org/2000/svg';
   const wrap = document.createElement('div');
@@ -9943,7 +10027,9 @@ function mountTileMap(host, state) {
   const bOut = document.createElement('button'); bOut.type = 'button'; bOut.textContent = '−'; bOut.title = 'Zoom out';
   const attr = document.createElement('div'); attr.className = 'tmap-attr';
   ctl.append(bIn, bOut);
-  wrap.append(tiles, svg, pins, ringsLayer, liveLayer, msg, ctl, attr);
+  const rot = document.createElement('div'); rot.className = 'tmap-rot'; rot.append(tiles, svg, pins, ringsLayer, liveLayer);          // semua yang menempel di bumi: digeser dan diputar sebagai satu lembar saat perjalanan
+  const bArah = document.createElement('button'), bIkut = document.createElement('button'); bArah.type = bIkut.type = 'button'; bArah.className = 'tmap-arah'; bIkut.className = 'tmap-ikut'; bArah.hidden = bIkut.hidden = true; bIkut.textContent = '◎'; bIkut.title = dua('Ikuti posisi saya', 'Follow my position'); bIkut.setAttribute('aria-label', bIkut.title); bArah.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2l5 10H7z" fill="#ff5b66"/><path d="M12 22l5-10H7z" fill="#dbe7f3"/></svg>';
+  ctl.append(bArah, bIkut); wrap.append(rot, msg, ctl, attr);
   host.replaceChildren(wrap);
 
   let lat = state.lat != null ? state.lat : -6.17539;
@@ -9959,7 +10045,11 @@ function mountTileMap(host, state) {
   let picks = state.picks || [], onPick = state.onPick || null; // pilihan tempat hasil pencarian: pin bernomor yang bisa diketuk
   let onTap = state.onTap || null; // bila diset: ketuk peta (bukan geser) memanggil onTap(lat,lon) — dipakai mode "tandai waypoint di peta"
   let livePos = state.livePos || null; // {lat, lon, heading} — posisi GPS live saat navigasi aktif (ganti pin fromPos statis)
-  let liveEl = null;
+  let liveEl = null, ikut = true, ikutT = 0, MODA = 'utara'; try { if (NK.kv.get('idnavy.peta.arah') === 'haluan') MODA = 'haluan'; } catch (_) {}
+  const G = { a: null, b: null, k: null, t0: 0, ms: 0, raf: 0, h: 0, at: 0, gambar: false }, diam = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
+  const putar = () => (livePos && MODA === 'haluan' ? G.h : 0);
+  /* ukuran lembar peta: saat perjalanan dibuat lebih besar dari kotaknya, supaya bisa digeser dan diputar halus tanpa tepi kosong */
+  const lembar = () => { const W0 = wrap.clientWidth || 360, H0 = wrap.clientHeight || 220; if (!livePos) return { W0, H0, W: W0, H: H0 }; if (MODA !== 'haluan') return { W0, H0, W: W0 + 220, H: H0 + 220 }; const D = Math.ceil(Math.hypot(W0, H0) + 220 + .4 * H0); return { W0, H0, W: D, H: D }; };
   let chartMode = state.chartMode || 'day'; // khusus layer 'ecdis': 'day' | 'dusk' | 'night' — gaya tampilan ala ECDIS utk jaga malam (jaga penglihatan malam anjungan)
   const CHART_FILTER = { day: 'none', dusk: 'brightness(.62) saturate(.75)', night: 'brightness(.38) saturate(.35) sepia(1) hue-rotate(-50deg) saturate(3)' };
 
@@ -9985,21 +10075,38 @@ function mountTileMap(host, state) {
   // + cincin jarak, relatif thd viewport SEKARANG (lat/lon/zoom saat ini), TANPA menyentuh ubin/svg/pins biasa.
   // Mengembalikan posisi pikselnya (dipakai follow() utk memutuskan perlu recenter atau tidak).
   const placeLive = () => {
-    const W2 = wrap.clientWidth || 360, H2 = wrap.clientHeight || 220;
-    const ref = livePos || (layer === 'ecdis' && fromPos ? { lat: fromPos.lat, lon: fromPos.lon, heading: 0 } : null);
+    const { W: W2, H: H2 } = lembar();
+    const ref = (livePos && G.k) || livePos || (layer === 'ecdis' && fromPos ? { lat: fromPos.lat, lon: fromPos.lon, heading: 0 } : null);
     if (!ref) { if (liveEl) { liveEl.remove(); liveEl = null; } ringsLayer.replaceChildren(); return null; }
     const [cx, cy] = project(lat, lon, zoom);
     const left2 = cx - W2 / 2, top2 = cy - H2 / 2;
     const [px, py] = project(ref.lat, ref.lon, zoom);
     const x = px - left2, y = py - top2;
     if (!liveEl) { liveEl = document.createElement('div'); liveEl.className = 'tmap-pin live'; liveLayer.appendChild(liveEl); }
-    liveEl.textContent = layer === 'ecdis' ? '▲' : '➤';
-    liveEl.classList.toggle('ecdis-ship', layer === 'ecdis');
-    liveEl.style.left = Math.round(x) + 'px'; liveEl.style.top = Math.round(y) + 'px';
-    liveEl.style.transform = 'translate(-50%,-50%) rotate(' + Math.round(ref.heading || 0) + 'deg)';
-    drawRings(x, y);
+    const rupa = layer === 'ecdis' ? 'kapal' : 'panah'; if (liveEl.dataset.rupa !== rupa) { liveEl.dataset.rupa = rupa; liveEl.innerHTML = PENANDA[rupa]; liveEl.classList.toggle('ecdis-ship', rupa === 'kapal'); }
+    const hd = ref.heading || 0; liveEl.dataset.haluan = String(Math.round(hd) % 360); liveEl.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%) rotate(' + hd.toFixed(1) + 'deg)';
+    drawRings(x, y); letakkan(x - W2 / 2, y - H2 / 2);
     return { x, y, W: W2, H: H2 };
   };
+
+  /* menggeser dan memutar lembar peta sehingga posisi kita tetap di tempatnya di layar */
+  const letakkan = (mx, my) => {
+    const { W0, H0, W, H } = lembar(), r = putar(), c = Math.cos(-r * Math.PI / 180), s = Math.sin(-r * Math.PI / 180); rot.style.width = W + 'px'; rot.style.height = H + 'px'; rot.style.left = (W0 - W) / 2 + 'px'; rot.style.top = (H0 - H) / 2 + 'px';
+    if (!livePos) { rot.style.transform = ''; rot.style.removeProperty('--r'); return null; } const T = ikut ? [-(mx * c - my * s), (MODA === 'haluan' ? H0 * .2 : 0) - (mx * s + my * c)] : [0, 0];
+    rot.style.transform = 'translate(' + T[0].toFixed(1) + 'px,' + T[1].toFixed(1) + 'px) rotate(' + (-r).toFixed(2) + 'deg)'; rot.style.setProperty('--r', r.toFixed(2) + 'deg'); bArah.firstChild.style.transform = 'rotate(' + (-r).toFixed(1) + 'deg)'; return T;
+  };
+  /* satu langkah animasi: posisi meluncur dari pembacaan GPS lama ke yang baru (mengikuti jalannya bila ada), arah berputar lewat sisi terdekat */
+  function langkah(ms) {
+    G.raf = 0; if (!livePos || !wrap.isConnected) return; const dt = Math.min(.1, (ms - (G.at || ms)) / 1000); G.at = ms; const k = G.ms ? Math.min(1, (ms - G.t0) / G.ms) : 1, a = G.a, b = G.b; let la, lo, hd = b.heading || 0;
+    if (a && b.jalur && a.s != null && b.s != null && b.s >= a.s - 5 && b.s - a.s < 600) { const q = b.jalur(a.s + (b.s - a.s) * k); la = q.lat; lo = q.lon; if (b.ikutJalan) hd = q.bearing; } else if (a) { la = a.lat + (b.lat - a.lat) * k; lo = a.lon + (b.lon - a.lon) * k; } else { la = b.lat; lo = b.lon; }
+    const d = ((hd - G.h + 540) % 360) - 180; G.h = (G.h + d * (diam ? 1 : 1 - Math.exp(-dt * 5)) + 360) % 360; G.k = { lat: la, lon: lo, heading: G.h, s: a && a.s != null && b.s != null ? a.s + (b.s - a.s) * k : b.s };
+    if (ikut) { const [cx, cy] = project(lat, lon, zoom), [px, py] = project(la, lo, zoom); if (Math.abs(px - cx) > 90 || Math.abs(py - cy) > 90) { lat = la; lon = lo; render(); } else placeLive(); } else placeLive();
+    if (k < 1 || Math.abs(d) > .4) G.raf = requestAnimationFrame(langkah); else G.at = 0;
+  }
+  const jalan = () => { if (!G.raf) { G.at = 0; G.raf = requestAnimationFrame(langkah); } };
+  const tombolLive = () => { const on = !!livePos; bArah.hidden = !on; bIkut.hidden = !on || ikut; const t = MODA === 'haluan' ? dua('Arah jalan di atas. Ketuk untuk utara di atas', 'Heading up. Tap for north up') : dua('Utara di atas. Ketuk untuk arah jalan di atas', 'North up. Tap for heading up'); bArah.title = t; bArah.setAttribute('aria-label', t); bArah.setAttribute('aria-pressed', String(MODA === 'haluan')); wrap.dataset.arah = on ? MODA : ''; };
+  bArah.addEventListener('click', () => { MODA = MODA === 'haluan' ? 'utara' : 'haluan'; try { NK.kv.set('idnavy.peta.arah', MODA); } catch (_) {} ikut = true; if (G.k) { lat = G.k.lat; lon = G.k.lon; } tombolLive(); render(); jalan(); });
+  const ikuti = () => { clearTimeout(ikutT); ikut = true; if (G.k) { lat = G.k.lat; lon = G.k.lon; } tombolLive(); render(); }; bIkut.addEventListener('click', ikuti);
 
   /* ---------- ubin: kolam kotak 256x256 + keadaan muat ---------- */
   const pool = new Map(); let retryT = null, waitT = null, tries = 0, diag = null, diagFor = '';
@@ -10068,7 +10175,7 @@ function mountTileMap(host, state) {
   const jarum = () => { const e = document.createElementNS(NS, 'svg'); e.setAttribute('viewBox', '0 0 24 32'); e.setAttribute('width', '26'); e.setAttribute('height', '34'); const b = document.createElementNS(NS, 'path'); b.setAttribute('d', 'M12 32C10 25 2 20 2 11.5a10 10 0 0 1 20 0C22 20 14 25 12 32z'); b.setAttribute('fill', '#ff4d5e'); b.setAttribute('stroke', '#fff'); b.setAttribute('stroke-width', '1.5'); const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', '12'); c.setAttribute('cy', '11.5'); c.setAttribute('r', '3.6'); c.setAttribute('fill', '#fff'); e.append(b, c); return e; };
 
   const render = () => {
-    const W = wrap.clientWidth || 360, H = wrap.clientHeight || 220;
+    const { W, H } = lembar(); if (!livePos) letakkan(0, 0);
     const [cx, cy] = project(lat, lon, zoom);
     const left = cx - W / 2, top = cy - H / 2;
     const tx0 = Math.floor(left / 256), ty0 = Math.floor(top / 256);
@@ -10131,7 +10238,7 @@ function mountTileMap(host, state) {
     };
     // livePos (navigasi live aktif) GANTIKAN pin fromPos statis — keduanya di titik yang sama, tak perlu dobel.
     // Marker live sendiri ditata oleh placeLive() di liveLayer (bukan di sini), supaya bisa digeser halus.
-    if (!livePos && fromPos) putPin(fromPos.lat, fromPos.lon, 'me', '●');
+    if (!livePos && fromPos) { const P0 = route && route.poly, awal = P0 && P0.length > 1 && hav(fromPos, { lat: P0[0][0], lon: P0[0][1] }) < 120 ? arahAwal(P0) : null, e = putPin(fromPos.lat, fromPos.lon, 'me', awal == null ? '●' : ''); if (e && awal != null) { e.classList.add('arah'); e.dataset.haluan = String(Math.round(awal)); e.innerHTML = PENANDA.panah; e.style.transform = 'translate(-50%,-50%) rotate(' + awal.toFixed(1) + 'deg)'; } }          // sebelum berangkat pun panahnya sudah menghadap arah keberangkatan
     if (destPos) putPin(destPos.lat, destPos.lon, 'dst', jarum());                    // ujung jarumnya tepat di koordinat tujuan
     picks.forEach((q, i) => { const e = putPin(q.lat, q.lon, 'pk', String(i + 1)); if (e && onPick) { e.style.pointerEvents = 'auto'; e.setAttribute('role', 'button'); e.setAttribute('aria-label', (i + 1) + ' ' + (q.name || '')); e.addEventListener('pointerdown', ev => ev.stopPropagation()); e.addEventListener('click', () => onPick(i)); } });
     for (const hz of hazards) if (hz.lat != null && hz.lon != null) putPin(hz.lat, hz.lon, 'hz', '⚠');
@@ -10152,7 +10259,8 @@ function mountTileMap(host, state) {
   });
   wrap.addEventListener('pointermove', ev => {
     if (!drag) return;
-    const [nLat, nLon] = unproject(drag.cx - (ev.clientX - drag.x), drag.cy - (ev.clientY - drag.y), zoom);
+    let dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (livePos) { if (Math.hypot(dx, dy) < 6 && ikut) return; if (ikut) { const { H0 } = lembar(), r0 = putar() * Math.PI / 180, oy = MODA === 'haluan' ? H0 * .2 : 0; ikut = false; if (G.k) { const [gx, gy] = project(G.k.lat, G.k.lon, zoom); drag.cx = gx + oy * Math.sin(r0); drag.cy = gy - oy * Math.cos(r0); } tombolLive(); } clearTimeout(ikutT); ikutT = setTimeout(ikuti, 15000); const r = putar() * Math.PI / 180, x = dx * Math.cos(r) - dy * Math.sin(r), y = dx * Math.sin(r) + dy * Math.cos(r); dx = x; dy = y; }          // digeser saat perjalanan: berhenti mengikuti 15 detik, lalu kembali sendiri
+    const [nLat, nLon] = unproject(drag.cx - dx, drag.cy - dy, zoom);
     lat = Math.max(-85, Math.min(85, nLat)); lon = nLon;
     render();
   });
@@ -10164,8 +10272,8 @@ function mountTileMap(host, state) {
       if (Math.hypot(dx, dy) < 6) {
         const rect = wrap.getBoundingClientRect();
         const [cx, cy] = project(lat, lon, zoom);
-        const left2 = cx - rect.width / 2, top2 = cy - rect.height / 2;
-        const [tLat, tLon] = unproject(ev.clientX - rect.left + left2, ev.clientY - rect.top + top2, zoom);
+        let ux = ev.clientX - rect.left - rect.width / 2, uy = ev.clientY - rect.top - rect.height / 2; if (livePos) { const m = /translate\((-?[\d.]+)px,(-?[\d.]+)px\)/.exec(rot.style.transform), r = putar() * Math.PI / 180; if (m) { ux -= +m[1]; uy -= +m[2]; } const x = ux * Math.cos(r) - uy * Math.sin(r); uy = ux * Math.sin(r) + uy * Math.cos(r); ux = x; }
+        const [tLat, tLon] = unproject(cx + ux, cy + uy, zoom);
         onTap(tLat, tLon);
       }
     }
@@ -10194,7 +10302,7 @@ function mountTileMap(host, state) {
       if ('onPick' in next) onPick = next.onPick;
       if (next.muat) muat(next.muat, next);
       if ('onTap' in next) onTap = next.onTap;
-      if ('livePos' in next) livePos = next.livePos;
+      if ('livePos' in next) { livePos = next.livePos; if (!livePos) { cancelAnimationFrame(G.raf); G.raf = 0; G.a = G.b = G.k = null; clearTimeout(ikutT); ikut = true; } tombolLive(); }
       if (next.chartMode) chartMode = next.chartMode;
       render();
     },
@@ -10202,20 +10310,15 @@ function mountTileMap(host, state) {
        Hanya bila posisi baru sudah mendekati tepi area pandang, peta direcenter penuh (lewat update()) —
        menjaga marker tetap "mengikuti" (follow) tanpa membangun ulang ubin tiap satu pembacaan GPS. */
     follow(pos) {
-      livePos = pos;
-      const p = placeLive();
-      if (pos && p) {
-        const margin = Math.min(p.W, p.H) * 0.28;
-        if (p.x < margin || p.x > p.W - margin || p.y < margin || p.y > p.H - margin) {
-          this.update({ lat: pos.lat, lon: pos.lon, livePos: pos });
-        }
-      }
-    }
+      const kini = performance.now(), baru = !livePos; livePos = pos; if (baru) { G.a = null; G.h = pos.heading || 0; ikut = true; lat = pos.lat; lon = pos.lon; G.k = { lat, lon, heading: G.h, s: pos.s }; } else G.a = G.k;
+      const jauh = G.a && hav(G.a, pos) > 1500; if (jauh) { G.a = null; } G.ms = baru || jauh || diam ? 0 : Math.max(250, Math.min(1600, kini - (G.fix || kini) || 900)); G.fix = kini; G.b = pos; G.t0 = kini; if (baru) { tombolLive(); render(); } jalan();
+    },
+    get haluan() { return G.k ? G.k.heading : null; }, get arah() { return MODA; }, setArah(a) { if ((a === 'haluan') !== (MODA === 'haluan')) bArah.click(); }
   };
 }
 
 NK.navpro = {
-  geocodePlace, calcRoute, jarakJalan, bacaPolyline, jarakM: hav, arahKe, estimateTraffic, linksFor, getHazards, addHazard, mountTileMap, checkSources, mapHosts: HOSTS, mapTiming: TILE, createLiveTracker,
+  geocodePlace, calcRoute, jarakJalan, bacaPolyline, jarakM: hav, arahKe, estimateTraffic, linksFor, getHazards, addHazard, mountTileMap, checkSources, mapHosts: HOSTS, mapTiming: TILE, createLiveTracker, hadapan, sudut,
   getWaypoints, addWaypoint, removeWaypoint, clearWaypoints, moveWaypoint, waypointLegs
 };
 
@@ -19592,7 +19695,7 @@ const U = {
     if (!silent && U.openerFocus && U.openerFocus.focus) { try { U.openerFocus.focus({ preventScroll: true }); } catch (_) {} }
   },
 
-  /* ---- konfirmasi (antre, tombol saja; tidak pernah lewat suara) ---- */
+  /* ---- konfirmasi (antre). Lewat tombol; lewat suara HANYA saat Mode Pilot dinyalakan pemilik, dan tindakan berisiko (danger/berat) perlu kalimat lengkap "ya, saya setuju" (98-mode-pilot) ---- */
   confirm(o) {
     return new Promise(res => {
       if (o.signal && o.signal.aborted) return res(false);
@@ -20073,6 +20176,7 @@ function standaloneBlocks(root, rerender) {
   if (NK.voicepanel) NK.voicepanel.all(root);                       // bahasa jawaban/pendengaran, suara neural, kosakata, pelafalan, penyesuaian perangkat
 
   root.append(U.sec('Mendengarkan (tanpa tombol bicara)'),
+    ...(NK.modePilot && NK.platform.standalone ? [NK.modePilot.baris(rerender)] : []),
     U.row('Dengarkan terus', U.sw(st.get('handsFree'), v => { st.set('handsFree', v); if (!v) NK.hands.stop(true); rerender(); }, 'Dengarkan terus', 'handsfree'), NK.native ? 'Mikrofon aktif sejak ketukan pertama di Beranda. Agar tetap mendengar walau jendela ditutup, nyalakan “Panggil kapan saja” di tab Aplikasi.' : 'Mikrofon aktif sejak ketukan pertama di Beranda. iOS menghentikannya saat layar terkunci atau aplikasi ke latar belakang; ID NAVY menyambungnya lagi sendiri saat Anda kembali.'),
     U.row('Mesin pengenal suara', U.seg([['auto', 'Otomatis'], ['whisper', 'Whisper Luring'], ['browser', 'Cepat']], st.get('sttEngine') || 'auto', v => { st.set('sttEngine', v); if (NK.hands.active) NK.ears.reconnect().catch(() => {}); rerender(); }, 'sttengine'), 'Otomatis: langsung memakai pengenal suara cepat bila Whisper belum terunduh, lalu beralih ke Whisper luring setelah terpasang.'),
     U.row('Siapa yang ditanggapi', U.seg([['smart', 'Cerdas'], ['wake_only', 'Bila dipanggil'], ['all', 'Semua']], st.get('listenMode'), v => { st.set('listenMode', v); NK.hands.applyCfg(); rerender(); }, 'listenmode'),
@@ -20962,6 +21066,7 @@ function setPenuh(v) { NK.store.set('panelPenuh', !!v); pasangPenuh(); try { win
 const TITLE = { cuaca: 'Cuaca', lokasi: 'Lokasi', peta: 'Peta', kamera: 'Kamera', berkas: 'Berkas', notifikasi: 'Notifikasi', surel: 'Surel', aplikasi: 'Aplikasi', pengetahuan: 'Pengetahuan', suara: 'Kunci suara', pasang: 'Pasang di iPhone' };
 const STICKY = new Set(['kamera', 'suara', 'berkas', 'pasang']);                  // panel interaktif: tidak ditutup otomatis oleh pewaktu
 function show(kind, data, o) {
+  if (kind === 'lidar') { kind = 'anjungan'; data = Object.assign({}, data, { view: 'kompas', lidar: true }); }              // sejak 27 Des 2026 LiDAR dan sensor berada di dalam submenu Kompas
   mount(); const R = RENDER[kind]; if (!R) return null; o = o || {};
   hide('replace', true);
   const body = h('div', { class: 'wd-body' }), ctl = { kind, data: data || {}, note(t) { const n = body.querySelector('.wd-note'); if (n) n.textContent = t || ''; }, keep() { clearTimeout(W.timer); } };
@@ -21159,7 +21264,8 @@ const DOC = {
       ['Arah pandang, Suara %, fps', 'Arah kepala hologram, kerasnya suara yang terdengar, dan kelancaran gambarnya.']]],
     ['pakai', 'Cara memakai', [
       ['Bertanya', 'Ketuk mikrofon lalu bicara, atau ketik di kotak bawah.'],
-      ['Pilot', 'Beberapa perintah dalam satu kalimat, dipisah “lalu”: “cek cuaca Lampung lalu catat hasilnya lalu alarm jam 5 pagi”.'],
+      ['Mode Pilot', 'Seluruh ID NAVY dipakai tanpa menyentuh layar. Katakan “aktifkan mode pilot”, atau buka MENU. Sesudah itu: “tampilkan nomor” lalu “nomor lima”, “ketuk Simpan”, “gulir ke bawah”, “kembali”, “ketik …”. Tindakan berisiko menunggu ucapan “ya, saya setuju”.'],
+      ['Beberapa langkah', 'Beberapa perintah dalam satu kalimat, dipisah “lalu”: “cek cuaca Lampung lalu catat hasilnya lalu alarm jam 5 pagi”.'],
       ['Alarm & agenda', '“Alarm jam 5 pagi”, “tambah agenda rapat besok jam 9”, “ringkasan pagi”.'],
       ['Navigasi Anjungan', 'Gyro error, ETA, matahari, waktu sholat, kiblat, pasang surut, almanak: tombolnya di layar utama, atau katakan “gyro error”, “jadwal sholat”, “pasang surut”.'],
       ['Sapaan dan ajakan bicara', 'JARVIS dan FRIDAY menyapa lebih dulu dan menawarkan bantuan; jawab “ya” atau “tidak”. Coba “apa kabar”, “beri saya kuis”, atau “saya mau tidur”. Atur di Pengaturan, atau katakan “diam dulu satu jam”, “jangan terlalu aktif”, “lebih aktif”.'],
@@ -21187,7 +21293,8 @@ const DOC = {
       ['Facing, Voice %, fps', 'The hologram’s head direction, how loud the sound is, and how smooth the picture is.']]],
     ['pakai', 'How to use it', [
       ['Ask', 'Tap the microphone and speak, or type in the box at the bottom.'],
-      ['Pilot', 'Several commands in one sentence, joined with “lalu”: “cek cuaca Lampung lalu catat hasilnya lalu alarm jam 5 pagi”. Commands work best in Indonesian.'],
+      ['Pilot mode', 'Use everything without touching the screen. Say “mode pilot”, then “show numbers” and “number five”, “tap Save”, “scroll down”, “back”. Risky actions wait until you say “ya, saya setuju” (yes, I agree).'],
+      ['Several steps', 'Several commands in one sentence, joined with “lalu”: “cek cuaca Lampung lalu catat hasilnya lalu alarm jam 5 pagi”. Commands work best in Indonesian.'],
       ['Alarm & agenda', '“Alarm jam 5 pagi”, “tambah agenda rapat besok jam 9”, “ringkasan pagi”.'],
       ['Bridge Navigation', 'Gyro error, ETA, sun, prayer times, qibla, tides, almanac: use its button on the home screen, or say “gyro error”, “jadwal sholat”, “pasang surut”.'],
       ['Stop', 'Say “stop” or tap STOP.'],
@@ -21235,17 +21342,19 @@ NK.about = { MAKER, YEAR, NOTICE, match, reply, doc, lang, widget };
 /* ID NAVY — 98-anjungan-ui: widget Navigasi Anjungan (kode & data di folder nav/, dimuat hanya saat dipakai) + pemeriksa versi baru dari GitHub Pages. */
 (function (NK) {
 'use strict';
-const NAV_V = 'ba12b8d9f16e', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
+const NAV_V = '016f8136f79d', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
 let ready = null;
 const script = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'nav/' + f + '?v=' + NAV_V; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Berkas navigasi belum tersimpan di perangkat. Sambungkan internet sekali, lalu buka lagi.')); }; document.head.append(s); });
 function load() { return ready || (ready = script('astronomy.js').then(() => script('tide.js')).then(() => script('magnet.js')).then(() => script('navigasi.js')).then(() => NK.navkalk).catch(e => { ready = null; throw e; })); }
 const VIEWS = ['kompas', 'gyro', 'eta', 'matahari', 'sholat', 'kiblat', 'pasut', 'almanak', 'tata-surya'];
 function anjunganWidget(d, ctl) {
-  const box = h('div'), st = h('div', { class: 'wd-note', text: 'Menyiapkan kalkulator navigasi…' }), f = h('div', { class: 'hw-w' }, st, box); let app = null, gone = false;
-  ctl.destroy = () => { gone = true; if (app) app.destroy(); };
+  const box = h('div'), st = h('div', { class: 'wd-note', text: 'Menyiapkan kalkulator navigasi…' }), sen = h('details', { class: 'sn-det kp-ld', 'data-k': 'lidar', hidden: true }, h('summary', { text: NK.i18n && NK.i18n.current() !== 'id' ? 'LiDAR and sensors' : 'LiDAR dan sensor' })), f = h('div', { class: 'hw-w' }, st, box, sen); let app = null, gone = false; const cs2 = {};
+  sen.addEventListener('toggle', () => { if (sen.open && sen.children.length < 2 && NK.lidarIsi) sen.append(NK.lidarIsi({}, cs2)); });                          // isinya baru dibuat saat dibuka
+  ctl.destroy = () => { gone = true; if (cs2.destroy) cs2.destroy(); if (app) app.destroy(); };
   load().then(k => {
     if (gone) return; st.remove(); const cs = () => { box.style.colorScheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; }; cs();
-    app = k.mount(box, { view: VIEWS.includes(d.view) ? d.view : 'gyro' });
+    app = k.mount(box, { view: VIEWS.includes(d.view) ? d.view : 'gyro', onview: v => { sen.hidden = v !== 'kompas'; } });
+    if (d.lidar) { sen.hidden = false; sen.open = true; setTimeout(() => { if (!gone) sen.scrollIntoView({ block: 'start' }); }, 120); }
   }).catch(e => { st.textContent = (e && e.message) || 'Kalkulator navigasi gagal dimuat.'; st.classList.add('warn'); NK.log('error', 'anjungan', e && e.message); });
   return f;
 }
@@ -22310,7 +22419,9 @@ W().register('kamera-pro', kameraWidget, 'Kamera: Ukur, Scan 3D, Magnifier, Ukur
 
 const H = {}; const emit = (e, p) => (H[e] || []).slice().forEach(fn => { try { fn(p); } catch (x) { NK.log('error', 'hands ' + e, x && x.message); } });
 const ARM_MS = 60000, TALK_MIN_CAP = 150000;
-const S = { hooks: null, on: false, eng: null, tail: 0, held: false, poll: 0, wantOn: false, stage: 'off', seen: {}, startedOnce: false, last: null, armUntil: 0, emptyRun: 0, talkSince: 0, talkFree: false, earsT: 0, earsShown: false };
+const HP = () => !!(NK.platform && NK.platform.ios) || /Android/i.test((globalThis.navigator && globalThis.navigator.userAgent) || '');
+const STOP = /^(?:(?:tolong|sudah|udah|ok|oke|iya|ya)[,\s]+)*(?:stop|berhenti|diam|cukup|hentikan|batal|batalkan)(?:\s+(?:dulu|saja|bicara(?:nya)?|itu|sekarang))*[.!]*$/i;
+const S = { antre: null, maju: 0, hooks: null, on: false, eng: null, tail: 0, held: false, poll: 0, wantOn: false, stage: 'off', seen: {}, startedOnce: false, last: null, armUntil: 0, emptyRun: 0, talkSince: 0, talkFree: false, earsT: 0, earsShown: false };
 
 const ST = () => NK.store;
 function cfg() {
@@ -22343,11 +22454,15 @@ async function onText(ev) {
   const ownerOk = o.enrolled ? o.ok : null, last = hk.lastReply ? hk.lastReply() : '', armed = isArmed(ev), engaged = S.eng.engaged;
   const ctx = { engaged, mode: c.mode, ownerOk, noWake: c.noWake };
   const r = armed ? NK.gate.classifyFirst(text, ctx) : NK.gate.classify(text, ctx);
-  const localCmd = (c.mode !== 'wake_only' || engaged || armed) && ownerOk !== false && NK.intents && NK.intents.match ? NK.intents.match(r.text || text) : null;
+  const boleh = c.mode !== 'wake_only' || engaged || armed, MP = NK.modePilot, layar = MP && MP.on && ownerOk !== false && (boleh || MP.menunggu) && MP.kenal(r.text || text);      // Mode Pilot: perintah layar dan jawaban kartu
+  const localCmd = layar || (boleh && ownerOk !== false && NK.intents && NK.intents.match ? NK.intents.match(r.text || text) : null);
   if (r.direct || localCmd) {
-    emit('heard', { text: r.text || text, direct: true, unsure: false, reason: r.direct ? r.reason : 'perintah langsung', score: Math.max(r.score, 0.85), armed, wake: !!r.wake });
-    return dispatch(r.text || text, c);
+    const isi = r.text || text;
+    if (tunda(isi, r.wake)) { S.antre = { text: isi, t: Date.now(), wake: !!r.wake }; emit('heard', { text: isi, direct: true, unsure: false, reason: 'ditunda sampai selesai bicara', score: Math.max(r.score, 0.85), armed, wake: !!r.wake, tunda: true }); return; }
+    emit('heard', { text: isi, direct: true, unsure: false, reason: r.direct ? r.reason : 'perintah langsung', score: Math.max(r.score, 0.85), armed, wake: !!r.wake });
+    return dispatch(isi, c, r.wake, ev.at);
   }
+  if (tunda(text, false)) return ignore('saya sedang bicara', text, ownerOk === false ? 'owner' : 'other');                    // ucapan ragu-ragu yang baru selesai dikenali saat ID NAVY sudah bicara: jangan memotong jawabannya, tetapi tetap dikabarkan
   emit('heard', { text, direct: r.direct, unsure: r.unsure, reason: r.reason, score: r.score, armed, wake: !!r.wake });
   if (r.unsure) {
     if (c.arbitrate && hk.ask) {
@@ -22359,7 +22474,13 @@ async function onText(ev) {
   }
   ignore(r.reason, text, ownerOk === false ? 'owner' : 'other');
 }
-function dispatch(text, c) { S.armUntil = 0; S.eng.engage((c || cfg()).engageSec * 1000); S.hooks.submit(text, { tag: 'suara', hands: true }); }
+function dispatch(text, c, wake, at) { S.armUntil = 0; S.eng.engage((c || cfg()).engageSec * 1000); const o = { tag: 'suara', hands: true }; if (wake) o.dipanggil = true; if (at && NK.modePilot && NK.modePilot.on) o.at = at; S.hooks.submit(text, o); }
+/* pengenalan suara di HP bisa selesai beberapa detik sesudah orangnya bicara. Bila saat itu ID NAVY sudah mulai menjawab, hasilnya disimpan dan baru dijalankan setelah jawabannya habis.
+   Yang tetap langsung: "stop", dan panggilan nama saat ia masih berpikir. */
+function tunda(text, wake) {
+  const hk = S.hooks; if (STOP.test(text)) return false; if (hk.speaking && hk.speaking()) return !(wake && hk.sibuk && hk.sibuk() && !hk.suara()); return !!(hk.sibuk && hk.sibuk() && !wake);
+}
+function antrean() { const a = S.antre; S.antre = null; if (a && Date.now() - a.t < 90000) dispatch(a.text, null, a.wake); }
 function ignore(reason, text, kind) { emit('ignored', { reason, text: text || '', kind: kind || 'other' }); S.hooks && S.hooks.onIgnored && S.hooks.onIgnored(reason, text || '', kind || 'other'); }
 
 function pollHold() {
@@ -22367,13 +22488,14 @@ function pollHold() {
   let talking = !!(hk.speaking && hk.speaking());
   /* pengaman "mikrofon tuli": bila status berbicara tak kunjung selesai (peristiwa selesai tak datang di iOS), mikrofon dibuka lagi setelah batas wajar (kecuali sedang bernyanyi) */
   if (talking && !sing) {
-    if (!S.talkSince) S.talkSince = now;
+    if (!S.talkSince || S.maju > S.talkSince) S.talkSince = Math.max(S.talkSince || now, S.maju || 0);       // dihitung sejak kemajuan terakhir: penjelasan panjang yang masih berjalan bukan "macet"
     const cap = Math.max(TALK_MIN_CAP, 60000 + String((hk.lastReply && hk.lastReply()) || '').length * 130);
     if (now - S.talkSince > cap) { if (!S.talkFree) { S.talkFree = true; try { NK.log('warn', 'hands: status berbicara macet, mikrofon dibuka lagi'); } catch (_) {} emit('stuck', { ms: now - S.talkSince }); } talking = false; }
   } else { S.talkSince = 0; S.talkFree = false; }
-  if (talking) S.tail = now + 450;
+  if (talking) S.tail = now + (HP() ? 260 : 450);                                            // di HP mikrofonnya sudah tertutup, jadi tidak ada gema yang perlu ditunggu lama
   const want = !!(talking || now < S.tail || (NK.native ? !NK.native.tampak && !NK.native.siaga.on : document.visibilityState === 'hidden') || (NK.widgets && NK.widgets.lock && NK.widgets.lock.on));
   if (want !== S.held) { S.held = want; try { NK.ears.hold(want); } catch (_) {} emit('hold', { held: want, talking }); if (!want) S.eng.engage(); }
+  if (S.antre && !want && !(hk.sibuk && hk.sibuk())) antrean();
 }
 
 /* kabari antarmuka sampai pengenal suara (Whisper) benar-benar siap: memuatnya pertama kali di iPhone bisa puluhan detik, dan tanpa kabar itu terasa seperti "tidak bisa memproses suara" */
@@ -22397,7 +22519,7 @@ const hands = NK.hands = {
   get engaged() { return !!(S.eng && S.eng.engaged); },
   get started() { return S.startedOnce; },
   init(hooks) {
-    if (S.hooks) return; S.hooks = hooks; S.eng = NK.gate.makeEngagement(() => cfg().engageSec);
+    if (S.hooks) return; S.hooks = hooks; if (NK.mouth) NK.mouth.pra = () => { if (!S.on) return null; pollHold(); return NK.ears.sunyi ? NK.ears.sunyi() : null; }; S.eng = NK.gate.makeEngagement(() => cfg().engageSec);
     NK.ears.loadOwner(); applyCfg();
     NK.ears.on('text', onText); NK.ears.on('error', reportError);
     NK.ears.on('ignored', e => {
@@ -22415,9 +22537,9 @@ const hands = NK.hands = {
   async start(opt) {
     if (S.on) return true; if (!S.hooks) return false; applyCfg(); setStage('starting'); S.wantOn = true;
     try { await NK.ears.start(); S.on = true; S.startedOnce = true; S.held = false; setStage('listening'); clearInterval(S.poll); S.poll = setInterval(pollHold, 100); if (opt && opt.arm) hands.arm(); watchEars(); return true; }
-    catch (e) { S.on = false; S.wantOn = false; setStage('off'); reportError(e); return false; }
+    catch (e) { S.on = false; S.wantOn = false; setStage('off'); if (!(e && e.code === 'stopped')) reportError(e); return false; }
   },
-  stop(userAction) { S.wantOn = false; S.on = false; clearInterval(S.poll); S.poll = 0; clearInterval(S.earsT); S.earsT = 0; S.armUntil = 0; try { NK.ears.stop(); } catch (_) {} setStage('off'); if (userAction) S.eng.end(); },
+  stop(userAction) { S.wantOn = false; S.on = false; S.antre = null; S.held = false; clearInterval(S.poll); S.poll = 0; clearInterval(S.earsT); S.earsT = 0; S.armUntil = 0; try { NK.ears.stop(); } catch (_) {} setStage('off'); if (userAction) S.eng.end(); },
   async toggle() { if (S.on) { hands.stop(true); return 'off'; } return (await hands.start({ arm: true })) ? 'on' : 'error'; },
   /* "sekarang saya bicara kepadamu": ucapan PERTAMA berikutnya (60 dtk) diterima tanpa kata panggil (percakapan baru terbuka setelah diterima, lewat dispatch) */
   arm(ms) { if (!S.eng || cfg().mode === 'wake_only') return; const t = ms > 0 ? ms : ARM_MS;       // mode "Bila dipanggil" adalah pilihan sengaja: ketukan tidak membuat pengecualian
@@ -22426,6 +22548,11 @@ const hands = NK.hands = {
   /* kembali dari latar belakang: coba sambung diam-diam; bila iOS menolak tanpa ketukan, minta ketukan */
   async resume() { if (S.on) return true; const ok = await hands.start(); if (!ok) { setStage('off'); emit('need-tap', {}); } return ok; },
   touch() { if (S.eng) S.eng.engage(); },
+  /* pemilik mengetuk mikrofon saat ID NAVY bicara: suaranya sudah dihentikan pemanggil; mikrofon dibuka SEKARANG, tanpa menunggu ekor suara */
+  minta() { if (!S.on) return false; S.antre = null; S.tail = 0; S.talkSince = 0; pollHold(); hands.arm(); return true; },
+  /* dipanggil setiap ada kemajuan bicara (kata/kalimat baru) dan setiap status suara berubah, supaya mikrofon menutup saat itu juga dan bukan pada pemeriksaan berikutnya */
+  bicara(maju) { if (maju) S.maju = Date.now(); if (S.on) pollHold(); },
+  get ditahan() { return S.held; },
   applyCfg, cfg,
   _S: S, _poll: pollHold
 };
@@ -22593,10 +22720,12 @@ function lidarWidget(d, ctl) {
   const sm = NK.device.orientationSmoother({ alpha: 0.25 });
   const onOri = ev => {
     const r = sm.feed(ev);
+    if ((r.pitch != null || r.roll != null) && !aktif.hidden) aktif.hidden = true;
     if (r.pitch != null) pVal.textContent = r.pitch + '°';
     if (r.roll != null) rVal.textContent = r.roll + '°';
     if (r.calKnown) calNote.hidden = !r.calBad;
   };
+  /* izinnya sama dengan kompas di atasnya: begitu kompas menyala, angka di sini ikut hidup. Tombol hanya tampil bila datanya belum masuk. */
   const startSensor = async () => {
     try {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -22606,6 +22735,7 @@ function lidarWidget(d, ctl) {
       sm.reset(); window.addEventListener('deviceorientation', onOri, true);
     } catch (_) {}
   };
+  const aktif = h('div', { class: 'wd-act' }, btn('Aktifkan sensor', () => startSensor(), 'pri')); window.addEventListener('deviceorientation', onOri, true);
   ctl.destroy = () => { window.removeEventListener('deviceorientation', onOri, true); };
 
   const objCm = h('input', { class: 'sn-in', type: 'number', value: '170', min: '5', max: '5000', 'aria-label': 'Tinggi objek asli (cm)' });
@@ -22616,14 +22746,13 @@ function lidarWidget(d, ctl) {
 
   f.append(
     info,
-    h('div', { class: 'sn-sec', text: 'Sensor Orientasi & Kompas AR' }),
-    h('div', { class: 'wd-act' }, btn('🧭 ' + (NK.i18n ? NK.i18n.t('qAnjungan') : 'Navigasi Anjungan') + ' › Kompas', () => W().show('anjungan', { view: 'kompas' }), 'pri')),
-    sensorBox, calNote,
-    h('div', { class: 'wd-act' }, btn('Aktifkan Sensor Kompas/Giroskop', startSensor, 'pri')),
+    h('div', { class: 'sn-sec', text: 'Kemiringan dan guling' }),
+    sensorBox, calNote, aktif,
     h('div', { class: 'sn-sec', text: 'Estimasi Jarak Optik' }),
     h('p', { class: 'wd-p small', text: 'Tinggi asli objek (cm, mis. orang=170, pintu=210) & perkiraan persentase tingginya di layar kamera (%):' }),
     h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }, objCm, pctIn),
-    outDist
+    outDist,
+    h('div', { class: 'wd-act' }, btn('Ukur lewat kamera', () => W().show('kamera-pro', {})))
   );
   HP().lidar.probe().then(r => { info.textContent = r.note; });
   return f;
@@ -22727,6 +22856,7 @@ function relabelIsland() {
   DI.btns.flash.textContent = T('diFlash'); DI.btns.remote.textContent = T('diRemote');
   DI.btns.lidar.textContent = T('diLidar'); DI.btns.sec.textContent = T('diSec');
 }
+NK.lidarIsi = lidarWidget;                                                         // dipasang di dalam submenu Kompas oleh 98-anjungan-ui
 NK.island = { mount: mountIsland, update: updateIsland, relabel: relabelIsland };
 
 })(globalThis.NK = globalThis.NK || {});
@@ -22961,6 +23091,245 @@ NK.installui = {
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 98-mode-pilot.js ===== */
+/* ID NAVY — 98-mode-pilot: MODE PILOT, memakai ID NAVY tanpa menyentuh perangkat (HP, tablet, laptop, komputer).
+   Gagasannya dari Ultron: mikrofon berjaga terus, cukup dipanggil namanya, dan tindakan berisiko ditahan sampai pemilik mengucapkan persetujuan. Kodenya ditulis sendiri.
+   Isinya: (1) telinga menyala terus dan layar dijaga tetap hidup, (2) semua tombol, isian, dan daftar di layar bisa dipakai dengan suara: "tampilkan nomor", "nomor lima", "ketuk Simpan",
+   "gulir ke bawah", "kembali"; (3) kartu persetujuan dan alarm dijawab dengan suara. Pencocokannya aturan kata di perangkat, bukan otak AI, jadi langsung dan jalan tanpa internet.
+   Batas yang tidak bisa dilewati halaman web: iPhone meminta SATU ketukan setiap aplikasi baru dibuka sebelum mikrofon boleh menyala, tidak mendengar saat layar terkunci, dan tidak bisa menggerakkan aplikasi lain. */
+(function (NK) {
+'use strict';
+
+const KV = 'idnavy.modePilot', U = () => NK.ui, W = () => NK.widgets, h = (...a) => NK.ui.h(...a), jeda = ms => new Promise(r => setTimeout(r, ms));
+const P = { on: false, tidur: false, bar: null, peta: null, nomor: [], tetap: false, isi: null, geser: null, daftar: null, dengar: '', tm: 0, iv: 0, tanyaAt: 0, siapkan: null, petunjuk: 0 };
+const HP = () => !!(NK.platform && NK.platform.ios) || /Android/i.test(navigator.userAgent || '');
+const fr = () => NK.store && NK.store.get('persona') === 'friday', S = () => { try { return NK.persona.honorific(fr() ? 'friday' : 'jarvis', 'id'); } catch (_) { return fr() ? 'Boss' : 'Tuan'; } };
+const kata = t => { const N = NK.app && NK.app.narrator; if (NK.narasi && N && N.on && !N.busy) NK.narasi.ucapkan('pilot', [t], { lang: 'id' }); else W().subtitle(t, { ms: 4500 }); };
+const tanda = t => W().subtitle(t, { ms: 2200 });
+
+/* =============== ucapan → perintah =============== */
+const ANGKA = { nol: 0, satu: 1, pertama: 1, one: 1, dua: 2, kedua: 2, two: 2, tiga: 3, ketiga: 3, three: 3, empat: 4, keempat: 4, four: 4, lima: 5, kelima: 5, five: 5, enam: 6, six: 6, tujuh: 7, seven: 7, delapan: 8, eight: 8, sembilan: 9, nine: 9, sepuluh: 10, ten: 10, sebelas: 11 };
+function angka(s) {
+  s = String(s || '').trim(); let m; if (/^\d{1,3}$/.test(s)) return +s; if (s in ANGKA) return ANGKA[s]; if ((m = /^(\w+) belas$/.exec(s)) && ANGKA[m[1]] > 1) return 10 + ANGKA[m[1]];
+  if ((m = /^(\w+) puluh(?: (\w+))?$/.exec(s)) && ANGKA[m[1]] > 1) return ANGKA[m[1]] * 10 + (m[2] ? ANGKA[m[2]] == null ? NaN : ANGKA[m[2]] : 0); return NaN;
+}
+const rapi = t => { let s = String(t || ''); try { const w = NK.gate && NK.gate.findWake(s); if (w && w.index <= 14) s = NK.gate.stripWake(s, w) || ''; } catch (_) {} return s.toLowerCase().replace(/[“”"'’!?;:]+/g, ' ').replace(/[.,]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(?:(?:tolong|coba|sekarang|please|oke|ok)\s+)+/, '').replace(/\s+(?:dong|ya|deh|please|sekarang)$/, ''); };
+const TEKAN = '(?:ketuk|tekan|pencet|klik|pilih|tap|click|press|select)';
+function urai(teks) {
+  const s = rapi(teks); let m; if (!s) return null;
+  if (/^(?:tampilkan|munculkan|nyalakan|lihat|beri|show)(?: semua)? (?:nomor|angka|numbers?)(?:nya)?$/.test(s) || /^nomor(?:nya)?$/.test(s)) return { k: 'nomor' };
+  if (/^(?:sembunyikan|hilangkan|matikan|hapus|tutup|hide) (?:nomor|angka|numbers?)(?:nya)?$/.test(s)) return { k: 'tanpa-nomor' };
+  if ((m = new RegExp('^(?:' + TEKAN + ' |yang )?(?:nomor|nomer|angka|number|no) (.+)$').exec(s)) && !isNaN(angka(m[1]))) return { k: 'pilih', n: angka(m[1]) };
+  if ((m = new RegExp('^' + TEKAN + '(?: yang)? (.+)$').exec(s)) && !isNaN(angka(m[1]))) return { k: 'pilih', n: angka(m[1]) };
+  if (P.nomor.length && !isNaN(angka(s))) return { k: 'pilih', n: angka(s) };
+  if ((m = /^(?:gulir|scroll|geser|gulung)(?: (?:layar|halaman|panel))?(?: ke)?(?: paling)? (bawah|atas|down|up|akhir|awal)(?: (?:lagi|sedikit|terus|banyak))?$/.exec(s))) return { k: 'gulir', arah: /bawah|down|akhir/.test(m[1]) ? 1 : -1, ujung: /paling|akhir|awal/.test(s), dikit: /sedikit/.test(s) };
+  if (/^(?:turun|ke bawah|lebih bawah|bawah lagi|halaman (?:berikut|berikutnya|selanjutnya)|gulir|gulir lagi|scroll|next page)$/.test(s)) return { k: 'gulir', arah: 1 }; if (/^(?:naik|ke atas|lebih atas|atas lagi|halaman sebelumnya|previous page)$/.test(s)) return { k: 'gulir', arah: -1 };
+  if (/^(?:ke )?paling (?:atas|awal)$/.test(s)) return { k: 'gulir', arah: -1, ujung: true }; if (/^(?:ke )?paling (?:bawah|akhir)$/.test(s)) return { k: 'gulir', arah: 1, ujung: true };
+  if (/^(?:kembali|mundur|balik|back|go back|sebelumnya)$/.test(s)) return { k: 'kembali' };
+  if (/^(?:tutup|close|tutup (?:panel|ini|jendela|menu|halaman|lembar|pengaturan|semua|itu))$/.test(s)) return { k: 'tutup' };
+  if (/^(?:(?:buka|ke|tampilkan) )?(?:menu|menu utama)$/.test(s)) return { k: 'menu' }; if (/^(?:(?:buka|ke|kembali ke|tampilkan) )?(?:beranda|layar utama|halaman utama|home)$/.test(s)) return { k: 'beranda' };
+  if (/^(?:(?:buka|ke|tampilkan) )?(?:obrolan|percakapan|chat)$/.test(s)) return { k: 'obrolan' }; if (/^(?:buka|ke|tampilkan) (?:pengaturan|setelan|settings)$/.test(s) || /^(?:pengaturan|setelan)$/.test(s)) return { k: 'setelan' };
+  if (/^(?:layar penuh|panel penuh|penuhkan(?: layar| panel)?|full ?screen)$/.test(s)) return { k: 'penuh', on: true }; if (/^(?:kecilkan panel|panel biasa|keluar (?:dari )?layar penuh)$/.test(s)) return { k: 'penuh', on: false };
+  if (/^(?:perbesar|zoom in|dekatkan|besarkan)(?: peta(?:nya)?)?$/.test(s)) return { k: 'zoom', arah: 1 }; if (/^(?:perkecil|zoom out|jauhkan|kecilkan)(?: peta(?:nya)?)?$/.test(s)) return { k: 'zoom', arah: -1 };
+  if ((m = /^(?:isi|isikan|ketik|ketikkan|tulis di sini|type)(?: (?:dengan|kolom ini dengan))? (.+)$/.exec(s)) && adaIsian()) { const q = /^(.+?) (?:dengan|jadi|menjadi) (.+)$/.exec(m[1]), a = asli(teks, q ? q[2] : m[1]); return q && cari(q[1], 'isian').length ? { k: 'isi', kolom: q[1], t: a } : { k: 'isi', t: asli(teks, m[1]) }; }
+  if (/^(?:hapus|kosongkan|bersihkan)(?: isian| kolom| teks| ketikan)?(?: ini)?$/.test(s) && adaIsian()) return { k: 'kosong' }; if (/^(?:enter|kirim|cari|submit|masuk)$/.test(s) && (P.isi || isianAktif())) return { k: 'enter' };
+  if ((m = /^(naikkan|tambah|besarkan|turunkan|kurangi|kecilkan)(?: (?:lagi|sedikit|nilainya|gesernya))?$/.exec(s)) && P.geser && P.geser.isConnected) return { k: 'geser', arah: /naik|tambah|besar/.test(m[1]) ? 1 : -1 };
+  if (/^(?:istirahat|tidur|tidur dulu|jangan dengarkan dulu|pilot (?:tidur|istirahat)|sleep)$/.test(s)) return { k: 'tidur' }; if (/^(?:bangun|dengarkan lagi|pilot bangun|wake up)$/.test(s)) return { k: 'bangun' };
+  if (/^(?:ulangi|ulang|ulangi (?:lagi|jawaban(?:nya)?|tadi)|apa tadi|repeat)$/.test(s)) return { k: 'ulangi' }; if (/^(?:apa (?:saja )?(?:yang (?:bisa|dapat) )?(?:saya |aku )?(?:ucapkan|katakan|perintahkan)|bantuan pilot|perintah pilot|help pilot)$/.test(s)) return { k: 'bantuan' };
+  if (/^(?:perbarui|pasang) (?:sekarang|versi baru|aplikasi)$/.test(s) && NK.segar && NK.segar.siap) return { k: 'perbarui' };
+  if ((m = new RegExp('^' + TEKAN + '(?: (?:tombol|menu|tab|pilihan|bagian|kolom|isian))? (.{2,60})$').exec(s))) return { k: 'label', t: m[1] };
+  return null;
+}
+/* "Isi Tujuan dengan Pelabuhan Merak": ambil bagian isiannya dari ucapan asli, supaya huruf besar dan tandanya tetap */
+const asli = (teks, bagian) => { const i = String(teks).toLowerCase().lastIndexOf(bagian.toLowerCase()); return (i >= 0 ? String(teks).slice(i, i + bagian.length) : bagian).replace(/[.!?]+$/, '').trim(); };
+
+/* =============== apa yang bisa disentuh di lapisan paling depan =============== */
+const nyata = e => { const r = e.getBoundingClientRect(); return r.width > 7 && r.height > 7 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && getComputedStyle(e).visibility !== 'hidden' ? r : null; };
+const dok = () => { const d = document.getElementById('dock'); return d && !d.hidden ? d : null; };
+function lapisan() {
+  const c = document.querySelector('#confirm.on .cbox'); if (c) return c; const r = document.getElementById('ringBox'); if (r) return r; if (P.daftar) return P.daftar; const rj = document.querySelector('body > .sg-p[role=dialog]'); if (rj) return rj;
+  if (U().sheet) return U().sheet.panel; return dok() || document.getElementById('app');
+}
+const PILIH = 'button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=switch],[role=tab],[role=option]';
+function telusur(akar, out) { for (const e of akar.querySelectorAll('*')) { if (e.matches(PILIH)) out.push(e); if (e.shadowRoot) telusur(e.shadowRoot, out); } return out; }
+function tampak(e) {                                                                    // benar-benar terlihat: tidak tergulung keluar dari panelnya dan tidak tertutup yang lain
+  if (e.disabled || e.closest('[hidden],#mpBar,#mpNomor')) return null; const r = nyata(e); if (!r) return null; const x = Math.min(innerWidth - 2, Math.max(2, r.left + Math.min(r.width / 2, 60))), y = Math.min(innerHeight - 2, Math.max(2, r.top + r.height / 2));
+  let t = document.elementFromPoint(x, y); while (t && t.shadowRoot) { const q = t.shadowRoot.elementFromPoint(x, y); if (!q || q === t) break; t = q; } if (!t) return null; for (let n = t; n; n = n.parentNode || n.host) if (n === e) return r; return e.contains(t) || (e.labels && [...e.labels].some(l => l.contains(t))) || t.contains(e) && t.tagName === 'LABEL' ? r : null;
+}
+const nama = e => { const b = x => String(x || '').replace(/[\u{1F000}-\u{1FAFF}\u2190-\u2BFF\uFE0F]/gu, ' ').replace(/\s+/g, ' ').trim(); const l = e.labels && e.labels[0]; return b(e.getAttribute('aria-label')) || (/^(?:INPUT|SELECT|TEXTAREA)$/.test(e.tagName) ? b(l && [...l.childNodes].filter(n => n !== e && !(n.contains && n.contains(e))).map(n => n.textContent).join(' ')) || b(e.placeholder) || b(e.title) : b(e.innerText || e.textContent) || b(e.title)); };
+const isian = e => e.tagName === 'TEXTAREA' || e.tagName === 'INPUT' && !/^(?:button|submit|checkbox|radio|range|file|color|image|reset)$/.test(e.type);
+const semua = () => telusur(lapisan(), []).map(e => ({ e, r: tampak(e) })).filter(x => x.r);
+const isianAktif = () => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a && isian(a) && a.id !== 'input' ? a : null; };
+const adaIsian = () => !!(P.isi && P.isi.isConnected || isianAktif() || semua().some(x => isian(x.e)));
+const polos = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+function cari(t, jenis) {
+  const q = polos(t).replace(/^(?:tombol|menu|tab|kolom|isian|pilihan) /, ''); if (!q) return []; const a = cocokkan(q, jenis, semua().map(x => x.e)); if (a.length) return a;
+  return cocokkan(q, jenis, telusur(lapisan(), []).filter(e => !e.disabled && !e.closest('[hidden],#mpBar') && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'));                          // ada di panel ini tetapi masih tergulung di luar layar
+}
+function cocokkan(q, jenis, L) {
+  const w = q.split(' '), out = [];
+  for (const e of L) { if (jenis === 'isian' && !isian(e) && e.tagName !== 'SELECT') continue; const n = polos(nama(e)); if (!n) continue; const v = n === q ? 4 : n.startsWith(q + ' ') ? 3 : (' ' + n + ' ').includes(' ' + q + ' ') ? 2 : w.every(x => n.includes(x)) ? 1 : 0; if (v) out.push({ e, v }); }
+  const v = Math.max(0, ...out.map(x => x.v)); return out.filter(x => x.v === v).map(x => x.e);                 // urutan tetap seperti di layar
+}
+
+/* =============== nomor di layar =============== */
+function gambarNomor(hanya) {
+  if (!P.peta) { P.peta = h('div', { id: 'mpNomor', 'aria-hidden': 'true' }); document.body.append(P.peta); } const L = hanya ? hanya.map(e => ({ e, r: nyata(e) })).filter(x => x.r) : semua(); P.nomor = L.slice(0, 99).map(x => x.e); P.hanya = hanya || null;
+  P.peta.replaceChildren(...L.slice(0, 99).map(({ r }, i) => { const b = h('b', { text: String(i + 1) }); b.style.left = Math.max(2, Math.min(innerWidth - 26, r.left - 6)) + 'px'; b.style.top = Math.max(2, Math.min(innerHeight - 24, r.top - 8)) + 'px'; return b; })); P.peta.hidden = false; return P.nomor.length;
+}
+function hapusNomor() { P.tetap = false; P.nomor = []; P.hanya = null; if (P.peta) { P.peta.replaceChildren(); P.peta.hidden = true; } }
+/* nomor mengikuti isi layar: panel berganti, digulir, atau dimuat */
+function segarNomor() { if (!P.nomor.length && !P.tetap) return; if (P.hanya) { if (P.hanya.some(e => !e.isConnected)) { P.tetap ? gambarNomor() : hapusNomor(); } else gambarNomor(P.hanya); return; } if (P.tetap) gambarNomor(); }
+
+/* =============== menjalankan =============== */
+function kilat(e) { const r = e.getBoundingClientRect(), k = h('div', { class: 'mp-kilat' }); Object.assign(k.style, { left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: r.height + 8 + 'px' }); document.body.append(k); setTimeout(() => k.remove(), 700); }
+function sentuh(e) {
+  const n = nama(e); if (!tampak(e)) try { e.scrollIntoView({ block: 'center', inline: 'center' }); } catch (_) {} kilat(e); P.isi = P.geser = null; if (P.hanya) hapusNomor();
+  if (e.tagName === 'SELECT') { bukaDaftar(e, n); return; }
+  if (isian(e)) { P.isi = e; try { e.focus({ preventScroll: false }); } catch (_) {} if (/^(?:date|time|datetime-local|month|week)$/.test(e.type)) { kata('Sebutkan ' + (e.type === 'time' ? 'jamnya, misalnya pukul lima tiga puluh.' : 'isinya.')); return; } kata('Silakan sebutkan isi ' + (n || 'kolomnya') + '.'); return; }
+  if (e.tagName === 'INPUT' && e.type === 'range') { P.geser = e; tanda((n || 'Geser') + ': katakan “naikkan” atau “turunkan”.'); return; }
+  if (e.tagName === 'INPUT' && e.type === 'file') { kata('Memilih berkas perlu satu ketukan, ' + S() + '. Perangkat tidak mengizinkannya lewat suara.'); return; }
+  if (e.tagName === 'A' && e.target === '_blank' && !NK.native && !(navigator.userActivation && navigator.userActivation.isActive)) { kata('Membuka halaman di luar ID NAVY perlu satu ketukan.'); return; }
+  tanda('Ketuk: ' + (n || 'tombol')); e.click(); setTimeout(segarNomor, 350);
+}
+function tulis(e, t) {
+  if (e.type === 'time') { const m = /(\d{1,2})(?:[.: ](\d{1,2}))?/.exec(NK.calc && NK.calc.fromWords ? t : t); if (m) t = String(+m[1]).padStart(2, '0') + ':' + String(+(m[2] || 0)).padStart(2, '0'); } if (e.type === 'number') { const x = angka(polos(t)); t = isNaN(x) ? String(t).replace(',', '.').replace(/[^\d.-]/g, '') : String(x); }
+  const d = Object.getOwnPropertyDescriptor(e.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value'); try { e.focus({ preventScroll: true }); d.set.call(e, t); } catch (_) { e.value = t; } for (const n of ['input', 'change']) e.dispatchEvent(new Event(n, { bubbles: true, composed: true })); kilat(e);
+}
+const enter = e => { for (const n of ['keydown', 'keyup']) e.dispatchEvent(new KeyboardEvent(n, { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true, composed: true })); if (e.form && e.form.requestSubmit) try { e.form.requestSubmit(); } catch (_) {} };
+function bukaDaftar(sel, judul) {
+  tutupDaftar(); const o = [...sel.options].filter(x => !x.disabled); P.daftar = h('div', { class: 'mp-daftar', role: 'dialog', 'aria-label': judul || 'Pilihan' }, h('b', { text: judul || 'Pilih satu' }), ...o.map((x, i) => h('button', { type: 'button', role: 'option', 'aria-selected': String(x.selected), text: x.textContent.trim(), on: { click: () => { sel.value = x.value; for (const n of ['input', 'change']) sel.dispatchEvent(new Event(n, { bubbles: true, composed: true })); tutupDaftar(); tanda((judul ? judul + ': ' : '') + x.textContent.trim()); } } })), h('button', { type: 'button', class: 'mp-btl', text: 'Batal', on: { click: () => tutupDaftar() } }));
+  document.body.append(P.daftar); gambarNomor(); tanda('Sebut nomornya, atau katakan batal.');
+}
+function tutupDaftar() { if (P.daftar) { P.daftar.remove(); P.daftar = null; if (!P.tetap) hapusNomor(); else gambarNomor(); return true; } return false; }
+function penggulir() { const L = lapisan(), c = [L, ...L.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 8 && e.clientHeight > 60 && /auto|scroll/.test(getComputedStyle(e).overflowY) && nyata(e)); return c.sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth)[0] || null; }
+function tutupDepan() {
+  if (P.daftar) return tutupDaftar(); if (U().sheet) { U().closeSheet(); return true; } if (dok()) { W().hide('user'); return true; } if (W().view !== 'home') { W().setView('home'); return true; } return false;
+}
+const BANTUAN = ['Yang bisa diucapkan: tampilkan nomor, lalu sebut nomornya. Atau sebut nama tombolnya, misalnya ketuk Simpan.', 'Untuk bergerak: gulir ke bawah, kembali, tutup, menu, beranda, obrolan, pengaturan.', 'Untuk mengisi kolom: ketik, lalu isinya. Untuk berhenti bicara: stop. Untuk keluar: matikan mode pilot.', 'Perintah lain tetap sama: cuaca, navigasi ke, alarm, timer, dan pertanyaan apa pun.'];
+function jalankan(m) {
+  switch (m.k) {
+    case 'nomor': { P.tetap = true; const n = gambarNomor(); tanda(n ? n + ' tombol diberi nomor. Sebut nomornya.' : 'Tidak ada tombol di layar ini.'); return true; }
+    case 'tanpa-nomor': hapusNomor(); tanda('Nomor disembunyikan.'); return true;
+    case 'pilih': { if (!P.nomor.length) { if (!P.tetap) return false; gambarNomor(); } const e = P.nomor[m.n - 1]; if (!e || !e.isConnected) { tanda('Nomor ' + m.n + ' tidak ada di layar.'); segarNomor(); return true; } sentuh(e); return true; }
+    case 'label': { const c = cari(m.t); if (!c.length) return false; if (c.length > 1) { if (!c.some(e => tampak(e))) try { c[0].scrollIntoView({ block: 'center', inline: 'center' }); } catch (_) {} gambarNomor(c); kata('Ada ' + c.length + ' yang cocok. Sebut nomornya.'); return true; } sentuh(c[0]); return true; }
+    case 'gulir': { const g = penggulir(); if (!g) { tanda('Layar ini tidak bisa digulir.'); return true; } const ke = Math.max(0, Math.min(g.scrollHeight - g.clientHeight, m.ujung ? (m.arah > 0 ? g.scrollHeight : 0) : g.scrollTop + m.arah * g.clientHeight * (m.dikit ? .35 : .8))); g.scrollTo({ top: ke, behavior: 'smooth' }); setTimeout(() => { if (g.isConnected && Math.abs(g.scrollTop - ke) > 24) g.scrollTop = ke; segarNomor(); }, 650); return true; }                 // panel yang digambar ulang di tengah jalan menghentikan gulir halus: selesaikan
+    case 'kembali': { if (P.daftar) return tutupDaftar(); const d = dok(), b = d && !U().sheet ? [...d.querySelectorAll('.wd-h button')].find(x => /menu/i.test(x.textContent)) : null; if (b) { kilat(b); b.click(); } else if (!tutupDepan()) tanda('Sudah di layar utama.'); setTimeout(segarNomor, 350); return true; }
+    case 'tutup': if (!tutupDepan()) tanda('Tidak ada yang perlu ditutup.'); setTimeout(segarNomor, 350); return true;
+    case 'menu': U().sheet && U().closeSheet(); W().show('menu', {}); setTimeout(segarNomor, 350); return true;
+    case 'beranda': U().sheet && U().closeSheet(); W().hide('user'); W().setView('home'); setTimeout(segarNomor, 350); return true;
+    case 'obrolan': U().sheet && U().closeSheet(); W().hide('user'); W().setView('chat'); setTimeout(segarNomor, 350); return true;
+    case 'setelan': NK.panels.open('settings'); setTimeout(segarNomor, 450); return true;
+    case 'penuh': if (!W().current) return false; W().setPenuh(m.on); setTimeout(segarNomor, 400); return true;
+    case 'zoom': { const b = [...document.querySelectorAll('#dock .tmap-ctl button')].filter(x => x.textContent === (m.arah > 0 ? '+' : '−'))[0]; if (!b) return false; b.click(); tanda(m.arah > 0 ? 'Peta diperbesar.' : 'Peta diperkecil.'); return true; }
+    case 'isi': { const e = m.kolom ? cari(m.kolom, 'isian')[0] : (P.isi && P.isi.isConnected ? P.isi : isianAktif() || (semua().find(x => isian(x.e)) || {}).e); if (!e) return false; if (e.tagName === 'SELECT') { bukaDaftar(e, nama(e)); return true; } tulis(e, m.t); P.isi = e; tanda((nama(e) || 'Isian') + ': ' + m.t); setTimeout(segarNomor, 900); return true; }
+    case 'kosong': { const e = P.isi && P.isi.isConnected ? P.isi : isianAktif() || (semua().find(x => isian(x.e)) || {}).e; if (!e) return false; tulis(e, ''); return true; }
+    case 'enter': { const e = P.isi && P.isi.isConnected ? P.isi : isianAktif(); if (!e) return false; P.isi = null; enter(e); setTimeout(segarNomor, 900); return true; }
+    case 'geser': { const g = P.geser, a = +g.min || 0, b = +g.max || 100, st = +g.step || 1, v = Math.max(a, Math.min(b, Math.round((+g.value + m.arah * Math.max(st, (b - a) / 10)) / st) * st)); tulis(g, String(+v.toFixed(3))); tanda((nama(g) || 'Nilai') + ': ' + g.value); return true; }
+    case 'ulangi': { const N = NK.app && NK.app.jawabanTerakhir; const t = N ? N() : ''; if (t) NK.app.speak(t); else tanda('Belum ada jawaban yang bisa diulang.'); return true; }
+    case 'bantuan': NK.narasi ? NK.narasi.ucapkan('pilot', BANTUAN, { lang: 'id' }) : tanda(BANTUAN[0]); return true;
+    case 'tidur': P.tidur = true; hapusNomor(); bilah(); kata('Baik, ' + S() + '. Saya diam sampai dipanggil lagi.'); return true;
+    case 'bangun': P.tidur = false; bilah(); return true;
+    case 'perbarui': NK.segar.pasang && NK.segar.pasang(); return true;
+  }
+  return false;
+}
+
+/* =============== persetujuan dan alarm lewat suara =============== */
+const YA = /^(?:ya|iya|yes|setuju|saya setuju|ya saya setuju|ya setuju|izinkan|ya izinkan|lanjut|lanjutkan|ya lanjutkan|jalankan|ya jalankan|silakan|boleh|ok|oke|benar|betul)$/, YA_BERAT = /^(?:ya )?(?:saya )(?:setuju|izinkan|yakin)$/, TIDAK = /^(?:tidak|nggak|gak|enggak|jangan|batal|batalkan|no|cancel|tolak|stop|berhenti|tidak jadi)$/;
+const berat = o => !!(o && (o.danger || o.berat));
+function jawabKartu(teks, o) {
+  const c = U().cur; if (!U().confirmOpen || !c) return false; const s = rapi(teks), ok = polos((c.o && c.o.okLabel) || 'Izinkan'); if (o && o.at && o.at < P.tanyaAt) return true;                             // ucapan sebelum kartunya tampil tidak pernah dianggap jawaban
+  if (TIDAK.test(s)) { tanda('Dibatalkan.'); U().confirmFinish(c, false); return true; }
+  if (c.o && c.o.sentuh) { kata('Yang ini harus diketuk sendiri di layar, demi keamanan.'); return true; }
+  if (berat(c.o) ? YA_BERAT.test(s) : YA.test(s) || YA_BERAT.test(s) || polos(s) === ok) { tanda('Disetujui.'); U().confirmFinish(c, true); return true; }
+  if (berat(c.o) && YA.test(s)) { kata('Ini tindakan berisiko. Katakan: ya, saya setuju. Atau: batal.'); return true; }
+  tanda(berat(c.o) ? 'Katakan “ya, saya setuju” atau “batal”.' : 'Katakan “ya” atau “batal”.'); return true;
+}
+function bacaKartu(o) {
+  if (!P.on || !o) return; P.tanyaAt = Date.now(); const inti = String(o.detail || '').replace(/\s+/g, ' ').trim(), isi = String(o.title || 'Izinkan?') + (inti ? '. ' + (inti.length > 180 ? inti.slice(0, 178).replace(/\s\S*$/, '') + ', dan seterusnya' : inti) : ''), t = isi.replace(/[?.!]*$/, '') + '. ' + (o.sentuh ? 'Ketuk layar untuk menjawab.' : berat(o) ? 'Katakan: ya, saya setuju, atau batal.' : 'Katakan ya, atau batal.');
+  const N = NK.app && NK.app.narrator; if (N && N.on) N.say(t, 'id'); else tanda(t);
+}
+
+/* dipanggil 99-main untuk setiap ucapan sebelum diteruskan ke otak. true = sudah ditangani di sini */
+function tangkap(teks, o) {
+  o = o || {}; const a = saklar(rapi(teks)); if (a) return false; if (!P.on) return false; P.dengar = teks; bilah();
+  if (U().confirmOpen) return jawabKartu(teks, o); const s = rapi(teks), ring = document.getElementById('ringBox');
+  if (ring) { const t = /tunda|snooze|nanti/.test(s) ? '#ringSnooze' : /matikan|stop|berhenti|sudah|bangun|diam|cukup/.test(s) ? '#ringOff' : ''; if (t) { ring.querySelector(t).click(); return true; } }
+  if (P.tidur) { if (!o.dipanggil && !(NK.gate && NK.gate.findWake(teks))) return true; P.tidur = false; bilah(); if (!s) { kata('Ya, ' + S() + '?'); return true; } }
+  if (P.daftar && TIDAK.test(s)) return tutupDaftar();
+  const m = urai(teks); if (m && jalankan(m)) { NK.hands.touch(); return true; }
+  if (P.isi && P.isi.isConnected && !m && !/^(?:stop|berhenti|batal)$/.test(s)) { const e = P.isi; if (NK.intents.match(teks) && !/^(?:number|tel|email|url|search|text|password|time|date)$/.test(e.type || 'text')) return false; if (e.type === 'password') { kata('Kata sandi tidak saya isi lewat suara.'); P.isi = null; return true; } tulis(e, asli(teks, s)); tanda((nama(e) || 'Isian') + ': ' + e.value); P.isi = null; setTimeout(segarNomor, 900); return true; }
+  return false;
+}
+/* perintah layar diterima tanpa kata panggil selama Mode Pilot menyala */
+const kenal = t => { if (!P.on || P.tidur) return false; if (U().confirmOpen || document.getElementById('ringBox') || P.isi || P.daftar) return true; const m = urai(t); return !!m && (m.k !== 'label' || cari(m.t).length > 0); };
+
+/* =============== menyalakan dan mematikan =============== */
+function saklar(s) {
+  if (/^(?:(?:nyalakan|aktifkan|hidupkan|mulai|masuk|masuk ke|buka|pakai|gunakan|start) )?(?:mode pilot|pilot mode|mode tanpa sentuh|mode bebas tangan|hands ?free mode)(?: (?:menyala|aktif|on))?$/.test(s)) return 'on';
+  if (/^(?:(?:matikan|nonaktifkan|keluar|keluar dari|hentikan|tutup|stop|akhiri) )(?:mode pilot|pilot mode|mode tanpa sentuh|mode bebas tangan)$/.test(s) || /^mode pilot (?:mati|off|selesai)$/.test(s)) return 'off'; return '';
+}
+const cocok = teks => { const s = saklar(rapi(teks)); return s ? { type: 'anjungan', modePilot: s } : null; };
+const bisaSendiri = async () => { if (NK.native) return true; if (NK.platform.ios) return false; try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (_) { return false; } };
+const jalanAudio = () => { const c = NK.audio && NK.audio.ctx && NK.audio.ctx(); return !c || c.state === 'running' || (NK.ears && NK.ears.stats().mode === 'webspeech'); };
+async function telinga(dariKetukan) {
+  if (NK.hands.active) { NK.hands.applyCfg(); return true; } if (!dariKetukan && !(await bisaSendiri())) return false;
+  try { NK.audio.unlock(); } catch (_) {} const ok = await NK.hands.start({ arm: true }); if (!ok) return false; await jeda(dariKetukan ? 0 : 900); if (!dariKetukan && !jalanAudio()) return false; return true;
+}
+async function nyala(o) {
+  o = o || {}; const baru = !P.on; P.on = true; P.tidur = false; try { NK.kv.set(KV, '1'); } catch (_) {} document.body.dataset.pilot = '1'; bilah(); layar(true); clearInterval(P.iv); P.iv = setInterval(() => { segarNomor(); bilah(); }, 700); clearTimeout(NK.app && NK.app.pcT);
+  const ok = await telinga(o.ketuk); if (!P.on) return false; if (!ok) { minta(); return 'ketuk'; } lepasMinta(); bilah();
+  if (baru && !o.diam) { try { NK.holo && NK.holo.rasa && NK.holo.rasa('hormat', 4); } catch (_) {} kata(o.kembali ? 'Mode Pilot menyala, ' + S() + '. Saya mendengarkan.' : fr() ? 'Mode Pilot aktif, ' + S() + '! Panggil aku Friday, lalu sebut perintahnya. Bilang tampilkan nomor untuk memilih tombol di layar.' : 'Mode Pilot aktif, ' + S() + '. Panggil saya Jarvis, lalu ucapkan perintahnya. Katakan tampilkan nomor untuk memilih tombol di layar.'); }
+  return true;
+}
+function mati(o) { const dulu = P.on; P.on = P.tidur = false; try { NK.kv.del(KV); } catch (_) {} delete document.body.dataset.pilot; clearInterval(P.iv); P.iv = 0; hapusNomor(); tutupDaftar(); lepasMinta(); P.isi = P.geser = null; if (P.bar) { P.bar.remove(); P.bar = null; } layar(false); if (dulu && !(o && o.diam)) tanda('Mode Pilot dimatikan. Mikrofon tetap seperti pengaturan Anda.'); }
+/* satu ketukan yang diwajibkan iPhone dan peramban baru: di mana saja di layar */
+function minta() {
+  if (P.siapkan) return; const e = P.siapkan = h('button', { type: 'button', class: 'mp-mulai' }, h('span', { class: 'mp-cin', 'aria-hidden': 'true' }), h('b', { text: 'Ketuk sekali untuk memulai' }), h('small', { text: NK.platform.ios ? 'iPhone mewajibkan satu ketukan setiap ID NAVY dibuka sebelum mikrofon boleh menyala. Sesudah ini semuanya lewat suara.' : 'Peramban mewajibkan satu ketukan sebelum mikrofon boleh menyala. Sesudah ini semuanya lewat suara.' }));
+  e.addEventListener('click', async () => { lepasMinta(); const ok = await telinga(true); if (!ok) { minta(); return; } bilah(); kata('Mode Pilot menyala, ' + S() + '. Saya mendengarkan.'); }); document.body.append(e); bilah();
+}
+function lepasMinta() { if (P.siapkan) { P.siapkan.remove(); P.siapkan = null; } }
+/* layar tidak boleh tidur selama Mode Pilot, tanpa mengubah pilihan pengguna di Pengaturan */
+let WL = null; async function layar(on) { try { if (!on) { if (WL) await WL.release(); WL = null; return; } if (!navigator.wakeLock || document.hidden || (WL && !WL.released)) return; WL = await navigator.wakeLock.request('screen'); } catch (_) { WL = null; } }
+document.addEventListener('visibilitychange', () => { if (!P.on || document.hidden) return; layar(true); setTimeout(() => { if (P.on && !NK.hands.active && !NK.hands.ditahan) telinga(false).then(ok => { if (!ok && P.on && !NK.hands.active) minta(); }); }, 1600); });
+
+/* "giliran Anda": bunyi pendek dan pelan saat mikrofon terbuka lagi sesudah ia selesai bicara, supaya pengguna tahu kapan boleh bicara tanpa melihat layar */
+function bip() { if (!P.on || P.tidur || NK.voice.speaking || !NK.hands.active || NK.hands.ditahan) return; try { const c = NK.audio.ctx(); if (!c || c.state !== 'running') return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.frequency.setValueAtTime(740, t); o.frequency.exponentialRampToValueAtTime(1110, t + .07); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.045, t + .012); g.gain.exponentialRampToValueAtTime(.0004, t + .11); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .12); } catch (_) {} try { navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive && navigator.vibrate(12); } catch (_) {} }
+
+/* =============== bilah keadaan =============== */
+const TIPS = ['“Jarvis, cuaca hari ini”', '“tampilkan nomor”', '“ketuk Simpan”', '“gulir ke bawah”', '“kembali”', '“navigasi ke pelabuhan”', '“bantuan pilot”', '“istirahat”'];
+function bilah() {
+  if (!P.on) return; if (!P.bar) { P.bar = h('div', { id: 'mpBar', role: 'status' }, h('i', { 'aria-hidden': 'true' }), h('b', { text: 'PILOT' }), h('span'), h('button', { type: 'button', text: '123', title: 'Tampilkan nomor', 'aria-label': 'Tampilkan nomor', on: { click: () => { if (P.tetap) hapusNomor(); else { P.tetap = true; gambarNomor(); } } } }), h('button', { type: 'button', text: 'Keluar', 'aria-label': 'Keluar dari Mode Pilot', on: { click: () => mati() } })); document.body.append(P.bar); }
+  const N = NK.app && NK.app.narrator, H = NK.hands, st = P.tidur ? 'tidur' : N && N.bicara ? 'bicara' : N && N.busy ? 'pikir' : H.active ? 'dengar' : 'mati', tip = TIPS[(P.petunjuk = Math.floor(Date.now() / 7000)) % TIPS.length].replace('Jarvis', fr() ? 'Friday' : 'Jarvis');
+  const t = st === 'tidur' ? 'Istirahat. Panggil ' + (fr() ? 'Friday' : 'Jarvis') + ' untuk membangunkan' : st === 'bicara' ? 'Berbicara. Mikrofon menunggu' : st === 'pikir' ? 'Mengerjakan…' : st === 'dengar' ? 'Mendengar. Coba ' + tip : P.siapkan ? 'Menunggu satu ketukan' : H.wanted ? 'Menyambungkan mikrofon…' : 'Mikrofon dibisukan. Ketuk wajah saya untuk menyalakan'; if (P.bar.dataset.st !== st) P.bar.dataset.st = st; const s = P.bar.children[2]; if (s.textContent !== t) s.textContent = t; const a = String(P.tetap); if (P.bar.children[3].getAttribute('aria-pressed') !== a) P.bar.children[3].setAttribute('aria-pressed', a);
+}
+
+const CSS = `#mpBar{position:fixed;left:0;right:0;top:0;z-index:95;box-sizing:border-box;height:calc(env(safe-area-inset-top,0px) + 38px);padding:env(safe-area-inset-top,0px) 8px 0 14px;display:flex;align-items:center;gap:9px;background:var(--bg,#02060c);border-bottom:1px solid var(--line2,#2a4a63);color:var(--text,#eaf8ff);font-size:13px}
+#mpBar i{width:10px;height:10px;border-radius:50%;flex:none;background:#38e09a;box-shadow:0 0 0 0 rgba(56,224,154,.6);animation:mpD 1.8s infinite}#mpBar[data-st=bicara] i{background:var(--a1,#4dd6ff);animation:none}#mpBar[data-st=pikir] i{background:#ffb454}#mpBar[data-st=tidur] i,#mpBar[data-st=mati] i{background:#7b8b9b;animation:none}@keyframes mpD{70%{box-shadow:0 0 0 9px rgba(56,224,154,0)}100%{box-shadow:0 0 0 0 rgba(56,224,154,0)}}
+#mpBar b{letter-spacing:.06em;font-size:13px}#mpBar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted,#9cc3d6)}#mpBar button{flex:none;height:30px;min-width:44px;padding:0 10px;border:1px solid var(--line2,#2a4a63);border-radius:4px;background:none;color:inherit;font:600 13px/1 inherit;font-family:inherit}#mpBar button[aria-pressed=true]{background:var(--a1,#4dd6ff);color:#021018;border-color:transparent}
+body[data-pilot] #app,body[data-pilot] #sheets,body[data-pilot] #toasts{--st:0px}body[data-pilot] #app,body[data-pilot] #sheets{top:calc(env(safe-area-inset-top,0px) + 38px)}body[data-pilot] #toasts{top:calc(env(safe-area-inset-top,0px) + 100px)}
+#mpNomor{position:fixed;inset:0;z-index:94;pointer-events:none}#mpNomor[hidden]{display:none}#mpNomor b{position:absolute;min-width:24px;height:22px;padding:0 5px;box-sizing:border-box;display:grid;place-items:center;border-radius:11px;background:#ffd23f;color:#171200;font:800 13px/1 system-ui,sans-serif;box-shadow:0 0 0 2px #02060c}
+.mp-kilat{position:fixed;z-index:93;pointer-events:none;border:2px solid #ffd23f;border-radius:8px;animation:mpK .7s ease-out forwards}@keyframes mpK{to{opacity:0;transform:scale(1.06)}}
+.mp-daftar{position:fixed;z-index:85;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);max-height:70vh;overflow:auto;box-sizing:border-box;padding:16px 16px 14px 26px;display:flex;flex-direction:column;gap:8px;background:var(--sheet,#05111b);border:1px solid var(--line2,#2a4a63);color:var(--text,#eaf8ff)}.mp-daftar b{font-size:17px}.mp-daftar button{min-height:46px;padding:8px 14px;text-align:left;border:1px solid var(--line2,#2a4a63);border-radius:4px;background:none;color:inherit;font:inherit;font-size:16px}.mp-daftar button[aria-selected=true]{border-color:var(--a1,#4dd6ff)}.mp-daftar .mp-btl{border-style:dashed}
+.mp-mulai{position:fixed;inset:0;z-index:92;width:100%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;background:rgba(2,6,12,.88);color:var(--text,#eaf8ff);font:inherit;text-align:center}.mp-mulai b{font-size:24px}.mp-mulai small{font-size:15px;line-height:1.45;max-width:34ch;color:var(--muted,#9cc3d6)}.mp-cin{width:92px;height:92px;border-radius:50%;border:3px solid var(--a1,#4dd6ff);animation:mpC 1.6s ease-in-out infinite}@keyframes mpC{50%{transform:scale(1.12);opacity:.6}}
+@media (prefers-reduced-motion:reduce){#mpBar i,.mp-cin,.mp-kilat{animation:none}}`;
+document.head.append(h('style', { id: 'mode-pilot-gaya', text: CSS }));
+
+/* =============== sambungan =============== */
+if (NK.anjungan && NK.anjungan.act) { const a0 = NK.anjungan.act; NK.anjungan.act = async m => {
+  if (!m.modePilot) return a0(m); if (m.modePilot === 'off') { const ada = P.on; mati({ diam: true }); const t = ada ? 'Mode Pilot dimatikan.' : 'Mode Pilot memang sedang mati.'; return { shown: t, spoken: t, tag: 'Pilot' }; }
+  if (P.on) return { shown: 'Mode Pilot sudah menyala.', spoken: 'Mode Pilot sudah menyala.', tag: 'Pilot' }; const r = await nyala({ diam: true, ketuk: !!(navigator.userActivation && navigator.userActivation.isActive) });
+  const t = r === 'ketuk' ? 'Ketuk layar sekali, lalu semuanya lewat suara.' : 'Mode Pilot aktif, ' + S() + '. Panggil ' + (fr() ? 'Friday' : 'Jarvis') + ', lalu ucapkan perintahnya. Katakan “tampilkan nomor” untuk memilih tombol di layar, atau “bantuan pilot” untuk daftar perintah.' + (NK.native && !(NK.laptop && NK.laptop.S.pilot && NK.laptop.S.pilot.on) ? ' Untuk menggerakkan aplikasi lain di komputer ini, katakan “nyalakan pilot komputer”.' : ''); return { shown: t, spoken: t.replace(/[“”]/g, ''), tag: 'Pilot' }; }; }
+const baris = rerender => U().row('Mode Pilot (tanpa sentuh)', U().sw(P.on, v => { if (v) { U().closeSheet(); nyala({ ketuk: true }); } else { mati(); rerender && rerender(); } }, 'Mode Pilot', 'modepilot'), 'Seluruh ID NAVY dipakai dengan suara: “tampilkan nomor”, “ketuk Simpan”, “gulir ke bawah”, “kembali”. Tindakan berisiko baru jalan setelah Anda mengucapkan “ya, saya setuju”. ' + (NK.platform.ios ? 'Di iPhone perlu satu ketukan setiap aplikasi dibuka, dan layar harus tetap menyala.' : 'Layar dijaga tetap menyala; sambungkan pengisi daya bila lama.'));
+(async () => {
+  for (let i = 0; i < 300 && !(NK.app && NK.app.ready && W().view); i++) await jeda(100); if (!NK.app || !NK.app.ready || !NK.platform.standalone) return; if (U().on) U().on('confirm-shown', bacaKartu); NK.hands.on('hold', e => { bilah(); if (e && !e.held) setTimeout(bip, HP() ? 480 : 70); });
+  let simpan = ''; try { simpan = NK.kv.get(KV); } catch (_) {} if (simpan === '1') { await jeda(700); if (!P.on) nyala({ kembali: true }); }
+})();
+
+NK.modePilot = { get menunggu() { return P.on && !!(U().confirmOpen || document.getElementById('ringBox') || P.isi || P.daftar); }, nyala, mati, tangkap, kenal, cocok, urai, baris, get on() { return P.on; }, get tidur() { return P.tidur; }, _: { P, cari, semua, nama, lapisan, gambarNomor, jalankan, angka } };
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 98-narasi.js ===== */
 /* ID NAVY — 98-narasi: pemandu suara di MENU. Saat pengguna mengetuk menu, submenu, tab, atau satu bagian pengetahuan, JARVIS atau FRIDAY menjelaskan isinya.
    Aturan mainnya:
@@ -23045,7 +23414,7 @@ const PANEL = {
   pindai: ['Ini pemindai. Arahkan kamera ke barcode atau kode QR, atau ganti ke pengenal gambar.', 'Tautan dari kode tidak saya buka otomatis, supaya aman.', '|This is the scanner. Point the camera at a barcode or QR code.'],
   lagu: ['Ini pengenal lagu. Ketuk Dengarkan lagu, lalu dekatkan perangkat ke sumber suaranya.', '|This identifies songs. Tap Listen, then hold the device near the music.'],
   senter: ['Ini senter. Nyalakan lampu kilat, pakai layar sebagai senter, atau kirim isyarat SOS.', '|This is the torch, with a screen light and SOS.'],
-  lidar: ['Ini LiDAR dan sensor. Di sini ada kemiringan, guling, dan perkiraan jarak dari tinggi benda.', 'Kompasnya ada di Navigasi Anjungan.', '|These are the LiDAR and tilt sensors. The compass is in Bridge Navigation.'],
+  lidar: ['Ini LiDAR dan sensor. Di sini ada kemiringan, guling, dan perkiraan jarak dari tinggi benda.', 'Kompasnya ada tepat di atasnya.', '|These are the LiDAR and tilt sensors. The compass is right above.'],
   infrared: ['Ini mode malam. Gambar kamera dibuat lebih terang dan kontras supaya terlihat di tempat gelap.', 'Ini bukan sensor panas sungguhan.', '|This is night mode. It brightens the camera picture. It is not a real thermal sensor.'],
   remote: ['Ini remote laptop. Atur volume, putar media, dan kunci layar laptop yang sudah dipasangkan.', '|This is the laptop remote for a paired laptop.'],
   keamanan: ['Ini pusat keamanan. Di sini keamanan perangkat diperiksa, sandi kuat dibuat, dan tautan mencurigakan dicek.', '|This is the security centre: device check, strong passwords and suspicious links.'],
@@ -23057,7 +23426,7 @@ const hitung = ask => async () => {                                             
 const bendera = l => { const n = (TK.code && TK.code.NATO_TABLE || {})[l], a = S.signals && S.signals.icsSingle[l]; return a ? { t: titik('Bendera ' + (n || l) + ': ' + a.replace(/\s*\[.*?\]/g, '')), cari: l } : null; };
 const TAB = {
   anjungan: {
-    kompas: ['Kompas. Pegang HP mendatar. Angka besar adalah haluan sejati, dan di bawahnya ada haluan magnet, variasi, baringan balik, serta kemiringan.', 'Kunci haluan memberi tahu berapa derajat Anda harus belok untuk kembali ke haluan itu.', 'Di kapal baja, kompas HP bisa meleset puluhan derajat. Cocokkan dulu dengan tombol Samakan dengan matahari, dan jangan menatap matahari langsung.'],
+    kompas: ['Kompas. Pegang HP mendatar. Angka besar adalah haluan sejati, dan di bawahnya ada haluan magnet, variasi, baringan balik, serta kemiringan.', 'Kunci haluan memberi tahu berapa derajat Anda harus belok untuk kembali ke haluan itu.', 'Di kapal baja, kompas HP bisa meleset puluhan derajat. Cocokkan dulu dengan tombol Samakan dengan matahari, dan jangan menatap matahari langsung.', 'Di bawahnya ada LiDAR dan sensor, untuk kemiringan, guling, dan perkiraan jarak.'],
     gyro: ['Gyro error adalah selisih antara baringan gyro dan baringan sejati.', 'Baring matahari dengan gyro, lalu isi angkanya. Baringan sejatinya saya hitung dari waktu dan posisi.', 'Cara mengingatnya: bila angka gyro lebih kecil daripada yang sejati, error-nya timur. Bila lebih besar, error-nya barat.', 'Selain azimut matahari, bisa memakai amplitudo saat terbit atau terbenam, bintang, atau baringan transit di darat. Simpan beberapa pengamatan untuk mendapat rata-ratanya.'],
     eta: ['ETA adalah perkiraan waktu tiba. Isi jarak dalam mil laut dan kecepatan dalam knot.', 'Rumusnya, waktu sama dengan jarak dibagi kecepatan. Seratus dua puluh mil dengan sepuluh knot berarti dua belas jam.', 'Jaraknya bisa dihitung dari waypoint, dan waktu berhenti serta zona waktu tujuan ikut diperhitungkan. Garisnya tidak menghindari daratan, jadi periksa lagi di peta.'],
     matahari: ['Terbit dan terbenam matahari.', hitung('matahari'), 'Ada juga waktu fajar dan senja. Fajar sipil saat matahari enam derajat di bawah ufuk, nautika dua belas derajat, dan astronomis delapan belas derajat.', 'Saat senja nautika, ufuk dan bintang sama-sama terlihat, jadi itu waktu terbaik untuk mengukur tinggi bintang.'],
@@ -23120,7 +23489,7 @@ async function jalan(r, N) {
   for (const it of r.isi) {
     let t = it.t; if (typeof t === 'function') { try { t = await t(); } catch (_) { t = ''; } if (R !== r) return; } t = rapikan(t); if (!t) continue;
     if (it.cari) it.el = cariEl(it.cari); it.n = polos(t);
-    antre.push(N.say(t, r.lang).then(x => { if (R === r && !(x && x.ok)) { if (x && !/stop/.test(String(x.code))) N.gagal(x); tamat(r); } })); if (antre.length > 2) await antre.shift(); if (R !== r) return;
+    antre.push(N.say(t, r.lang).then(x => { if (x && x.ok) { r.gagal = 0; return; } if (R !== r) return; const c = String((x && x.code) || ''); if (c === 'timeout' && !r.gagal) { r.gagal = 1; return; } if (x && !/stop/.test(c)) N.gagal(x); tamat(r); })); if (antre.length > 2) await antre.shift(); if (R !== r) return;
   }
   await Promise.all(antre); tamat(r);
 }
@@ -23148,6 +23517,7 @@ function jelasPanel(kind, o) {
 }
 const jelasTab = (kind, id, o) => { const a = TAB[kind] && TAB[kind][id]; if (!a) return false; const n = naskah(a, mode() === 'ringkas' && !(o && o.paksa)); return mulai('t:' + kind + ':' + id, n.isi, o); };
 function jelasBagian(d, o) {
+  if (d.dataset.k === 'lidar') return mulai('b:lidar', naskah(PANEL.lidar, mode() === 'ringkas' && !(o && o.paksa)).isi, Object.assign({ lang: asing() ? 'en' : 'id' }, o));
   if (!d.isConnected || !d.open) return false; const judul = titik(bersih(d.querySelector('summary')).replace(/^(Aturan \d+):/, '$1,')), kind = W().current, P = NK.siaga && NK.siaga.P, q = P && /^sg-/.test(kind) && P[kind.slice(3)], s = q && q.sek.find(x => x.id === d.dataset.s);
   const rinci = baca(d.querySelector('.sg-i') || d), pendek = mode() === 'ringkas' && !(o && o.paksa), isi = [{ t: judul, el: d.querySelector('summary') }]; if (kind === 'sg-rjp' && d.dataset.s === 'dewasa') isi.unshift('Kalau ini keadaan sungguhan, langsung ketuk Mulai pemandu RJP di atas.');
   if (s && s.u && (pendek || sudahAda(s.u, rinci.map(x => typeof x.t === 'string' ? x.t : '').join(' ')) < .6)) isi.push(titik(s.u)); if (!pendek || isi.length < 2) isi.push(...(pendek ? rinci.slice(0, 2) : rinci));
@@ -23715,13 +24085,13 @@ function navigasiWidget(d, ctl) {
         h('div', { class: 'nav-hud-ic', text: r.icon || '⬆' }),
         h('div', { class: 'nav-hud-tx' }, h('div', { class: 'nav-hud-main', text: r.text }), h('div', { class: 'nav-hud-dist', text: fmtDist(r.distM) + ' lagi' }))
       ),
-      note('Sisa rute: ' + String(r.remainingKm).replace('.', ',') + ' km' + (r.sisaBagian != null && S.route ? ', sekitar ' + lama(S.route.traffic.etaMin * r.sisaBagian) : '') + (acc != null ? ' · akurasi GPS ±' + Math.round(acc) + ' m' : ''), 'small'),
+      note('Sisa rute: ' + String(r.remainingKm).replace('.', ',') + ' km' + (r.sisaBagian != null && S.route ? ', sekitar ' + lama(S.route.traffic.etaMin * r.sisaBagian) : '') + (S.hadap != null ? ' · haluan ' + String(Math.round(S.hadap) % 360).padStart(3, '0') + '° ' + N.arahKe(S.hadap) : '') + (S.laju > 0.5 ? ' · ' + Math.round(S.laju * 3.6) + ' km/jam' : '') + (acc != null ? ' · akurasi GPS ±' + Math.round(acc) + ' m' : ''), 'small'),
       h('div', { class: 'wd-act' }, btn('⏹ Hentikan Navigasi', stopLiveNav))
     );
   };
   function startLiveNav() {
     if (!S.route || S.live) return;
-    let tracker = N.createLiveTracker(S.route, { arriveM: S.mode === 'foot' ? 20 : 30 }), luar = 0, ulangT = 0, ulangi = false;
+    let tracker = N.createLiveTracker(S.route, { arriveM: S.mode === 'foot' ? 20 : 30 }), luar = 0, ulangT = 0, ulangi = false, lalu = null, hadap = null;
     const say = t => { try { NK.app && NK.app.speak && NK.app.speak(t); } catch (_) {} };
     let lastIdx = tracker.curIdx, warned200 = false, warned50 = false;
     const depart = S.route.steps[0], firstTurn = S.route.steps[1];
@@ -23731,9 +24101,12 @@ function navigasiWidget(d, ctl) {
     renderHud(firstTurn ? { text: firstTurn.text, icon: firstTurn.icon, distM: (depart && depart.distM) || 0, remainingKm: S.route.distKm } : null, null);
     S.live.stopWatch = NK.device.watchLocation(pos => {
       if (!S.live) return; // sudah dihentikan tepat saat callback ini antre
+      if (S.gpsGalat) { S.gpsGalat = false; status.textContent = ''; }
       if (pos.acc != null && pos.acc > 150) return; // bacaan GPS terlalu kasar — lewati tick ini, navigasi tetap jalan
-      const r = tracker.update(pos), tempel = r && r.di && r.offM < 25 && !(pos.acc > 60) ? r.di : pos;            // GPS bergeser beberapa meter: panah tetap di jalannya
-      if (S.map) S.map.follow({ lat: tempel.lat, lon: tempel.lon, heading: pos.heading != null ? pos.heading : r && r.bearing != null ? r.bearing : 0 });
+      const r = tracker.update(pos), nempel = !!(r && r.di && r.offM < 25 && !(pos.acc > 60)), tempel = nempel ? r.di : pos;            // GPS bergeser beberapa meter: panah tetap di jalannya
+      const jalan = r && !r.keluar && !r.arrived ? (tracker.titik && r.s != null ? tracker.titik(r.s).bearing : r.bearing) : null, geser = lalu ? N.jarakM(lalu, pos) : 0, gerak = geser > Math.max(8, (pos.acc || 0) * .6) ? N.sudut(lalu, pos) : null; if (!lalu || gerak != null) lalu = pos;
+      hadap = N.hadapan({ gps: pos.heading, speed: pos.speed, jalan, gerak, lama: hadap }); S.hadap = hadap; S.laju = pos.speed;
+      if (S.map) S.map.follow({ lat: tempel.lat, lon: tempel.lon, heading: hadap, s: nempel ? r.s : null, jalur: nempel && tracker.titik ? tracker.titik : null, ikutJalan: hadap === jalan });
       luar = r && r.keluar ? luar + 1 : 0;
       if (luar >= 3 && !ulangi && Date.now() - ulangT > 15000 && S.dest) {                                          // keluar dari rute: hitung lagi dari posisi sekarang
         ulangi = true; ulangT = Date.now(); say('Anda keluar dari rute. Saya hitung ulang.'); status.textContent = 'Menghitung ulang rute…';
@@ -23745,7 +24118,7 @@ function navigasiWidget(d, ctl) {
       if (!r) return;
       if (r.distM <= 50 && !warned50) { warned50 = true; say(r.text + '.'); }
       else if (r.distM <= 200 && !warned200) { warned200 = true; say('Dalam ' + Math.round(r.distM / 10) * 10 + ' meter, ' + r.text.charAt(0).toLowerCase() + r.text.slice(1) + '.'); }
-    }, e => { if (liveBox.firstChild) status.textContent = (e && e.message) || 'GPS navigasi live terputus.'; }, { precise: true });
+    }, e => { if (liveBox.firstChild) { S.gpsGalat = true; status.textContent = (e && e.message) || 'GPS navigasi live terputus.'; } }, { precise: true });
   }
   function stopLiveNav() {
     if (!S.live) return;
@@ -25030,7 +25403,7 @@ function turnInfo(text) {
   return { lang: lastLang, sure: false };
 }
 const turnLang = text => turnInfo(text).lang;
-function newTurn(text, o) { return { id: ++seq, text, o: o || {}, abort: new AbortController(), done: false, aborted: false, speak: canSpeak(), chunker: NK.makeChunker(), said: [], ai: null, wd: 0, firstSay: 0, acc: '', fed: 0, speakFailed: false, hint: NK.detectLang(text) || '', lang: turnLang(text), langSure: turnInfo(text).sure }; }
+function newTurn(text, o) { return { id: ++seq, at: Date.now(), text, o: o || {}, abort: new AbortController(), done: false, aborted: false, speak: canSpeak(), chunker: NK.makeChunker(), said: [], ai: null, wd: 0, firstSay: 0, acc: '', fed: 0, speakFailed: false, hint: NK.detectLang(text) || '', lang: turnLang(text), langSure: turnInfo(text).sure }; }
 
 function armWatchdog(t) {
   clearTimeout(t.wd);
@@ -25045,7 +25418,7 @@ function sayChunk(t, text) {
   const clean = NK.stripMd(text); if (!clean.trim()) return;
   if (!t.firstSay) { t.firstSay = Date.now(); VO.armHeard(); armWatchdog(t); if (VS.owns && VS.soundOn === false) once('soundoff', () => U.toast('Suara mati — ketuk ikon speaker di kanan atas untuk menyalakan.', { kind: 'warn', ms: 8000 })); }
   t.said.push(clean); const dl = NK.detectLang(clean); if (dl) t.hint = dl;
-  VO.say(clean, Object.assign(speakOpts(), { hint: t.hint }, SA && t.lang ? { lang: t.lang } : null)).then(r => { if (!r.ok && !t.aborted) onSayFail(t, r); });
+  VO.say(clean, Object.assign(speakOpts(), { hint: t.hint }, SA && t.lang ? { lang: t.lang } : null)).then(r => { if (r.ok) t.gagalSuara = 0; else if (!t.aborted && ((t.gagalSuara = (t.gagalSuara || 0) + 1) > 1 || r.code !== 'timeout' || !VO.speaking)) onSayFail(t, r); });              // satu kalimat tersendat: teruskan kalimat berikutnya
 }
 function onSayFail(t, r) {
   if (t.speakFailed) return; t.speakFailed = true; t.speak = false; clearTimeout(t.wd);
@@ -25274,7 +25647,7 @@ function onNotify(items) {
 async function offerPendingLink() {
   const L = NK.platform.link, c = L.pending; if (!c || L.origin !== 'static') return; L.pending = null;
   let host = c.url; try { host = new URL(c.url).host; } catch (_) {}
-  const ok = await U.confirm({ title: 'Sambungkan ke laptop?', detail: 'Tautan ini mengarahkan ID NAVY ke ' + host + '. Sambungkan hanya bila itu laptop Anda sendiri. Tautan ini hanya memberi akses ke berkas dan aplikasi laptop; AI tetap berjalan di perangkat ini.', okLabel: 'Sambungkan' });
+  const ok = await U.confirm({ title: 'Sambungkan ke laptop?', detail: 'Tautan ini mengarahkan ID NAVY ke ' + host + '. Sambungkan hanya bila itu laptop Anda sendiri. Tautan ini hanya memberi akses ke berkas dan aplikasi laptop; AI tetap berjalan di perangkat ini.', okLabel: 'Sambungkan', sentuh: true });
   if (!ok) return;
   const v = await L.verify(c.url, c.key);
   if (!v.ok) { U.toast(v.message, { kind: 'warn', ms: 10000 }); return; }
@@ -25308,7 +25681,7 @@ const J = { buf: '', o: null, tm: 0 }, onPC = () => !!(NK.device && NK.device.os
 function jFlush() { clearTimeout(J.tm); const b = J.buf, o = J.o; J.buf = ''; J.o = null; if (b) submit(b.replace(/[\s,]+(?:lalu|kemudian|terus|dan|setelah itu|sesudah itu|habis itu|selanjutnya)$/i, ''), o); }
 function whenIdle(fn) { const t0 = Date.now(), iv = setInterval(() => { if (!busy() || Date.now() - t0 > 60000) { clearInterval(iv); fn(); } }, 200); }
 function voiceSubmit(text, o) {
-  text = String(text || '').trim(); if (!text) return; const P = NK.pilot;
+  text = String(text || '').trim(); if (!text) return; if (NK.modePilot && NK.modePilot.tangkap(text, o)) return; const P = NK.pilot;             // Mode Pilot: nomor, gulir, kembali, isian, dan jawaban kartu ditangani langsung di layar
   if (J.buf) { if (/^(?:stop|berhenti|batal|batalkan|jangan)[.!]?$/i.test(text)) { clearTimeout(J.tm); J.buf = ''; NK.widgets.subtitleEnd(); U.toast('Dibatalkan.', { ms: 2000 }); return; } const j = P.join(J.buf, text, onPC()); if (j == null) { jFlush(); whenIdle(() => submit(text, o)); return; } clearTimeout(J.tm); J.buf = ''; text = j; }
   const p = P.pending(text, onPC(), Date.now() < (A.pcUntil || 0)); if (!p) return bicaraPanjang(text, o);
   J.buf = text; J.o = o; NK.widgets.subtitle('“' + text + '” …', { hold: true, ms: 6000 }); clearTimeout(J.tm); J.tm = setTimeout(jFlush, p === 'buka' ? 5000 : 1200);
@@ -25321,13 +25694,21 @@ function bicaraPanjang(text, o) {
   const kata = text.split(/\s+/).length; if (kata < 7 || /\?\s*$/.test(text) || kata > 220 || (NK.sapa && NK.sapa.tawaran) || NK.intents.match(text) || NK.pilot.split(text, NK.intents.match)) return submit(text, o);
   PJ.buf = text; PJ.o = o; NK.widgets.subtitle('“' + NK.truncate(text, 110) + '” …', { hold: true, ms: 6000 }); PJ.tm = setTimeout(pjKirim, 1100);
 }
-A.voiceSubmit = voiceSubmit;
+A.voiceSubmit = voiceSubmit; A.jawabanTerakhir = () => lastReply;
+/* kapan mikrofon harus diam: selama ada suara keluar, selama jawabannya masih mengalir (jeda antarkalimat bukan giliran pengguna), selama penjelasan menu berjalan;
+   di HP juga selama jawaban sedang disusun, supaya mikrofon tidak buka-tutup dan memotong kata pertama. Kartu persetujuan dan fitur yang memang memakai mikrofon dikecualikan. */
+const PAKAI_MIK = new Set(['song', 'listen', 'scan', 'see']), DIHP = NK.platform.ios || /Android/i.test(navigator.userAgent || '');
+const adaSuara = () => VO.speaking || !!(NK.perform && NK.perform.playing);
+function sedangBicara() {
+  if (adaSuara() || (NK.narasi && NK.narasi.jalan)) return true; const t = turn; if (!t || t.done || t.aborted || !t.speak || PAKAI_MIK.has(t.tipe) || U.confirmOpen) return false;
+  return !!t.firstSay || (DIHP && Date.now() - t.at < 60000);
+}
 function bootStandalone() {
   A.caps.sample = NK.core.makeSample(); const sample = A.caps.sample; onSample(sample);
   VO.attach({ server: true }).then(() => { refreshState(); renderFoot(); renderEmpty(); U.refreshSheet('settings'); });
   onStorage(null, null);
   NK.hands.init({
-    submit: (text, o) => voiceSubmit(text, o), speaking: () => VO.speaking || (NK.perform && NK.perform.playing), lastReply: () => lastReply,
+    submit: (text, o) => voiceSubmit(text, o), speaking: sedangBicara, suara: adaSuara, sibuk: () => busy() && !turn.pc && !PAKAI_MIK.has(turn.tipe) && !U.confirmOpen, lastReply: () => lastReply,
     ask: async p => { const r = await sample([{ role: 'user', content: String(p) }], { system: 'Jawab persis satu kata.', maxTokens: 8, modelTier: 'quick', tiny: true, background: true }); return r && r.text; },
     onLevel: l => { if (U.orb) U.orb.pulse(l * 0.22); }, onError: msg => U.toast(msg, { kind: 'warn', ms: 9000 }),
     onIgnored: (reason, text, kind) => { U.setTelemetry({ mic: 'ABAI' }); setTimeout(refreshState, 1200); explainIgnored(reason, text, kind); }
@@ -25344,8 +25725,8 @@ function bootStandalone() {
     if (e.state === 'loading') NK.widgets.subtitle((e.cached ? 'Memuat pengenal suara dari penyimpanan…' : 'Mengunduh pengenal suara…') + (e.pct > 0.01 ? ' ' + Math.round(e.pct * 100) + '%' : ''), { hold: false });
     else if (e.state === 'ready') NK.widgets.subtitle('Pengenal suara siap. Silakan bicara.', { ms: 2600 });
   });
-  VO.on('subtitle', e => { NK.widgets.subtitle(e && e.text, { hold: false, ms: e && e.ms }); if (NK.narasi) NK.narasi.dengar(e); }); VO.on('level', l => { if (U.orb) U.orb.pulse(l * 0.4); });
-  VO.on('tts-state', e => { if (e && e.state === 'idle') NK.widgets.subtitleEnd(); });
+  VO.on('subtitle', e => { NK.widgets.subtitle(e && e.text, { hold: false, ms: e && e.ms }); if (NK.narasi) NK.narasi.dengar(e); NK.hands.bicara(true); try { NK.holo && NK.holo.ucap && NK.holo.ucap(e && e.text); } catch (_) {} }); VO.on('level', l => { if (l > .03) NK.hands.bicara(true); if (U.orb) U.orb.pulse(l * 0.4); });
+  VO.on('tts-state', e => { if (e && e.state === 'idle') NK.widgets.subtitleEnd(); NK.hands.bicara(); });
   VO.on('fallback', e => {
     once('vfb' + Math.floor(Date.now() / 300000), () => U.toast('Suara neural di perangkat belum siap (' + ((e && e.code) || 'galat') + '). Memakai suara sistem sementara; ID NAVY mencoba memperbaikinya.', { kind: 'warn', ms: 7000 }));
   });
@@ -25393,7 +25774,7 @@ function bootStandalone() {
 function mulaiNative() {
   const N = NK.native; G.on('change', N.kirimJadwal); N.kirimJadwal(); setInterval(N.kirimJadwal, 6 * 3600000);
   N.on('pengingat', () => agendaTick(Date.now())); N.on('setelan', () => U.refreshSheet('settings'));
-  N.on('dengar', () => { if (busy() || VO.speaking) cancelTurn(); NK.audio.unlock(); A.audio = NK.audio.ctx(); if (NK.hands.active) { NK.hands.arm(); return; } NK.hands.start({ arm: true }).then(() => { refreshState(); renderFoot(); }); });
+  N.on('dengar', () => { if (busy() || VO.speaking) cancelTurn(); NK.audio.unlock(); A.audio = NK.audio.ctx(); if (NK.hands.active) { NK.hands.minta(); return; } NK.hands.start({ arm: true }).then(() => { refreshState(); renderFoot(); }); });
   const telinga = () => { if (N.siaga.on && !NK.hands.active) NK.hands.start().then(() => { refreshState(); renderFoot(); }); };
   N.on('sembunyi', () => { NK.hands.applyCfg(); if (!N.siaga.on && NK.hands.active) { A.lanjutMik = true; NK.hands.stop(true); refreshState(); } });          // jendela ditutup tanpa siaga: mikrofon benar-benar mati
   N.on('tampil', () => { NK.hands.applyCfg(); NK.laptop.refresh(); if (A.lanjutMik) { A.lanjutMik = false; if (ST.get('handsFree')) NK.hands.start().then(refreshState); } });
@@ -25533,7 +25914,7 @@ function localReply(m, lang) {
       if (m.on) { NK.hwplus.flash.on({ sos: !!m.sos }); SA && NK.widgets.show('senter', {}); return same(ok + (m.sos ? ' Sinyal SOS dinyalakan.' : ' Senter dinyalakan.')); }
       NK.hwplus.flash.off(); return same(ok + ' Senter dimatikan.');
     }
-    case 'hw_lidar': { SA && NK.widgets.show('lidar', {}); return same(ok + ' Panel LiDAR, estimasi jarak, dan kompas AR dibuka.'); }
+    case 'hw_lidar': { SA && NK.widgets.show('lidar', {}); return same(ok + ' LiDAR dan sensor dibuka, di bagian Kompas.'); }
     case 'hw_ir': { SA && NK.widgets.show('infrared', {}); return same(ok + ' Panel Mode Malam dan Visual IR dibuka.'); }
     case 'hw_remote': { SA && NK.widgets.show('remote', {}); return same(ok + ' Panel Remote Kontrol dibuka.'); }
     case 'hw_remote_act': {
@@ -25561,7 +25942,7 @@ function localReply(m, lang) {
       SA && NK.widgets.show('media', {});
       return same(ok + ' Studio Video, Lagu, dan pengubah Voice Note ke Teks dibuka.');
     }
-    case 'help': return { shown: 'Yang bisa saya lakukan:\n- **Pilot**: "cek cuaca lalu catat hasilnya lalu alarm jam 5 pagi"\n- **Alarm & agenda**: "alarm jam 5 pagi", "tambah agenda rapat besok jam 9", "ringkasan pagi"\n- **Timer**: "timer 10 menit untuk teh", "batalkan timer"\n- **Catatan**: "catat: beli kabel", "lihat catatan"\n- **Terbaru & grup**: "terbaru", "buat grup tugas", "masukkan catatan terakhir ke grup tugas", "kelompokkan terbaru berdasarkan jenis"\n- **Hitung**: "hitung 15 persen dari 2400000"\n- **Memori**: "ingat bahwa saya suka kopi hitam"\n- **Pengaturan**: "ganti ke Friday", "bicara lebih pelan", "mode terang"\n- **Model & peran**: "model cepat", "model dalam", "daya berpikir tinggi", "mode pemrogram", "fokus bahasa Rust"\n- **Diri sendiri**: "periksa dirimu", "perbaiki dirimu", "uji otakmu", "ukur kecepatan", "uji mikrofon", "sambungkan mikrofon lagi", "pasang otak AI"\n- Selain itu, tanyakan apa saja — saya jawab dengan AI yang berjalan di perangkat ini.', spoken: 'Saya bisa mengatur timer, mencatat, menghitung, mengingat hal tentang Anda, dan mengelompokkan yang terbaru ke dalam grup. Atau tanyakan apa saja.' };
+    case 'help': return { shown: 'Yang bisa saya lakukan:\n- **Mode Pilot** (tanpa sentuh): "aktifkan mode pilot", lalu "tampilkan nomor", "gulir ke bawah", "kembali"\n- **Beberapa langkah**: "cek cuaca lalu catat hasilnya lalu alarm jam 5 pagi"\n- **Alarm & agenda**: "alarm jam 5 pagi", "tambah agenda rapat besok jam 9", "ringkasan pagi"\n- **Timer**: "timer 10 menit untuk teh", "batalkan timer"\n- **Catatan**: "catat: beli kabel", "lihat catatan"\n- **Terbaru & grup**: "terbaru", "buat grup tugas", "masukkan catatan terakhir ke grup tugas", "kelompokkan terbaru berdasarkan jenis"\n- **Hitung**: "hitung 15 persen dari 2400000"\n- **Memori**: "ingat bahwa saya suka kopi hitam"\n- **Pengaturan**: "ganti ke Friday", "bicara lebih pelan", "mode terang"\n- **Model & peran**: "model cepat", "model dalam", "daya berpikir tinggi", "mode pemrogram", "fokus bahasa Rust"\n- **Diri sendiri**: "periksa dirimu", "perbaiki dirimu", "uji otakmu", "ukur kecepatan", "uji mikrofon", "sambungkan mikrofon lagi", "pasang otak AI"\n- Selain itu, tanyakan apa saja — saya jawab dengan AI yang berjalan di perangkat ini.', spoken: 'Saya bisa mengatur timer, mencatat, menghitung, mengingat hal tentang Anda, dan mengelompokkan yang terbaru ke dalam grup. Atau tanyakan apa saja.' };
   }
   return same('Perintah itu belum saya kenali.');
 }
@@ -25691,7 +26072,7 @@ async function pcAction(m, t) {
   if (!L2 || !L2.on()) return say('Itu butuh pendamping ID NAVY yang berjalan di laptop (Windows atau Mac) dan sudah dipasangkan. Buka Pengaturan › Sambungan › Pendamping laptop.');
   if (m.type === 'pc_status') { const s = await L2.rpc('sys.status', {}), bt = s.battery != null ? 'baterai ' + s.battery + '%' + (s.charging ? ' (mengisi)' : '') : ''; return say('**' + (s.host || 'Laptop') + '**\n- Prosesor terpakai ' + s.cpu + '%\n- RAM tersedia ' + NK.fmtNum(s.ramFreeGB) + ' dari ' + NK.fmtNum(s.ramGB) + ' GB' + (s.diskGB ? '\n- Penyimpanan kosong ' + s.diskFreeGB + ' dari ' + s.diskGB + ' GB' : '') + (bt ? '\n- ' + bt.charAt(0).toUpperCase() + bt.slice(1) : '') + '\n- Menyala ' + NK.fmtNum(s.uptimeH) + ' jam', 'Prosesor terpakai ' + s.cpu + ' persen, RAM tersedia ' + NK.say.numWords(Math.round(s.ramFreeGB)) + ' gigabita' + (bt ? ', ' + bt.replace('%', ' persen') : '') + '.'); }
   if (!(L2.S.pilot && L2.S.pilot.on)) { await L2.refresh(); if (!(L2.S.pilot && L2.S.pilot.on)) return say(L2.S.pilot && !L2.S.pilot.supported ? 'Pilot laptop hanya ada untuk Windows dan Mac.' : NK.native ? 'Pilot belum dinyalakan. Katakan “nyalakan pilot laptop”, atau buka Pengaturan › Aplikasi › Pilot.' : 'Pilot laptop belum dinyalakan. Di laptop, klik dua kali “NYALAKAN-PILOT” di folder ID NAVY, lalu ulangi perintahnya.'); }
-  if (m.type === 'pc_mode') { L2.pilotMode = m.on; clearTimeout(A.pcT); if (m.on) A.pcT = setTimeout(() => { L2.pilotMode = false; }, 300000); return say(m.on ? 'Pilot laptop menyala selama lima menit. Katakan “klik Simpan”, “ketik halo”, “tekan enter”, atau “di laptop, buka kalkulator”.' : 'Pilot laptop dimatikan.'); }
+  if (m.type === 'pc_mode') { L2.pilotMode = m.on; clearTimeout(A.pcT); if (m.on && !(NK.modePilot && NK.modePilot.on)) A.pcT = setTimeout(() => { L2.pilotMode = false; }, 300000); return say(m.on ? 'Pilot laptop menyala selama lima menit. Katakan “klik Simpan”, “ketik halo”, “tekan enter”, atau “di laptop, buka kalkulator”.' : 'Pilot laptop dimatikan.'); }
   if (m.type === 'pc_clip') { const c = await L2.rpc('pilot.clip', {}); return say(c.text ? 'Isi papan klip:\n' + mdSafe(c.text).slice(0, 1500) : 'Papan klip kosong.', c.text ? 'Papan klip berisi: ' + NK.truncate(c.text, 300) : null); }
   if (m.type === 'screen_ask') {
     const s = await L2.rpc('pilot.ocr', {}, { timeout: 60000 }); if (s.blocked) return say(s.blocked); if (!s.text) return say('Tidak ada tulisan yang terbaca di jendela itu.');
@@ -25701,7 +26082,7 @@ async function pcAction(m, t) {
   }
   t.pc = true; A.pcUntil = Date.now() + 60000; const bd = NK.pilotui.board('Pilot laptop', [], () => cancelTurn());
   try {
-    const r = await NK.pilot.runPC(m.goal, { os: L2.S.platform, signal: t.abort.signal, rpc: (op, a) => L2.rpc(op, a, { timeout: 45000, signal: t.abort.signal }), confirm: o => U.confirm(Object.assign({ okLabel: 'Izinkan', signal: t.abort.signal }, o)), onStep: (l, s) => bd.live(l, s),
+    const r = await NK.pilot.runPC(m.goal, { os: L2.S.platform, signal: t.abort.signal, rpc: (op, a) => L2.rpc(op, a, { timeout: 45000, signal: t.abort.signal }), confirm: o => U.confirm(Object.assign({ okLabel: 'Izinkan', signal: t.abort.signal, berat: true }, o)), onStep: (l, s) => bd.live(l, s),
       ask: async (system, user, signal) => { try { return await askText(user, { system, signal, maxTokens: 160 }); } catch (e) { if (e && AI_CODES.has(e.code)) return null; throw e; } } });
     return say(r.text + (r.log.length ? '\n' + r.log.slice(-12).map(l => (l.ok ? '✓ ' : '✕ ') + mdSafe(l.label)).join('\n') : ''), r.text, 'Pilot laptop');
   } finally { bd.end(2500); A.pcUntil = t.aborted ? 0 : Date.now() + 45000; if (t.aborted) A.pcQ = []; }
@@ -25737,6 +26118,7 @@ async function runPilot(t, plan) {
 let RING = null;
 function ringStart(a, at) {
   ringStop(); const d = new Date(at), lb = a.label || '', me = RING = { a, iv: 0, end: 0 }; const bunyi = () => { chime(); try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (_) {} };
+  try { NK.holo && NK.holo.rasa && NK.holo.rasa('siaga', 9); } catch (_) {}
   NK.pilotui.ring({ time: NK.pad2(d.getHours()) + '.' + NK.pad2(d.getMinutes()), label: lb || 'Alarm', off: () => ringOff(), snooze: n => { ringSnooze(n); U.toast('Alarm ditunda ' + n + ' menit.', { kind: 'ok' }); } });
   bunyi(); me.iv = setInterval(bunyi, 2200); me.end = setTimeout(() => { ringStop(); U.addSystem('Alarm ' + G.hhmm(d.getHours(), d.getMinutes()) + (lb ? ' ' + lb : '') + ' berbunyi 3 menit tanpa dimatikan.'); }, 180000); if (NK.native) NK.native.kabar({ id: NK.native.idAlarm(a, at), judul: 'Alarm ' + G.hhmm(d.getHours(), d.getMinutes()), isi: lb || 'ID NAVY', tampil: true }); else notify('Alarm ' + (lb || G.hhmm(d.getHours(), d.getMinutes())));
   if (canSpeak() && !L.active) setTimeout(() => { if (RING === me) VO.say('Sekarang ' + NK.say.clockWords(d.getHours(), d.getMinutes()) + (lb ? '. ' + lb : '') + '.', Object.assign(speakOpts(), { lang: 'id' })); }, 1500);
@@ -25796,7 +26178,7 @@ const laptopOn = () => !!(SA && NK.laptop && NK.laptop.on());           // satu 
 function makeHost(t) {
   const LP = laptopOn();
   return {
-    confirm: o => U.confirm(Object.assign({}, o, { signal: (o && o.signal) || t.abort.signal })),
+    confirm: o => U.confirm(Object.assign({ berat: true }, o, { signal: (o && o.signal) || t.abort.signal })),
     activity: label => { if (t.ai && !t.aborted) t.ai.tool(label); },
     desktop: LP ? NK.laptop.desktop : A.desktopMode ? A.caps.desktop : null, deviceOn: LP || A.deviceOn(), platform: LP ? NK.laptop.S.platform : A.platform, deviceLabel: LP ? NK.laptop.label() : undefined, readOnly: LP ? NK.laptop.S.mode === 'baca' : false, standalone: SA,
     mcp: A.connectorsOn ? A.caps.mcp : null, connectors: A.connectorsOn ? A.connectors.slice() : []
@@ -25908,6 +26290,7 @@ async function submit(text, o) {
   if (L.active) cancelListening();
   if (busy()) cancelTurn(); else VO.stopSpeaking();
   A.voiceWarn = ''; U.input = ''; U.setPartial('');
+  try { NK.holo && NK.holo.dengar && NK.holo.dengar(text); } catch (_) {}                             // wajah menanggapi isi ucapan pengguna (aturan kata di perangkat, bukan otak AI)
   const um = U.addUser(text); if (o.tag) um.append(h('div', { class: 'meta' }, h('span', { class: 'tag', text: o.tag })));
   const t = turn = newTurn(text, o); t.tipe = plan ? 'pilot' : m ? m.type : 'ai'; t.raw = jw && jw.perintah ? text : mentah; refreshState();
   try { if (plan) await runPilot(t, plan); else if (m) runLocal(t, m); else await runClaude(t); }
@@ -25967,8 +26350,8 @@ function onDictIdle(reason) {
   if (text) submit(text, { via: 'voice' });
 }
 function onOrbSA() {
-  if (NK.sapa && NK.sapa.bicara && !busy()) { NK.narasi.henti(); if (NK.hands.active) { NK.hands.arm(); return; } }                                // sapaan sedang berjalan: ketukan ini berarti "saya mau bicara", bukan sekadar menghentikan
-  if (busy() || VO.speaking) { cancelTurn(); return; }
+  if (NK.sapa && NK.sapa.bicara && !busy()) { NK.narasi.henti(); if (NK.hands.active) { NK.hands.minta(); return; } }                                // sapaan sedang berjalan: ketukan ini berarti "saya mau bicara", bukan sekadar menghentikan
+  if (busy() || VO.speaking) { cancelTurn(); NK.hands.minta(); return; }                       // mikrofon sedang menyala: ketukan ini berarti "sekarang giliran saya", jadi langsung mendengar
   NK.audio.unlock(); A.audio = NK.audio.ctx();
   NK.hands.toggle().then(r => { if (r === 'on') U.toast('Mendengarkan. Silakan bicara; lain kali awali dengan “Jarvis,” atau “ID NAVY,”.', { ms: 3200 }); else if (r === 'off') U.toast('Mikrofon dibisukan. Ketuk reaktor untuk menyalakan lagi.', { ms: 3200 }); refreshState(); renderFoot(); });
 }
@@ -26219,10 +26602,12 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })(globalThis.NK = globalThis.NK || {});
 
 </script>
-<script src="holo/hologram.js?v=2d36a86f1214"></script>
-<script src="holo/tampilan.js?v=2d36a86f1214"></script>
-<script src="siaga/isi.js?v=69834d425d2d"></script>
-<script src="siaga/siaga.js?v=69834d425d2d"></script>
+<script src="holo/emosi.js?v=b9eabf0bbbc7"></script>
+<script src="holo/tangan.js?v=b9eabf0bbbc7"></script>
+<script src="holo/hologram.js?v=b9eabf0bbbc7"></script>
+<script src="holo/tampilan.js?v=b9eabf0bbbc7"></script>
+<script src="siaga/isi.js?v=3ef72f5aa7c0"></script>
+<script src="siaga/siaga.js?v=3ef72f5aa7c0"></script>
 <script src="langit/langit.js?v=e55435c9a7f0"></script>
 </body>
 </html>

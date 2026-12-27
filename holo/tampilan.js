@@ -24,6 +24,8 @@ var TX = {
   ru: ['Спектр голоса', 'Это устройство', 'Батарея', 'заряжается', 'Процессор', 'ядер', 'стоп-кадр', 'Направление', 'Слух', 'Голос', 'Написать сообщение', 'Проверить устройство', 'Лицо ассистента', 'Классический реактор', 'Голограмма использует GPU и облегчается, пока ИИ думает. Если она тормозит или картинка искажается, включите классический реактор.', 'Голограмма видна только в тёмной теме. Сейчас включён классический реактор.']
 };
 TX.ms = TX.id;
+var KG0 = ['hGerak', 'hPenuh', 'hWajah', 'hTenang', 'hGerakH'], TG = { id: ['Ekspresi dan gerak tangan', 'Penuh', 'Wajah saja', 'Tenang', 'Wajah dan tangan mengikuti isi percakapan. Katakan “tunjukkan emosi gembira” atau “demo emosi” untuk mencobanya.'], en: ['Expressions and gestures', 'Full', 'Face only', 'Calm', 'Face and hands follow the conversation. In Indonesian, say “demo emosi” to see them all.'] };
+if (NK.i18n && NK.i18n.DICT) Object.keys(NK.i18n.DICT).forEach(function (l) { var d = NK.i18n.DICT[l]; if (d) KG0.forEach(function (k, i) { if (!d[k]) d[k] = (TG[l] || (l === 'ms' ? TG.id : TG.en))[i]; }); });
 if (NK.i18n && NK.i18n.DICT) Object.keys(TX).forEach(function (l) { var d = NK.i18n.DICT[l]; if (d) K.forEach(function (k, i) { if (!d[k]) d[k] = TX[l][i]; }); });
 function T(k) { return NK.i18n ? NK.i18n.t(k) : TX.id[K.indexOf(k)] || k; }
 
@@ -138,7 +140,8 @@ function ukur() {
 function frame(w, h) {
   if (!S.m || performance.now() - S.mAt > 180) ukur(); var m = S.m, pad = Math.min(26, (m.base - m.top) * .05), top = m.top + pad, foto = !H || H.kind !== '3D', kecil = m.base - m.top < 170, d = Math.max(kecil ? 34 : 50, m.base - top),
     atas = kecil ? (foto ? 21 : 25.5) : 14.8, bawah = foto ? 30 : m.ada ? 28.2 : 22.2;                                       // kotak kecil (panel terbuka): puncak gelang suara ikut dihitung, supaya tidak terpotong deretan tombol di atasnya
-  var k = Math.max(kecil ? .7 : 1.4, Math.min(d / (atas + bawah), m.bw / (m.ada ? 28 : 20), h / 34)), dasar = atas - d / k;
+  var tangan = EM && !foto && H.engine && H.engine.tg && gerak() === 'penuh', k = Math.max(kecil ? .7 : 1.4, Math.min(d / (atas + bawah), m.bw / (tangan ? 45 : m.ada ? 28 : 20), h / 34)), sisa = d / k - atas - bawah;      // 45 cm: selebar kedua tangan yang terangkat, supaya tidak terpotong tepi layar HP
+  if (tangan && sisa > 0) { atas += sisa * .62; bawah += sisa * .38; } var dasar = atas - d / k;
   return { span: h / k, cy: atas + top / k - h / k / 2, base: dasar, rk: kecil ? .84 : Math.max(.84, Math.min(1, w / 2 / k / 25)), fade: Math.min(30, -dasar - 3) };
 }
 function diam() { if (!S.m) return; var F = frame(S.m.w, S.m.h), k = S.m.h / F.span; D.im.forEach(function (i) { i.style.width = i.style.height = 60 * k + 'px'; i.style.left = '50%'; i.style.top = S.m.h / 2 + (F.cy - 22) * k + 'px'; }); }
@@ -170,6 +173,7 @@ function gelombang() {
 /* garis keterangan yang menempel pada mata, telinga, dan mulut */
 var nCall = 0;
 function tiapBingkai(E, d) {
+  if (EM) { var kt = EM.kini.id === 'tenang' ? .35 : 1; if (EM.kuat !== kt) EM.kuat = kt; }                           // tenang: raut mendengar, berpikir, dan berbicara bawaannya tetap terlihat
   if (++nCall % 2 || !lebar() || document.body.dataset.dock) return; var c = D.call, vis = d.build > 14; c.style.opacity = vis ? 1 : 0; if (!vis || !S.m) return;
   var m = S.m, k = m.h / d.span, p = c.querySelectorAll('path'), o = c.querySelectorAll('circle'), t = c.querySelectorAll('div'), mid = m.x + m.w / 2, lim = m.bw / 2;
   [[-3.6, 4.2, 10, -1, 20, 9], [9.2, 2.2, 1, 1, 20, 5], [2.6, -3.1, 10.6, 1, 19, -8]].forEach(function (a, i) {
@@ -179,15 +183,71 @@ function tiapBingkai(E, d) {
   isi(t[0].lastChild, ('00' + ((Math.round(-d.head[1] * 57.3) + 360) % 360)).slice(-3) + '°'); var mk = document.getElementById('tMic'); isi(t[1].lastChild, mk ? mk.textContent : ''); isi(t[2].lastChild, Math.round(S.lvl * 100) + '%');
 }
 
+/* ---------- emosi dan tangan ----------
+   Tiga sumber: (1) isi ucapan pengguna (NK.emosi.tebak), (2) kalimat yang sedang diucapkan asisten (gestur), (3) keadaan aplikasi (berpikir, alarm, baterai, larut malam).
+   Urutannya: keadaan gawat dan duka mengalahkan semuanya, dan selama itu tidak ada gerak ceria. Sesudah beberapa detik selalu kembali tenang, jadi tangan muncul seperlunya, bukan terus-menerus. */
+var EM = NK.emosi ? NK.emosi.buat() : null, R = { awal: 0, akhir: 0, id: 'tenang', gawat: 0, lalu: '', jeda: 0, tp: 0, diamAt: Date.now(), demo: 0 }, KG = 'idnavy.gerak';
+function gerak() { var v = NK.kv && NK.kv.get(KG); return v === 'wajah' || v === 'tenang' ? v : 'penuh'; }
+function terapkanGerak() { if (!H) return; H.tangan = gerak() === 'penuh'; }
+var BERAT = /^(?:empati|siaga|sedih|marah|tegas|khawatir)$/;
+function rasa(id, dtk, paksa) {
+  if (!EM || !NK.emosi.PETA[id] || (gerak() === 'tenang' && !paksa)) return false; var n = Date.now(); if (!paksa && R.demo) return false;
+  if (!paksa && id === R.id && n < R.akhir) { R.akhir = Math.max(R.akhir, n + 1200); return true; }
+  dtk = dtk || 3.6; R.id = id; R.awal = n; R.akhir = n + dtk * 1000; EM.kuat = 1; EM.pakai(id, { lama: dtk }); return true;
+}
+function bebasRasa() { return Date.now() >= R.akhir; }
+function rjp() { var k = document.body.dataset.dock || ''; return k === 'sg-rjp'; }
+/* ucapan pengguna masuk */
+function dengar(teks) {
+  if (!EM || !S.hidup) return; R.diamAt = Date.now(); stopDemo(); R.gawat = 0; if (rjp()) { rasa('fokus', 5); return; }
+  var t = NK.emosi.tebak(teks); if (!t || t.id === 'tenang') return; var g = BERAT.test(t.id) && /^(?:empati|siaga|sedih|marah)$/.test(t.id); if (g) R.gawat = Date.now() + 45000;
+  rasa(t.id, g ? 9 : t.id === 'berpikir' || t.id === 'fokus' ? 6 : 4.2); R.jeda = R.akhir;
+}
+/* kalimat yang sedang diucapkan → satu gerak yang pantas, dengan jeda di antaranya */
+var GESTUR = [
+  ['siaga', /\b(?:darurat|kebakaran|peringatan dini|segera (?:cari|pakai|lapor)|emergency)\b/i], ['tegas', /\b(?:hati-hati|awas|bahaya|berbahaya|jangan)\b/i], ['khawatir', /\b(?:hujan (?:lebat|petir)|badai|petir|gelombang tinggi|baterai tinggal)\b/i],
+  ['menyesal', /\b(?:maaf|belum bisa|tidak bisa|gagal|belum tersedia|tidak ditemukan|belum menemukan|sorry)\b/i], ['hormat', /\b(?:siap laksanakan|laporan selesai)\b/i],
+  ['ramah', /^(?:selamat (?:pagi|siang|sore|malam|datang)|halo|hai|welcome|good (?:morning|afternoon|evening)|waalaikumsalam)|(?:bisa (?:saya|aku) bantu|perlu (?:saya|aku) bantu|sampai jumpa)/i], ['jenaka', /\b(?:hehe|haha|bercanda|rahasia)\b/i],
+  ['yakin', /\b(?:selesai|berhasil|tersimpan|dipasang|sudah (?:saya|aku) (?:buka|catat|pasang|simpan)|(?:saya|aku) buka|dibuka|beres|done)\b/i], ['kagum', /\b(?:matahari ter(?:benam|bit)|rasi|bintang|galaksi|planet|indah)\b/i],
+  ['fokus', /\d|\b(?:persen|derajat|kilometer|meter|pukul|rupiah|dikali|ditambah|sama dengan)\b/i], ['ide', /^(?:karena|jadi|artinya|sebab|caranya|pertama|kedua|ketiga|langkah|misalnya|contohnya|pilih|coba|kalau|bila|untuk)\b/i], ['penasaran', /\?\s*$/]
+];
+function ucap(teks) {
+  if (!EM || !S.hidup || !teks) return; var n = Date.now(); R.diamAt = n; if (R.demo) return; if (rjp()) { rasa('fokus', 6); return; } if (n < R.gawat) { if (bebasRasa()) rasa('empati', 7); return; }
+  if (n < R.akhir || n < R.jeda) return; var id = null; for (var i = 0; i < GESTUR.length; i++) if (GESTUR[i][1].test(teks)) { id = GESTUR[i][0]; break; }
+  if (!id && teks.length > 60) id = ['ide', 'fokus', 'yakin'][Math.random() * 3 | 0]; if (!id || id === R.lalu && !BERAT.test(id)) { R.lalu = ''; return; }
+  R.lalu = id; var l = id === 'ramah' ? 3.4 : id === 'fokus' ? 4.4 : 3.8; if (rasa(id, l)) R.jeda = n + l * 1000 + 1500 + Math.random() * 1700;
+}
+/* keadaan aplikasi */
+function keadaan(st) {
+  clearTimeout(R.tp); if (!EM || !S.hidup) return; if (st === 'thinking') R.tp = setTimeout(function () { if (S.st === 'thinking' && !R.demo && Date.now() > R.gawat) rasa('berpikir', 30); }, Math.max(700, R.akhir - Date.now()));
+  else if (R.id === 'berpikir' && Date.now() < R.akhir) { R.akhir = 0; EM.pakai('tenang'); R.id = 'tenang'; }
+}
+/* lama tidak dipakai: sesekali ada tanda kehidupan kecil, dan jujur mengantuk saat larut atau lemah saat baterai menipis */
+setInterval(function () {
+  if (!EM || !S.hidup || document.hidden || S.st !== 'idle' || R.demo || !bebasRasa() || rjp() || document.body.dataset.dock) return; var n = Date.now(), d = n - R.diamAt, j = new Date().getHours(); if (d < 90000) return;
+  if (bat && !bat.charging && bat.level <= .15) rasa('lelah', 8); else if ((j >= 23 || j < 4) && d > 300000) { if (Math.random() < .5) rasa('ngantuk', 8); } else if (d < 1800000 && Math.random() < .4) rasa(['ramah', 'penasaran', 'jenaka', 'yakin'][Math.random() * 4 | 0], 3.6);
+}, 45000);
+/* "tunjukkan emosi senang" dan "demo emosi": supaya pengguna bisa melihatnya kapan saja */
+function stopDemo() { if (!R.demo) return; clearTimeout(R.demo); R.demo = 0; R.akhir = 0; EM.pakai('tenang'); }
+function demo() { stopDemo(); var i = 0, L = NK.emosi.DAFTAR; (function maju() { if (i >= L.length || !S.hidup) { stopDemo(); return; } var e = L[i++]; R.demo = setTimeout(maju, 3300); rasa(e.id, 3.2, 1); if (NK.widgets) NK.widgets.subtitle(e.nama + ' (' + i + '/' + L.length + ')', { ms: 3200 }); })(); }
+if (EM && NK.anjungan && NK.anjungan.match) (function () {
+  var AJ = NK.anjungan, m0 = AJ.match, a0 = AJ.act, N = {}; NK.emosi.DAFTAR.forEach(function (e) { N[e.nama.toLowerCase()] = e; N[e.id] = e; }); N.melambai = N['lambaikan tangan'] = N.ramah; N['tepuk tangan'] = N['bertepuk tangan'] = N.senang; N.jempol = N['acungkan jempol'] = N.yakin; N['beri hormat'] = N.hormat;
+  AJ.match = function (s) { var m = m0(s); if (m) return m; var q = String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim(), r; if (/^(?:demo|tunjukkan semua|perlihatkan semua|coba semua) (?:emosi|ekspresi|gerakan)$/.test(q)) return { type: 'anjungan', rasa: '*' };
+    if (/^(?:hentikan|stop) demo(?: emosi)?$/.test(q)) return { type: 'anjungan', rasa: '-' }; r = /^(?:coba |tolong )*(?:tunjukkan|perlihatkan|tampilkan|coba|beri|buat)? ?(?:emosi |ekspresi |wajah |gerakan )?(.+)$/.exec(q); return r && N[r[1]] && (q !== r[1] || /melambai|tepuk|jempol|lambaikan|beri hormat/.test(q)) ? { type: 'anjungan', rasa: N[r[1]].id } : null; };
+  AJ.act = function (m) { if (!m.rasa) return a0(m); if (!S.hidup) return Promise.resolve({ shown: 'Wajah hologram sedang tidak dipakai. Nyalakan di Pengaturan › Umum › Wajah asisten.', spoken: 'Wajah hologram sedang tidak dipakai.', tag: 'Emosi' }); if (m.rasa === '-') { stopDemo(); return Promise.resolve({ shown: 'Baik.', spoken: '', tag: 'Emosi' }); }
+    if (m.rasa === '*') { setTimeout(demo, 400); return Promise.resolve({ shown: 'Saya perlihatkan ' + NK.emosi.DAFTAR.length + ' emosi satu per satu. Katakan “hentikan demo” untuk berhenti.', spoken: '', tag: 'Emosi' }); }
+    var e = NK.emosi.PETA[m.rasa]; setTimeout(function () { rasa(e.id, 6.5, 1); R.jeda = Date.now() + 6500; }, 60); var kata = persona() === 'friday' ? e.f : e.j; return Promise.resolve({ shown: kata, spoken: kata, tag: e.nama }); };
+})();
+
 /* ---------- hidup / mati ---------- */
 function gambar() { var p = persona(); D.im.forEach(function (i, n) { var u = BASE + p + '_' + n + '.webp' + VER; if (i.src !== u) i.src = u; }); }
 function nyala() {
   if (S.hidup || !D) return; S.hidup = true; root.dataset.reaktor = 'holo'; gambar(); label(); ukur();
   var cv = document.createElement('canvas'), p = persona(); D.L.append(cv); D.L.classList.add('diam'); D.cv = cv;
-  H = NK.humanoid.create(cv, { box: D.L, hit: D.box, still: D.s, base: BASE, ver: VER, persona: p, hue: WARNA[p][0], hue2: WARNA[p][1], frame: frame, onframe: tiapBingkai, force: /holo-uji/.test(location.hash),
+  H = NK.humanoid.create(cv, { box: D.L, hit: D.box, still: D.s, base: BASE, ver: VER, persona: p, hue: WARNA[p][0], hue2: WARNA[p][1], frame: frame, onframe: tiapBingkai, emosi: EM, emosiBase: BASE, ucapan: NK.voice && NK.voice.kini ? function () { return NK.voice.kini(.045); } : null, force: /holo-uji/.test(location.hash),
     mouth: function (m) { D.im[1].style.opacity = m > .3 ? 1 : 0; }, onkind: function (k, why) { D.L.classList.toggle('diam', k !== '3D'); if (k !== '3D') { D.call.style.opacity = 0; try { NK.log('info', 'hologram', 'gambar diam: ' + (why || '')); } catch (_) {} diam(); } detik(); },
     onmissing: function () { S.gagal = true; terapkan(); } });                                                               // berkas model tak ada: reaktor klasik
-  H.setLite(S.lite); H.set(S.st); ikon();
+  H.setLite(S.lite); H.set(S.st); terapkanGerak(); ikon();
 }
 function padam() {
   if (!S.hidup) return; S.hidup = false; delete root.dataset.reaktor; if (H) { H.destroy(); H = null; } if (D.cv) { D.cv.remove(); D.cv = null; }
@@ -204,15 +264,15 @@ NK.makeOrb = function (canvas) {
   setTimeout(function () {                                                                                             // sesudah aplikasi selesai menyiapkan tema, persona, dan widget
     S.siap = true; terapkan(); label(); setInterval(detik, 1000); setInterval(gelombang, 60);
     if (NK.i18n && NK.i18n.on) NK.i18n.on(function () { setTimeout(label, 80); });
-    if (NK.voice && NK.voice.on) NK.voice.on('subtitle', function (e) { if (H && e && e.text) H.say(e.text, e.ms || 0); });
+    if (NK.voice && NK.voice.on) NK.voice.on('subtitle', function (e) { if (H && e && e.text && NK.voice.kind !== 'device') H.say(e.text, e.ms || 0); });       // versi mandiri: bibir memakai jam audionya langsung (NK.voice.kini)
     if (typeof ResizeObserver !== 'undefined') { var ro = new ResizeObserver(function () { if (!S.hidup) return; D.app.style.setProperty('--hcmp', Math.round(D.cmp.offsetHeight) + 'px'); ukur(); }); ro.observe(D.box); ro.observe(D.app); ro.observe(D.cmp); }
   }, 0);
   return {
-    set: function (s) { S.st = s; if (lama) lama.set(s); if (H) H.set(s); ikon(); },
+    set: function (s) { var beda = S.st !== s; S.st = s; if (lama) lama.set(s); if (H) H.set(s); ikon(); if (beda) keadaan(s); },
     pulse: function (a) { a = a || .5; S.lvl = Math.max(S.lvl, Math.min(1, a * 3.2)); if (H) H.pulse(a); if (lama && !S.hidup) lama.pulse(a); },
     recolor: function () { if (!S.siap) return; if ((mode() === 'holo' && gelap() && !S.gagal) !== S.hidup) terapkan(); if (S.hidup && H) { var p = persona(); H.setPersona(p, WARNA[p][0], WARNA[p][1]); gambar(); } if (lama) lama.recolor(); },
     setLite: function (v) { S.lite = !!v; if (H) H.setLite(v); if (lama && lama.setLite) lama.setLite(v); },
-    wake: function () { if (H) H.wake(); if (lama && lama.wake) lama.wake(); }, error: function () { if (H) H.error(); if (lama && lama.error) lama.error(); }, effort: function (l) { if (lama && lama.effort) lama.effort(l); },
+    wake: function () { if (H) H.wake(); if (lama && lama.wake) lama.wake(); }, error: function () { if (H) H.error(); rasa('menyesal', 5); if (lama && lama.error) lama.error(); }, effort: function (l) { if (lama && lama.effort) lama.effort(l); },
     get state() { return S.st; }, get lite() { return S.lite; }, get kind() { return S.hidup ? (H ? H.kind : 'holo') : lama ? lama.kind : '2d'; }
   };
 };
@@ -220,6 +280,10 @@ NK.makeOrb = function (canvas) {
 NK.holo = {
   get mode() { return mode(); }, get aktif() { return S.hidup; }, get mesin() { return H; },
   setMode: function (v) { if (NK.kv) NK.kv.set(KEY, v === 'klasik' ? 'klasik' : 'holo'); S.gagal = false; terapkan(); },
-  row: function (rerender) { var U = NK.ui; return U.row(T('hReaktor'), U.seg([['holo', 'Hologram'], ['klasik', T('hKlasik')]], mode(), function (v) { NK.holo.setMode(v); rerender(); }, 'reaktor'), T(mode() === 'holo' && !gelap() ? 'hTerang' : 'hHint')); }
+  /* emosi: rasa(id, detik) · dengar(teks pengguna) · ucap(kalimat yang diucapkan) · demo() */
+  rasa: function (id, d) { return rasa(id, d); }, dengar: dengar, ucap: ucap, demo: demo, get emosi() { return R.id && !bebasRasa() ? R.id : 'tenang'; }, get gerak() { return gerak(); },
+  setGerak: function (v) { if (NK.kv) NK.kv.set(KG, v); terapkanGerak(); if (EM && v === 'tenang') EM.pakai('tenang'); if (v !== 'tenang') rasa('ramah', 3.6, 1); },
+  row: function (rerender) { var U = NK.ui, w = el('div'); w.style.display = 'contents'; w.append(NK.holo.barisWajah(rerender)); if (EM && mode() === 'holo') w.append(U.row(T('hGerak'), U.seg([['penuh', T('hPenuh')], ['wajah', T('hWajah')], ['tenang', T('hTenang')]], gerak(), function (v) { NK.holo.setGerak(v); rerender(); }, 'gerak'), T('hGerakH'))); return w; },
+  barisWajah: function (rerender) { var U = NK.ui; return U.row(T('hReaktor'), U.seg([['holo', 'Hologram'], ['klasik', T('hKlasik')]], mode(), function (v) { NK.holo.setMode(v); rerender(); }, 'reaktor'), T(mode() === 'holo' && !gelap() ? 'hTerang' : 'hHint')); }
 };
 })(globalThis.NK = globalThis.NK || {});

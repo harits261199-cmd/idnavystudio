@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const HOLO = dirname(fileURLToPath(import.meta.url)), ROOT = dirname(HOLO), sha = (...b) => { const h = createHash('sha256'); b.forEach(x => h.update(x)); return h.digest('hex').slice(0, 12); };
-const berkas = ['hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'f5.woff2', 'f6.woff2', ...['jarvis', 'friday'].flatMap(p => ['a', 'm', '0', '1'].map(x => p + '_' + x + '.webp'))];
+const berkas = ['emosi.js', 'tangan.js', 'hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'emosi-wajah.json', 'emosi-wajah.bin', 'tangan.json', 'f5.woff2', 'f6.woff2', ...['jarvis', 'friday'].flatMap(p => ['a', 'm', '0', '1'].map(x => p + '_' + x + '.webp'))];
 const ada = new Set(readdirSync(HOLO)); for (const f of berkas) if (!ada.has(f)) throw new Error('Berkas holo/' + f + ' tidak ada');
 const V = sha(...berkas.map(f => readFileSync(join(HOLO, f))));
 const ganti = (s, lama, baru, nama) => { if (s.split(lama).length !== 2) throw new Error('Titik sambung "' + nama + '" tidak ditemukan persis satu kali; pasang manual menurut holo/BACA.txt'); return s.replace(lama, () => baru); };
@@ -24,8 +24,8 @@ const ganti = (s, lama, baru, nama) => { if (s.split(lama).length !== 2) throw n
 
 /* 1. index.html: dua skrip sebelum </body>, dan satu baris di Pengaturan > Umum > Tampilan */
 let h = readFileSync(join(ROOT, 'index.html'), 'utf8');
-const tag = `<script src="holo/hologram.js?v=${V}"></script>\n<script src="holo/tampilan.js?v=${V}"></script>\n`;
-h = h.replace(/<script src="holo\/(?:hologram|tampilan)\.js[^>]*><\/script>\n/g, '');
+const tag = ['emosi.js', 'tangan.js', 'hologram.js', 'tampilan.js'].map(f => `<script src="holo/${f}?v=${V}"></script>\n`).join('');
+h = h.replace(/<script src="holo\/(?:emosi|tangan|hologram|tampilan)\.js[^>]*><\/script>\n/g, '');
 { const i = h.lastIndexOf('</body>'); if (i < 0) throw new Error('</body> tidak ada'); h = h.slice(0, i) + tag + h.slice(i); }
 if (!h.includes('NK.holo.row(rerender)')) h = ganti(h, "a.applyTheme(); rerender(); }, 'theme')),\n", "a.applyTheme(); rerender(); }, 'theme')),\n    ...(NK.holo ? [NK.holo.row(rerender)] : []),\n", 'Pengaturan/Tampilan');
 writeFileSync(join(ROOT, 'index.html'), h);

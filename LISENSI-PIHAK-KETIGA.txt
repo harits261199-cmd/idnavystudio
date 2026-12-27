@@ -1732,4 +1732,6 @@ WAJAH HOLOGRAM (folder holo/)
 
 - Bentuk wajah dan ekspresi: ICT-FaceKit, Copyright (c) 2020 USC Institute for Creative Technologies, MIT License (teks lengkap: holo/LISENSI-WAJAH.txt).
   https://github.com/ICT-VGL/ICT-FaceKit
+- Bentuk tangan: generic-hand dari WebXR Input Profiles, Copyright (c) 2019 Amazon, MIT License (teks lengkap: holo/LISENSI-TANGAN.txt).
+  https://github.com/immersive-web/webxr-input-profiles
 - Huruf Saira Semi Condensed: SIL Open Font License 1.1 (teks lengkap: holo/LISENSI-HURUF.txt).

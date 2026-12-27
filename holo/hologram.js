@@ -27,6 +27,7 @@ var COMMON = [
 ' vec3 o=hue*(.030+l*.92)+hi*l*l*l*.55+hue*fr*.50;float w=mod(gl_FragCoord.y+uTime*7.*uPx,3.*uPx)/(3.*uPx);o*=.72+.42*smoothstep(.12,.5,w)*smoothstep(1.,.7,w);',
 ' float b=fract(P.y*.021-uTime*.085);o+=hue*(exp(-sq((b-.5)/.008))*.30+smoothstep(.30,.5,b)*step(b,.5)*.06);o*=uFlick;',
 ' if(uBuild<39.){float e=uBuild-P.y-(vn(P*1.1)-.5)*4.;if(e<0.)discard;o+=hi*exp(-e*1.9);}float k=clamp(.34+.50*l+fr*.30,0.,.94)*a;return vec4(clamp(o,0.,3.)*a,k);}',
+'uniform vec4 uBa[4];float bay(vec3 p){float k=1.;for(int i=0;i<4;i++){float d=length((p-uBa[i].xyz)*vec3(1.,1.,.62));k*=1.-.60*step(.05,uBa[i].w)*(1.-smoothstep(uBa[i].w*.45,uBa[i].w+.01,d));}return k;}',
 'vec3 tone(vec3 c){c*=uExpo;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pw(clamp(c,0.,1.),vec3(1./2.2));}',
 'vec3 bump(vec3 p,vec3 n,float h,float s){\n#ifdef GL_OES_standard_derivatives\nvec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-s*g+n*1e-7);\n#else\nreturn n;\n#endif\n}',
 'float px(float w){\n#ifdef GL_OES_standard_derivatives\nreturn max(fwidth(w),1e-4);\n#else\nreturn .03;\n#endif\n}',
@@ -53,8 +54,8 @@ var SKIN_FS = HEAD + COMMON + SHELL + [
 'varying vec3 vP,vN,vR,vO; varying vec2 vU; varying vec4 vA; uniform sampler2D uAlb,uMsk; uniform vec3 uBase,uShA,uShB,uHair; uniform float uMat,uMouth,uCut,uShR,uDetail;',
 'vec3 lin(vec3 c){return pw(c,vec3(2.2));}',
 'void main(){vec3 V=normalize(uCam-vP),N=normalize(vN);vec4 A=vA;float ao=A.x*A.x*.6+A.x*.4;vec3 col;',
-'if(uMat>1.5&&uMat<2.5||uMat>.5&&uMat<1.5){vec3 c=uMat<1.5?vec3(.20,.045,.04):vec3(.42,.12,.11);float k=.06+.94*uMouth;col=c*(.10+.9*max(dot(N,LK)*.5+.5,0.))*ao*k*1.3+ggx(N,V,LK,.45,.04)*ao*uMouth*.8;gl_FragColor=holo(col,N,V,vP,1.);return;}',
-'if(uMat>2.5){float k=.05+.95*uMouth;vec3 c=vec3(.74,.66,.54);col=c*(.16+1.25*max(dot(N,LK)*.5+.5,0.))*(ao*.85+.10)*k+ggx(N,V,LK,.34,.05)*ao*uMouth*1.2;gl_FragColor=holo(col*.9,N,V,vP,1.);return;}',
+'if(uMat>1.5&&uMat<2.5||uMat>.5&&uMat<1.5){float gg=uMat<1.5?0.:clamp(uMouth-1.,0.,1.);vec3 c=uMat<1.5?vec3(.20,.045,.04):mix(vec3(.42,.12,.11),vec3(.62,.46,.42),gg);float k=.06+.94*(uMat<1.5?min(uMouth,1.):uMouth);col=c*(.10+.9*max(dot(N,LK)*.5+.5,0.))*mix(ao,.5+.5*ao,gg)*k*1.3+ggx(N,V,LK,.45,.04)*ao*uMouth*.8;gl_FragColor=holo(col,N,V,vP,1.);return;}',
+'if(uMat>2.5){float k=.05+.95*uMouth;float gg=clamp(uMouth-1.,0.,1.);vec3 c=mix(vec3(.74,.66,.54),vec3(.95,.92,.86),gg);col=c*(.16+1.25*max(dot(N,LK)*.5+.5,0.))*mix(ao*.85+.10,.42+ao*.55,gg)*k+ggx(N,V,LK,.34,.05)*ao*uMouth*1.2;gl_FragColor=holo(col*.9,N,V,vP,1.);return;}',
 'if(vP.y<uCut-.13*vP.z)discard;',
 'float s=shell(vR),ear=smoothstep(7.75,8.0,abs(vR.x))*step(-2.0,vR.z)*step(vR.y,4.75);float rd=disc(vR);float m=1.-smoothstep(1.52,1.52+min(px(rd),.1),rd);',
 'vec3 hem=mix(vec3(.030,.036,.050),vec3(.115,.140,.185),N.y*.5+.5);',
@@ -83,7 +84,7 @@ var SKIN_FS = HEAD + COMMON + SHELL + [
 ' float nv=max(dot(n,V),0.),F=.06+.94*pw(1.-nv,5.);ch=al*(2.3*max(dot(n,LK),0.)*A.y+uAcc*1.6*max(dot(n,LR),0.)*A.z+uAcc*.8*max(dot(n,LL),0.)*A.x+hem*1.6*ao)+env(reflect(-V,n),ro)*(F+.10)*mix(.4,1.,A.x);',
 ' float an=atan(vR.y-2.6,vR.z+4.3);ch+=uAcc2*uGlow*(exp(-sq((rd-1.05)/.05))*2.4+exp(-sq((rd-1.05)/.28))*.12+(1.-smoothstep(.13,.20,rd))*2.2+exp(-sq((rd-.78)/.05))*step(.5,fract(an*1.9099+uTime*.12))*1.1);',
 '}',
-'col=mix(cs,ch,m);gl_FragColor=holo(col,N,V,vP,1.);}'].join('\n');
+'col=mix(cs,ch,m)*bay(vP);gl_FragColor=holo(col,N,V,vP,1.);}'].join('\n');
 
 var EYE_VS = 'precision highp float;\n' + ROT + [
 'attribute vec3 aP; uniform vec4 uEye; uniform vec2 uGaze; varying vec3 vP,vL,vG,vO;',
@@ -137,8 +138,8 @@ var HAIR_FS = HEAD + COMMON + [
 'float fz=pw(1.-max(dot(N,V),0.),3.);a*=1.-.30*fz*uH*uStyle;c*=1.-.45*fz*(1.-uStyle);gl_FragColor=holo(c,N,V,vP,a);}'].join('\n');
 
 var SUIT_VS = 'precision highp float;\n' + [
-ROT,'uniform float uBreath; attribute vec3 aP,aN; attribute vec2 aU; attribute vec4 aA; varying vec3 vP,vN; varying vec2 vU; varying vec4 vA;',
-'void main(){vec3 p=aP*45.;float w=smoothstep(-13.,-20.,p.y);p.y+=uBreath*.16*w;p.z+=uBreath*.22*w*step(0.,p.z);vP=p;vN=aN;vU=aU;vA=aA;gl_Position=out_(p);}'].join('\n');
+ROT,'uniform float uBreath; uniform vec2 uBahu; attribute vec3 aP,aN; attribute vec2 aU; attribute vec4 aA; varying vec3 vP,vN; varying vec2 vU; varying vec4 vA;',
+'void main(){vec3 p=aP*45.;float w=smoothstep(-13.,-20.,p.y);p.y+=uBreath*.16*w+(p.x<0.?uBahu.x:uBahu.y)*smoothstep(7.,17.,abs(p.x));p.z+=uBreath*.22*w*step(0.,p.z);vP=p;vN=aN;vU=aU;vA=aA;gl_Position=out_(p);}'].join('\n');
 var SUIT_FS = HEAD + COMMON + [
 'varying vec3 vP,vN; varying vec2 vU; varying vec4 vA; uniform vec3 uSuA,uSuB,uTrim; uniform float uDetail,uFade;',
 'void main(){vec3 V=normalize(uCam-vP),N=normalize(vN);if(dot(N,V)<0.&&vU.x<1.6)N=-N;float ax=abs(vP.x),front=step(0.,vP.z);float y=vP.y;vec4 A=vA;',
@@ -156,10 +157,24 @@ var SUIT_FS = HEAD + COMMON + [
 'float tr=ln(vU.x-1.75,.42)*(1.-step(4.,vU.x));vec3 tm=uTrim*(.5+2.*max(dot(n,LK),0.)*A.y)+env(reflect(-V,n),.25)*uTrim*1.2;c=mix(c,tm*ao,tr);',
 'vec2 b=vec2(vP.x-6.4,y+22.2);float rb=length(b);if(vP.z>90.){float an=atan(b.y,b.x);float ring=ln(rb-1.25,.055)+ln(rb-.92,.028);float st=0.;vec2 ab=abs(b);st=smoothstep(.03,-.03,ab.x*3.6+ab.y-.80)+smoothstep(.03,-.03,ab.y*3.6+ab.x-.80);float tk=ln(rb-1.09,.10)*step(.86,abs(cos(an*4.)));c+=uAcc2*uGlow*(ring*1.5+min(st,1.)*1.7+tk*.8+exp(-rb*rb*.55)*.10);}',
 'c+=uAcc2*uGlow*(ln(gA-.02,.035)*.9+exp(-sq(gA/.5))*.05)*step(6.,vU.x)*smoothstep(-27.,-19.,y);',
-'float a=smoothstep(-uFade,-uFade+8.,y);gl_FragColor=holo(c,N,V,vP,a);}'].join('\n');
+'float a=smoothstep(-uFade,-uFade+8.,y);gl_FragColor=holo(c*bay(vP),N,V,vP,a);}'].join('\n');
 
 /* kedalaman saja: hanya bagian yang menentukan ada-tidaknya permukaan, tanpa pewarnaan */
 var DEPTH_FS = HEAD + 'float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}varying vec3 vP;uniform float uBuild,uCutZ;void main(){if(vP.y<uCutZ-.13*vP.z)discard;if(uBuild<39.&&uBuild-vP.y-(vn(vP*1.1)-.5)*4.<0.)discard;gl_FragColor=vec4(0.);}';
+/* tangan dan lengan: cahaya yang sama dengan wajah dan jas. vU = (0 kulit / 1 kain, bayangan rongga, jarak dari pergelangan, sudut) */
+var ARM_VS = 'precision highp float;\n' + ROT + 'attribute vec3 aP,aN;attribute vec4 aU;varying vec3 vP,vN;varying vec4 vU;void main(){vP=aP;vN=aN;vU=aU;gl_Position=out_(aP);}';
+var ARM_A = 'float pudar(){return vU.x<.5?smoothstep(-26.5,-21.,vP.y):smoothstep(-25.5,-17.,vP.y)*clamp(vU.x-1.,0.,1.);}';
+var ARM_FS = HEAD + COMMON + ['varying vec3 vP,vN;varying vec4 vU;uniform vec3 uBase;uniform float uDetail;', ARM_A,
+'void main(){float a=pudar();if(a<.02)discard;vec3 V=normalize(uCam-vP),N=normalize(vN);if(dot(N,V)<0.)N=-N;float ao=vU.y;vec3 c;vec3 RL=mix(uAcc,vec3(.85,.92,1.),.72);',
+'if(vU.x<.5){float hp=vn(vP*5.)*.6+vn(vP*11.)*.4;vec3 n=bump(vP,N,hp,.02*uDetail);vec3 al=uBase*vec3(1.,.93,.84);float kd=dot(n,LK);float df=clamp((kd+.22)/1.22,0.,1.);',
+' c=al*2.35*df*df*(1.3-.3*df)*ao+al*RL*2.0*max(dot(N,LR)+.18,0.)*.85*ao+al*RL*1.0*max(dot(N,LL)+.12,0.)*.9*ao+al*vec3(.62,.78,1.)*.40*max(dot(N,LF)*.6+.4,0.)*ao+al*mix(vec3(.03,.036,.05),vec3(.115,.14,.185),N.y*.5+.5)*1.5*ao;',
+' c+=ggx(n,V,LK,.46,.03)*ao*1.9+ggx(n,V,LR,.44,.03)*RL*2.2*ao+ggx(n,V,LL,.46,.03)*RL*1.2*ao;c+=al*pw(1.-max(dot(N,V),0.),4.)*.4;c*=mix(.55,1.,smoothstep(-1.5,2.5,vU.z));}',
+'else{float s=vU.z,f=0.;if(uDetail>.5){f=vn(vec3(vP.x*.42,vP.y*.42,vP.z*.42)+vec3(0.,s*.38,0.))*.9+vn(vP*.95)*.35;}float cuff=smoothstep(3.3,3.1,s);float h=f*(1.-cuff)*smoothstep(3.2,8.,s)-exp(-sq((s-3.2)/.16))*.7;vec3 n=bump(vP,N,h,.55);',
+' float seam=abs(fract(vU.w/3.14159265)-.5)*3.14159*4.6;vec3 al=mix(vec3(.052),vec3(.15),cuff);float ro=mix(.60,.30,cuff);float g=max(ln(s-3.2,.07),ln(seam,.05)*(1.-cuff));',
+' c=al*(vec3(1.,.95,.88)*2.3*max(dot(n,LK)*.9+.1,0.)+uAcc*1.8*max(dot(n,LR),0.)+uAcc*.8*max(dot(n,LL),0.)+mix(vec3(.03,.036,.05),vec3(.11,.14,.19),n.y*.5+.5)*1.6+.22*max(dot(n,LF),0.))*ao;float F=.04+.96*pw(1.-max(dot(n,V),0.),5.);c+=env(reflect(-V,n),ro)*F*mix(.5,1.2,cuff)*ao;c*=1.-.75*g;',
+' c+=uAcc2*uGlow*(ln(s-1.7,.09)*1.5+exp(-sq((s-1.7)/.42))*.16)*step(.9,ao)*step(0.,s);}',
+'vec4 z=holo(c,N,V,vP,a);z.a=max(z.a,.95*a);gl_FragColor=z;}'].join('\n');
+var ARMW_FS = HEAD + 'varying vec3 vP,vN;varying vec4 vU;uniform vec3 uCam,uHue;uniform float uBuild,uWire,uRed,uTime;' + ARM_A + 'void main(){float e=uBuild-vP.y;if(e<-2.)discard;vec3 V=normalize(uCam-vP);float side=smoothstep(.95,.40,abs(dot(normalize(vN),V)));float s=smoothstep(.985,1.,sin(vP.y*.32-uTime*1.6));float a=((.10+.22*side)+s*.20)*uWire*pudar();a+=smoothstep(4.,0.,abs(e))*.6;gl_FragColor=vec4(mix(uHue,vec3(1.,.22,.24),uRed)*a,0.);}';
 /* rangka kawat, awan titik, jaring saraf, cincin, berkas proyektor, pendar */
 var WIRE_FS = HEAD + 'varying vec3 vP,vN,vR,vO;varying vec2 vU;varying vec4 vA;uniform vec3 uCam,uHue;uniform float uBuild,uWire,uRed,uCut,uTime;void main(){if(vP.y<uCut-.13*vP.z)discard;float e=uBuild-vP.y;if(e<-2.)discard;vec3 V=normalize(uCam-vP);float side=smoothstep(.95,.45,abs(dot(normalize(vN),V)));float face=smoothstep(5.5,9.5,vR.z)*smoothstep(-7.,-3.,vR.y)*smoothstep(9.,7.5,vR.y);float s=smoothstep(.985,1.,sin(vP.y*.32-uTime*1.6));float a=(.09+.20*side)*mix(1.,.30,face)+s*.22;a*=uWire;a+=smoothstep(4.,0.,abs(e))*.6;vec3 h=mix(uHue,vec3(1.,.22,.24),uRed);gl_FragColor=vec4(h*a,0.);}';
 var PT_VS = 'precision highp float;\n' + ROT + 'attribute vec3 aP,aN,aR;uniform float uRB,uBuild,uSc,uDot,uBase,uFar;varying float vK;float hh(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.7)))*43758.545);}void main(){vec3 r=aR*uRB;float s=hh(floor(r*61.));float w=smoothstep(-11.5,-3.5,r.y);vec3 p=rot(aP-PIV,uHead*w)+PIV+uSway*w,n=rot(aN,uHead*w);float e=uBuild-p.y,k=clamp(-e/16.+(s-.5)*.5,0.,1.);k=e>0.?0.:k*k*(3.-2.*k);float an=s*6.283+uTm*(1.+s)*1.6,rr=mix(12.,1.,k)*(.5+s);vec3 q=vec3(cos(an)*rr,mix(p.y-6.,uBase,k),sin(an)*rr);vK=(1.-k)*(e>0.?.55*(1.-.85*smoothstep(4.,8.,r.z)*smoothstep(-8.,-5.,r.y)):1.5);p=mix(p,q,k);float bk=smoothstep(-2.,8.,r.y)*smoothstep(8.5,1.,r.z);float sc=uSc*bk*(.25+.75*s);float t=uTm*(.5+s);p+=(n*(.6+s*5.5)+vec3(sin(t+s*40.),cos(t*.8+s*17.),sin(t*.7+s*9.))*1.3)*sc;p+=n*.25;vK*=.45+sc*1.5+.35*sin(uTm*3.+s*50.);gl_Position=out_(p);gl_PointSize=uDot*(.7+s*.9+sc*.8)*uFar/gl_Position.w;}';
@@ -200,13 +215,14 @@ function visemes(text, cps) {
   var t = 0, out = [], step = 1 / (cps || 13.5), s = String(text || '').toLowerCase(), all = s.replace(/[\s\d.,;:!?'"()-]/g, '').length;
   try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
   if (!all || s.replace(/[^a-z0-9]/g, '').length < all * .5) return null;                  // aksara lain (Arab, Jepang, …): bibir mengikuti keras-pelan suara
+  var b = 0;                                                                              // b = waktu yang benar-benar bersuara sampai bentuk mulut ini (jeda tidak dihitung), c = letak hurufnya di teks
   for (var i = 0; i < s.length; i++) {
-    var c = s[i], v = CH[c];
-    if (v) { var vow = 'aiueo'.indexOf(c) >= 0; out.push({ t: t, v: v, k: vow ? .85 : .75 }); t += step * (vow ? 1.25 : .75); }
-    else if (/[0-9]/.test(c)) { out.push({ t: t, v: 'a', k: .7 }); t += step * 2; out.push({ t: t, v: 'i', k: .7 }); t += step * 2; }
-    else { out.push({ t: t, v: '_', k: 1 }); t += /[.,;:!?]/.test(c) ? .26 : step * .55; }
+    var c = s[i], v = CH[c], d;
+    if (v) { var vow = 'aiueo'.indexOf(c) >= 0; out.push({ t: t, b: b, c: i, v: v, k: vow ? .85 : .75 }); d = step * (vow ? 1.25 : .75); t += d; b += d; }
+    else if (/[0-9]/.test(c)) { out.push({ t: t, b: b, c: i, v: 'a', k: .7 }); t += step * 2; b += step * 2; out.push({ t: t, b: b, c: i, v: 'i', k: .7 }); t += step * 2; b += step * 2; }
+    else { out.push({ t: t, b: b, c: i, v: '_', k: 1 }); if (/[.,;:!?]/.test(c)) t += .26; else { t += step * .55; b += step * .2; } }
   }
-  out.push({ t: t, v: '_', k: 1 }); return { list: out, dur: t + .15 };
+  out.push({ t: t, b: b, c: s.length, v: '_', k: 1 }); return { list: out, dur: t + .15, b: b, n: s.length };
 }
 
 function load(base, ver) {
@@ -218,6 +234,7 @@ function load(base, ver) {
     B = d; return { J: J, B: B, base: base };
   });
 }
+function muatEmosi(base, ver) { var J; return fetch(base + 'emosi-wajah.json' + ver).then(function (r) { if (!r.ok) throw new Error('emosi-wajah.json'); return r.json(); }).then(function (j) { J = j; return fetch(base + j.file + ver); }).then(function (r) { if (!r.ok) throw new Error(J.file); return J.b64 ? r.text() : r.arrayBuffer(); }).then(function (b) { if (J.b64) { var s = atob(b.trim()), u = new Uint8Array(s.length); for (var i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); b = u.buffer; } return { J: J, B: b }; }); }
 function img(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(new Error('gambar ' + src)); }; i.src = src; }); }
 
 /* ------------------------------------------------------------------ mesin gambar */
@@ -239,6 +256,15 @@ function Engine(canvas, gl, M, tex) {
   canvas.addEventListener('webglcontextrestored', function () { try { S.build(); S.lost = false; S.lastKey = ''; if (S.onlost) S.onlost(false); } catch (e) { S.dead = true; } });
   this.build();
 }
+/* bentuk tambahan untuk emosi, lalu pecahan kiri/kanan dari bentuk lama (L = kiri wajahnya sendiri, x positif) supaya senyum miring dan kedipan sebelah mungkin */
+Engine.prototype.tambah = function (X) {
+  var S = this, B = X.B, J = this.M.J, sk = J.B / 32767, rs = new Int16Array(this.M.B, J.rest[0], J.rest[1]), px = new Float32Array(this.np); for (var i = 0; i < this.nr; i++) px[this.r2p[i]] = rs[i * 3] * sk;
+  X.J.mor.forEach(function (m) { var d = new Uint16Array(B, m.i[0], m.i[1]), ix = new Uint32Array(d.length), a = 0; for (var i = 0; i < d.length; i++) { a += d[i]; ix[i] = a * 3; } S.mor[m.n] = { i: ix, d: m.w ? new Int16Array(B, m.d[0], m.d[1]) : new Int8Array(B, m.d[0], m.d[1]), s: m.s / (m.w ? 32767 : 127) }; });
+  ['blink', 'squint', 'wide', 'browDn', 'browIn', 'smile', 'stretch', 'press', 'upper', 'lower', 'frown', 'cheek'].forEach(function (n) {
+    var m = S.mor[n]; ['L', 'R'].forEach(function (z, k) { var g = k ? -1 : 1, I = [], D = []; for (var i = 0; i < m.i.length; i++) { var x = px[m.i[i] / 3] * g, w = clamp(x / 1.6 + .5, 0, 1); w = w * w * (3 - 2 * w); if (w < .004) continue; I.push(m.i[i]); D.push(m.d[i * 3] * w, m.d[i * 3 + 1] * w, m.d[i * 3 + 2] * w); } S.mor[n + z] = { i: new Uint32Array(I), d: new Float32Array(D), s: m.s }; });
+  });
+  this.lastKey = '';
+};
 Engine.prototype.prog = function (vs, fs, at) {
   var gl = this.gl, p = gl.createProgram();
   [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error('shader: ' + gl.getShaderInfoLog(s)); gl.attachShader(p, s); });
@@ -268,6 +294,7 @@ Engine.prototype.build = function () {
   var bp = [], bi = [], bn = 36, bm = 22; for (var bi_ = 0; bi_ <= bm; bi_++) for (var bj = 0; bj <= bn; bj++) { var th = bi_ / bm * Math.PI, ph = bj / bn * 2 * Math.PI, X = Math.sin(th) * Math.cos(ph), Y = Math.sin(th) * Math.sin(ph), Z = -Math.cos(th); bp.push(X * 3.3, 3.2 + Y * 3.0, -10.3 + Z * 2.3, X / 3.3, Y / 3.0, Z / 2.3); }
   for (bi_ = 0; bi_ < bp.length; bi_ += 6) { var L = Math.hypot(bp[bi_ + 3], bp[bi_ + 4], bp[bi_ + 5]); bp[bi_ + 3] /= L; bp[bi_ + 4] /= L; bp[bi_ + 5] /= L; } for (bi_ = 0; bi_ < bm; bi_++) for (bj = 0; bj < bn; bj++) { var bq = bi_ * (bn + 1) + bj; bi.push(bq, bq + 1, bq + bn + 1, bq + 1, bq + bn + 2, bq + bn + 1); }
   this.bBun = vb(new Float32Array(bp)); this.iBun = ib(new Uint16Array(bi)); this.nBun = bi.length;
+  this.pArm = this.prog(ARM_VS, ARM_FS, ['aP', 'aN', 'aU']); this.zArm = this.prog(ARM_VS, DEPTH_FS.replace('varying vec3 vP;', 'varying vec3 vP;varying vec4 vU;' + ARM_A).replace('void main(){', 'void main(){if(pudar()<.02)discard;'), ['aP', 'aN', 'aU']); this.pArmW = this.prog(ARM_VS, ARMW_FS, ['aP', 'aN', 'aU']); if (this.tg) this.siapTangan(this.tg);
   this.pWire = this.prog(SKIN_VS, WIRE_FS, ['aP', 'aN', 'aR', 'aU', 'aA']); this.pPt = this.prog(PT_VS, PT_FS, ['aP', 'aN', 'aR']); this.pNet = this.prog(NET_VS, PT_FS, ['aP']); this.pRing = this.prog(RING_VS, RING_FS, ['aP']); this.pBeam = this.prog(BEAM_VS, BEAM_FS, ['aP']);
   this.pDown = this.prog(Q_VS, DOWN_FS, ['aP']); this.pBlur = this.prog(Q_VS, BLUR_FS, ['aP']); this.pAdd = this.prog(Q_VS, ADD_FS, ['aP']);
   // rusuk segi empat saja (tanpa diagonal) supaya rangkanya rapi
@@ -284,6 +311,7 @@ Engine.prototype.build = function () {
   this.bEye = vb(new Float32Array(v)); this.iEye = ib(new Uint16Array(I)); this.nEye = I.length;
   gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
 };
+Engine.prototype.siapTangan = function (T) { var gl = this.gl; this.tg = T; this.bArm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.bArm); gl.bufferData(gl.ARRAY_BUFFER, T.V, gl.DYNAMIC_DRAW); this.bArmU = gl.createBuffer(); this.iArm = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.iArm); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, T.idx, gl.STATIC_DRAW); this.iArmW = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.iArmW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, T.wire, gl.STATIC_DRAW); };
 function pad3(a) { var n = a.length / 3, o = new a.constructor(n * 4); for (var i = 0; i < n; i++) { o[i * 4] = a[i * 3]; o[i * 4 + 1] = a[i * 3 + 1]; o[i * 4 + 2] = a[i * 3 + 2]; } return o; }
 /* campur ekspresi di CPU: sama hasilnya di semua GPU, tak bergantung batas atribut */
 Engine.prototype.setTex = function (k, x) {
@@ -312,7 +340,7 @@ Engine.prototype.attr = function (list) {
 };
 Engine.prototype.ring = function (f, o) { this.use(this.pRing, { uTilt: o.t || [0, 0, 0], uOff: o.o || [0, 1.5, 0], uR: [o.r, o.r + o.w], uK: o.k, uSpin: o.s || 0, uAl: o.a * f.rings, uN: o.n || 60, uCol: o.c || f.hue }); this.gl.drawArrays(this.gl.TRIANGLE_STRIP, 0, 514); };
 Engine.prototype.rings = function (f, al, front) {
-  var gl = this.gl, t = f.t, P2 = Math.PI / 2, red = f.red > .5 ? [1, .25, .27] : f.hue, sec = f.red > .5 ? red : f.hue2, y = f.base, open = f.open;
+  var gl = this.gl, t = f.t, P2 = Math.PI / 2, red = f.red > .5 ? [1, .25, .27] : f.hueC || f.hue, sec = f.red > .5 ? red : f.hue2, y = f.base, open = f.open;
   this.use(this.pRing, { uVP: f.vp, uTime: t, uLv: f.lvl }); this.attr([[this.bRing, 2, gl.FLOAT, false, 0, 0]]); var S = this, R = function (o) { o.a *= al; o.c = o.c || red; S.ring(f, o); };
   if (!front) { // gelang kompas di belakang kepala + spektrum suara. rk: di kotak kecil gelangnya dirapatkan supaya utuh, tidak terpotong tepi
     var c = [f.head[1] * 9, 3, -9], rk = f.rk || 1, R0 = R; R = function (o) { o.r *= rk; o.w *= rk; R0(o); }; R({ k: 0, r: 15.2, w: .10, a: .75, o: c }); R({ k: 1, r: 15.5, w: 1.25, a: .75, n: 120, s: -f.head[1] / 6.28 * 2, o: c }); R({ k: 2, r: 17.4 + open, w: .55, a: .85, n: 9, s: t * .018, o: c }); R({ k: 2, r: 18.6 + open * 1.5, w: .16, a: .9, n: 5, s: -t * .03, c: sec, o: c }); R({ k: 3, r: 19.4 + open * 2, w: 4.2, a: .75, n: 150, s: t * .01, o: c }); R({ k: 0, r: 19.2 + open * 2, w: .06, a: .5, o: c }); R = R0;
@@ -339,8 +367,9 @@ Engine.prototype.glowOn = function (k) { var gl = this.gl; gl.disable(gl.DEPTH_T
 Engine.prototype.draw = function (f) {
   if (this.lost || this.gl.isContextLost()) return; var gl = this.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, C = PERS[f.per], G = this.P[f.per], J = this.M.J, S = this;
   this.morph(f.per, f.w); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.colorMask(true, true, true, true); gl.depthFunc(gl.LEQUAL);
-  var cam = view(f, W / H), hue = f.red > .5 ? [1, .25, .27] : f.hue; f.vp = cam.vp; this.last = { vp: cam.vp, head: f.head, sway: f.sway };
-  var U = { uVP: cam.vp, uCam: cam.eye, uAcc: [.55, .75, 1], uAcc2: [1, 1, 1], uGlow: f.glow, uTime: f.t, uTm: f.t % 600, uExpo: 1, uHead: f.head, uSway: f.sway, uDetail: 0, uBreath: f.breath, uFade: f.fade, uHue: f.hue, uBuild: f.build, uPx: f.px, uFlick: f.flick, uGain: 1.0, uRed: f.red, uGli: f.gli, uZb: 0 };
+  var cam = view(f, W / H), hue = f.red > .5 ? [1, .25, .27] : f.hueC || f.hue; f.vp = cam.vp; this.last = { vp: cam.vp, head: f.head, sway: f.sway };
+  var T_ = this.tg, tgn = T_ && T_.ada; if (tgn) { T_.bentuk(f.per === 'friday'); gl.bindBuffer(gl.ARRAY_BUFFER, this.bArm); gl.bufferSubData(gl.ARRAY_BUFFER, 0, T_.V); gl.bindBuffer(gl.ARRAY_BUFFER, this.bArmU); gl.bufferData(gl.ARRAY_BUFFER, T_.U, gl.DYNAMIC_DRAW); }
+  var U = { uVP: cam.vp, uCam: cam.eye, uAcc: [.55, .75, 1], uAcc2: [1, 1, 1], uGlow: f.glow, uTime: f.t, uTm: f.t % 600, uExpo: 1, uHead: f.head, uSway: f.sway, uDetail: 0, uBreath: f.breath, uFade: f.fade, uHue: f.hue, uBuild: f.build, uPx: f.px, uFlick: f.flick, uGain: 1.0, uRed: f.red, uGli: f.gli, uZb: 0, uBahu: T_ ? T_.bahu : [0, 0], 'uBa[0]': T_ && T_.ada ? T_.ba : NOL16 };
   function back() {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST);
     S.use(S.pBeam, { uVP: cam.vp, uB: [f.base, f.base + 27, 1.2, 15], uCol: hue, uTime: 4.2, uAl: .62 * f.rings, uLv: .15 }); S.attr([[S.bBeam, 2, gl.FLOAT, false, 0, 0]]); gl.drawArrays(gl.TRIANGLES, 0, S.nBeam);
@@ -348,20 +377,22 @@ Engine.prototype.draw = function (f) {
   }
   var A = [[this.bDyn, 3, gl.FLOAT, false, 24, 0], [this.bDyn, 3, gl.FLOAT, false, 24, 12], [this.bRest, 3, gl.SHORT, true, 8, 0], [this.bUv, 2, gl.UNSIGNED_SHORT, false, 0, 0], [G.ao, 4, gl.UNSIGNED_BYTE, true, 0, 0]], o = 0;
   this.use(this.pSkin, U); this.use(this.pSkin, { uAlb: 0, uMsk: 1, uBase: G.bcol, uHair: [.02, .02, .02], uStyle: C.style, uNeck: C.neck, uShA: C.shA, uShB: C.shB, uShR: C.shR, uMouth: f.mouth, uCut: C.cut, uRB: J.B });
+  if (tgn) { this.use(this.pArm, U); this.use(this.pArm, { uBase: G.bcol, uDetail: this.detail ? 1 : 0 }); }
   this.use(this.pEye, U); this.use(this.pSuit, U); this.use(this.pSuit, { uSuA: [.05, .05, .05], uSuB: [.14, .14, .14], uTrim: [.7, .7, .7] });
   /* z: tahap kedalaman. Permukaannya didorong sedikit ke belakang supaya tahap warna selalu lolos: tanpa itu beda pembulatan antarprogram meninggalkan bercak bolong (tampak hitam) di GPU Apple. */
   function body(z) {
     var pU = z ? S.zSuit : S.pSuit, pK = z ? S.zSkin : S.pSkin, pE = z ? S.zEye : S.pEye;
     if (z) { var Z = { uZb: -.0004, uCutZ: -1e6 }; S.use(pU, U); S.use(pU, Z); S.use(pE, U); S.use(pE, Z); S.use(pK, U); S.use(pK, { uZb: -.0004, uCutZ: C.cut, uRB: J.B, uStyle: C.style, uNeck: C.neck }); }
     S.use(pU, {}); S.attr([[G.sp, 3, gl.SHORT, true, 8, 0], [G.sn, 3, gl.BYTE, true, 4, 0], [G.su, 2, gl.FLOAT, false, 0, 0], [G.sa, 4, gl.UNSIGNED_BYTE, true, 0, 0]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.si); gl.drawElements(gl.TRIANGLES, G.sn_, gl.UNSIGNED_SHORT, 0);
+    if (tgn) { var pA = z ? S.zArm : S.pArm; if (z) { S.use(pA, U); S.use(pA, { uZb: -.0004, uCutZ: -1e6 }); } S.use(pA, {}); S.attr([[S.bArm, 3, gl.FLOAT, false, 24, 0], [S.bArm, 3, gl.FLOAT, false, 24, 12], [S.bArmU, 4, gl.FLOAT, false, 0, 0]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, S.iArm); gl.drawElements(gl.TRIANGLES, T_.idx.length, gl.UNSIGNED_SHORT, 0); }
     S.use(pK, {}); if (!z) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.alb); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.msk); } S.attr(A); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, S.bIdx); o = 0; for (var g = 0; g < 4; g++) { S.use(pK, z && g ? { uMat: g, uCutZ: -1e6 } : { uMat: g }); gl.drawElements(gl.TRIANGLES, J.grp[g], gl.UNSIGNED_SHORT, o * 2); o += J.grp[g]; }
     S.use(pE, {}); S.attr([[S.bEye, 3, gl.FLOAT, false, 0, 0]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, S.iEye);
-    for (var e = 0; e < 2; e++) { var gz = [f.gaze[0], f.gaze[1] + (e ? 1 : -1) * f.verge]; S.use(pE, { uEye: G.eyes[e], uGaze: gz, uAx: rot3([1, 0, 0], gz, f.head), uAy: rot3([0, 1, 0], gz, f.head), uAz: rot3([0, 0, 1], gz, f.head), uIris: [.16, .16, .16], uPupil: f.pupil, uLid: f.lid, uSide: e ? 1 : -1 }); gl.drawElements(gl.TRIANGLES, S.nEye, gl.UNSIGNED_SHORT, 0); }
+    for (var e = 0; e < 2; e++) { var gz = [f.gaze[0], f.gaze[1] + (e ? 1 : -1) * f.verge]; S.use(pE, { uEye: G.eyes[e], uGaze: gz, uAx: rot3([1, 0, 0], gz, f.head), uAy: rot3([0, 1, 0], gz, f.head), uAz: rot3([0, 0, 1], gz, f.head), uIris: [.16, .16, .16], uPupil: f.pupil, uLid: f.lid.length ? f.lid[e] : f.lid, uSide: e ? 1 : -1 }); gl.drawElements(gl.TRIANGLES, S.nEye, gl.UNSIGNED_SHORT, 0); }
   }
   var pendar = this.detail && f.bloom > .02;
-  if (pendar && (!this.fb.b || this.fb.b.w !== Math.max(2, W >> 2) || this.fb.b.h !== Math.max(2, H >> 2) || this.nG++ % 2 === 0)) this.bloom(function () {          // pendar halus dan lambat: cukup diperbarui tiap dua bingkai
-    back(); var raster = { uPx: 1e6, uFlick: f.flick * 1.26 }; [S.pSkin, S.pEye, S.pSuit].forEach(function (x) { S.use(x, raster); });                                     // garis pindai lebih rapat dari piksel gambar kecil: pakai rata-ratanya
-    gl.disable(gl.BLEND); gl.depthMask(true); body(); raster = { uPx: f.px, uFlick: f.flick }; [S.pSkin, S.pEye, S.pSuit].forEach(function (x) { S.use(x, raster); }); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); S.rings(f, .75, true);
+  if (pendar && (!this.fb.b || this.fb.b.w !== Math.max(2, W >> 2) || this.fb.b.h !== Math.max(2, H >> 2) || this.nG++ % 2 === 0 || tgn && T_.laju > 14)) this.bloom(function () {          // pendar halus dan lambat: cukup diperbarui tiap dua bingkai
+    back(); var raster = { uPx: 1e6, uFlick: f.flick * 1.26 }; [S.pSkin, S.pEye, S.pSuit, S.pArm].forEach(function (x) { S.use(x, raster); });                                     // garis pindai lebih rapat dari piksel gambar kecil: pakai rata-ratanya
+    gl.disable(gl.BLEND); gl.depthMask(true); body(); raster = { uPx: f.px, uFlick: f.flick }; [S.pSkin, S.pEye, S.pSuit, S.pArm].forEach(function (x) { S.use(x, raster); }); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); S.rings(f, .75, true);
   });
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); back();
   gl.disable(gl.BLEND); gl.depthMask(true); gl.colorMask(false, false, false, false); body(1); gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); body();
@@ -372,6 +403,7 @@ Engine.prototype.draw = function (f) {
   this.use(this.pLash, U); this.use(this.pLash, { uRB: J.B, uMat: 4, uLashK: C.lash }); this.attr(A); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bIdx); gl.drawElements(gl.TRIANGLES, J.grp[4], gl.UNSIGNED_SHORT, o * 2);
   // cahaya tambahan: kawat, titik, saraf, cincin depan
   gl.blendFunc(gl.ONE, gl.ONE); this.use(this.pWire, U); this.use(this.pWire, { uRB: J.B, uMat: 0, uNeck: C.neck, uStyle: C.style, uCut: C.cut, uWire: f.wire, uZb: .0006 }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.iWire); gl.drawElements(gl.LINES, this.nWire, gl.UNSIGNED_SHORT, 0);
+  if (tgn) { this.use(this.pArmW, U); this.use(this.pArmW, { uWire: f.wire, uZb: .0005 }); this.attr([[this.bArm, 3, gl.FLOAT, false, 24, 0], [this.bArm, 3, gl.FLOAT, false, 24, 12], [this.bArmU, 4, gl.FLOAT, false, 0, 0]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.iArmW); gl.drawElements(gl.LINES, T_.wire.length, gl.UNSIGNED_SHORT, 0); }
   var far = 22 / Math.tan(11 * D2R), dt = f.px * 1.5 * clamp(H / f.px / f.span / 12, .6, 1.8); this.use(this.pPt, U); this.use(this.pPt, { uRB: J.B, uSc: f.scat, uDot: dt, uBase: f.base, uFar: cam.d, uZb: .0008 }); this.attr([A[0], A[1], A[2]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.iPt); gl.drawElements(gl.POINTS, this.nPt, gl.UNSIGNED_SHORT, 0);
   gl.disable(gl.DEPTH_TEST); if (f.net > .02) { this.use(this.pNet, U); this.use(this.pNet, { uNet: f.net, uDot: dt, uFar: cam.d, uHue: f.hue2 }); this.attr([[this.bNet, 4, gl.FLOAT, false, 0, 0]]); gl.drawArrays(gl.LINES, 0, this.nNet); gl.drawArrays(gl.POINTS, 0, this.nNet); } gl.enable(gl.DEPTH_TEST);
   this.rings(f, .75, true); if (pendar) this.glowOn(f.bloom); gl.depthMask(true);
@@ -389,6 +421,7 @@ function view(f, asp) {
   var V = [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1], o = new Float32Array(16);
   for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { var s = 0; for (var k = 0; k < 4; k++) s += P[k * 4 + j] * V[i * 4 + k]; o[i * 4 + j] = s; } return { vp: o, eye: e, d: d };
 }
+var NOL16 = new Float32Array(16);
 function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; } function nrm(a) { var l = Math.sqrt(dot(a, a)); return [a[0] / l, a[1] / l, a[2] / l]; }
 
 var STATE = {
@@ -404,10 +437,11 @@ function create(canvas, opt) {
   var box = opt.box || canvas.parentElement, hit = opt.hit || box, still = opt.still, base = opt.base || '', ver = opt.ver || '';
   var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent || ''));
   var P = { per: opt.persona || 'jarvis', st: 'idle', lvl: 0, inp: 0, inAt: -9, peak: .1, errAt: -9, wakeAt: -9, okAt: -9, hue: opt.hue || [.3, .84, 1], hue2: opt.hue2 || [1, .7, .3], w: 0, h: 0, drag: false };
-  var E = null, raf = 0, last = 0, t = 0, q = 0, slow = 0, good = 0, tries = 0, avg = 16, chk = null, lock = false, dead = false, gone = false, lite = false, kind = 'muat', say = null, sayT = 0, fr = 0, off = [], ro = null, rdt = .016;
+  var E = null, raf = 0, last = 0, t = 0, q = 0, slow = 0, good = 0, tries = 0, avg = 16, chk = null, lock = false, dead = false, gone = false, lite = false, kind = 'muat', say = null, sayT = 0, uId = null, uAt = -9, fr = 0, off = [], ro = null, rdt = .016;
   var W = {}, head = [0, 0, 0], gaze = [0, 0], glow = .7, pup = .36, look = [0, 0], sac = [0, 0], nextSac = 1, nextBlink = 1.8, bl = -1, az = 0, el = .02, azT = 0, elT = .02, span = 0, cy = 0, rk = 1, vowel = 'a', vT = 0, mouthL = 0;
   var build = null, sw = null, scat = 0, net = .1, open = 0, redK = 0, gli = 0, nextG = 3, hue = P.hue.slice(), hue2 = P.hue2.slice(), lv = 0, bloom = 1, red = false;
   var top = 60, topAt = 0, topN = 0, act = 0, rs = 0, ck = 0;
+  var tampilT = true, diam = false, napas = 0, tutL = 0, tutR = 0, hueC = P.hue.slice(), MUL = { smile: 1, frown: 1, smileL: 1, smileR: 1, frownL: 1, frownR: 1, puff: 1, mouthL: 1, mouthR: 1, shrugLo: 1, shrugUp: 1, jawFwd: 1, jawL: 1, jawR: 1, dimpleL: 1, dimpleR: 1, pressL: 1, pressR: 1, upperL: 1, upperR: 1, lowerL: 1, lowerR: 1, stretchL: 1, stretchR: 1, sneerL: .5, sneerR: .5 };
   var QUAL = [2, 1.5, 1.15, .85, .65];                                            // skala ketajaman, dari penuh ke paling ringan
   var now_ = function () { return performance.now() / 1000; };
   function on(o, e, f, x) { o.addEventListener(e, f, x); off.push(function () { o.removeEventListener(e, f, x); }); }
@@ -434,49 +468,59 @@ function create(canvas, opt) {
     var err = now - P.errAt < 2.8, st = err ? 'error' : P.st, S = STATE[st] || STATE.idle, C = PERS[P.per], T = {}, k, i, v;
     for (k in C.rest) T[k] = C.rest[k];
     for (k in S.w) T[k] = (T[k] || 0) + S.w[k];
-    if (now - P.okAt < 1.6 && !err) { T.smile = (T.smile || 0) + .38; T.cheek = .35; T.squint = (T.squint || 0) + .15; }
+    var X = opt.emosi && !err ? opt.emosi.langkah(dt, st, P.per) : null;
+    if (X) { for (k in C.rest) T[k] *= 1 - X.lepas; for (k in S.w) T[k] -= S.w[k] * X.k * .85; for (k in X.w) T[k] = (T[k] || 0) + X.w[k]; }
+    if (now - P.okAt < 1.6 && !err && !X) { T.smile = (T.smile || 0) + .38; T.cheek = .35; T.squint = (T.squint || 0) + .15; }
 
     // taraf suara: dinormalkan ke puncaknya sendiri, jadi suara pelan maupun keras sama hidupnya
     if (now - P.inAt > .09) P.inp *= Math.pow(.0005, dt);
     P.peak = Math.max(st === 'listening' ? .05 : .08, P.inp, P.peak * Math.pow(.55, dt));
-    P.lvl += (clamp(P.inp / P.peak, 0, 1) * (P.inp > .004 ? 1 : 0) - P.lvl) * (1 - Math.exp(-dt * 20));
+    var u = P.st === 'speaking' && opt.ucapan ? opt.ucapan() : null; if (u) uAt = now;                                 // apa yang TERDENGAR sekarang, dari jam audionya: bibir dan suara memakai satu jam yang sama
+    if (u) { if (u.id !== uId) { uId = u.id; say = visemes(u.text); if (say) say.u = 1; } P.lvl += (u.lvl - P.lvl) * (1 - Math.exp(-dt * 34)); }
+    else { if (say && say.u) { say = null; uId = null; } P.lvl += (clamp(P.inp / P.peak, 0, 1) * (P.inp > .004 ? 1 : 0) - P.lvl) * (1 - Math.exp(-dt * 20)); }
+    var bunyi = st === 'speaking' && (!opt.ucapan || now - uAt < .35 || P.inp > .01);                                  // status "berbicara" sudah dimulai sejak suaranya disiapkan; mulut dan kepala baru bergerak saat terdengar
 
     var lips = {};
     if (say) {
-      sayT += rdt; var L = say.list; i = say.i || 0; while (i < L.length - 1 && L[i + 1].t <= sayT) i++; say.i = i;
-      if (st === 'speaking') { v = VIS[L[i].v] || {}; for (k in v) lips[k] = v[k] * L[i].k * clamp(.30 + P.lvl * .9, 0, 1); }
-      if (sayT > say.dur) say = null;
+      var L = say.list, kr = say.u ? 0 : .30; i = say.i || 0;
+      if (u) { var by = u.huruf != null, tj = by ? u.huruf : u.f * say.b, ky = by ? 'c' : 'b'; if (L[i][ky] > tj) i = 0; while (i < L.length - 1 && L[i + 1][ky] <= tj) i++; }
+      else { sayT += rdt; while (i < L.length - 1 && L[i + 1].t <= sayT) i++; }
+      say.i = i;
+      if (st === 'speaking') { v = VIS[L[i].v] || {}; var km = kr ? clamp(kr + P.lvl * .9, 0, 1) : u && u.lvl > .06 ? clamp(.38 + u.lvl * .72, 0, 1) : clamp(P.lvl * 1.1, 0, 1); for (k in v) lips[k] = v[k] * L[i].k * km; }
+      if (!u && sayT > say.dur) say = null;
     } else if (st === 'speaking' && P.lvl > .03) {
       vT -= dt; if (vT < 0) { vT = .07 + Math.random() * .10; vowel = 'aieouamsle'[Math.random() * 10 | 0]; }
       v = VIS[vowel]; for (k in v) lips[k] = v[k] * P.lvl * .9;
     }
 
     // kedip dan gerak kecil mata
-    nextBlink -= dt; if (nextBlink < 0 && bl < 0) { bl = 0; nextBlink = (st === 'listening' ? 3.4 : 2.4) + Math.random() * 3.6; }
-    var bv = 0; if (bl >= 0) { bl += dt; bv = bl < .075 ? bl / .075 : bl < .11 ? 1 : Math.max(0, 1 - (bl - .11) / .15); if (bl > .27) bl = -1; }
-    nextSac -= dt; if (nextSac < 0) { nextSac = .5 + Math.random() * 1.9; var a = st === 'thinking' ? .09 : .022; sac = [(Math.random() - .5) * a, (Math.random() - .5) * a * 1.6]; }
-    var g = S.gaze || look, ty = clamp(g[1] + sac[1], -.42, .42), tx = clamp(g[0] + sac[0], -.28, .28), ks = 1 - Math.exp(-dt * 26);
+    nextBlink -= dt; if (nextBlink < 0 && bl < 0) { bl = 0; nextBlink = ((st === 'listening' ? 3.4 : 2.4) + Math.random() * 3.6) / (X ? X.kedip : 1); }
+    var bv = 0; if (bl >= 0) { bl += dt; var lb = X ? X.lambat : 1, b1 = bl / lb; bv = b1 < .075 ? b1 / .075 : b1 < .11 ? 1 : Math.max(0, 1 - (b1 - .11) / .15); if (b1 > .27) bl = -1; }
+    nextSac -= dt; if (nextSac < 0) { nextSac = .5 + Math.random() * 1.9; var a = (st === 'thinking' ? .09 : .022) * (X ? X.gelisah : 1); if (X) nextSac /= Math.max(.4, X.gelisah); sac = [(Math.random() - .5) * a, (Math.random() - .5) * a * 1.6]; }
+    var g = X ? [(S.gaze || look)[0] * (1 - X.k) + X.mata[0] + look[0] * .5 * X.k, (S.gaze || look)[1] * (1 - X.k) + X.mata[1] + look[1] * .5 * X.k] : S.gaze || look, ty = clamp(g[1] + sac[1], -.42, .42), tx = clamp(g[0] + sac[0], -.28, .28), ks = 1 - Math.exp(-dt * 26);
     gaze[0] += (tx - gaze[0]) * ks; gaze[1] += (ty - gaze[1]) * ks; T.lookDn = Math.max(0, gaze[0]) * 2.2; T.lookUp = Math.max(0, -gaze[0]) * 2.6;
 
     var kk = 1 - Math.exp(-dt * 6.5), kl = 1 - Math.exp(-dt * 21), names = E.mor;
-    for (k in names) { var lp = LIP[k], tg = (T[k] || 0) * (lp && st === 'speaking' ? .5 : 1) + (lips[k] || 0); W[k] = (W[k] || 0) + (tg - (W[k] || 0)) * (lp ? kl : kk); }
-    var out = {}; for (k in W) out[k] = W[k]; out.blink = clamp(bv + (T.squint || 0) * .10, 0, 1);
+    for (k in names) { var lp = LIP[k], tg = (T[k] || 0) * (st !== 'speaking' ? 1 : k === 'jaw' ? .12 : lp || MUL[k] ? .55 : 1) + (lips[k] || 0); W[k] = (W[k] || 0) + (tg - (W[k] || 0)) * (lp ? (st === 'speaking' ? kl : X ? 1 - Math.exp(-dt * X.cepat * 1.2) : kl) : X ? 1 - Math.exp(-dt * X.cepat) : kk); }
+    var out = {}; for (k in W) out[k] = W[k]; var tL = X ? X.tutup[0] : 0, tR = X ? X.tutup[1] : 0; if (X) { tutL += (tL - tutL) * (1 - Math.exp(-dt * 16)); tutR += (tR - tutR) * (1 - Math.exp(-dt * 16)); } else { tutL *= .8; tutR *= .8; }
+    out.blink = clamp(bv + (T.squint || 0) * .10, 0, 1); var beda = Math.abs(tutL - tutR) > .02; if (!beda) out.blink = Math.max(out.blink, tutL); else if (E.mor.blinkL) { out.blinkL = Math.max(out.blink, tutL); out.blinkR = Math.max(out.blink, tutR); out.blink = 0; }
     if (bv > 0) { out.lookDn *= 1 - bv; out.lookUp *= 1 - bv; out.wide *= 1 - bv; out.squint *= 1 - bv; }
 
     var mo = red ? .15 : 1, hd = [S.head[0] + look[0] * .22 + (Math.sin(t * .53) * .014 + Math.sin(t * .31 + 1) * .011) * mo, S.head[1] + look[1] * .42 + (Math.sin(t * .37) * .024 + Math.sin(t * .83) * .008) * mo, S.head[2] + Math.sin(t * .29 + 2) * .012 * mo];
-    if (st === 'speaking') { hd[0] += (Math.sin(t * 2.3) * .018 + (W.jaw || 0) * .035) * mo; hd[1] += Math.sin(t * 1.27) * .03 * mo; hd[2] += Math.sin(t * .9) * .018 * mo; }
+    if (X) for (i = 0; i < 3; i++) hd[i] += X.kepala[i] - S.head[i] * X.k;
+    if (bunyi) { hd[0] += (Math.sin(t * 2.3) * .018 + (W.jaw || 0) * .035) * mo; hd[1] += Math.sin(t * 1.27) * .03 * mo; hd[2] += Math.sin(t * .9) * .018 * mo; }
     if (err) hd[1] += Math.sin((now - P.errAt) * 7.5) * .075 * Math.exp(-(now - P.errAt) * 1.5) * mo;
     if (now - P.okAt < .9) hd[0] += Math.sin((now - P.okAt) / .9 * Math.PI) * .09 * mo;
     if (now - P.wakeAt < .7) hd[0] -= Math.sin((now - P.wakeAt) / .7 * Math.PI) * .05 * mo;
-    var kh = 1 - Math.exp(-dt * 4.2); for (i = 0; i < 3; i++) head[i] += (hd[i] - head[i]) * kh;
-    glow += (S.glow + P.lvl * .7 + (now - P.wakeAt < .7 ? .8 : 0) - glow) * kk; pup += (C.pupil + S.pupil + Math.sin(t * .7) * .008 - pup) * kk * .5;
+    var kh = 1 - Math.exp(-dt * (X ? X.gesit : 4.2)); for (i = 0; i < 3; i++) head[i] += (hd[i] - head[i]) * kh;
+    glow += ((X ? S.glow + (X.sinar - S.glow) * X.k : S.glow) + P.lvl * .7 + (now - P.wakeAt < .7 ? .8 : 0) - glow) * kk; pup += (C.pupil + (X ? X.pupil : S.pupil) + Math.sin(t * .7) * .008 - pup) * kk * .5;
     if (!P.drag) { azT *= Math.pow(.55, dt); elT += (.02 - elT) * (1 - Math.pow(.55, dt)); }
     az += (azT - az) * (1 - Math.exp(-dt * 9)); el += (elT - el) * (1 - Math.exp(-dt * 9));
 
     // kamera mengikuti kotaknya
     var F = opt.frame(P.w, P.h), kf = 1 - Math.exp(-rdt * 9); if (!span) { span = F.span; cy = F.cy; rk = F.rk || 1; } rk += ((F.rk || 1) - rk) * kf;
     span += (F.span - span) * kf; cy += (F.cy - cy) * kf;
-    mouthL = clamp((W.jaw || 0) * 2.2 + (W.lower || 0) * .4 + (W.upper || 0) * .3, 0, 1);
+    mouthL = clamp((W.jaw || 0) * 2.2 + (W.lower || 0) * .4 + (W.upper || 0) * .3, 0, 1); if (X) mouthL += Math.max(0, 1.95 - mouthL) * X.k * clamp((W.upper || 0) * 2.4, 0, 1);
 
     // menyusun diri dari bawah; bubar lalu terbentuk lagi saat persona berganti
     if (build === null) build = F.base;
@@ -484,14 +528,16 @@ function create(canvas, opt) {
     else if (build < 40) build += rdt * (red ? 400 : 36);
     if (build > 22) build = 40;
     scat += ((st === 'thinking' ? 1 : 0) - scat) * (1 - Math.exp(-dt * 2.2)); net += ((st === 'thinking' ? 1 : st === 'speaking' ? .42 : .12) - net) * kk * .6;
-    open += ((st === 'listening' ? -.9 : st === 'thinking' ? 1.4 : st === 'speaking' ? P.lvl * 1.2 : 0) - open) * kk; redK += ((err ? 1 : 0) - redK) * kk; lv += (P.lvl - lv) * (1 - Math.exp(-dt * 14));
+    open += ((st === 'listening' ? -.9 : st === 'thinking' ? 1.4 : st === 'speaking' ? P.lvl * 1.2 : 0) + (X ? X.buka : 0) - open) * kk; redK += ((err ? 1 : X ? X.merah : 0) - redK) * kk; lv += (Math.max(P.lvl, X ? X.tenaga : 0) - lv) * (1 - Math.exp(-dt * 14));
     bloom += ((lite || (phone && st === 'thinking') ? 0 : 1) - bloom) * kk;
     nextG -= dt; if (nextG < 0) { gli = .7; nextG = 5 + Math.random() * 9; } gli *= Math.pow(.004, dt);
     var gg = red ? 0 : (err ? .5 * Math.exp(-(now - P.errAt) * 1.1) + gli : gli) + (sw ? .8 : 0);
-    for (i = 0; i < 3; i++) { hue[i] += (P.hue[i] - hue[i]) * kk; hue2[i] += (P.hue2[i] - hue2[i]) * kk; }
+    for (i = 0; i < 3; i++) { hue[i] += ((X ? P.hue[i] + (X.warna[i] - P.hue[i]) * X.tubuh : P.hue[i]) - hue[i]) * kk; hueC[i] += ((X ? P.hue[i] + (X.warna[i] - P.hue[i]) * X.campur : P.hue[i]) - hueC[i]) * kk; hue2[i] += (P.hue2[i] - hue2[i]) * kk; }
 
-    E.draw({ per: P.per, w: out, t: t, glow: glow, head: head, sway: [Math.sin(t * .41) * .06 * mo, Math.sin(t * .9) * .22 * mo, 0], breath: Math.sin(t * 1.25) * mo, fade: F.fade || 30, mouth: mouthL, gaze: [gaze[0], gaze[1]], verge: .035, pupil: pup,
-      lid: .27 + (out.wide || 0) * .12 + (out.lookUp || 0) * .15 - (out.lookDn || 0) * .22 - out.blink * .9, az: az, el: el, span: span, cy: cy, rk: rk, minW: 1, hue: hue, hue2: hue2, red: redK, build: build, base: F.base, scat: scat, net: net, open: open, lvl: lv, gli: gg,
+    if (E.tg) { var sy = [Math.sin(t * .41) * .06 * mo + (X ? X.geser[0] : 0), Math.sin(t * .9) * .22 * mo + (X ? X.geser[1] : 0), X ? X.geser[2] : 0]; E.tg.langkah(Math.min(dt, .05), X && tampilT && !sw ? opt.emosi.kini.id : null, X ? opt.emosi.waktu : 0, X ? X.k : 0, { a: head, s: sy }, st === 'speaking' ? P.lvl : 0, P.per === 'friday'); }
+    if (diam) return; var ld = function (b) { return .27 + (out.wide || 0) * .12 + (out.lookUp || 0) * .15 - (out.lookDn || 0) * .22 - b * .9; };
+    E.draw({ per: P.per, w: out, t: t, glow: glow, head: head, sway: [Math.sin(t * .41) * .06 * mo + (X ? X.geser[0] : 0), Math.sin(t * .9) * .22 * mo + (X ? X.geser[1] : 0), X ? X.geser[2] : 0], breath: (napas += dt * 1.25 * (X ? X.napas : 1), Math.sin(napas) * (X ? X.dalam : 1) * mo), fade: F.fade || 30, mouth: mouthL, gaze: [gaze[0], gaze[1]], verge: .035, pupil: pup,
+      lid: [ld(Math.max(out.blink, out['blink' + (E.P[P.per].eyes[0][0] > 0 ? 'L' : 'R')] || 0)), ld(Math.max(out.blink, out['blink' + (E.P[P.per].eyes[1][0] > 0 ? 'L' : 'R')] || 0))], az: az, el: el, span: span, cy: cy, rk: rk, minW: 1, hueC: hueC, hue: hue, hue2: hue2, red: redK, build: build, base: F.base, scat: scat, net: net, open: open, lvl: lv, gli: gg,
       flick: red ? 1 : .97 + .03 * Math.sin(t * 47) * Math.sin(t * 13), px: canvas.width / Math.max(1, P.w), wire: 1, rings: clamp((build - F.base) / 6 + .35, 0, 1), bloom: bloom });
     if (opt.onframe) opt.onframe(E, { head: head, lvl: lv, build: build, span: span, cy: cy });
   }
@@ -537,8 +583,8 @@ function create(canvas, opt) {
     var a = { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, powerPreference: 'default', failIfMajorPerformanceCaveat: !opt.force }, gl = null;
     try { gl = canvas.getContext('webgl', a) || canvas.getContext('experimental-webgl', a); } catch (e) {}
     if (!gl) return fail('WebGL tidak tersedia');
-    Promise.all([load(base, ver), tex(P.per)]).then(function (r) {
-      if (gone) return; var tx = {}; tx[P.per] = r[1]; E = new Engine(canvas, gl, r[0], tx); api.engine = E; E.phone = phone; kind = '3D'; E.detail = lite ? 0 : 1; if (lite) q = 3;
+    Promise.all([load(base, ver), tex(P.per), opt.emosi ? muatEmosi(opt.emosiBase || base, ver).catch(function () { return null; }) : null, opt.emosi && NK.tangan && opt.tangan !== false ? NK.tangan.muat(opt.emosiBase || base, ver).catch(function () { return null; }) : null]).then(function (r) {
+      if (gone) return; var tx = {}; tx[P.per] = r[1]; E = new Engine(canvas, gl, r[0], tx); api.engine = E; if (r[2]) E.tambah(r[2]); if (r[3]) E.siapTangan(r[3]); E.phone = phone; kind = '3D'; E.detail = lite ? 0 : 1; if (lite) q = 3;
       E.onlost = function (x) { show(!x); if (!x) kick(); };
       size(); frame(.016, now_()); show(true); if (opt.onkind) opt.onkind(kind); kick(); if (want) { var w = want; want = null; swap(w); }
     }).catch(function (e) { if (!gone) { fail((e && e.message) || String(e)); if (opt.onmissing) opt.onmissing(); } });
@@ -567,9 +613,12 @@ function create(canvas, opt) {
     setPersona: function (p, h1, h2) { if (!PERS[p]) return; P.hue = h1; P.hue2 = h2; if (dead) { P.per = p; return; } if (p !== (sw || want || P.per)) { if (E) { want = null; swap(p); } else want = p; } },
     wake: function () { P.wakeAt = now_(); }, error: function () { P.errAt = now_(); }, effort: function () {},
     /* teks yang sedang diucapkan + lamanya: bibir mengikuti kata */
-    say: function (txt, ms) { say = visemes(txt); if (!say) return; if (ms > 200) { var f = ms / 1000 / say.dur; say.list.forEach(function (x) { x.t *= f; }); say.dur *= f; } sayT = 0; },
+    say: function (txt, ms) { if (say && say.u) return; say = visemes(txt); if (!say) return; if (ms > 200) { var f = ms / 1000 / say.dur; say.list.forEach(function (x) { x.t *= f; }); say.dur *= f; } sayT = 0; },
     setLite: function (v) { v = !!v; if (v === lite) return; lite = v; if (E) { q = v ? 3 : 0; chk = null; lock = false; slow = 0; avg = 1000 / cap(); E.detail = v ? 0 : 1; rs = 1; kick(); } },
     destroy: function () { gone = dead = true; if (raf) cancelAnimationFrame(raf); raf = 0; off.forEach(function (f) { f(); }); if (ro) ro.disconnect(); try { var x = E && E.gl.getExtension('WEBGL_lose_context'); if (E) E.onlost = null; if (x) x.loseContext(); } catch (e) {} E = api.engine = null; },
+    maju: function (d) { diam = true; for (var i = 0; i < d * 60; i++) { rdt = 1 / 60; nextBlink = 9; bl = -1; frame(1 / 60, now_()); } diam = false; rdt = 1 / 60; for (i = 0; i < 2; i++) { nextG = 9; gli = 0; frame(.001, now_()); } },
+    rekam: function (dt, s) { diam = !!s; rdt = dt; nextG = 9; gli = 0; frame(dt, now_()); diam = false; }, henti: function () { if (raf) cancelAnimationFrame(raf); raf = 0; dead = true; },
+    set tangan(v) { tampilT = !!v; kick(); }, get tangan() { return tampilT; }, get mulut() { return mouthL; }, get bentuk() { return say ? say.list[say.i || 0].v : ''; },
     again: again, get frames() { return fr; },
     get state() { return P.st; }, get persona() { return P.per; }, get kind() { return kind; }, get lite() { return lite; }, get quality() { return q; }, get batas() { return cap(); }, get fps() { return Math.round(1000 / avg); }
   };
