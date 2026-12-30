@@ -1,0 +1,27 @@
+PAPAN OLAH GERAK (POG), ID NAVY
+Letaknya: MENU, Navigasi Anjungan, tab "Olah gerak". Tujuh hitungan: CPA, halu sasaran (EGS), angin benar, flying course, menempati stasiun, intercept, dan jarak aman.
+    Otomatis    angka diketik, diucapkan, diketuk di papan, atau diambil dari GPS dan alat kapal; papan menggambar jawabannya
+    Manual      menggambar sendiri: pena, penghapus, mistar, mistar sejajar, jangka, divider, dan titik; lalu "Cocokkan dengan hitungan"
+Semuanya di perangkat, tanpa AI dan tanpa internet. Gambar dan isian tersimpan di perangkat ini saja.
+
+ISI
+hitung.js    hitungan murni (sudut derajat benar, jarak mil laut, kecepatan knot, waktu jam)
+bahasa.js    teks 11 bahasa. Bila menambah kunci, isi untuk semua bahasa.
+papan.js     papan, formulir, alat tulis, jangka, divider, pengisian dari GPS dan alat kapal
+pog.js       selalu dimuat: tab, perintah suara dan ketikan, penjelasan suara, pembaca kalimat NMEA (MWV angin, TTM sasaran ARPA, HDT gyro)
+pasang.mjs   pemasang. holo/pasang.mjs memanggilnya juga.
+
+KAITAN
+pog.js membungkus NK.navkalk.mount seperti langit/, dan menerima baris NMEA lewat NK.nmeaLain dari nav/navigasi.js. Posisi, halu, dan kecepatan GPS dibaca dari NK.posisiNav.
+Hitungan memakai 1 mil laut = 2.000 yard dan tidak memperhitungkan lingkaran putar. Batas angin heli dan data taktis kapal tidak boleh ditulis di sini: repositori ini terbuka untuk umum.
+
+SESUDAH index.html, sw.js, ATAU ISI FOLDER INI BERUBAH
+    node holo/pasang.mjs
+
+Lembar (cara Manual)
+  Satuan papan: jari-jari = 100, y ke bawah. Skala tegak 2:1 dan 3:1 di x -118 dan -107, 4:1 dan 5:1 di x 107 dan 118.
+  Skala logaritma: waktu y 113, jarak y 127,5, kecepatan y 142. Modulus jarak setengah modulus waktu, jadi garis lurus lewat dua nilai menunjuk nilai ketiga.
+Peringatan (cara Otomatis)
+  WASPADA: CPA di bawah jarak aman. BAHAYA: TCPA juga di bawah batas TCPA (bawaan 12 menit), atau sasaran sudah di dalam jarak aman.
+  Angin: Beaufort 6 waspada, Beaufort 8 bahaya, atau batas angin relatif yang diisi sendiri. Tidak ada batas angin heli bawaan; ikuti buku heli dan kapal.
+  Angka contoh tidak pernah berbunyi. Pemantauan hanya berjalan selama papan terbuka.

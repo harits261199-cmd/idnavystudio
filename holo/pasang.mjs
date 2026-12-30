@@ -46,5 +46,5 @@ s = s.replace(/const V = 'idnavy-app-[0-9a-f]{12}'/, () => `const V = 'idnavy-ap
 writeFileSync(join(ROOT, 'sw.js'), s);
 console.log('Hologram ' + V + ' terpasang. Aplikasi ' + lama + ' → ' + app);
 
-/* 3. MENU, panel Siaga, Rasi Bintang, dan kamus bahasa ikut dipasang bila foldernya ada */
-for (const f of ['siaga', 'langit', 'bahasa']) if (existsSync(join(ROOT, f, 'pasang.mjs'))) console.log(execFileSync(process.execPath, [join(ROOT, f, 'pasang.mjs')], { encoding: 'utf8' }).trim());
+/* 3. MENU, panel Siaga, Rasi Bintang, Papan Olah Gerak, kamus bahasa, dan pemberitahuan pembaruan ikut dipasang bila foldernya ada */
+for (const f of ['siaga', 'langit', 'pog', 'bahasa', 'kabar']) if (existsSync(join(ROOT, f, 'pasang.mjs'))) console.log(execFileSync(process.execPath, [join(ROOT, f, 'pasang.mjs')], { encoding: 'utf8' }).trim());

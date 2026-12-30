@@ -1,0 +1,187 @@
+[
+ {
+  "sw": "2026-12-30 (5)",
+  "tgl": "30 Desember 2026",
+  "butir": [
+   {
+    "apa": "Papan Olah Gerak (POG): CPA, halu sasaran, angin benar, flying course, menempati stasiun, intercept, dan jarak aman. Bisa dipakai tanpa internet, dalam 11 bahasa.",
+    "di": "MENU › Navigasi Anjungan › Olah gerak",
+    "buka": [
+     "pog",
+     {}
+    ]
+   },
+   {
+    "apa": "Alat tulis di papan: pena, penghapus, mistar, mistar sejajar, segitiga busur, jangka, dan divider. Hasil gambarnya bisa dicocokkan dengan hitungan.",
+    "di": "MENU › Navigasi Anjungan › Olah gerak › Manual",
+    "buka": [
+     "pog",
+     {
+      "cara": "manual"
+     }
+    ]
+   },
+   {
+    "apa": "Lembar POG seperti kertas cetak: skala 2:1 sampai 5:1, tabel TIME BRG RNG, dan skala logaritma. Bisa diperbesar dan disimpan sebagai gambar.",
+    "di": "MENU › Navigasi Anjungan › Olah gerak › Manual › Lembar",
+    "buka": [
+     "pog",
+     {
+      "cara": "manual",
+      "lembar": true
+     }
+    ]
+   },
+   {
+    "apa": "Halu dan kecepatan kapal kita bisa terisi otomatis dari GPS, atau disebutkan dengan suara.",
+    "di": "MENU › Navigasi Anjungan › Olah gerak › Otomatis",
+    "buka": [
+     "pog",
+     {
+      "cara": "otomatis",
+      "mode": "cpa"
+     }
+    ]
+   },
+   {
+    "apa": "Peringatan di POG Otomatis: bahaya tubrukan, angin kencang, dan data GPS atau ARPA yang berhenti. Ada tulisan, bunyi, getar, dan suara.",
+    "di": "MENU › Navigasi Anjungan › Olah gerak › Otomatis",
+    "buka": [
+     "pog",
+     {
+      "cara": "otomatis",
+      "mode": "cpa"
+     }
+    ]
+   },
+   {
+    "apa": "Kompas mengikuti bahasa yang dipilih: haluan, arah mata angin, petunjuk, LiDAR dan sensor, serta penjelasan suaranya.",
+    "di": "MENU › Navigasi Anjungan › Kompas",
+    "buka": [
+     "anjungan",
+     {
+      "view": "kompas"
+     }
+    ]
+   },
+   {
+    "apa": "Setiap pembaruan ID NAVY kini diberitahukan seperti ini, lengkap dengan letaknya.",
+    "di": "MENU › Alat perangkat › Pembaruan",
+    "buka": [
+     "pembaruan",
+     {}
+    ]
+   }
+  ]
+ },
+ {
+  "sw": "2026-12-30 (3)",
+  "tgl": "30 Desember 2026",
+  "butir": [
+   {
+    "apa": "Isi tiap submenu dan penjelasan suaranya bisa diganti ke 11 bahasa.",
+    "di": "Pilihan bahasa di bagian atas setiap panel",
+    "buka": [
+     "menu",
+     {}
+    ]
+   }
+  ]
+ },
+ {
+  "sw": "2026-12-30",
+  "tgl": "30 Desember 2026",
+  "butir": [
+   {
+    "apa": "Halaman Perangkat saya: tiap bagian HP atau laptop, keadaannya, dan dipakai untuk apa.",
+    "di": "MENU › Alat perangkat › Perangkat saya",
+    "buka": [
+     "perangkat",
+     {}
+    ]
+   },
+   {
+    "apa": "Papan Tulis untuk pena, jari, atau tetikus.",
+    "di": "MENU › Alat perangkat › Papan Tulis",
+    "buka": [
+     "papan",
+     {}
+    ]
+   },
+   {
+    "apa": "Suara JARVIS dan FRIDAY yang baru, lebih ringan.",
+    "di": "Pengaturan › Suara"
+   }
+  ]
+ },
+ {
+  "sw": "2026-12-27",
+  "tgl": "27 Desember 2026",
+  "butir": [
+   {
+    "apa": "Mode Pilot: seluruh ID NAVY dipakai tanpa menyentuh layar.",
+    "di": "MENU › Alat perangkat › Mode Pilot (tanpa sentuh)"
+   },
+   {
+    "apa": "Panah posisi di peta menghadap jalur perjalanan.",
+    "di": "MENU › Navigasi › Peta",
+    "buka": [
+     "navigasi",
+     {}
+    ]
+   },
+   {
+    "apa": "LiDAR dan sensor pindah ke dalam submenu Kompas.",
+    "di": "MENU › Navigasi Anjungan › Kompas",
+    "buka": [
+     "lidar",
+     {}
+    ]
+   }
+  ]
+ },
+ {
+  "sw": "2026-12-26 (2)",
+  "tgl": "26 Desember 2026",
+  "butir": [
+   {
+    "apa": "Pembaruan masuk sendiri saat online, dan ada aplikasi ID NAVY untuk Windows.",
+    "di": "Pengaturan › Umum › Pembaruan"
+   },
+   {
+    "apa": "Panel bisa dibuat layar penuh.",
+    "di": "Tombol layar penuh di kepala setiap panel"
+   }
+  ]
+ },
+ {
+  "sw": "2026-12-25 (13)",
+  "tgl": "25 Desember 2026",
+  "butir": [
+   {
+    "apa": "Pilihan tempat terdekat muncul saat mengetik tujuan, dan rutenya mengikuti jalan.",
+    "di": "MENU › Navigasi › Peta",
+    "buka": [
+     "navigasi",
+     {}
+    ]
+   },
+   {
+    "apa": "Rasi Bintang lewat kamera, kompas, dan GPS.",
+    "di": "MENU › Navigasi Anjungan › Rasi bintang",
+    "buka": [
+     "rasi",
+     {}
+    ]
+   },
+   {
+    "apa": "Panel RJP dan AED, pemadam kebakaran, alat keselamatan, GMDSS, keamanan kapal, dan COLREG.",
+    "di": "MENU, kelompok Darurat dan keselamatan, Navigasi, serta Komunikasi",
+    "buka": [
+     "menu",
+     {}
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,13 @@
+PEMBERITAHUAN PEMBARUAN, ID NAVY
+Sesudah versi baru masuk, ID NAVY menampilkan kartu "Yang baru di ID NAVY": apa yang berubah, letaknya di menu mana, dan tombol Buka. Riwayatnya ada di MENU, Alat perangkat, Pembaruan.
+
+SETIAP KALI MENAYANGKAN PEMBARUAN, siapa pun yang mengerjakannya:
+ 1. Tambah satu baris catatan di sw.js, misalnya:  // 2026-12-31: Kompas lebih tenang; …
+ 2. Tambah satu bagian PALING ATAS di kabar/isi.json dengan "sw" yang sama persis ("2026-12-31", atau "2026-12-31 (2)" untuk yang kedua di hari itu):
+      {"sw":"2026-12-31","tgl":"31 Desember 2026","butir":[{"apa":"Kompas lebih tenang.","di":"MENU › Navigasi Anjungan › Kompas","buka":["anjungan",{"view":"kompas"}]}]}
+    apa   satu kalimat biasa, tentang apa yang bisa dilakukan pengguna
+    di    letaknya, ditulis seperti urutan mengetuknya
+    buka  (boleh kosong) nama panel dan datanya, supaya tombol Buka muncul
+ 3. Terjemahan Inggris kalimatnya ditambahkan ke bahasa/en.json bagian "t".
+ 4. Jalankan: node holo/pasang.mjs     (memberi peringatan bila langkah 2 terlewat)
+Bila langkah 2 terlewat, kartunya tetap muncul dengan ringkasan dari catatan sw.js, tetapi tanpa letak.

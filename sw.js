@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi 19cfe7716d9a · mesin df5604660f
-// CATATAN: hash aplikasi (19cfe7716d9a) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi e50a7bd9e437 · mesin df5604660f
+// CATATAN: hash aplikasi (e50a7bd9e437) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -41,12 +41,15 @@
 // 2026-12-30: Halaman baru Perangkat saya, dan ID NAVY menyesuaikan diri dengan laptop Anda; hologram 30 gambar per detik yang rata di grafis Intel UHD, Papan Tulis untuk pena, kompas laptop benar saat layar tegak, mikrofon kosong atau dibisukan dan penutup kamera diberitahukan, kunci memakai Windows Hello.
 // 2026-12-30 (3): Tiap submenu punya pilihan bahasa, dan isi serta penjelasan suaranya ikut berganti; folder bahasa/ berisi kamus Inggris (sekitar 6.000 kalimat dan pola) serta judul dalam 8 bahasa; teks aslinya disimpan sehingga kembali ke Indonesia tepat; isi 8 bahasa lain memakai penerjemah bawaan Chrome atau Edge bila ada, selain itu Inggris; pemandu RJP, panduan jalan, dan balasan lokal ikut; tulisan "null" di panel peta dihapus.
 // 2026-12-30 (4): Pemberitahuan ganti bahasa lebih tepat; bila penerjemah peramban tidak menjawab, disebutkan bahwa isinya tampil dalam bahasa Inggris.
-const V = 'idnavy-app-19cfe7716d9a', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
-const NAVV = '2832e6b63c54', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+// 2026-12-30 (5): Papan Olah Gerak (POG) di Navigasi Anjungan; tujuh hitungan otomatis, dan cara manual dengan pena, mistar, segitiga busur, jangka, dan divider di lembar seperti papan cetak; peringatan tubrukan, angin kencang, dan data yang berhenti; halu dan kecepatan dari GPS atau suara, angin dan sasaran dari anemometer dan ARPA kapal lewat port GPS kapal; 11 bahasa; bisa tanpa internet (folder pog/). Setiap pembaruan diberitahukan di dalam aplikasi beserta letaknya (folder kabar/). Kompas mengikuti bahasa yang dipilih, dan kadran yang berputar tidak lagi melebarkan panel di HP.
+const V = 'idnavy-app-e50a7bd9e437', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+const NAVV = '7e9d25ae3e18', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const HOLOV = 'ae133a09b75c', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['emosi.js', 'tangan.js', 'hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'emosi-wajah.json', 'emosi-wajah.bin', 'tangan.json', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const SIAGAV = '27ecaa9d963b', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const SIAGAV = 'fe895dbc5625', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const LANGITV = 'fa73abbbfe03', LANGIT = 'idnavy-langit-' + LANGITV, LANGITF = ['data.js', 'rinci.js', 'langit.js'].map(f => 'langit/' + f + '?v=' + LANGITV);   // Rasi Bintang: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const BAHASAV = 'ec0c26d6ad53', BAHASA = 'idnavy-bahasa-' + BAHASAV, BAHASAF = ['en.json', 'lain.json'].map(f => 'bahasa/' + f + '?v=' + BAHASAV);   // kamus isi menu dan penjelasan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const BAHASAV = '2a4ff970c75d', BAHASA = 'idnavy-bahasa-' + BAHASAV, BAHASAF = ['en.json', 'lain.json'].map(f => 'bahasa/' + f + '?v=' + BAHASAV);   // kamus isi menu dan penjelasan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const POGV = '1600dd192214', POG = 'idnavy-pog-' + POGV, POGF = ['hitung.js', 'bahasa.js', 'papan.js', 'pog.js'].map(f => 'pog/' + f + '?v=' + POGV);   // Papan Olah Gerak: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const KABARV = 'fbb1d736c4f4', KABAR = 'idnavy-kabar-' + KABARV, KABARF = ['isi.json', 'kabar.js'].map(f => 'kabar/' + f + '?v=' + KABARV);   // Pemberitahuan pembaruan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';
 const IOS = /iPhone|iPad|iPod/.test((self.navigator && self.navigator.userAgent) || '');
@@ -64,9 +67,11 @@ self.addEventListener('install', e => { e.waitUntil((async () => {
   { const n = await caches.open(SIAGA); await Promise.all(SIAGAF.map(async u => { try { if (!(await n.match(BASE + u))) await n.add(new Request(BASE + u, { cache: 'reload' })); } catch (_) {} })); }
   { const n = await caches.open(LANGIT); await Promise.all(LANGITF.map(async u => { try { if (!(await n.match(BASE + u))) await n.add(new Request(BASE + u, { cache: 'reload' })); } catch (_) {} })); }
   { const n = await caches.open(BAHASA); await Promise.all(BAHASAF.map(async u => { try { if (!(await n.match(BASE + u))) await n.add(new Request(BASE + u, { cache: 'reload' })); } catch (_) {} })); }
+  { const n = await caches.open(POG); await Promise.all(POGF.map(async u => { try { if (!(await n.match(BASE + u))) await n.add(new Request(BASE + u, { cache: 'reload' })); } catch (_) {} })); }
+  { const n = await caches.open(KABAR); await Promise.all(KABARF.map(async u => { try { if (!(await n.match(BASE + u))) await n.add(new Request(BASE + u, { cache: 'reload' })); } catch (_) {} })); }
   await self.skipWaiting();
 })()); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('idnavy-app-') && k !== V) || (k.startsWith('idnavy-ia-') && k !== IA) || (k.startsWith('idnavy-nav-') && k !== NAV) || (k.startsWith('idnavy-bahasa-') && k !== BAHASA) || (k.startsWith('idnavy-langit-') && k !== LANGIT) || (k.startsWith('idnavy-siaga-') && k !== SIAGA) || (k.startsWith('idnavy-holo-') && k !== HOLO) || /^idnavy-[0-9a-f]{12}$/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('idnavy-app-') && k !== V) || (k.startsWith('idnavy-ia-') && k !== IA) || (k.startsWith('idnavy-nav-') && k !== NAV) || (k.startsWith('idnavy-kabar-') && k !== KABAR) || (k.startsWith('idnavy-pog-') && k !== POG) || (k.startsWith('idnavy-bahasa-') && k !== BAHASA) || (k.startsWith('idnavy-langit-') && k !== LANGIT) || (k.startsWith('idnavy-siaga-') && k !== SIAGA) || (k.startsWith('idnavy-holo-') && k !== HOLO) || /^idnavy-[0-9a-f]{12}$/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(BASE) || NEVER(u.pathname)) return;
@@ -126,6 +131,26 @@ self.addEventListener('fetch', e => {
       if (hit) return ISO(hit);
       const res = await fetch(r);
       if (res && res.ok && res.status === 200 && u.search === '?v=' + BAHASAV) { try { await c.put(r.url, res.clone()); } catch (_) {} }
+      return ISO(res);
+    })());
+    return;
+  }
+  if (u.pathname.startsWith(BASE + 'pog/')) {                                                                       // Papan Olah Gerak: cache-dulu, kunci memuat ?v=
+    e.respondWith((async () => {
+      const c = await caches.open(POG), hit = await c.match(r.url);
+      if (hit) return ISO(hit);
+      const res = await fetch(r);
+      if (res && res.ok && res.status === 200 && u.search === '?v=' + POGV) { try { await c.put(r.url, res.clone()); } catch (_) {} }
+      return ISO(res);
+    })());
+    return;
+  }
+  if (u.pathname.startsWith(BASE + 'kabar/')) {                                                                       // Pemberitahuan pembaruan: cache-dulu, kunci memuat ?v=
+    e.respondWith((async () => {
+      const c = await caches.open(KABAR), hit = await c.match(r.url);
+      if (hit) return ISO(hit);
+      const res = await fetch(r);
+      if (res && res.ok && res.status === 200 && u.search === '?v=' + KABARV) { try { await c.put(r.url, res.clone()); } catch (_) {} }
       return ISO(res);
     })());
     return;
