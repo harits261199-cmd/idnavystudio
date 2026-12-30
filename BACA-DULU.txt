@@ -61,7 +61,7 @@ LANGKAH 3 — PASANG OTAK AI (sekali saja, tanpa kunci)
   kamera, baterai, jaringan), lalu memilih model yang pas dan menampilkan ukuran unduhannya SEBELUM mulai:
     - otak bahasa utama di GPU (perkiraan untuk iPhone 14 Pro Max: Qwen3 1,7B, ±1 GB; ID NAVY memilih sesuai RAM yang aman dan kecepatan yang nyaman, bukan sekadar yang terbesar),
     - telinga (pengenal ucapan Whisper, sekitar 90-420 MB tergantung kecepatan perangkat),
-    - suara neural JARVIS/FRIDAY (±60 MB per suara, diunduh sekali dan otomatis untuk bahasa yang Anda pakai; rincian di bagian "SUARA, BAHASA, SAPAAN" di bawah),
+    - suara: iPhone memakai suara bawaannya atau suara online, jadi tidak ada unduhan tambahan (rincian di bagian "SUARA, BAHASA, SAPAAN" di bawah),
     - "otak dalam" yang lebih besar (opsional, bila RAM cukup; dipakai untuk pertanyaan sulit atas permintaan).
   Ketuk Pasang. Progres tampil; bila terputus, ketuk lagi dan unduhan melanjutkan. Setelah selesai, ID NAVY menyimpan semua berkas mesin untuk mode luring penuh.
   Di Pengaturan > "AI di perangkat" Anda bisa melihat spek yang terbaca, otak yang dipilih dan alasannya, kecepatan terukur, serta tombol
@@ -114,18 +114,23 @@ CARA BICARA (TANPA TOMBOL BICARA)
   - "Terdengar: ..." = suara terbaca, hanya tidak dikenali sebagai panggilan: awali "Jarvis," atau ketuk "Proses".
   - "Suara Anda masuk, tetapi belum terbaca jelas" = terlalu pelan atau bising: dekatkan iPhone, ulangi.
   - "Mengunduh pengenal suara" tak kunjung selesai = Wi-Fi putus: ketuk reaktor dua kali untuk memulai ulang; keadaan pengenal ucapan juga tampil di Pengaturan > "AI di perangkat".
-  - "Pengenal suara tidak menjawab" / "Suara tidak terputar (timeout)" = mesin suara macet dan dihentikan otomatis; jawaban tetap tampil sebagai teks. Ulangi, atau Pengaturan >
-    "Mesin suara" > "Suara sistem".
+  - "Pengenal suara tidak menjawab" / "Suara tidak terputar (timeout)" = mesin suara macet dan dihentikan otomatis; jawaban tetap tampil sebagai teks. Ulangi, atau pilih
+    suara lain di Pengaturan > "Suara JARVIS dan FRIDAY".
   - Tidak ada izin mikrofon: Pengaturan iPhone > Safari > Mikrofon (atau ikon layar utama), lalu buka ulang ID NAVY.
 
 SUARA, BAHASA, SAPAAN
-  Suara: JARVIS memakai suara pria berlogat Inggris yang tenang (Alan) dan FRIDAY suara wanita berlogat Irlandia (Jenny); keduanya suara neural Piper yang berjalan di
-  iPhone. Bahasa Indonesia memakai suara pembaca berita wanita (News TTS) dengan angka, singkatan, dan tanda baca dinormalkan agar lancar; JARVIS menurunkan nada sedikit
-  dan bicara agak lebih pelan, FRIDAY lebih lincah. Itu suara terbuka yang paling mendekati film Iron Man; suara aktor aslinya tidak bisa ditiru.
-  Setiap suara ±60 MB, diunduh sekali dari Hugging Face lalu bekerja tanpa internet. Saklar Pengaturan > "Unduh suara otomatis" (menyala sejak awal) mengunduh suara untuk
-  bahasa yang Anda pakai saat iPhone tersambung dan tidak dalam mode hemat data. Suara lain, dengarkan, dan hapus: Pengaturan > "Suara neural JARVIS dan FRIDAY".
-  Bila suara neural terlalu lambat di iPhone, ID NAVY turun sendiri ke varian yang lebih ringan atau ke suara sistem iPhone dan memberi tahu Anda. Bahasa tanpa suara
-  neural (Ibrani, Urdu, Bengali, Tamil, Thai, Jepang, Korea, Tagalog) memakai suara sistem terbaik yang terpasang; Melayu, Jawa, dan Sunda memakai suara Indonesia.
+  Suara dipilih otomatis dengan urutan ini, dan bisa diganti di Pengaturan > "Suara JARVIS dan FRIDAY":
+  1. Suara online Microsoft, sama di semua perangkat: Ardi (JARVIS) dan Gadis (FRIDAY) untuk Indonesia, Ryan dan Emily (cadangan: Sonia) untuk Inggris.
+     - Di peramban Microsoft Edge suara ini langsung tersedia.
+     - Di iPhone, Android, Mac, Chrome, dan aplikasi ID NAVY untuk Windows perlu kunci Azure Speech milik Anda sendiri: buat sumber daya "Speech" paket Free F0 di
+       portal.azure.com, salin Key 1 dan Region, tempel di Pengaturan > "Kunci Azure Speech", lalu ketuk "Simpan dan uji". Kunci hanya tersimpan di perangkat itu;
+       isi sekali di tiap perangkat. Jangan pernah mengirim kunci lewat chat atau menaruhnya di berkas situs.
+     - Teks jawaban dikirim ke Microsoft untuk dibacakan. Kalimat yang terdeteksi berisi sandi, kode OTP, atau nomor kartu tetap dibacakan di perangkat. Matikan lewat saklar "Suara online".
+  2. Suara offline Piper, hanya di Windows dan Mac: News TTS untuk Indonesia (satu suara wanita; nadanya diturunkan untuk JARVIS), Alan dan Alba untuk Inggris.
+     Sekitar 60 MB per suara, diunduh sekali dan otomatis untuk bahasa yang Anda pakai (bisa dimatikan), lalu bekerja tanpa internet.
+  3. Suara bawaan perangkat: Damayanti, Daniel, dan Moira di iPhone; suara Google di Android; Andika atau Damayanti di komputer selama Piper belum siap.
+  Tombol "Uji suara" memutar contoh tokoh yang aktif dan menyebut mesin yang dipakai. Melayu, Jawa, dan Sunda dibacakan suara Indonesia bila tidak punya suara sendiri;
+  bahasa lain memakai Piper di komputer bila ada, selain itu suara bawaan perangkat. Suara aktor filmnya tidak ditiru.
   Bahasa: ID NAVY mengerti dan menjawab dalam 38 bahasa. Atur di Pengaturan > "Bahasa jawaban dan pendengaran": "Otomatis" mengikuti bahasa yang Anda ucapkan (ucapan
   pendek mengikuti bahasa yang sedang dipakai); mengunci satu bahasa pada "Bahasa pendengaran" membuat telinga paling akurat untuk kalimat pendek.
   Sapaan: JARVIS memanggil Anda Tuan (Indonesia), Sir (Inggris), señor (Spanyol), monsieur (Prancis), сэр (Rusia), سيدي (Arab), 旦那様 (Jepang), 주인님 (Korea), dan
@@ -199,10 +204,9 @@ BATAS YANG JUJUR
     di iPhone Anda yang menggantikannya. Bila model terlalu besar sehingga Safari memuat ulang halaman, pilih otak lebih kecil di Pengaturan > "AI di perangkat".
   - Model kecil (di iPhone) menjawab lebih sederhana dan bisa keliru; AI ini TIDAK "jauh lebih pintar" daripada model awan raksasa. Yang ia berikan:
     pribadi, tanpa batas pemakaian, tanpa kunci, dan bisa luring.
-  - Suara: mutu suara neural sungguhan di iPhone (kelancaran logat Indonesia, kecepatan, kemiripan dengan suara di film) belum pernah didengar atau diukur oleh
-    pembuatnya; unduhan suara dari Hugging Face pun belum dicoba dengan sumber sungguhan. Suara aktor film tidak ditiru. Suara "Arunika" adalah layanan awan dan tidak bisa
-    dipasang di perangkat; yang ada di iPhone adalah suara pembaca berita Indonesia (News TTS). Bila terdengar patah-patah, ubah Pengaturan > "Mesin suara" ke "Suara sistem"
-    dan pilih suara terbaik di Pengaturan iPhone > Aksesibilitas > Konten Ucapan > Suara > Bahasa Indonesia (unduh versi "Enhanced/Premium").
+  - Suara: di iPhone hanya ada satu suara Indonesia (Damayanti, wanita), jadi tanpa suara online JARVIS dan FRIDAY dibedakan lewat nada dan tempo saja. Suara "Arunika" adalah
+    layanan awan dan tidak bisa dipasang di perangkat. Suara bawaan yang lebih jernih: Pengaturan iPhone > Aksesibilitas > Konten Ucapan > Suara > Bahasa Indonesia
+    (unduh versi "Enhanced/Premium" bila ada).
     Pengenal ucapan Whisper mengerti bahasa Indonesia, tetapi akurasinya pada logat dan kebisingan belum diukur. Pemuatan Whisper (WebGPU atau prosesor), izin mikrofon, dan
     perilaku suara di Safari iPhone sungguhan juga belum pernah dicoba pembuatnya; bagian "CARA BICARA" di atas memuat apa yang perlu diperiksa bila suara tidak diproses.
   - Belajar mandiri = mengingat kosakata, pelafalan, koreksi, dan kebiasaan Anda, serta menyetel pilihan model dan suara dari kecepatan yang terukur. Bobot model AI tidak
