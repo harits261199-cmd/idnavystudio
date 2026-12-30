@@ -757,7 +757,7 @@ body[data-jari] .wd-btn,body[data-jari] .btn,body[data-jari] .inp,body[data-jari
 /* ===== target ===== */
 globalThis.NK_TARGET = "standalone";
 globalThis.NK_ORIGIN = "static";
-globalThis.NK_BUILD = "14d3cf4dd8fb";
+globalThis.NK_BUILD = "317c0274b366";
 /* ===== 00-util.js ===== */
 /* ID NAVY — 00-util: pembantu murni (tanpa DOM) */
 (function (NK) {
@@ -3682,7 +3682,7 @@ async function kerja() {
 async function otomatis(c, o) {
   if (c === 'id' || c === 'ms' || c === 'en') return 'kamus'; if (!KM.auto[c]) { try { const k = await caches.open(SIMPAN), r = await k.match('./terjemah/' + c + '.json'), j = r && await r.json(); if (j && j.a) { KM.auto[c] = j.a; segarkan(); } } catch (_) {} } if (TJ.t[c]) return 'jalan';
   const T = globalThis.Translator; if (!T || !T.create) return 'tidak'; const p = { sourceLanguage: 'en', targetLanguage: c };
-  try { const a = await T.availability(p); if (a === 'unavailable') return 'tidak'; if (a !== 'available' && !(o && o.ketuk)) return 'perlu'; if (a !== 'available' && o.unduh) o.unduh(); TJ.t[c] = await T.create(p); segarkan(); return 'jalan'; } catch (e) { NK.log && NK.log('warn', 'penerjemah', e && (e.name || e.message)); return 'tidak'; }
+  try { const a = await Promise.race([T.availability(p), new Promise(r => setTimeout(() => r('unavailable'), 5000))]); if (a === 'unavailable') return 'tidak'; if (a !== 'available' && !(o && o.ketuk)) return 'perlu'; if (a !== 'available' && o.unduh) o.unduh(); TJ.t[c] = await T.create(p); segarkan(); return 'jalan'; } catch (e) { NK.log && NK.log('warn', 'penerjemah', e && (e.name || e.message)); return 'tidak'; }
 }
 /* kamus dimuat hanya bila bahasanya bukan Indonesia; halaman tanpa folder bahasa/ memakai frasa bawaan di atas */
 function muatKamus() {
@@ -23530,7 +23530,8 @@ async function gantiBahasa(c) {
   if (W().current === kind) { if (kind === 'menu' || kind === 'penjelasan') { ketuk = { t: 0 }; W().show(kind); } else bilah(true); }
   const lb = ST().get('lang'), sama = !lb || lb === 'auto' || lb === c, aksi = sama ? null : { label: asing() ? kata('Obrolan juga') : 'Obrolan juga', fn: () => { N.setUiLang(c, true); bilah(true); } };
   const t = asing() ? kata('Menu dan penjelasan sekarang berbahasa {1}.').replace('{1}', nm) : 'Menu dan penjelasan sekarang berbahasa ' + (c === 'ms' ? 'Melayu' : 'Indonesia') + '.';
-  const o = await Promise.race([oto, jeda(400).then(() => '')]), ket = !asing() || c === 'en' ? '' : ' ' + kata(o === 'jalan' || o === '' && globalThis.Translator ? 'Isi panel diterjemahkan otomatis di perangkat ini.' : 'Isi panel yang belum ada terjemahannya tampil dalam bahasa Inggris.');
+  const oOto = 'Isi panel diterjemahkan otomatis di perangkat ini.', o = await Promise.race([oto, jeda(1200).then(() => '')]), ket = !asing() || c === 'en' ? '' : ' ' + kata(o === 'jalan' ? oOto : 'Isi panel yang belum ada terjemahannya tampil dalam bahasa Inggris.'); if (kode() !== c) return;
+  if (o === '') oto.then(x => { if (x === 'jalan' && kode() === c) U.toast(kata(oOto), { kind: 'ok', ms: 5000 }); });                    // penerjemahnya baru siap belakangan (mis. sesudah mengunduh paket bahasa)
   U.toast(t + ket, Object.assign({ kind: 'ok', ms: aksi || ket ? 8000 : 4000 }, aksi ? { action: aksi } : null)); if (jalan0 && W().current === kind) ulang();
 }
 const pilihBahasa = () => { const s = h('select', { class: 'nr-s nr-l notranslate', 'aria-label': 'Bahasa menu', on: { change: () => gantiBahasa(s.value) } }, (I().UI_LANGS || []).map(([c, n]) => h('option', { value: c, text: n.replace(/^Bahasa /, '').replace(/\s*\(.*/, '') }))); s.value = kode(); return s; };
