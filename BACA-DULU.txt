@@ -125,7 +125,7 @@ SUARA, BAHASA, SAPAAN
      - Di iPhone, Android, Mac, Chrome, dan aplikasi ID NAVY untuk Windows perlu kunci Azure Speech milik Anda sendiri: buat sumber daya "Speech" paket Free F0 di
        portal.azure.com, salin Key 1 dan Region, tempel di Pengaturan > "Kunci Azure Speech", lalu ketuk "Simpan dan uji". Kunci hanya tersimpan di perangkat itu;
        isi sekali di tiap perangkat. Jangan pernah mengirim kunci lewat chat atau menaruhnya di berkas situs.
-     - Teks jawaban dikirim ke Microsoft untuk dibacakan. Kalimat yang terdeteksi berisi sandi, kode OTP, atau nomor kartu tetap dibacakan di perangkat. Matikan lewat saklar "Suara online".
+     - Teks jawaban dikirim ke Microsoft untuk dibacakan (di Chrome, ke Google selama suara offline belum siap). Kalimat yang terdeteksi berisi sandi, kode OTP, atau nomor kartu tetap dibacakan di perangkat. Matikan lewat saklar "Suara online".
   2. Suara offline Piper, hanya di Windows dan Mac: News TTS untuk Indonesia (satu suara wanita; nadanya diturunkan untuk JARVIS), Alan dan Alba untuk Inggris.
      Sekitar 60 MB per suara, diunduh sekali dan otomatis untuk bahasa yang Anda pakai (bisa dimatikan), lalu bekerja tanpa internet.
   3. Suara bawaan perangkat: Damayanti, Daniel, dan Moira di iPhone; suara Google di Android; Andika atau Damayanti di komputer selama Piper belum siap.

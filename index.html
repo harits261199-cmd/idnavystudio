@@ -748,7 +748,7 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 /* ===== target ===== */
 globalThis.NK_TARGET = "standalone";
 globalThis.NK_ORIGIN = "static";
-globalThis.NK_BUILD = "b6c7b1213b79";
+globalThis.NK_BUILD = "ce5510faa3c4";
 /* ===== 00-util.js ===== */
 /* ID NAVY — 00-util: pembantu murni (tanpa DOM) */
 (function (NK) {
@@ -20654,7 +20654,7 @@ function onlineBaris(root) {
   const SU = NK.suara, st = ST(), nyala = SU.diizinkan(), adaEdge = !!SU.edge('jarvis', 'id'), punya = SU.azureAda(), az = SU.azure();
   root.append(U.row('Suara online', U.sw(nyala, v => { st.set('onlineVoices', v); rerender(); }, 'Izinkan suara online', 'onlinevoices'),
     'Suara Microsoft: Ardi dan Gadis (Indonesia), Ryan dan Emily (Inggris). ' + (!nyala ? 'Sekarang mati: semua suara dibuat di perangkat ini.'
-      : !adaEdge && !punya ? 'Peramban ini tidak menyediakannya. Isi kunci Azure Speech di bawah supaya suaranya sama di semua perangkat; sebelum itu dipakai suara offline.'
+      : !adaEdge && !punya ? 'Peramban ini tidak menyediakannya. Isi kunci Azure Speech di bawah supaya suaranya sama di semua perangkat; sebelum itu dipakai suara offline.' + (SU.daftar().some(v => /^google/i.test(v.name || '') && !SU.lokal(v)) ? ' Selama suara offline belum siap, Chrome memakai suara Google dan mengirim teks jawaban ke Google.' : '')
       : (adaEdge ? 'Tersedia langsung di Edge ini.' : 'Dipakai lewat kunci Azure Speech Anda.') + ' Teks jawaban dikirim ke Microsoft untuk dibacakan. Kalimat yang terdeteksi berisi sandi, kode OTP, atau nomor kartu tetap dibacakan di perangkat.')));
   if (!nyala) return;
   const kunci = h('input', { class: 'inp', type: 'password', placeholder: punya ? 'Tersimpan di perangkat ini' : 'Tempel Key 1 di sini', 'aria-label': 'Kunci Azure Speech', 'data-k': 'az-kunci', 'data-keep': '1', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, style: 'width:100%' });
@@ -21059,7 +21059,7 @@ const DOC = {
       ['Menghentikan', 'Katakan “stop” atau ketuk STOP.'],
       ['Daftar lengkap', 'Katakan “bantuan”.']]],
     NK.native ? ['laptop', 'Pilot di komputer ini', ['Nyalakan di Pengaturan › Aplikasi › Pilot, atau katakan “nyalakan pilot laptop”. ' + (NK.native.windows ? 'Windows' : 'Komputer') + ' menampilkan kotak persetujuan lebih dulu.', 'Awali perintahnya dengan “di komputer”: “di komputer, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Gerakkan mouse untuk menghentikannya. Jangan dinyalakan di komputer yang berisi data dinas.']] : ['laptop', 'Pilot laptop (Windows dan Mac)', ['Di Windows paling mudah lewat aplikasi ID NAVY: unduh di MENU › Pasang di layar utama. Pilot sudah ada di dalamnya.', 'Perlu program pendamping yang dinyalakan di laptop lewat NYALAKAN-PILOT, lalu dipasangkan di Pengaturan › Sambungan.', 'Awali perintahnya dengan “di laptop”: “di laptop, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Gerakkan mouse untuk menghentikannya. Jangan dinyalakan di laptop yang berisi data dinas.']],
-    ['privasi', 'Privasi', ['Percakapan, catatan, alarm, dan agenda tersimpan di perangkat ini.', 'Internet dipakai untuk mengunduh otak AI dan suara, serta untuk cuaca, peta, katalog lagu, dan kode produk.', 'Bila Suara online menyala dan suaranya tersedia, teks jawaban dikirim ke Microsoft hanya untuk dibacakan. Kalimat yang terdeteksi berisi sandi, kode OTP, atau nomor kartu tetap dibacakan di perangkat. Bisa dimatikan di Pengaturan › Suara.', 'Saat mencari tujuan, yang dikirim ke layanan peta hanya kata yang Anda ketik dan posisi yang dibulatkan sekitar 100 meter. Untuk menghitung rute, dikirim titik awal dan titik tujuannya.', 'Otak cadangan online, Telegram, dan tautan jarak jauh mati sejak awal. Bila Anda menyalakannya, sebagian pesan keluar dari perangkat ini.']],
+    ['privasi', 'Privasi', ['Percakapan, catatan, alarm, dan agenda tersimpan di perangkat ini.', 'Internet dipakai untuk mengunduh otak AI dan suara, serta untuk cuaca, peta, katalog lagu, dan kode produk.', 'Bila Suara online menyala dan suaranya tersedia, teks jawaban dikirim ke penyedia suaranya (Microsoft, atau Google di Chrome) hanya untuk dibacakan. Kalimat yang terdeteksi berisi sandi, kode OTP, atau nomor kartu tetap dibacakan di perangkat. Bisa dimatikan di Pengaturan › Suara.', 'Saat mencari tujuan, yang dikirim ke layanan peta hanya kata yang Anda ketik dan posisi yang dibulatkan sekitar 100 meter. Untuk menghitung rute, dikirim titik awal dan titik tujuannya.', 'Otak cadangan online, Telegram, dan tautan jarak jauh mati sejak awal. Bila Anda menyalakannya, sebagian pesan keluar dari perangkat ini.']],
     ['batas', 'Yang perlu diingat', ['Otak AI bisa keliru atau mengarang jawaban. Periksa lagi untuk hal penting, terutama keselamatan, navigasi, dan kesehatan.', NK.native ? 'Alarm berbunyi selama ikon ID NAVY ada di dekat jam dan komputer tidak tidur.' : 'Alarm hanya berbunyi selama ID NAVY terbuka. Untuk yang wajib berbunyi, simpan ke Kalender.', 'Peta dan cuaca di sini bukan pengganti peta resmi dan peringatan resmi BMKG.']],
     ['hak', 'Pembuat dan hak cipta', [
       ['Pembuat', MAKER], ['Hak cipta', NOTICE + '. Seluruh hak dilindungi.'],
