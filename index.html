@@ -736,6 +736,14 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 .nr-p{display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:13.5px}.nr-p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nr-s{min-height:40px;padding:0 10px;border:1px solid var(--line2);border-radius:4px;background:var(--sheet);color:var(--text);font:inherit;font-size:16px}
 .nr-b{border-radius:4px;background:color-mix(in srgb,var(--a1) 20%,transparent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--a1) 20%,transparent)}
+/* ---- Perangkat saya dan Papan Tulis (98-perangkatku) ---- */
+.pk-h{display:flex;flex-direction:column;gap:3px;margin:10px 0 12px}.ptw{padding-top:10px}.pk-h b{font-size:18px;font-weight:650;line-height:1.25}.pk-h span{font-size:14px;color:var(--muted);line-height:1.4}
+.pk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 22px}
+.pk{padding:11px 0;border-top:1px solid var(--line);min-width:0}.pk>b{display:block;font-size:13.5px;font-weight:600;color:var(--muted)}.pk>span{display:block;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;color:var(--text)}.pk>p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}.pk .wd-act{margin:8px 0 0}.pk.warn>span{color:var(--warn,#ffb454)}
+.pt-c{display:block;width:100%;height:260px;min-height:200px;border:1px solid var(--line2);border-radius:6px;background:#071321;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.pt-a{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pt-c+.pt-a{margin:8px 0 0}.pt-a .wd-btn{padding:0 13px}.pt-w::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--w);margin-right:7px}
+/* layar laptop terlipat (tablet, tenda, berdiri): sasaran jari lebih besar */
+body[data-jari] .wd-btn,body[data-jari] .btn,body[data-jari] .inp,body[data-jari] .sg-u,body[data-jari] .nr-m{min-height:52px}body[data-jari] .wd-x,body[data-jari] .ib{min-width:48px;min-height:48px}
 
 </style>
 </head>
@@ -748,7 +756,7 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 /* ===== target ===== */
 globalThis.NK_TARGET = "standalone";
 globalThis.NK_ORIGIN = "static";
-globalThis.NK_BUILD = "ce5510faa3c4";
+globalThis.NK_BUILD = "05f165bf95bc";
 /* ===== 00-util.js ===== */
 /* ID NAVY — 00-util: pembantu murni (tanpa DOM) */
 (function (NK) {
@@ -2016,7 +2024,7 @@ PATTERNS_MAP.en = [
   [/Cukup 1 kali unduh, setelah itu bebas internet dan tanpa kuota selamanya\./, 'One-time download — works 100% offline with zero limits afterwards.'],
   [/Mendengarkan \(tanpa tombol bicara\)/, 'Hands-Free Listening'],
   [/Kunci suara \(hanya suara Anda\)/, 'Voice Lock (Owner Only)'],
-  [/Keamanan: Face ID/, 'Security: Face ID'],
+  [/Keamanan: (Face ID|Windows Hello|Touch ID)/, 'Security: $1'],
   [/^✓ Berkas mesin AI$/, '✓ AI engine files'],
   [/^✓ Telinga \(pengenal suara\)$/, '✓ Speech ears (Whisper)'],
   [/^✓ Penyimpan luring \(service worker\)$/, '✓ Offline storage (Service Worker)'],
@@ -2135,7 +2143,7 @@ PATTERNS_MAP.es = [
   [/Cukup 1 kali unduh, setelah itu bebas internet dan tanpa kuota selamanya\./, 'Una sola descarga — funciona 100% sin conexión y sin límites para siempre.'],
   [/Mendengarkan \(tanpa tombol bicara\)/, 'Escucha manos libres'],
   [/Kunci suara \(hanya suara Anda\)/, 'Bloqueo de voz (solo tu voz)'],
-  [/Keamanan: Face ID/, 'Seguridad: Face ID'],
+  [/Keamanan: (Face ID|Windows Hello|Touch ID)/, 'Seguridad: $1'],
   [/^✓ Berkas mesin AI$/, '✓ Archivos del motor de IA'],
   [/^✓ Telinga \(pengenal suara\)$/, '✓ Oídos (Whisper)'],
   [/^✓ Penyimpan luring \(service worker\)$/, '✓ Almacenamiento sin conexión (Service Worker)'],
@@ -2254,7 +2262,7 @@ PATTERNS_MAP.fr = [
   [/Cukup 1 kali unduh, setelah itu bebas internet dan tanpa kuota selamanya\./, 'Un seul téléchargement — fonctionne 100 % hors ligne et sans limite pour toujours.'],
   [/Mendengarkan \(tanpa tombol bicara\)/, 'Écoute mains libres'],
   [/Kunci suara \(hanya suara Anda\)/, 'Verrouillage vocal (votre voix uniquement)'],
-  [/Keamanan: Face ID/, 'Sécurité : Face ID'],
+  [/Keamanan: (Face ID|Windows Hello|Touch ID)/, 'Sécurité : $1'],
   [/^✓ Berkas mesin AI$/, "✓ Fichiers du moteur IA"],
   [/^✓ Telinga \(pengenal suara\)$/, '✓ Oreilles (Whisper)'],
   [/^✓ Penyimpan luring \(service worker\)$/, '✓ Stockage hors ligne (Service Worker)'],
@@ -2373,7 +2381,7 @@ PATTERNS_MAP.de = [
   [/Cukup 1 kali unduh, setelah itu bebas internet dan tanpa kuota selamanya\./, 'Nur einmal herunterladen — danach für immer zu 100 % offline und ohne Limits.'],
   [/Mendengarkan \(tanpa tombol bicara\)/, 'Freihändiges Zuhören'],
   [/Kunci suara \(hanya suara Anda\)/, 'Stimmsperre (nur Ihre Stimme)'],
-  [/Keamanan: Face ID/, 'Sicherheit: Face ID'],
+  [/Keamanan: (Face ID|Windows Hello|Touch ID)/, 'Sicherheit: $1'],
   [/^✓ Berkas mesin AI$/, '✓ KI-Engine-Dateien'],
   [/^✓ Telinga \(pengenal suara\)$/, '✓ Ohren (Whisper)'],
   [/^✓ Penyimpan luring \(service worker\)$/, '✓ Offline-Speicher (Service Worker)'],
@@ -2613,7 +2621,7 @@ PATTERNS_MAP.ja = [
   [/Cukup 1 kali unduh, setelah itu bebas internet dan tanpa kuota selamanya\./, "一度だけダウンロードすれば、その後は完全オフライン・無制限でずっと使えます。"],
   [/Mendengarkan \(tanpa tombol bicara\)/, "ハンズフリーリスニング"],
   [/Kunci suara \(hanya suara Anda\)/, "ボイスロック（本人の声のみ）"],
-  [/Keamanan: Face ID/, "セキュリティ：Face ID"],
+  [/Keamanan: (Face ID|Windows Hello|Touch ID)/, "セキュリティ：$1"],
   [/^✓ Berkas mesin AI$/, "✓ AIエンジンファイル"],
   [/^✓ Telinga \(pengenal suara\)$/, "✓ 音声認識（Whisper）"],
   [/^✓ Penyimpan luring \(service worker\)$/, "✓ オフラインストレージ（Service Worker）"],
@@ -2848,7 +2856,7 @@ PATTERNS_MAP.zh = [
   [/Cukup 1 kali unduh, setelah itu bebas internet dan tanpa kuota selamanya\./, "只需下载一次，之后即可100%离线使用，永久无限制。"],
   [/Mendengarkan \(tanpa tombol bicara\)/, "免提聆听"],
   [/Kunci suara \(hanya suara Anda\)/, "语音锁定（仅限本人）"],
-  [/Keamanan: Face ID/, "安全：Face ID"],
+  [/Keamanan: (Face ID|Windows Hello|Touch ID)/, "安全：$1"],
   [/^✓ Berkas mesin AI$/, "✓ AI 引擎文件"],
   [/^✓ Telinga \(pengenal suara\)$/, "✓ 语音识别（Whisper）"],
   [/^✓ Penyimpan luring \(service worker\)$/, "✓ 离线存储（Service Worker）"],
@@ -3083,7 +3091,7 @@ PATTERNS_MAP.ko = [
   [/Cukup 1 kali unduh, setelah itu bebas internet dan tanpa kuota selamanya\./, "한 번만 다운로드하면 이후 100% 오프라인으로 무제한 사용할 수 있습니다."],
   [/Mendengarkan \(tanpa tombol bicara\)/, "핸즈프리 듣기"],
   [/Kunci suara \(hanya suara Anda\)/, "음성 잠금 (소유자 전용)"],
-  [/Keamanan: Face ID/, "보안: Face ID"],
+  [/Keamanan: (Face ID|Windows Hello|Touch ID)/, "보안: $1"],
   [/^✓ Berkas mesin AI$/, "✓ AI 엔진 파일"],
   [/^✓ Telinga \(pengenal suara\)$/, "✓ 음성 인식 (Whisper)"],
   [/^✓ Penyimpan luring \(service worker\)$/, "✓ 오프라인 저장소 (Service Worker)"],
@@ -3318,7 +3326,7 @@ PATTERNS_MAP.ru = [
   [/Cukup 1 kali unduh, setelah itu bebas internet dan tanpa kuota selamanya\./, "Достаточно скачать один раз — дальше работает на 100% офлайн и без ограничений."],
   [/Mendengarkan \(tanpa tombol bicara\)/, "Прослушивание без кнопки (hands-free)"],
   [/Kunci suara \(hanya suara Anda\)/, "Голосовой замок (только ваш голос)"],
-  [/Keamanan: Face ID/, "Безопасность: Face ID"],
+  [/Keamanan: (Face ID|Windows Hello|Touch ID)/, "Безопасность: $1"],
   [/^✓ Berkas mesin AI$/, "✓ Файлы движка ИИ"],
   [/^✓ Telinga \(pengenal suara\)$/, "✓ Уши (распознавание речи, Whisper)"],
   [/^✓ Penyimpan luring \(service worker\)$/, "✓ Офлайн-хранилище (Service Worker)"],
@@ -3553,7 +3561,7 @@ PATTERNS_MAP.ar = [
   [/Cukup 1 kali unduh, setelah itu bebas internet dan tanpa kuota selamanya\./, "يكفي تنزيله مرة واحدة، ثم يعمل بدون إنترنت وبدون أي حدود إلى الأبد."],
   [/Mendengarkan \(tanpa tombol bicara\)/, "استماع بدون لمس (Hands-Free)"],
   [/Kunci suara \(hanya suara Anda\)/, "قفل الصوت (صوتك فقط)"],
-  [/Keamanan: Face ID/, "الأمان: Face ID"],
+  [/Keamanan: (Face ID|Windows Hello|Touch ID)/, "الأمان: $1"],
   [/^✓ Berkas mesin AI$/, "✓ ملفات محرك الذكاء الاصطناعي"],
   [/^✓ Telinga \(pengenal suara\)$/, "✓ الأذن (التعرف على الصوت، Whisper)"],
   [/^✓ Penyimpan luring \(service worker\)$/, "✓ التخزين دون اتصال (Service Worker)"],
@@ -5100,6 +5108,7 @@ function matchOne(text) {
   if (/^(?:tanggal berapa(?: sekarang| hari ini| ini)?|hari apa(?: sekarang| ini)?|hari ini hari apa|sekarang hari apa|tanggal hari ini|hari ini tanggal berapa|sekarang tanggal berapa|hari dan tanggal)$/.test(s)) return { type: 'date' };
 
   if (NK.platform && NK.platform.standalone && NK.anjungan) { const an = NK.anjungan.match(s); if (an) return an; }   // gyro error, ETA, sholat, matahari, pasang surut, almanak (98-anjungan-ui)
+  const pr = NK.perangkatku ? NK.perangkatku.match(s) : null; if (pr) return pr;       // perangkat saya, papan tulis (98-perangkatku)
   const ab = NK.about ? NK.about.match(s) : null; if (ab) return ab;
   const ag = NK.agenda ? NK.agenda.match(s) : null;                       // alarm jam tertentu, agenda, ringkasan pagi (54-agenda); sebelum timer karena "alarm jam 5" bukan hitung mundur
   if (ag) return ag;
@@ -8040,6 +8049,7 @@ const S = {
   bytes: 0, mode: '', gen: 0, userStopped: true, frames: 0, lastFrameAt: 0, startedAt: 0, drops: 0, restarts: 0, fails: 0, lastError: '', needGesture: false, retryTimer: 0, watch: 0,
   floorDb: null, clip: 0, clipFrames: 0, muted: false, devSig: '', loadedStt: false, vad: null, constraints: null, label: '', sr: 0,
   webRec: null, webRestart: 0, webInterim: '',
+  nol: 0, bisu: false, pakaiMik: '', gantiMik: false, muteAt: 0,
   parkir: false, sunyiAt: 0, tertunda: '', webTutup: null, webBeres: null
 };
 /* HP dan tablet: mikrofon dan suara berebut satu perangkat audio. Kalau mikrofon tetap terbuka (atau dibuka ulang) saat ID NAVY bicara, iPhone memotong suaranya. */
@@ -8100,7 +8110,7 @@ async function openMic() {
   if (!NK.platform.secure) throw mkErr('insecure', 'Mikrofon butuh HTTPS atau localhost');
   const plan = micPlan(); S.constraints = plan.constraints; S.vad = plan.vad;
   const tryGet = a => withTimeout(md.getUserMedia({ audio: a }), 15000, 'mic_timeout');
-  try { return await tryGet(plan.constraints); }
+  try { return await tryGet(S.pakaiMik ? Object.assign({ deviceId: { exact: S.pakaiMik } }, plan.constraints) : plan.constraints); }
   catch (e) {
     const n = e && e.name;
     if (n === 'NotAllowedError' || n === 'SecurityError') throw mkErr('not_granted', 'Izin mikrofon ditolak');
@@ -8113,10 +8123,28 @@ async function openMic() {
 async function acquireWake() { try { if (!S.wake && navigator.wakeLock) { S.wake = await navigator.wakeLock.request('screen'); S.wake.addEventListener && S.wake.addEventListener('release', () => { S.wake = null; }); } } catch (_) {} }
 async function deviceSig() { try { const md = navigator.mediaDevices; if (!md || !md.enumerateDevices) return ''; return (await md.enumerateDevices()).filter(d => d.kind === 'audioinput').map(d => (d.deviceId || '') + ':' + (d.label || '')).sort().join('|'); } catch (_) { return ''; } }
 
+/* ---------- mikrofon komputer yang tidak mengirim suara sama sekali ----------
+   Ruangan sepi tetap punya derau; nol mutlak berarti mikrofonnya dibisukan (tombol F4 di ThinkPad) atau Windows memilih masukan yang kosong (mis. colokan di dok USB-C).
+   Sekali coba pindah ke larik mikrofon bawaan laptop; kalau tetap nol, pemilik diberi tahu. */
+function kabarBisu(on) { if (S.bisu === on) return; S.bisu = on; emit('bisu', { on, label: S.label }); }
+async function senyap() {
+  if (S.bisu) return; const md = globalThis.navigator && navigator.mediaDevices, gen = S.gen;
+  if (!S.gantiMik && md && md.enumerateDevices) {
+    S.gantiMik = true; let skr = ''; try { skr = S.stream.getAudioTracks()[0].getSettings().groupId || ''; } catch (_) {}
+    try {
+      const a = (await md.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && !/^(default|communications)$/.test(d.deviceId) && !(skr && d.groupId === skr) && !/stereo mix|what u hear|line in|virtual/i.test(d.label)), b = a.find(d => /array|larik|internal|built-?in/i.test(d.label));
+      if (gen !== S.gen || !S.on) return;
+      if (b) { NK.log('info', 'mikrofon kosong, pindah ke', b.label); S.pakaiMik = b.deviceId; S.nol = 0; lost('ganti_mikrofon'); return; }
+    } catch (_) {}
+  }
+  if (gen === S.gen && S.on && S.nol >= 300) kabarBisu(true);
+}
+
 /* satu bingkai 20 ms (Float32Array 320 sampel @16 kHz) */
 function onFrame(fr) {
   if (!S.seg) return; S.frames++; S.lastFrameAt = Date.now();
   const r = D().rms(fr); let pk = 0; for (let i = 0; i < fr.length; i += 4) { const a = fr[i] < 0 ? -fr[i] : fr[i]; if (a > pk) pk = a; }
+  if (!S.hold && !HP()) { if (pk < 4e-5) { if (++S.nol === 300) senyap(); } else { S.nol = 0; if (S.bisu) kabarBisu(false); } }        // komputer: 6 detik nol mutlak = mikrofon dibisukan dari tombol, bukan ruangan sepi
   if (pk >= 0.985) { S.clipFrames++; if (S.clipFrames > 12) { S.clip++; S.clipRecent = (S.clipRecent || 0) + 1; } } else if (S.clipFrames) S.clipFrames = Math.max(0, S.clipFrames - 1);
   const out = S.seg.push(fr); if (out) onSeg(out);
   S.lvl = S.lvl * 0.7 + Math.min(1, r * 6) * 0.3; if (S.frames % 3 === 0) emit('level', S.lvl);
@@ -8226,13 +8254,13 @@ async function open() {
   let stream; try { stream = await openMic(); } catch (e) { if (buka0) { S.mikBuka = false; NK.audio.mikSelesai(); } throw e; } const gen = ++S.gen;
   if (S.userStopped) { try { stream.getTracks().forEach(t => t.stop()); } catch (_) {} if (S.mikBuka) { S.mikBuka = false; NK.audio.mikSelesai(); } throw mkErr('stopped', 'Dibatalkan'); }          // sempat dibisukan saat izin/perangkat masih disiapkan: jangan menyala sendiri
   if (ac.state !== 'running') { try { await withTimeout(ac.resume(), 2500, 'resume_timeout'); } catch (_) {} }
-  teardown(); S.stream = stream; S.seg = makeSeg(); if (S.hold) S.seg.hold(true); S.frames = 0; S.lastFrameAt = Date.now(); S.startedAt = Date.now(); S.muted = false;
+  teardown(); S.stream = stream; S.seg = makeSeg(); if (S.hold) S.seg.hold(true); S.frames = 0; S.lastFrameAt = Date.now(); S.startedAt = Date.now(); S.muted = false; S.nol = 0;
   try { if (micSafe()) throw mkErr('safe_mode', 'mode aman'); await setupWorklet(ac, stream); } catch (e) { NK.log('warn', 'AudioWorklet tak dipakai', e && (e.code || e.message)); try { S.node && S.node.disconnect(); } catch (_) {} S.node = null; setupScript(ac, stream); }
   S.sr = ac.sampleRate; const tr = stream.getAudioTracks()[0]; S.label = tr ? String(tr.label || '').slice(0, 80) : '';
   stream.getAudioTracks().forEach(t => {
     t.onended = () => { if (gen === S.gen && S.on) lost('track_ended'); };
-    t.onmute = () => { if (gen !== S.gen) return; S.muted = true; setTimeout(() => { if (gen === S.gen && S.muted && S.on) lost('track_muted'); }, 4000); };
-    t.onunmute = () => { S.muted = false; };
+    t.onmute = () => { if (gen !== S.gen) return; S.muted = true; setTimeout(() => { if (gen !== S.gen || !S.muted || !S.on) return; if (!HP() && !S.hold && Date.now() - S.muteAt < 60000) { S.muteAt = Date.now(); kabarBisu(true); return; } S.muteAt = Date.now(); lost('track_muted'); }, 4000); };      // komputer: sudah dibuka ulang dan masih bisu = dibisukan dari tombol; membuka ulang terus tidak ada gunanya
+    t.onunmute = () => { S.muted = false; S.nol = 0; if (S.bisu) kabarBisu(false); };
   });
   S.devSig = await deviceSig();
   S.on = true; S.fails = 0; S.needGesture = false; S.parkir = false; S.tertunda = ''; acquireWake(); startWatch(); emit('state', { state: 'listening' });
@@ -8313,13 +8341,13 @@ if (typeof document !== 'undefined') {
 }
 if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
   let dt = 0; navigator.mediaDevices.addEventListener('devicechange', () => {
-    clearTimeout(dt); dt = setTimeout(async () => { if (!S.on) return; const sig = await deviceSig(); if (sig && S.devSig && sig !== S.devSig) { S.devSig = sig; lost('device_changed'); } }, 900);
+    clearTimeout(dt); dt = setTimeout(async () => { if (!S.on) return; const sig = await deviceSig(); if (sig && S.devSig && sig !== S.devSig) { S.devSig = sig; S.pakaiMik = ''; S.gantiMik = false; lost('device_changed'); } }, 900);
   });
 }
 
 const ears = NK.ears = {
   on(evt, fn) { (H[evt] = H[evt] || []).push(fn); },
-  get active() { return S.on; },
+  get active() { return S.on; }, get bisu() { return S.bisu; }, get label() { return S.label; },
   get level() { return S.lvl; },
   get hasOwner() { return !!S.owner; },
   get lockOn() { return !!(S.lock && S.owner); },
@@ -8931,8 +8959,25 @@ async function camOpen(facing, o) {
     const w = hd ? Math.min(1920, (best && best.w) || 1920) : (cp ? cp.width : 1280), h = hd ? Math.min(1080, (best && best.h) || 1080) : (cp ? cp.height : 720), fps = cp ? cp.fps : 30;
     cam.stream = await md.getUserMedia({ video: Object.assign({ facingMode: { ideal: cam.facing }, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: fps, max: Math.max(fps, 30) } }, hd ? { advanced: [{ focusMode: 'continuous' }] } : null), audio: false }); }
   catch (e) { const n = e && e.name; throw err(n === 'NotAllowedError' ? 'not_granted' : n === 'NotFoundError' ? 'no_device' : 'camera_error', n === 'NotAllowedError' ? 'Izin kamera ditolak. Aktifkan di Pengaturan iPhone › Safari › Kamera.' : 'Kamera tidak bisa dibuka.'); }
+  await tanpaIR(md); awasiTutup(cam.stream);
   try { const tr = cam.stream.getVideoTracks()[0]; if (tr && NK.probe && NK.probe.noteCamera) NK.probe.noteCamera({ caps: tr.getCapabilities ? tr.getCapabilities() : {}, settings: tr.getSettings ? tr.getSettings() : {}, label: tr.label }); } catch (_) {}   // belajar dari pemakaian nyata: kemampuan kamera dicatat tanpa membuka kamera lagi
   if (cam.video) bindVideo(cam.video); return cam.stream;
+}
+/* Laptop dengan Windows Hello punya kamera inframerah di samping kamera biasa. Peramban kadang membuka yang inframerah (gambar kelabu/hijau redup): pindah ke kamera berwarna. */
+const IR = /\bIR\b|infra-?red|inframerah/i;
+async function tanpaIR(md) {
+  try {
+    const t = cam.stream.getVideoTracks()[0]; if (!t || !IR.test(t.label)) return; const d = (await md.enumerateDevices()).find(x => x.kind === 'videoinput' && x.label && !IR.test(x.label)); if (!d) return;
+    const s = await md.getUserMedia({ video: { deviceId: { exact: d.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); cam.stream.getTracks().forEach(x => x.stop()); cam.stream = s;
+  } catch (_) {}
+}
+/* Gambar hitam rata sesudah 2 detik = penutup lensa (ThinkShutter dan sejenisnya) masih tertutup. Ruangan gelap tetap punya bintik derau, jadi tidak ikut dianggap tertutup. */
+function awasiTutup(st) {
+  if (P().ios || /Android/i.test(navigator.userAgent || '') || typeof document === 'undefined') return;
+  setTimeout(() => {
+    if (cam.stream !== st) return; const v = cam.video && cam.video.isConnected && cam.video.videoWidth ? cam.video : document.querySelector('#dock video'); if (!v || !v.videoWidth || v.srcObject !== st) return;
+    try { const c = document.createElement('canvas'); c.width = 48; c.height = 27; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, 48, 27); const q = x.getImageData(0, 0, 48, 27).data; let mx = 0, s = 0; for (let i = 0; i < q.length; i += 4) { const l = (q[i] + q[i + 1] + q[i + 2]) / 3; s += l; if (l > mx) mx = l; } if (mx < 14 && s / (q.length / 4) < 8) emit('kamera-tertutup', {}); } catch (_) {}
+  }, 2200);
 }
 function bindVideo(v) { cam.video = v; if (v && cam.stream) { v.srcObject = cam.stream; v.muted = true; v.setAttribute('playsinline', ''); const p = v.play && v.play(); if (p && p.catch) p.catch(() => {}); } }
 function camClose() { try { cam.stream && cam.stream.getTracks().forEach(t => t.stop()); } catch (_) {} cam.stream = null; if (cam.video) { try { cam.video.srcObject = null; } catch (_) {} } emit('camera', { on: false }); }
@@ -9012,18 +9057,21 @@ function stopNotes() { N.on = false; clearInterval(N.timer); N.timer = 0; }
 function takeUnread() { const u = N.items.slice(N.read); N.read = N.items.length; emit('notify-count', { unread: 0 }); return u; }
 const noteLine = n => (n.app || 'Notifikasi') + (n.from ? ' dari ' + n.from : '') + (n.title && n.title !== n.from ? ' — ' + n.title : '') + (n.body ? ': ' + NK.truncate(n.body.replace(/\s+/g, ' '), 140) : '');
 
-/* ---------- Face ID (WebAuthn, hanya penjaga lokal) ---------- */
+/* ---------- Face ID / Windows Hello / sidik jari (WebAuthn, hanya penjaga lokal) ---------- */
 const FK = 'idnavy.face';
 const face = {
+  /* nama kunci bawaan perangkat ini, untuk tulisan di layar */
+  get nama() { const u = navigator.userAgent || ''; return P().ios ? 'Face ID' : /Windows/i.test(u) ? 'Windows Hello' : /Android/i.test(u) ? 'sidik jari' : /Mac/i.test(u) ? 'Touch ID' : 'kunci perangkat'; },
+  get cara() { const n = face.nama; return n === 'Windows Hello' ? 'Windows Hello (sidik jari, wajah, atau PIN)' : n === 'Face ID' ? 'Face ID/Touch ID' : n === 'sidik jari' ? 'sidik jari atau kunci layar' : n; },
   get supported() { return !!(P().canFaceId); },
   get enrolled() { return !!NK.kv.get(FK); },
   async available() { try { return !!(face.supported && globalThis.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && await globalThis.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (_) { return false; } },
   async enroll() {
-    if (!(await face.available())) throw err('unavailable', 'Face ID/Touch ID tidak tersedia di tampilan ini.');
+    if (!(await face.available())) throw err('unavailable', face.nama === 'Windows Hello' ? 'Windows Hello belum disiapkan. Buka Settings Windows › Accounts › Sign-in options, daftarkan sidik jari atau PIN, lalu coba lagi.' : face.cara + ' tidak tersedia di tampilan ini.');
     try {
       const c = await navigator.credentials.create({ publicKey: { rp: { name: 'ID NAVY' }, user: { id: NK.rand(16), name: 'pemilik', displayName: 'Pemilik ID NAVY' }, challenge: NK.rand(32), pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, attestation: 'none', timeout: 60000 } });
-      if (!c || !c.rawId) throw err('failed', 'Pendaftaran Face ID dibatalkan.'); NK.kv.set(FK, NK.b64e(new Uint8Array(c.rawId))); return true;
-    } catch (e) { throw e && e.code ? e : err(e && e.name === 'NotAllowedError' ? 'cancelled' : 'failed', 'Pendaftaran Face ID gagal atau dibatalkan.'); }
+      if (!c || !c.rawId) throw err('failed', 'Pendaftaran ' + face.nama + ' dibatalkan.'); NK.kv.set(FK, NK.b64e(new Uint8Array(c.rawId))); return true;
+    } catch (e) { throw e && e.code ? e : err(e && e.name === 'NotAllowedError' ? 'cancelled' : 'failed', 'Pendaftaran ' + face.nama + ' gagal atau dibatalkan.'); }
   },
   async verify() {
     const id = NK.kv.get(FK); if (!id) return true;
@@ -12861,6 +12909,13 @@ function tierOf(bw, tf) {
   bw = N(bw); tf = N(tf);
   return bw >= 300 ? 'puncak' : (bw >= 100 || (bw >= 60 && tf >= 2.5)) ? 'tinggi' : (bw >= 44 && tf >= 1.4) ? 'baik' : (bw >= 30 || tf >= 0.7) ? 'sedang' : bw >= 14 ? 'rendah' : 'dasar';
 }
+/* Laptop yang bagian-bagiannya dikenal. Peramban tidak pernah menyebut merek laptop, jadi dikenali dari gabungan tanda (nomor GPU, jumlah utas, layar sentuh, ukuran layar) atau dari pilihan pemiliknya.
+   gpuId: nomor perangkat GPU yang ditulis Chrome di nama WebGL; membedakan UHD 620 generasi Whiskey Lake (3ea0) dari Kaby Lake R (5917). Nomor seri tidak pernah dibaca maupun disimpan. */
+const LAPTOPS = [
+  { id: 'x1yoga4', brand: 'Lenovo', name: 'ThinkPad X1 Yoga Gen 4', re: /x1 yoga (?:\(?gen(?:eration)? ?4\)?|4th)|^20q[fg]/i, gpu: /uhd graphics 620/i, gpuId: '3ea0', cores: 8, sentuh: true, layar: [2560, 1440], ram: 16,
+    cpu: 'Intel Core i7-8565U', inti: 4, ssdGB: 512, wifi: 'Intel AC 9560', pena: 'ThinkPad Pen Pro', engsel: true, sensor: true, gps: false, mik: 4, tutupKamera: 'ThinkShutter', kameraP: 720, tombolMik: 'F4', sidik: true, bateraiWh: 51, speaker: 4 }
+];
+const laptopRow = q => { q = T(q, 60); return q ? LAPTOPS.find(r => r.name.toLowerCase() === q.toLowerCase() || r.re.test(q)) || null : null; };
 const TIER_RANK = { dasar: 0, rendah: 1, sedang: 2, baik: 3, tinggi: 4, puncak: 5 };
 
 /* ---------------------------------------------------------------- paket data (diunduh online, disimpan untuk luring) ---------------------------------------------------------------- */
@@ -12909,6 +12964,7 @@ function find(query, limit) {
   const push = o => { if (out.length < max && !out.some(x => x.name === o.name)) out.push(o); };
   for (const r of MACS) if (r.name.toLowerCase().includes(q)) push({ name: r.name, brand: 'Apple', chip: r.chip, ram: r.ram, source: 'db' });
   for (const r of IOS) if (r.name.toLowerCase().includes(q)) push({ name: r.name, brand: 'Apple', chip: r.chip, ram: r.ram, source: 'db' });
+  for (const r of LAPTOPS) if ((r.brand + ' ' + r.name).toLowerCase().includes(q) || r.re.test(q)) push({ name: r.name, brand: r.brand, chip: '', ram: r.ram, source: 'db' });
   for (const m of MODELS) if (m.name.toLowerCase().includes(q) || m.re.test(q)) push({ name: m.name, brand: m.brand, chip: m.chip, ram: m.ram[0], source: 'db' });
   if (out.length < max) for (const [k, v] of PACK.models) { if (k.includes(q) || v[1].toLowerCase().includes(q)) { push({ name: (v[0] ? v[0] + ' ' : '') + (v[1] || k), brand: v[0], code: k, chip: '', ram: 0, source: 'paket' }); if (out.length >= max) break; } }
   return out;
@@ -12968,7 +13024,8 @@ function identify(sig) {
     /* ---- model / chip dari nama, kode, atau layar ---- */
     let chip = null, ramOpts = [], chipSrc = '', modelRow = null; const mac = os === 'macos'; let intelMac = mac && T(uad.architecture, 20).toLowerCase() === 'x86';
     const um = T(sig.userModel, 60);
-    if (um) { const hit = byExactName(um) || (find(um, 1)[0] ? { src: 'find', row: find(um, 1)[0] } : null); if (hit) { modelRow = hit; ev.push('Model dipilih pengguna: ' + um); } }
+    const lapPilih = os === 'windows' || os === 'linux' ? laptopRow(um) || laptopRow(host && host.model) : null;
+    if (um && !lapPilih) { const hit = byExactName(um) || (find(um, 1)[0] ? { src: 'find', row: find(um, 1)[0] } : null); if (hit) { modelRow = hit; ev.push('Model dipilih pengguna: ' + um); } }
     if (!modelRow && mac && host && host.model) { const id = T(host.model, 40).toLowerCase(), r = MACS.find(x => x.ids.includes(id)); if (r) { modelRow = { src: 'mac', row: r }; ev.push('Kode mesin ' + T(host.model, 40) + ' → ' + r.name + ' (dibaca penyaji lokal)'); } }
     const parsedCode = os === 'android' ? ((/Android [\d.]+;\s*([^;)]+?)(?:\s+Build\/|\))/.exec(ua) || [])[1] || '') : '';
     let code = T(uad.model, 40) || T(parsedCode, 40); if (/^k$/i.test(code)) code = '';
@@ -13021,6 +13078,17 @@ function identify(sig) {
     if (gpu && gpu.kind !== 'mobile' && gpu.kind !== 'software') ev.push('GPU: ' + gpu.name + (gpu.src ? ' (' + gpu.src + ')' : '') + (gpu.guess ? ' — perkiraan kasar' : ''));
     if (gpu && gpu.kind === 'software') ev.push('GPU perangkat lunak (tanpa akselerasi) — WebGPU tidak dipakai');
 
+    /* ---- laptop yang bagiannya dikenal: dipilih pemilik, atau semua tandanya cocok ---- */
+    if (os === 'windows' || os === 'linux') {
+      const id = (/\(0x0*([0-9a-f]{4})\)/i.exec(T(gl.renderer, 200)) || [])[1], nm = gpu ? gpu.name : '', px = [Math.round(Math.max(N(d.w), N(d.h)) * N(d.dpr, 1)), Math.round(Math.min(N(d.w), N(d.h)) * N(d.dpr, 1))];
+      const pas = r => os === 'windows' && r.gpu.test(nm) && (!id || id.toLowerCase() === r.gpuId) && N(sig.cores) === r.cores && (N(sig.maxTouchPoints) >= 5) === r.sentuh && Math.abs(px[0] - r.layar[0]) <= 6 && Math.abs(px[1] - r.layar[1]) <= 6;
+      const r = lapPilih || (um === '-' ? null : LAPTOPS.find(pas));                                  // '-': pemiliknya bilang bukan
+      if (r) {
+        out.laptop = { id: r.id, pasti: !!lapPilih, cocok: pas(r), gpuId: !!id }; out.brand = r.brand; out.model = r.name; out.form = 'laptop'; if (!(N(sig.mem) > 0 && N(sig.mem) < 8)) ramOpts = [r.ram];
+        ev.push(lapPilih ? (um && laptopRow(um) ? 'Model dipilih pengguna: ' + um : 'Model dibaca dari komputer: ' + T(host.model, 60)) : 'Tandanya cocok dengan ' + r.brand + ' ' + r.name + ': ' + nm + (id ? ' nomor ' + id.toLowerCase() : '') + ', ' + r.cores + ' utas, layar sentuh ' + px.join('×'));
+      }
+    }
+
     /* ---- CPU dari penyaji lokal ---- */
     if (host && host.cpu && host.cpu.model) { out.cpu = parseCpu(host.cpu.model); if (out.cpu) { out.cpu.cores = N(host.cpu.cores) || N(sig.cores); ev.push('Prosesor: ' + T(host.cpu.model, 80)); if ((!chip || chipSrc === 'gpu-perkiraan') && out.cpu.vendor === 'apple') { const s = SOCS[out.cpu.family] || socByName('apple ' + out.cpu.family); if (s) { chip = s; chipSrc = 'cpu'; } } } }
     if (host && (host.model || host.manufacturer)) { out.brand = out.brand || T(host.manufacturer, 30); out.model = out.model || T(host.model, 60); ev.push('Perangkat: ' + [T(host.manufacturer, 30), T(host.model, 60)].filter(Boolean).join(' ')); }
@@ -13035,6 +13103,7 @@ function identify(sig) {
     if (userRam > 0) { out.ramGB = userRam; out.ramKnown = true; out.ramSource = 'pengguna'; }
     else if (hostRam > 0) { out.ramGB = bucket(hostRam); out.ramKnown = true; out.ramSource = 'dibaca penyaji lokal'; }
     else if (mac && ramOpts.length) { out.ramGB = Math.max(ramOpts[0], mem > 8 ? mem : 0); out.ramSource = mem > 8 ? 'peramban (deviceMemory, batas bawah)' : 'RAM dasar model ini; pilih sendiri bila lebih besar'; }
+    else if (mem > 8 && os !== 'android' && os !== 'ios') { out.ramGB = bucket(mem); out.ramKnown = !!(out.laptop && ramOpts[0] === out.ramGB); out.ramSource = 'peramban (deviceMemory)'; }                 // Chrome komputer yang baru menyebut sampai 32 GB
     else if (ramOpts.length) { const floor = mem >= 8 ? 8 : 0, opts = ramOpts.slice().sort((a, b) => a - b); out.ramGB = opts.find(x => x >= floor) || opts[opts.length - 1]; out.ramSource = chipSrc === 'layar' ? 'perkiraan dari ukuran layar' : 'tabel model'; }
     else if (os === 'android' || os === 'ios') out.ramGB = mem > 0 && mem < 8 ? mem : (chip && chip.ram ? Math.max(8, Math.min(chip.ram, 12)) : 8), out.ramSource = mem > 0 && mem < 8 ? 'peramban (deviceMemory)' : 'perkiraan (peramban membatasi pembacaan di 8 GB)';
     else out.ramGB = mem >= 8 ? 16 : mem > 0 ? mem : 8, out.ramSource = mem >= 8 ? 'perkiraan (peramban membatasi pembacaan di 8 GB)' : 'peramban (deviceMemory)';
@@ -13057,6 +13126,7 @@ function identify(sig) {
     /* ---- keyakinan ---- */
     let c = 0.15; if (chipSrc === 'model') c += 0.5; else if (chipSrc === 'gpu' || chipSrc === 'cpu') c += 0.3; else if (chipSrc === 'layar') c += alt.length > 1 ? 0.2 : 0.4; else if (chipSrc === 'gpu-perkiraan') c += 0.15;
     if (g && !g.guess && g.kind !== 'software') c += 0.3; else if (g) c += 0.1;
+    if (out.laptop) c += out.laptop.pasti ? 0.45 : out.laptop.gpuId ? 0.35 : 0.25;
     if (host) c += 0.1; if (out.ramKnown) c += 0.05; if (um && modelRow) c += 0.15; if (out.ambiguous) c -= 0.2;
     out.confidence = Math.round(clamp(c, 0.05, 0.98) * 100) / 100;
     return out;
@@ -13075,7 +13145,7 @@ function describe(id) {
   return bits.join(' · ');
 }
 
-return { DB_VERSION, SOCS, MACS, IOS, MODELS, gpuText, parseGpu, socsForGpu, archGpu, tierOf, TIER_RANK, setPack, packInfo, packFromDevices, find, coverage, parseCpu, signature, identify, describe };
+return { DB_VERSION, SOCS, MACS, IOS, MODELS, gpuText, parseGpu, socsForGpu, archGpu, tierOf, LAPTOPS, laptopRow, TIER_RANK, setPack, packInfo, packFromDevices, find, coverage, parseCpu, signature, identify, describe };
 })();
 __lib.device = (function () {
 // ID NAVY — device: profil perangkat, katalog model AI di perangkat, dan rekomendasi. MURNI (tanpa DOM/Node): dipakai peramban (NK.lib.device) dan uji Node.
@@ -13325,7 +13395,9 @@ function derivePlan(hw, o) {
   /* otak dalam: model lebih pintar daripada utama yang masih layak (boleh "lambat"); dimuat saat dibutuhkan (menggantikan otak utama di slot GPU) */
   let deep = null;
   if (main && o.deep !== 'off') {
-    const c = rec.rows.filter(r => (r.f.level === 'ok' || r.f.level === 'slow') && !r.m.experimental && r.m.idq > rec.pick.m.idq && r.m.params > rec.pick.m.params).sort((a, b) => b.m.idq * 10 + b.m.params - (a.m.idq * 10 + a.m.params))[0];
+    const igp = hw.id && hw.id.gpu, sabar = !(igp && igp.kind === 'integrated' && igp.vendor !== 'apple' && igp.tf > 0 && igp.tf < 0.9 && !hw.phone);       // grafis terpadu lemah: otak dalam yang menjawab di bawah 5 token/dtk atau membaca lebih dari 45 dtk tidak layak ditunggu (mis. 8B di UHD 620); bila semuanya lambat, dipakai yang paling cepat
+    const calon = rec.rows.filter(r => (r.f.level === 'ok' || r.f.level === 'slow') && !r.m.experimental && r.m.idq > rec.pick.m.idq && r.m.params > rec.pick.m.params).sort((a, b) => b.m.idq * 10 + b.m.params - (a.m.idq * 10 + a.m.params));
+    const c = sabar ? calon[0] : calon.find(r => r.f.tps >= 5 && r.f.ttftCold <= 45) || calon.slice().sort((a, b) => b.f.tps - a.f.tps)[0];
     if (c) deep = Object.assign({ model: c.m.id, label: c.m.label, tier: 'complex', tools: c.m.tools }, c.f);
   }
   /* otak refleks: model kecil di CPU untuk tugas latar (arbitrase ucapan, ringkasan, JSON) sambil otak GPU menjawab pengguna */
@@ -13353,9 +13425,12 @@ function derivePlan(hw, o) {
   const camera = chooseCameraConstraints(hw);
   const liteFx = hw.watch || hw.cores <= 2 || hw.ramGB <= 3 || hw.gpu.software || hw.display.reducedMotion || lowPower;
   const ui = { fx: liteFx ? 'lite' : 'full', fps: hw.watch || lowPower ? 30 : hw.display.hz >= 100 ? 60 : hw.display.hz > 0 ? Math.min(60, Math.round(hw.display.hz)) : 60, dark: hw.display.dark, touch: hw.display.touch || hw.watch, big: hw.phone, watch: !!hw.watch };
+  /* grafis terpadu yang lemah (mis. Intel UHD 620) dipakai bersama oleh hologram dan otak bahasa: jumlah titik hologram dibatasi, lebih hemat lagi saat memakai baterai.
+     Angkanya dari pengukuran di ThinkPad X1 Yoga Gen 4 (30 Des 2026): satu bingkai 27 ms pada 1,16 juta titik, 21 ms pada 0,74 juta, 16 ms pada 0,29 juta. 60 fps (16,7 ms) tidak mungkin tercapai, jadi dipilih 30 yang rata. */
+  const gp = hw.id && hw.id.gpu; if (gp && gp.kind === 'integrated' && gp.vendor !== 'apple' && gp.tf > 0 && gp.tf < 0.9 && !hw.phone && !hw.watch) ui.holo = { mx: 8.5e5, mxBat: 5.5e5, q: 1, fps: 30, pikir: 20 };
   const power = { low: lowPower, charging: !bat || bat.charging, level: bat ? bat.level : 1, threads: lowPower ? Math.max(1, Math.floor(cb.threads / 2)) : cb.threads };
   const summary = specSummary(hw, { main, deep, reflex, stt });
-  const idv = hw.id || null, device = idv ? { text: describe(idv), model: idv.model, brand: idv.brand, chip: idv.chip ? idv.chip.name : '', gpu: idv.gpu ? idv.gpu.name : '', tier: idv.tier, ramGB: hw.ramGB, ramKnown: hw.ramKnown, bw: idv.bw, tf: idv.tf, npu: idv.npu, confidence: idv.confidence, ambiguous: !!idv.ambiguous, candidates: (idv.candidates || []).slice(0, 8), evidence: (idv.evidence || []).slice(0, 8), signature: idv.signature, os: idv.os, form: idv.form } : null;
+  const idv = hw.id || null, device = idv ? { text: describe(idv), model: idv.model, brand: idv.brand, chip: idv.chip ? idv.chip.name : '', gpu: idv.gpu ? idv.gpu.name : '', tier: idv.tier, ramGB: hw.ramGB, ramKnown: hw.ramKnown, bw: idv.bw, tf: idv.tf, npu: idv.npu, confidence: idv.confidence, laptop: idv.laptop || null, ambiguous: !!idv.ambiguous, candidates: (idv.candidates || []).slice(0, 8), evidence: (idv.evidence || []).slice(0, 8), signature: idv.signature, os: idv.os, form: idv.form } : null;
   if (device && device.ambiguous) notes.push('Model perangkat belum pasti (' + device.candidates.length + ' kemungkinan); dipakai perkiraan yang paling aman. Pilih model Anda di Pengaturan → Perangkat agar lebih tepat.');
   return { brains: { main, deep, reflex }, prompt, stt, tts, mic, camera, ui, power, warnings, notes, summary, rec, device };
 }
@@ -14685,6 +14760,7 @@ function pickVoice(lang, persona, o) {
   const best = pool.slice().sort((a, b) => score(b) - score(a))[0];
   return { id: best.id, voice: best, exact: best.g === want || best.g === '?', lang: l };
 }
+
 return { titleOf, VOICES, voiceInfo, voicesOf, piperLangs, urlsOf, DEFAULTS, TTS_FALLBACK, pickVoice };
 })();
 NK.lib = __lib;
@@ -16983,10 +17059,10 @@ async function autoFix() {
 
 /* ---------------------------------------------------------------- menyesuaikan tampilan & daya ---------------------------------------------------------------- */
 function applyUi(plan) {
-  if (!plan || !plan.ui) return; const key = plan.ui.fx + ':' + plan.ui.fps + ':' + (plan.power && plan.power.low ? 'p' : '');
+  if (!plan || !plan.ui) return; const key = plan.ui.fx + ':' + plan.ui.fps + ':' + (plan.power && plan.power.low ? 'p' : '') + ':' + (plan.ui.holo ? plan.ui.holo.mx : '');
   if (S.applied === key) return; S.applied = key;
   try { const de = g.document && g.document.documentElement; if (de) { de.dataset.fx = plan.ui.fx; de.style.setProperty('--idn-fps', String(plan.ui.fps)); de.classList.toggle('lowpower', !!(plan.power && plan.power.low)); } } catch (_) {}
-  try { const o = NK.ui && NK.ui.orb; if (o && o.setLite) o.setLite(plan.ui.fx === 'lite'); } catch (_) {}
+  try { const o = NK.ui && NK.ui.orb; if (o && o.setLite) o.setLite(plan.ui.fx === 'lite'); if (o && o.setDaya) o.setDaya(plan.ui.holo || null); } catch (_) {}
 }
 async function adapt(why) {
   const ia = IA(); if (!ia) return null; try { await ia.init(); if (NK.probe) await NK.probe.passive(); const p = ia.replan(); applyUi(p); emit('adapt', { why, plan: p }); return p; } catch (_) { return null; }
@@ -19618,16 +19694,17 @@ function calibBlock(root) {
         h('option', { value: '', text: 'Pilih model Anda…', selected: !cur }), names.map(n => h('option', { value: n, text: n, selected: n === cur })));
       root.append(U.row('Model perangkat Anda', sel, id.os === 'macos' && !id.ambiguous ? (id.chip ? 'Chipnya sudah terbaca (' + id.chip.name + '). ' : '') + 'Memilih model hanya melengkapi nama dan RAM dasarnya.' : id.os === 'macos' ? 'Peramban ini menyembunyikan nama chip Mac. Pilih model Anda (lihat menu Apple › Tentang Mac Ini) agar chip, RAM, dan otak AI tepat, atau buka lewat Chrome yang bisa membaca chipnya.' : 'Peramban tidak membedakan ' + names.length + ' model ini. Pilih yang benar agar chipset, RAM, dan pilihan otak AI tepat; sampai dipilih, dipakai perkiraan paling aman.'));
     } else {
-      const inp = h('input', { class: 'inp', type: 'search', placeholder: 'mis. Galaxy S23, iPhone 15, MacBook Air', 'aria-label': 'Cari model perangkat Anda', 'data-k': 'calib-q' }), out = h('div', { class: 'hint', style: 'margin:4px 0' });
+      const inp = h('input', { class: 'inp', type: 'search', placeholder: 'mis. Galaxy S23, iPhone 15, ThinkPad X1 Yoga', 'aria-label': 'Cari model perangkat Anda', 'data-k': 'calib-q' }), out = h('div', { class: 'hint', style: 'margin:4px 0' });
       const go = () => { const r = C.search(inp.value, 8); out.textContent = ''; if (!r.length) { out.textContent = inp.value.trim().length < 2 ? '' : 'Tidak ditemukan. Coba sebagian nama saja.'; return; } for (const x of r) { const b = h('button', { class: 'btn', type: 'button', text: (x.brand && !x.name.toLowerCase().startsWith(x.brand.toLowerCase()) ? x.brand + ' ' : '') + x.name }); b.addEventListener('click', () => { C.choose(x.name); rerender(); }); out.append(b, ' '); } };
       inp.addEventListener('input', go); root.append(U.row('Model perangkat Anda', inp, 'Opsional: sebut modelnya bila daftar di atas tidak tepat.'), out);
     }
-  } else if ((NK.kv.get('idnavy.model') || '')) root.append(U.row('Model dipilih', h('div', { style: 'display:flex;gap:8px;align-items:center' }, chip('ok', NK.kv.get('idnavy.model')), abtn('Hapus pilihan', async () => { C.choose(''); rerender(); })), 'Pilihan Anda dipakai sebagai model perangkat.'));
+  } else if ((NK.kv.get('idnavy.model') || '')) root.append(U.row('Model dipilih', h('div', { style: 'display:flex;gap:8px;align-items:center' }, chip('ok', NK.kv.get('idnavy.model') === '-' ? 'Bukan yang ditebak' : NK.kv.get('idnavy.model')), abtn('Hapus pilihan', async () => { C.choose(''); rerender(); })), 'Pilihan Anda dipakai sebagai model perangkat.'));
   if (id.os === 'macos') {                                                              // peramban tidak pernah menyebut RAM Mac yang sebenarnya, padahal itu menentukan otak AI terbesar yang muat
     const cur = +NK.kv.get('idnavy.ramGB') || 0, opts = [8, 16, 18, 24, 32, 36, 48, 64, 96, 128, 192, 256, 512];
     root.append(U.row('RAM Mac Anda', h('select', { class: 'inp', 'aria-label': 'RAM Mac Anda', 'data-k': 'calib-ram', on: { change: e => { C.chooseRam(+e.target.value); rerender(); } } },
       h('option', { value: '0', text: 'Otomatis (' + (cur ? 'baca sendiri' : id.ramGB + ' GB') + ')', selected: !cur }), opts.map(n => h('option', { value: String(n), text: n + ' GB', selected: n === cur }))), 'Lihat menu Apple › Tentang Mac Ini. RAM lebih besar membuka otak AI yang lebih pintar.'));
   }
+  if (NK.perangkatku) root.append(h('div', { class: 'btns' }, U.btn('Lihat semua bagian perangkat', () => { U.closeSheet(); NK.widgets.show('perangkat', {}); })));
   const main = plan.brains.main, chipTxt = id.chip ? id.chip.name : id.gpu ? id.gpu.name : '';
   root.append(U.row('Otak utama = chipset perangkat', chip(main ? 'ok' : 'bad', main ? (main.engine === 'webllm' ? 'GPU' : 'CPU') : 'tidak ada'),
     (chipTxt ? chipTxt + ' · kelas ' + id.tier + ' (±' + Math.round(id.bw) + ' GB/dtk)' : 'kelas ' + id.tier) + (main ? ' → ' + main.label + (main.tps ? ' · ±' + main.tps.toFixed(1).replace('.', ',') + ' token/dtk' : '') : '') + '. Jawaban dihitung di perangkat ini, daring maupun luring; internet hanya dipakai untuk mengunduh sekali dan layanan data publik.'));
@@ -19987,11 +20064,11 @@ function standaloneBlocks(root, rerender) {
     hint('Verifikasi ini ringan dan bukan setara keamanan perbankan; jangan dijadikan satu-satunya pengaman.'));
 
   const fe = D.face.enrolled;
-  root.append(U.sec('Keamanan: Face ID'),
-    U.row('Kunci dengan Face ID', U.sw(st.get('faceLock') && fe, async v => {
-      if (v && !fe) { try { await D.face.enroll(); } catch (e) { U.toast((e && e.message) || 'Face ID gagal.', { kind: 'bad' }); return; } }
+  root.append(U.sec('Keamanan: ' + D.face.nama),
+    U.row('Kunci dengan ' + D.face.nama, U.sw(st.get('faceLock') && fe, async v => {
+      if (v && !fe) { try { await D.face.enroll(); } catch (e) { U.toast((e && e.message) || D.face.nama + ' gagal.', { kind: 'bad' }); return; } }
       st.set('faceLock', v); if (!v) D.face.clear(); rerender();
-    }, 'Kunci Face ID', 'facelock'), 'Memakai Face ID/Touch ID bawaan iPhone (WebAuthn) sebagai kunci layar aplikasi. Ini pengenalan pemilik oleh iOS, bukan pengenalan wajah buatan ID NAVY.'),
+    }, 'Kunci ' + D.face.nama, 'facelock'), 'Memakai ' + D.face.cara + ' bawaan perangkat ini sebagai kunci layar aplikasi. Yang mengenali pemilik adalah ' + (D.face.nama === 'Windows Hello' ? 'Windows' : 'sistem perangkat') + ', bukan pengenalan wajah buatan ID NAVY.'),
     U.row('Kunci ulang setelah', U.seg([['30', '30 dtk'], ['120', '2 mnt'], ['600', '10 mnt']], String(st.get('lockAfter')), v => { st.set('lockAfter', Number(v)); rerender(); }, 'lockafter')));
 
   if (NK.nativepanel) NK.nativepanel.block(root, rerender);
@@ -20787,8 +20864,8 @@ function mount() {
     h('button', { type: 'button', 'data-v': 'chat', on: { click: () => setView('chat') } }, 'Obrolan', h('span', { class: 'bdg', id: 'chatBadge', hidden: true })));
   app.append(W.tabs);
   W.lock = h('div', { id: 'lock', class: 'lock', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Terkunci' },
-    h('div', { class: 'lk-box' }, h('div', { class: 'lk-logo' }, h('i')), h('h2', { text: 'ID NAVY terkunci' }), h('p', { id: 'lkMsg', text: 'Verifikasi dengan Face ID untuk membuka.' }),
-      h('button', { type: 'button', class: 'lk-btn', id: 'lkBtn', text: 'Buka dengan Face ID', on: { click: () => unlockNow() } })));
+    h('div', { class: 'lk-box' }, h('div', { class: 'lk-logo' }, h('i')), h('h2', { text: 'ID NAVY terkunci' }), h('p', { id: 'lkMsg', text: 'Verifikasi untuk membuka.' }),
+      h('button', { type: 'button', class: 'lk-btn', id: 'lkBtn', text: 'Buka dengan ' + NK.device.face.nama, on: { click: () => unlockNow() } })));
   document.body.append(W.lock);
   W.mounted = true; setView('home');
 }
@@ -21002,7 +21079,7 @@ function ctlNote(root, t) { const n = root.querySelector('.wd-note'); if (n) n.t
 
 /* ---------- kunci Face ID ---------- */
 const LK = { on: false, away: 0, busy: false };
-function lockShow(msg) { if (!W.lock) mount(); LK.on = true; document.getElementById('lkMsg').textContent = msg || 'Verifikasi dengan Face ID untuk membuka.'; W.lock.hidden = false; document.body.dataset.locked = '1'; try { NK.ears && NK.ears.active && NK.ears.hold(true); } catch (_) {} }
+function lockShow(msg) { if (!W.lock) mount(); LK.on = true; document.getElementById('lkMsg').textContent = msg || 'Verifikasi dengan ' + NK.device.face.nama + ' untuk membuka.'; W.lock.hidden = false; document.body.dataset.locked = '1'; try { NK.ears && NK.ears.active && NK.ears.hold(true); } catch (_) {} }
 async function unlockNow() {
   if (LK.busy) return; LK.busy = true; const m = document.getElementById('lkMsg'), b = document.getElementById('lkBtn'); b.disabled = true;
   try { const ok = await NK.device.face.verify(); if (ok) { LK.on = false; W.lock.hidden = true; delete document.body.dataset.locked; U().emit('unlocked'); } else m.textContent = 'Verifikasi gagal atau dibatalkan. Coba lagi.'; }
@@ -21014,7 +21091,7 @@ function lockInit(getAfterMs) {
     if (document.visibilityState === 'hidden') LK.away = Date.now();
     else if (LK.away && Date.now() - LK.away > (getAfterMs ? getAfterMs() : 120000)) lockShow('Terkunci karena ditinggalkan. Verifikasi untuk membuka.');
   });
-  if (NK.store.get('faceLock') && NK.device.face.enrolled) lockShow('Verifikasi dengan Face ID untuk membuka.');
+  if (NK.store.get('faceLock') && NK.device.face.enrolled) lockShow();
 }
 
 /* modul lain (98-sense-ui) menambahkan penyaji kartunya sendiri tanpa menyentuh berkas ini */
@@ -21052,6 +21129,8 @@ const DOC = {
     ['pakai', 'Cara memakai', [
       ['Bertanya', 'Ketuk mikrofon lalu bicara, atau ketik di kotak bawah.'],
       ['Mode Pilot', 'Seluruh ID NAVY dipakai tanpa menyentuh layar. Katakan “aktifkan mode pilot”, atau buka MENU. Sesudah itu: “tampilkan nomor” lalu “nomor lima”, “ketuk Simpan”, “gulir ke bawah”, “kembali”, “ketik …”. Tindakan berisiko menunggu ucapan “ya, saya setuju”.'],
+      ['Perangkat saya', 'Tiap bagian HP atau laptop, keadaannya, dan dipakai untuk apa. Katakan “perangkat saya”, atau buka MENU, Alat perangkat.'],
+      ['Papan Tulis', 'Menulis dengan pena, jari, atau tetikus. Katakan “papan tulis”.'],
       ['Beberapa langkah', 'Beberapa perintah dalam satu kalimat, dipisah “lalu”: “cek cuaca Lampung lalu catat hasilnya lalu alarm jam 5 pagi”.'],
       ['Alarm & agenda', '“Alarm jam 5 pagi”, “tambah agenda rapat besok jam 9”, “ringkasan pagi”.'],
       ['Navigasi Anjungan', 'Gyro error, ETA, matahari, waktu sholat, kiblat, pasang surut, almanak: tombolnya di layar utama, atau katakan “gyro error”, “jadwal sholat”, “pasang surut”.'],
@@ -21084,6 +21163,8 @@ const DOC = {
       ['Several steps', 'Several commands in one sentence, joined with “lalu”: “cek cuaca Lampung lalu catat hasilnya lalu alarm jam 5 pagi”. Commands work best in Indonesian.'],
       ['Alarm & agenda', '“Alarm jam 5 pagi”, “tambah agenda rapat besok jam 9”, “ringkasan pagi”.'],
       ['Bridge Navigation', 'Gyro error, ETA, sun, prayer times, qibla, tides, almanac: use its button on the home screen, or say “gyro error”, “jadwal sholat”, “pasang surut”.'],
+      ['My device', 'Each part of your phone or laptop and what I use it for. Say “my device”.'],
+      ['Whiteboard', 'Write with a pen, a finger or the mouse. Say “whiteboard”.'],
       ['Stop', 'Say “stop” or tap STOP.'],
       ['Full list', 'Say “bantuan”.']]],
     ['laptop', 'Laptop Pilot (Windows and Mac)', ['Needs the companion program, started on the laptop with NYALAKAN-PILOT and then paired in Settings › Connections.', 'Start the command with “di laptop”: “di laptop, buka kalkulator lalu ketik 12+30 lalu tekan enter”.', 'Move the mouse to stop it. Do not turn it on for a laptop that holds official data.']],
@@ -21129,7 +21210,7 @@ NK.about = { MAKER, YEAR, NOTICE, match, reply, doc, lang, widget };
 /* ID NAVY — 98-anjungan-ui: widget Navigasi Anjungan (kode & data di folder nav/, dimuat hanya saat dipakai) + pemeriksa versi baru dari GitHub Pages. */
 (function (NK) {
 'use strict';
-const NAV_V = '016f8136f79d', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
+const NAV_V = '2832e6b63c54', U = () => NK.ui, h = (...a) => NK.ui.h(...a), W = () => NK.widgets;
 let ready = null;
 const script = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'nav/' + f + '?v=' + NAV_V; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Berkas navigasi belum tersimpan di perangkat. Sambungkan internet sekali, lalu buka lagi.')); }; document.head.append(s); });
 function load() { return ready || (ready = script('astronomy.js').then(() => script('tide.js')).then(() => script('magnet.js')).then(() => script('navigasi.js')).then(() => NK.navkalk).catch(e => { ready = null; throw e; })); }
@@ -23494,6 +23575,151 @@ W().register('navyref', navyrefWidget, 'Referensi Navy: Isyarat, Kapal & Pangkat
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 98-perangkatku.js ===== */
+/* ID NAVY — 98-perangkatku: halaman "Perangkat saya" (tiap bagian perangkat, keadaannya sekarang, dan dipakai ID NAVY untuk apa), Papan Tulis untuk pena, dan penyesuaian posisi layar.
+   Semua dibaca langsung dari perangkat saat dibuka. Bagian yang hanya diketahui dari daftar resmi tipe laptop disebut begitu. Nomor seri tidak dibaca, tidak ditampilkan, tidak disimpan. */
+(function (NK) {
+'use strict';
+const U = () => NK.ui, W = () => NK.widgets, h = (...a) => NK.ui.h(...a), kv = () => NK.kv, D = () => NK.lib.devicedb, HP = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || !!(NK.platform && NK.platform.ios);
+const btn = (t, fn, c) => h('button', { type: 'button', class: 'wd-btn' + (c ? ' ' + c : ''), text: t, on: { click: fn } }), koma = (x, n) => x.toFixed(n == null ? 1 : n).replace('.', ',');
+const hw = () => (NK.ia && NK.ia.hw) || null, id = () => { const x = hw(); return (x && x.id) || null; };
+/* baris laptop yang dikenal (lihat LAPTOPS di devicedb), atau null */
+const laptop = () => { const i = id(), l = i && i.laptop; return l ? Object.assign({ pasti: l.pasti, cocok: l.cocok }, D().LAPTOPS.find(r => r.id === l.id)) : null; };
+const nama = () => { const i = id(); return i && i.model ? [i.brand && !String(i.model).startsWith(i.brand) ? i.brand : '', i.model].filter(Boolean).join(' ') : HP() ? 'HP ini' : 'Komputer ini'; };
+
+/* =============== posisi layar (engsel) ===============
+   Windows mengubah penunjuk utama menjadi "kasar" saat keyboard dilipat ke belakang (tablet, tenda, berdiri), karena keyboard dan bantalan sentuhnya dimatikan. */
+const kasar = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (_) { return false; } };
+const lipat = () => /Windows|CrOS/i.test(navigator.userAgent || '') && kasar();
+function jari() { if (lipat()) document.body.dataset.jari = '1'; else delete document.body.dataset.jari; }
+
+/* =============== sensor gerak: ada datanya atau tidak =============== */
+const SEN = { ok: null, kompas: false };
+function cekSensor(ms) {
+  return new Promise(res => {
+    if (!('DeviceOrientationEvent' in window)) { SEN.ok = false; return res(SEN); } let gerak = false, kom = false;
+    const f = e => { if (e.beta != null || e.gamma != null) gerak = true; if (e.webkitCompassHeading != null || (e.absolute && e.alpha != null)) kom = true; };                // peramban di komputer tanpa sensor tetap mengirim satu kejadian berisi kosong
+    addEventListener('deviceorientation', f); addEventListener('deviceorientationabsolute', f);
+    setTimeout(() => { removeEventListener('deviceorientation', f); removeEventListener('deviceorientationabsolute', f); SEN.ok = gerak || kom; SEN.kompas = kom; res(SEN); }, ms || 1500);
+  });
+}
+
+/* =============== daftar bagian =============== */
+async function bagian() {
+  const x = hw(), p = NK.ia && NK.ia.plan, L = laptop(), out = [], add = (n, v, t, aksi, st) => out.push({ n, v, t, aksi, st }); if (!x || !p) return out;
+  const m = p.brains.main, d = p.brains.deep, i = x.id || {}, thr = p.power.threads, F = NK.device.face, st = NK.store, T0 = x.battery;
+  let hello = false, dev = []; try { hello = await F.available(); } catch (_) {} try { dev = await navigator.mediaDevices.enumerateDevices(); } catch (_) {} await cekSensor(1200);
+  const lbl = k => { const a = dev.find(q => q.kind === k && q.label && !/^(default|communications)/i.test(q.deviceId)); return a ? a.label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i, '') : ''; }, ada = k => dev.filter(q => q.kind === k && !/^(default|communications)$/.test(q.deviceId)).length;
+  add('Prosesor', (L ? L.cpu + ', ' : i.cpu ? i.cpu.name + ', ' : i.chip ? i.chip.name + ', ' : '') + x.cores + ' utas', x.isolated ? 'Telinga dan suara saya dihitung di sini memakai ' + thr + ' utas. Sisanya untuk layar, supaya tetap lancar.' : 'Baru satu utas yang boleh dipakai di halaman ini. Biasanya terbuka semua sesudah halaman dimuat ulang sekali.');
+  add('Grafis', i.gpu ? i.gpu.name : 'belum terbaca', (m ? 'Menjalankan otak ' + m.label + (m.engine === 'webllm' ? '' : ' lewat prosesor') + ', kira-kira ' + koma(m.tps, 0) + ' token per detik. ' : '') + (p.ui.holo ? 'Hologram dijalankan ' + p.ui.holo.fps + ' gambar per detik yang rata, dan turun ke ' + p.ui.holo.pikir + ' saat otaknya bekerja, karena keduanya berbagi chip ini.' : 'Hologramnya juga digambar di sini.'));
+  add('Memori', x.ramGB + ' GB' + (x.ramKnown ? '' : ' (perkiraan)'), d ? 'Muat untuk otak utama, dan otak dalam ' + d.label + ' untuk pertanyaan berat (lebih lambat, sekitar ' + Math.round(d.ttftCold) + ' detik sebelum mulai menjawab).' : 'Menentukan otak AI terbesar yang muat.');
+  if (x.display.w) add('Layar', Math.round(x.display.w * x.display.dpr) + ' × ' + Math.round(x.display.h * x.display.dpr) + (navigator.maxTouchPoints ? ', sentuh ' + navigator.maxTouchPoints + ' titik' : ''), navigator.maxTouchPoints ? 'Semua tombol bisa disentuh.' + (HP() ? '' : ' Saat layar dilipat jadi tablet, tombolnya saya perbesar.') : '');
+  if ((L && L.pena) || kv().get('idnavy.pena')) add('Pena', L && L.pena ? L.pena : 'terbaca', 'Menulis dan menggambar di Papan Tulis. Tebal garisnya mengikuti tekanan pena, dan telapak tangan diabaikan.', [['Buka Papan Tulis', () => W().show('papan', {})]]);
+  if (L && L.engsel) add('Engsel 360°', lipat() ? 'sekarang terlipat (tablet, tenda, atau berdiri)' : 'sekarang mode laptop', 'Posisi tenda atau berdiri paling cocok untuk Mode Pilot: layar menghadap Anda dan semuanya memakai suara.', NK.modePilot ? [['Mulai Mode Pilot', () => { W().hide('user'); NK.modePilot.nyala({ ketuk: true }); }]] : null);
+  const mic = (NK.ears && NK.ears.label) || lbl('audioinput'), bisu = !!(NK.ears && NK.ears.bisu);
+  add('Mikrofon', bisu ? 'terbaca, tetapi tidak ada suara masuk' : mic || (ada('audioinput') ? ada('audioinput') + ' masukan' : 'tidak ditemukan'), (L ? 'Ada ' + L.mik + ' mikrofon untuk menangkap suara dari jauh. ' : '') + (HP() ? 'Mikrofon baru dibuka sesudah saya selesai bicara.' : 'Bila Windows memilih masukan yang kosong, saya pindah sendiri ke mikrofon bawaan. ' + tombolMik(L)), [['Uji mikrofon', ujiMik]], bisu ? 'warn' : '');
+  add('Pengeras suara', lbl('audiooutput') || (ada('audiooutput') || !HP() ? 'siap' : 'bawaan'), 'Suara JARVIS dan FRIDAY. Selama saya bicara, mikrofonnya saya tahan supaya tidak saling memotong.');
+  add('Kamera', ada('videoinput') ? (lbl('videoinput') || ada('videoinput') + ' kamera') + (x.camera && x.camera.best && x.camera.best.w ? ', ' + x.camera.best.w + ' × ' + x.camera.best.h : L ? ', ' + L.kameraP + 'p' : '') : 'tidak ditemukan', 'Memindai kode, membaca tulisan, dan mengukur.' + (L ? ' Bila gambarnya hitam, geser penutup lensa ' + L.tutupKamera + ' di atas layar.' : ''), ada('videoinput') ? [['Buka kamera', () => W().show('kamera-pro', {})]] : null);
+  if (F.supported) { const on = !!(st.get('faceLock') && F.enrolled); add(F.nama === 'Windows Hello' ? 'Sidik jari dan Windows Hello' : 'Kunci ' + F.nama, on ? 'kunci menyala' : hello ? 'siap dipakai' : 'belum disiapkan di perangkat ini', on ? 'ID NAVY terkunci saat ditinggalkan, dan hanya Anda yang bisa membukanya.' : hello ? 'Bisa dipakai sebagai kunci ID NAVY.' : F.nama === 'Windows Hello' ? 'Daftarkan dulu di Settings Windows, bagian Accounts, Sign-in options.' : '', hello || on ? [[on ? 'Matikan kunci' : 'Nyalakan kunci', kunci]] : null); }
+  add('Sensor gerak dan kompas', SEN.ok ? (SEN.kompas ? 'kompas dan kemiringan terbaca' : 'kemiringan terbaca') : 'tidak ada data di sini', SEN.ok ? 'Untuk Kompas, kemiringan, dan Rasi Bintang.' + (HP() ? '' : ' Layarnya boleh tegak atau mendatar.') : HP() ? 'Nyalakan lewat tombol di halaman Kompas; sistemnya meminta izin dulu.' : (L && L.sensor ? 'Tipe ini punya sensornya, tetapi peramban ini tidak menerima datanya. ' : '') + 'Kiblat dan haluan tetap bisa lewat arah matahari di Navigasi Anjungan.', [['Buka Kompas', () => W().show('anjungan', { view: 'kompas' })]]);
+  add('Posisi', L && L.gps === false ? 'dari Wi-Fi, bukan GPS' : HP() ? 'GPS' : 'dari Wi-Fi atau GPS', L && L.gps === false ? 'Daftar resmi tipe ini tidak menyebut GPS. Cukup untuk cuaca, waktu sholat, dan kiblat. Untuk dipandu belokan di jalan, pakai HP.' : 'Untuk cuaca, waktu sholat, kiblat, dan peta.');
+  if (T0) add('Baterai', Math.round(T0.level * 100) + '%' + (T0.charging ? ', mengisi' : ', tanpa charger'), p.ui.holo ? (T0.charging ? 'Dengan charger, hologram memakai ketajaman penuhnya.' : 'Tanpa charger, hologram saya buat lebih ringan.') : 'Di bawah 20 persen, tampilannya saya ringankan.');
+  if (x.quotaMB) add('Penyimpanan', 'kosong ' + koma(Math.max(0, x.quotaMB - (x.usageMB || 0)) / 1024, 0) + ' GB untuk ID NAVY', 'Otak, telinga, dan suara disimpan di sini supaya jalan tanpa internet.');
+  if (!HP()) add('Yang tidak ada', 'LiDAR dan lampu senter', 'Diganti: jarak diperkirakan dari kamera, dan senter memakai layar putih.');
+  return out;
+}
+const tombolMik = L => L && L.tombolMik ? 'Tombol ' + L.tombolMik + ' membisukan mikrofon.' : 'Periksa juga tombol bisu mikrofon di keyboard.';
+async function ujiMik(ev) {
+  const b = ev && ev.currentTarget, p = b && b.closest('.pk').querySelector('p'); if (b) b.disabled = true; if (p) p.textContent = 'Bicaralah selama 3 detik…';
+  try { const r = await NK.probe.mic({ prompt: true, ms: 3000 }); if (p) p.textContent = !r.ok ? r.message : r.peakDb < -85 ? 'Tidak ada suara sama sekali dari “' + (r.label || 'mikrofon') + '”. ' + tombolMik(laptop()) : 'Terdengar lewat “' + (r.label || 'mikrofon') + '”. ' + (r.floorDb > -48 ? 'Ruangannya ramai, jadi penekan derau saya nyalakan.' : 'Ruangannya tenang.') + (r.clip ? ' Suaranya terlalu keras, mundur sedikit.' : ''); try { NK.ia.replan(); } catch (_) {} }
+  finally { if (b) b.disabled = false; }
+}
+async function kunci() {
+  const F = NK.device.face, st = NK.store; try { if (st.get('faceLock') && F.enrolled) { if (await F.verify()) { st.set('faceLock', false); F.clear(); } } else { if (!F.enrolled) await F.enroll(); st.set('faceLock', true); U().toast('Kunci ' + F.nama + ' menyala.', { kind: 'ok' }); } } catch (e) { U().toast((e && e.message) || F.nama + ' gagal.', { kind: 'bad', ms: 8000 }); }
+  if (W().current === 'perangkat') W().show('perangkat', {});
+}
+
+function perangkatWidget(d, ctl) {
+  const f = h('div', { class: 'pkw' }), i = id(), L = laptop(); let mati = false; ctl.destroy = () => { mati = true; };
+  const kepala = h('div', { class: 'pk-h' }, h('b', { text: nama() }), h('span', { text: L && L.pasti ? 'Dipakai sebagai perangkat Anda.' : L ? 'Dikenali dari chip grafis, prosesor, dan layarnya. Benar ini laptop Anda?' : i ? D().describe(i) : 'Membaca perangkat…' }));
+  if (L && !L.pasti) kepala.append(h('div', { class: 'wd-act' }, btn('Ya, ini laptop saya', () => { pilih(L.name); }, 'pri'), btn('Bukan', () => pilih('-'))));
+  const isi = h('div', { class: 'pk-g' }, h('div', { class: 'wd-note', text: 'Memeriksa tiap bagian…' })); f.append(kepala, isi);
+  const pilih = n => { NK.calib.choose(n); if (n === '-') U().toast('Baik. Pilih modelnya di Pengaturan, bagian Perangkat.', { ms: 7000 }); W().show('perangkat', {}); };
+  (async () => { try { if (!hw()) await NK.ia.init(); await NK.probe.passive(); NK.ia.replan(); } catch (_) {} const a = await bagian(); if (mati) return;
+    f.append(h('div', { class: 'wd-act' }, btn('Periksa kesehatan ID NAVY', () => { W().hide('user'); NK.app.submit('cek spek'); })));
+    isi.replaceChildren(...a.map(q => h('section', { class: 'pk' + (q.st ? ' ' + q.st : '') }, h('b', { text: q.n }), h('span', { text: q.v }), q.t ? h('p', { text: q.t }) : null, q.aksi ? h('div', { class: 'wd-act' }, q.aksi.map(([t, fn]) => btn(t, fn))) : null)));
+  })().catch(e => { NK.log && NK.log('error', 'perangkatku', e && e.message); if (!mati) isi.replaceChildren(h('div', { class: 'wd-note warn', text: 'Bagian perangkat belum bisa dibaca. Tutup lalu buka lagi halaman ini.' })); });
+  return f;
+}
+
+/* =============== Papan Tulis: pena dengan tekanan, jari, atau tetikus =============== */
+const PT = 'idnavy.papan', WARNA = { putih: ['#eaf3fc', '#10202f'], merah: ['#ff6b6b', '#c62828'], kuning: ['#ffcf5c', '#a86b00'], biru: ['#4dd6ff', '#0b6fa4'] };                    // [di layar gelap, di gambar yang disimpan]
+function papanWidget(d, ctl) {
+  let A = [], warna = 'putih', hapus = false, tebal = 1, skr = null, penaAt = 0, raf = 0, simpanT = 0; try { A = JSON.parse(kv().get(PT) || '[]') || []; } catch (_) { A = []; }
+  const cv = h('canvas', { class: 'pt-c', 'aria-label': 'Papan tulis. Gambar dengan pena, jari, atau tetikus.' }), x = cv.getContext('2d', { desynchronized: true }), info = h('div', { class: 'wd-note', text: A.length ? '' : 'Tulis dengan pena, jari, atau tetikus.' });
+  const garis = (g, s, w, hh, i0) => {                                                       // s: {w: warna, t: tebal, h: penghapus, p: [x, y, tekanan, …]} dengan x,y terhadap lebar papan
+    g.globalCompositeOperation = s.h ? 'destination-out' : 'source-over'; g.strokeStyle = g.fillStyle = WARNA[s.w] ? WARNA[s.w][g.terang ? 1 : 0] : '#fff'; g.lineCap = g.lineJoin = 'round'; const p = s.p, L = q => Math.max(.6, (s.h ? 26 : 1 + 4.4 * q) * s.t * w / 700);
+    if (p.length === 3) { g.beginPath(); g.arc(p[0] * w, p[1] * w, L(p[2]) / 2, 0, 7); g.fill(); return; }
+    for (let i = Math.max(3, i0 || 3); i < p.length; i += 3) { g.beginPath(); g.lineWidth = L((p[i + 2] + p[i - 1]) / 2); g.moveTo(p[i - 3] * w, p[i - 2] * w); g.lineTo(p[i] * w, p[i + 1] * w); g.stroke(); }
+  };
+  const semua = () => { const w = cv.clientWidth, t = cv.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (!w) return; if (cv.width !== Math.round(w * r) || cv.height !== Math.round(t * r)) { cv.width = Math.round(w * r); cv.height = Math.round(t * r); } x.setTransform(r, 0, 0, r, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, t); for (const s of A) garis(x, s, w); if (skr) garis(x, skr, w); };
+  const nanti = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; semua(); }); };
+  const catat = () => { clearTimeout(simpanT); simpanT = setTimeout(() => { let s = JSON.stringify(A); while (s.length > 900000 && A.length > 1) { A.shift(); s = JSON.stringify(A); } kv().set(PT, s); }, 400); };
+  const titik = e => { const b = cv.getBoundingClientRect(); return [+((e.clientX - b.left) / b.width).toFixed(4), +((e.clientY - b.top) / b.width).toFixed(4), +(e.pointerType === 'pen' ? Math.max(.04, e.pressure) : .4).toFixed(2)]; };
+  let ptr = null;
+  cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'pen') { penaAt = Date.now(); if (!kv().get('idnavy.pena')) kv().set('idnavy.pena', '1'); if (ptr != null && skr && !skr.pena) { skr = null; } } else if (e.pointerType === 'touch' && (Date.now() - penaAt < 3000 || ptr != null)) return;                // pena sedang dipakai: telapak tangan diabaikan
+    if (e.button > 2 && e.pointerType !== 'pen') return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptr = e.pointerId;
+    const hp = hapus || e.pointerType === 'pen' && !!(e.buttons & 34) || e.pointerType === 'mouse' && e.button === 2;                                              // ujung penghapus atau tombol samping pena
+    skr = { w: warna, t: tebal, h: hp ? 1 : 0, p: titik(e), pena: e.pointerType === 'pen' }; info.textContent = ''; nanti();
+  });
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'pen') penaAt = Date.now(); if (!skr || e.pointerId !== ptr) return; const n0 = skr.p.length, a = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of a.length ? a : [e]) skr.p.push(...titik(q)); garis(x, skr, cv.clientWidth, 0, n0); });
+  const lepas = e => { if (e.pointerId !== ptr) return; ptr = null; if (skr) { delete skr.pena; A.push(skr); skr = null; catat(); nanti(); segar(); } };
+  cv.addEventListener('pointerup', lepas); cv.addEventListener('pointercancel', e => { if (e.pointerId === ptr) { ptr = null; skr = null; nanti(); } }); cv.addEventListener('contextmenu', e => e.preventDefault());
+  const pil = (t, fn, on, c) => { const b = btn(t, () => { fn(); segar(); }, c); b.setAttribute('aria-pressed', String(!!on())); b._on = on; return b; };
+  const alat = [...Object.keys(WARNA).map(w => { const b = pil(w[0].toUpperCase() + w.slice(1), () => { warna = w; hapus = false; }, () => !hapus && warna === w, 'pt-w'); b.style.setProperty('--w', WARNA[w][0]); return b; }), pil('Tebal', () => { tebal = tebal === 1 ? 2.2 : 1; }, () => tebal > 1), pil('Penghapus', () => { hapus = !hapus; }, () => hapus)];
+  const urung = btn('Urungkan', () => { A.pop(); catat(); semua(); segar(); }), bersih = btn('Bersihkan', () => { const l = A; A = []; catat(); semua(); segar(); U().toast('Papan dibersihkan.', { ms: 8000, action: { label: 'Kembalikan', fn: () => { A = l; catat(); semua(); segar(); } } }); }), simpan = btn('Simpan gambar', unduh, 'pri');
+  function segar() { alat.forEach(b => b.setAttribute('aria-pressed', String(!!b._on()))); urung.disabled = bersih.disabled = simpan.disabled = !A.length; }
+  function unduh() {
+    const w = Math.max(1200, cv.width), dasar = A.reduce((m, q) => { for (let i = 1; i < q.p.length; i += 3) if (q.p[i] > m) m = q.p[i]; return m; }, 0), t = Math.min(w * 4, Math.max(Math.round(w * cv.clientHeight / cv.clientWidth), Math.round(dasar * w) + 24)), l = document.createElement('canvas'), k = document.createElement('canvas'); l.width = k.width = w; l.height = k.height = t; const g = l.getContext('2d'); g.terang = true; for (const s of A) garis(g, s, w); const q = k.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, w, t); q.drawImage(l, 0, 0);
+    k.toBlob(b => { if (!b) return; const z = new Date(), n = 'papan-tulis-' + new Date(z - z.getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.png', a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); info.textContent = 'Disimpan sebagai ' + n + '.'; }, 'image/png');
+  }
+  /* papan mengisi sisa tinggi panel, supaya semua alatnya terlihat tanpa menggulir (menggulir dengan pena berarti menggambar) */
+  const pas = () => { const b = cv.closest('.wd-body'); if (!b || !cv.isConnected) return; const h0 = cv.offsetHeight, lebih = b.scrollHeight - b.clientHeight, sisa = lebih > 0 ? -lebih : Math.floor(b.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(b).paddingBottom) || 0) - kotak.getBoundingClientRect().bottom), t = Math.max(200, h0 + sisa); if (Math.abs(t - h0) > 1) cv.style.height = t + 'px'; nanti(); };
+  const kotak = h('div', { class: 'ptw' }, h('div', { class: 'pt-a' }, alat), cv, h('div', { class: 'pt-a' }, urung, bersih, simpan), info);
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (!raf2) raf2 = requestAnimationFrame(() => { raf2 = 0; pas(); }); }) : null, dk = document.getElementById('dock'); let raf2 = 0; if (ro) { ro.observe(cv); if (dk) ro.observe(dk); } setTimeout(pas, 0); setTimeout(pas, 250); setTimeout(pas, 900); segar();
+  ctl.destroy = () => { if (ro) ro.disconnect(); if (simpanT) { clearTimeout(simpanT); kv().set(PT, JSON.stringify(A)); } };
+  return kotak;
+}
+
+if (NK.widgets && NK.widgets.register) { W().register('perangkat', perangkatWidget, 'Perangkat saya', { sticky: true }); W().register('papan', papanWidget, 'Papan Tulis', { sticky: true }); }
+if (NK.narasi && NK.narasi.PANEL) Object.assign(NK.narasi.PANEL, {
+  perangkat: [() => 'Ini halaman perangkat Anda. ' + (laptop() ? 'Saya mengenalinya sebagai ' + nama() + '.' : ''), 'Tiap bagian saya tulis keadaannya sekarang, dan saya pakai untuk apa.', '|This page lists each part of your device and what I use it for.'],
+  papan: ['Ini papan tulis. Silakan menulis dengan pena, jari, atau tetikus. Tulisannya tersimpan sendiri di perangkat ini.', '|This is the whiteboard. Write with a pen, a finger or the mouse.']
+});
+
+/* ucapan → halaman ini */
+const RXP = /^(?:(?:buka|tampilkan|lihat|cek|periksa|kenali|baca) )*(?:perangkat|laptop|komputer|hp|ponsel|device|bagian perangkat|bagian laptop|part laptop)(?: (?:saya|ku|ini))$|^(?:laptop|perangkat|hp|komputer|device) apa (?:ini|yang saya pakai|yang saya gunakan)$|^(?:(?:buka|tampilkan|lihat|cek|bacakan|apa) )*(?:spek|spesifikasi)(?:nya)? (?:lengkap )?(?:perangkat|laptop|komputer|hp|ponsel|device)(?: (?:saya|ku|ini))?$|^(?:my device|my laptop|what device is this)$/;
+const RXT = /^(?:(?:buka|tampilkan|nyalakan|siapkan|ambil) )*(?:papan tulis|papan gambar|whiteboard|kertas coretan|catatan (?:pena|tangan|tulis tangan))(?: (?:saya|digital))?$|^(?:saya )?(?:mau|ingin) (?:menulis|menggambar|coret-?coret)(?: (?:pakai|dengan) (?:pena|jari|pen|stylus))?$/;
+const match = s => { s = String(s || '').replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ').trim(); return RXT.test(s) ? { type: 'papan' } : RXP.test(s) ? { type: 'perangkat' } : null; };
+function reply(m) {
+  if (m.type === 'papan') return { shown: 'Papan Tulis dibuka. Pakai pena, jari, atau tetikus.', spoken: 'Papan tulis saya buka. Silakan menulis.' };
+  const p = NK.ia && NK.ia.plan, L = laptop(), t = p && p.device ? p.device.text : nama(); return { shown: t + '\nRinciannya ada di halaman Perangkat saya.', spoken: 'Ini ' + nama() + (L || (hw() && hw().ramGB) ? ', memori ' + hw().ramGB + ' gigabyte' : '') + '. Tiap bagiannya saya tampilkan.' };
+}
+
+/* =============== kejadian perangkat =============== */
+let tBisu = null, tKam = 0;
+function pasang() {
+  jari(); try { matchMedia('(pointer: coarse)').addEventListener('change', () => { const a = document.body.dataset.jari; jari(); if (!a && lipat() && laptop() && NK.modePilot && !NK.modePilot.on && !kv().get('idnavy.lipat')) { kv().set('idnavy.lipat', '1'); U().toast('Layar dilipat. Tombol saya perbesar. Mau dipakai tanpa disentuh?', { ms: 9000, action: { label: 'Mode Pilot', fn: () => NK.modePilot.nyala({ ketuk: true }) } }); } }); } catch (_) {}
+  document.addEventListener('pointerdown', e => { if (e.pointerType === 'pen' && !kv().get('idnavy.pena')) { kv().set('idnavy.pena', '1'); if (W().current !== 'papan') U().toast('Pena terbaca. Tekanannya bisa dipakai di Papan Tulis.', { ms: 9000, action: { label: 'Buka', fn: () => W().show('papan', {}) } }); } }, true);
+  if (NK.ears) NK.ears.on('bisu', e => { if (tBisu) { tBisu.remove(); tBisu = null; } const L = laptop(); if (e.on) { tBisu = U().toast('Tidak ada suara sama sekali dari mikrofon' + (e.label ? ' “' + e.label + '”' : '') + '. Sepertinya sedang dibisukan. ' + (L && L.tombolMik ? 'Tekan ' + L.tombolMik + '.' : 'Periksa tombol bisu mikrofon.'), { kind: 'warn', ms: 0 }); } else U().toast('Mikrofon sudah terdengar lagi.', { kind: 'ok' }); });
+  if (NK.device && NK.device.on) NK.device.on('kamera-tertutup', () => { if (Date.now() - tKam < 30000) return; tKam = Date.now(); const L = laptop(); U().toast(L ? 'Gambar kamera hitam. Geser penutup lensa ' + L.tutupKamera + ' di atas layar.' : 'Gambar kamera hitam. Periksa penutup lensa kamera.', { kind: 'warn', ms: 9000 }); });
+  setTimeout(() => { const L = laptop(); if (L && !L.pasti && L.cocok && !kv().get('idnavy.tanyaModel')) { kv().set('idnavy.tanyaModel', '1'); U().toast('Laptop ini saya kenali sebagai ' + L.name + '.', { ms: 14000, action: { label: 'Lihat', fn: () => W().show('perangkat', {}) } }); } }, 12000);
+}
+NK.perangkatku = { laptop, nama, bagian, cekSensor, lipat, match, reply, pasang, get sensor() { return Object.assign({}, SEN); } };
+if (typeof document !== 'undefined') { const iv = setInterval(() => { if (NK.app && NK.app.ready) { clearInterval(iv); try { pasang(); } catch (e) { NK.log && NK.log('error', 'perangkatku', e && e.message); } } }, 400); }
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 98-pilot-ui.js ===== */
 /* ID NAVY — 98-pilot-ui: papan Pilot (langkah + STOP), layar alarm berbunyi, kartu Alarm & Agenda, dan bagiannya di Pengaturan (54-agenda, 83-pilot, 92-telegram). */
 (function (NK) {
@@ -25685,7 +25911,7 @@ function localReply(m, lang) {
     }
     case 'mute': { A.setSpeak(!m.on); return m.on ? { shown: 'Suara balasan dimatikan.', spoken: null } : same('Suara balasan dinyalakan.'); }
     case 'device_spec': {
-      const sum = NK.ia && NK.ia.plan && NK.ia.plan.summary ? NK.ia.plan.summary : null;
+      const sum = NK.ia && NK.ia.plan && NK.ia.plan.summary ? NK.ia.plan.summary : null; if (SA && NK.perangkatku) NK.widgets.show('perangkat', {});
       if (sum && sum.length) return { shown: 'Spesifikasi Perangkat Ini:\n• ' + sum.join('\n• '), spoken: sum.slice(0, 4).join('. ') + '.', tag: 'Spek' };
       return same('Sedang membaca spesifikasi perangkat. Buka Pengaturan › Perangkat & AI untuk rincian penuh.');
     }
@@ -25796,6 +26022,7 @@ async function runRecent(t, m) {
 /* =====================================================================
    Alarm, agenda, ringkasan pagi (54-agenda) · draf pesan · Pilot (83-pilot) · Pilot laptop
    ===================================================================== */
+const prAction = (m, t) => { if (SA && !t.quiet) NK.widgets.show(m.type, {}); return NK.perangkatku.reply(m); };                 // perangkat saya, papan tulis
 const aboutAction = (m, t) => { if (SA && !t.quiet) NK.widgets.show('penjelasan', { topic: m.topic }); return NK.about.reply(m); };
 const AGENDA_TYPES = new Set(['alarm_add', 'alarm_del', 'alarm_list', 'alarm_snooze', 'agenda_add', 'agenda_list', 'brief', 'brief_set', 'compose']);
 const PC_TYPES = new Set(['pc_mode', 'pc_run', 'pc_status', 'pc_clip', 'screen_ask']);
@@ -25867,7 +26094,7 @@ async function pcAction(m, t) {
     return say(r.text + (r.log.length ? '\n' + r.log.slice(-12).map(l => (l.ok ? '✓ ' : '✕ ') + mdSafe(l.label)).join('\n') : ''), r.text, 'Pilot laptop');
   } finally { bd.end(2500); A.pcUntil = t.aborted ? 0 : Date.now() + 45000; if (t.aborted) A.pcQ = []; }
 }
-const execLocal = async (m, t) => m.type === 'about' ? aboutAction(m, t) : AGENDA_TYPES.has(m.type) ? agendaAction(m, t) : PC_TYPES.has(m.type) ? pcAction(m, t) : RECENT_TYPES.has(m.type) ? recentAction(m, t) : SA && DEVICE_TYPES.has(m.type) ? deviceAction(m, t) : localReply(m, t.lang);
+const execLocal = async (m, t) => m.type === 'about' ? aboutAction(m, t) : m.type === 'perangkat' || m.type === 'papan' ? prAction(m, t) : AGENDA_TYPES.has(m.type) ? agendaAction(m, t) : PC_TYPES.has(m.type) ? pcAction(m, t) : RECENT_TYPES.has(m.type) ? recentAction(m, t) : SA && DEVICE_TYPES.has(m.type) ? deviceAction(m, t) : localReply(m, t.lang);
 async function runAsync(t, m, fn) {
   const ai = t.ai = U.addAssistant();
   try { const r = await fn(m, t); if (t.aborted) { abortedUI(t); return; } ai.done(r.shown, { tag: r.tag || 'Lokal', onReplay: replay }); lastReply = r.shown; ST.pushTurn('u', t.text); ST.pushTurn('a', r.shown); ST.bumpStats(); if (r.spoken && t.speak) sayChunk(t, r.spoken); }
@@ -25926,6 +26153,7 @@ A.headless = async text => {
 };
 function runLocal(t, m) {
   if (m.type === 'about') return runAsync(t, m, async (x, y) => aboutAction(x, y));
+  if (m.type === 'perangkat' || m.type === 'papan') return runAsync(t, m, async (x, y) => prAction(x, y));
   if (AGENDA_TYPES.has(m.type)) return runAsync(t, m, agendaAction);
   if (PC_TYPES.has(m.type)) return runAsync(t, m, pcAction);
   if (RECENT_TYPES.has(m.type)) return runRecent(t, m);
@@ -26382,12 +26610,12 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })(globalThis.NK = globalThis.NK || {});
 
 </script>
-<script src="holo/emosi.js?v=b9eabf0bbbc7"></script>
-<script src="holo/tangan.js?v=b9eabf0bbbc7"></script>
-<script src="holo/hologram.js?v=b9eabf0bbbc7"></script>
-<script src="holo/tampilan.js?v=b9eabf0bbbc7"></script>
-<script src="siaga/isi.js?v=3ef72f5aa7c0"></script>
-<script src="siaga/siaga.js?v=3ef72f5aa7c0"></script>
-<script src="langit/langit.js?v=e55435c9a7f0"></script>
+<script src="holo/emosi.js?v=ae133a09b75c"></script>
+<script src="holo/tangan.js?v=ae133a09b75c"></script>
+<script src="holo/hologram.js?v=ae133a09b75c"></script>
+<script src="holo/tampilan.js?v=ae133a09b75c"></script>
+<script src="siaga/isi.js?v=935b077bb540"></script>
+<script src="siaga/siaga.js?v=935b077bb540"></script>
+<script src="langit/langit.js?v=a7207300c284"></script>
 </body>
 </html>

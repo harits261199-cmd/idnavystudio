@@ -149,7 +149,9 @@ function diam() { if (!S.m) return; var F = frame(S.m.w, S.m.h), k = S.m.h / F.s
 /* ---------- panel data laptop ---------- */
 function baris(id, label) { var r = D.rows[id]; if (!r) { r = el('div', '', '<dt></dt><dd></dd>'); D.info.lastChild.append(r); D.rows[id] = r; } if (r.firstChild.textContent !== label) r.firstChild.textContent = label; return r.lastChild; }
 function isi(n, v) { if (n.textContent !== v) n.textContent = v; }
-var bat = null; try { if (navigator.getBattery) navigator.getBattery().then(function (b) { bat = b; }).catch(function () {}); } catch (_) {}
+var bat = null; try { if (navigator.getBattery) navigator.getBattery().then(function (b) { bat = b; b.addEventListener('chargingchange', dayakan); dayakan(); }).catch(function () {}); } catch (_) {}
+/* grafis terpadu yang lemah: hologram lebih hemat, dan lebih hemat lagi selama memakai baterai */
+function dayakan() { var d = S.daya; if (H && H.setDaya) H.setDaya(d ? { mx: bat && !bat.charging ? d.mxBat : d.mx, q: d.q, fps: d.fps, pikir: d.pikir } : null); }
 function detik() {
   if (!S.hidup || document.hidden || !D || !lebar()) return; var d = new Date(), loc = (NK.i18n && NK.i18n.current && NK.i18n.current()) || 'id', p2 = function (n) { return ('0' + n).slice(-2); };
   isi(D.clk.firstChild, p2(d.getHours()) + (loc === 'id' || loc === 'ms' ? '.' : ':') + p2(d.getMinutes())); try { isi(D.clk.lastChild, d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' })); } catch (_) {}
@@ -247,7 +249,7 @@ function nyala() {
   H = NK.humanoid.create(cv, { box: D.L, hit: D.box, still: D.s, base: BASE, ver: VER, persona: p, hue: WARNA[p][0], hue2: WARNA[p][1], frame: frame, onframe: tiapBingkai, emosi: EM, emosiBase: BASE, ucapan: NK.voice && NK.voice.kini ? function () { return NK.voice.kini(.045); } : null, force: /holo-uji/.test(location.hash),
     mouth: function (m) { D.im[1].style.opacity = m > .3 ? 1 : 0; }, onkind: function (k, why) { D.L.classList.toggle('diam', k !== '3D'); if (k !== '3D') { D.call.style.opacity = 0; try { NK.log('info', 'hologram', 'gambar diam: ' + (why || '')); } catch (_) {} diam(); } detik(); },
     onmissing: function () { S.gagal = true; terapkan(); } });                                                               // berkas model tak ada: reaktor klasik
-  H.setLite(S.lite); H.set(S.st); terapkanGerak(); ikon();
+  H.setLite(S.lite); dayakan(); H.set(S.st); terapkanGerak(); ikon();
 }
 function padam() {
   if (!S.hidup) return; S.hidup = false; delete root.dataset.reaktor; if (H) { H.destroy(); H = null; } if (D.cv) { D.cv.remove(); D.cv = null; }
@@ -271,6 +273,7 @@ NK.makeOrb = function (canvas) {
     set: function (s) { var beda = S.st !== s; S.st = s; if (lama) lama.set(s); if (H) H.set(s); ikon(); if (beda) keadaan(s); },
     pulse: function (a) { a = a || .5; S.lvl = Math.max(S.lvl, Math.min(1, a * 3.2)); if (H) H.pulse(a); if (lama && !S.hidup) lama.pulse(a); },
     recolor: function () { if (!S.siap) return; if ((mode() === 'holo' && gelap() && !S.gagal) !== S.hidup) terapkan(); if (S.hidup && H) { var p = persona(); H.setPersona(p, WARNA[p][0], WARNA[p][1]); gambar(); } if (lama) lama.recolor(); },
+    setDaya: function (d) { S.daya = d || null; dayakan(); },
     setLite: function (v) { S.lite = !!v; if (H) H.setLite(v); if (lama && lama.setLite) lama.setLite(v); },
     wake: function () { if (H) H.wake(); if (lama && lama.wake) lama.wake(); }, error: function () { if (H) H.error(); rasa('menyesal', 5); if (lama && lama.error) lama.error(); }, effort: function (l) { if (lama && lama.effort) lama.effort(l); },
     get state() { return S.st; }, get lite() { return S.lite; }, get kind() { return S.hidup ? (H ? H.kind : 'holo') : lama ? lama.kind : '2d'; }

@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi d3f675ab9a16 · mesin df5604660f
-// CATATAN: hash aplikasi (d3f675ab9a16) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi 35561641e285 · mesin df5604660f
+// CATATAN: hash aplikasi (35561641e285) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -38,11 +38,12 @@
 // 2026-12-26 (2): pembaruan kini masuk sendiri saat online, tanpa menutup aplikasi; dipasang di saat tenang dan bisa dimatikan di Pengaturan > Umum > Pembaruan. Aplikasi ID NAVY untuk Windows (folder aplikasi/): Pilot menyatu, alarm saat jendela ditutup, tombol pintas, panggil kapan saja, mulai bersama Windows.
 // 2026-12-27: JARVIS dan FRIDAY kini bicara sampai selesai, punya gerak tangan dan emosi, dan ada Mode Pilot tanpa sentuh; di HP mikrofon ditutup selama bicara dan dibuka lagi sesudahnya (ketukan tetap menyela); bibir memakai jam audio; panah peta menghadap jalur dengan pilihan arah jalan di atas; LiDAR pindah ke submenu Kompas
 // 2026-12-30: suara JARVIS dan FRIDAY diperbarui: suara online Microsoft (Ardi, Gadis, Ryan, Emily), Piper untuk Windows dan Mac, suara bawaan untuk Android dan iPhone; mesin suara lama dan simpanannya dihapus sehingga lebih ringan; tombol Uji suara dan pilihan suara di Pengaturan diperbaiki
-const V = 'idnavy-app-d3f675ab9a16', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
-const NAVV = '016f8136f79d', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const HOLOV = 'b9eabf0bbbc7', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['emosi.js', 'tangan.js', 'hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'emosi-wajah.json', 'emosi-wajah.bin', 'tangan.json', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const SIAGAV = '3ef72f5aa7c0', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const LANGITV = 'e55435c9a7f0', LANGIT = 'idnavy-langit-' + LANGITV, LANGITF = ['data.js', 'rinci.js', 'langit.js'].map(f => 'langit/' + f + '?v=' + LANGITV);   // Rasi Bintang: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+// 2026-12-30: Halaman baru Perangkat saya, dan ID NAVY menyesuaikan diri dengan laptop Anda; hologram 30 gambar per detik yang rata di grafis Intel UHD, Papan Tulis untuk pena, kompas laptop benar saat layar tegak, mikrofon kosong atau dibisukan dan penutup kamera diberitahukan, kunci memakai Windows Hello.
+const V = 'idnavy-app-35561641e285', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+const NAVV = '2832e6b63c54', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const HOLOV = 'ae133a09b75c', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['emosi.js', 'tangan.js', 'hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'emosi-wajah.json', 'emosi-wajah.bin', 'tangan.json', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const SIAGAV = '935b077bb540', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const LANGITV = 'a7207300c284', LANGIT = 'idnavy-langit-' + LANGITV, LANGITF = ['data.js', 'rinci.js', 'langit.js'].map(f => 'langit/' + f + '?v=' + LANGITV);   // Rasi Bintang: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';
 const IOS = /iPhone|iPad|iPod/.test((self.navigator && self.navigator.userAgent) || '');
