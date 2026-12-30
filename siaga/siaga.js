@@ -9,7 +9,7 @@ if (!NK.siaga || !NK.widgets || !NK.ui || !document.currentScript) return;
 const S = NK.siaga, P = S.P, W = NK.widgets, h = (...a) => NK.ui.h(...a), $ = (q, r) => (r || document).querySelector(q);
 const ID = () => { const c = NK.i18n && NK.i18n.current ? NK.i18n.current() : 'id'; return c === 'id' || c === 'ms'; };
 const T = k => (NK.i18n ? NK.i18n.t(k) : k), jeda = ms => new Promise(r => setTimeout(r, ms));
-const ucap = t => { try { NK.app && NK.app.speak && NK.app.speak(t); } catch (_) {} };
+const ucap = t => { try { const x = NK.i18n && NK.i18n.terjemah ? NK.i18n.terjemah(t) : { s: t }; NK.app && NK.app.speak && NK.app.speak(x.s, x.l); } catch (_) {} };
 const tenang = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 const warna = n => getComputedStyle(document.body).getPropertyValue(n).trim() || '#4dd6ff';
 const btn = (t, fn, c) => h('button', { type: 'button', class: 'sg-b' + (c ? ' ' + c : ''), text: t, on: { click: fn } });
@@ -60,7 +60,7 @@ html body #app #homeQuick .hq-btn[data-k=qMenu]{display:inline-flex!important;al
 .sg-f{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:8px 0}.sg-f label{font-size:14px;color:var(--muted)}.sg-f .l{grid-column:1/-1}.sg-f input,.sg-f select{display:block;width:100%;min-height:44px;margin-top:3px;padding:0 11px;border:1px solid var(--line2);border-radius:4px;background:var(--sheet);color:var(--text);font:inherit;font-size:16px}
 .sg-ps{padding:13px 14px;border:1px solid var(--line2);border-radius:4px;background:var(--surface2);font-size:17px;line-height:1.55;white-space:pre-line}.sg-ps b{color:var(--a1)}
 .sg-kait{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}.sg-kait .sg-b{min-height:40px;font-size:14.5px}
-.wd-h .sg-kbl{margin-left:auto;min-height:36px;padding:0 12px 0 7px;gap:3px;font-size:14px;letter-spacing:.03em;text-transform:none;font-family:var(--font,inherit)}.sg-kbl .sg-ik{width:18px;height:18px}
+.wd-h .sg-kbl{margin-left:auto;min-height:36px;padding:0 12px 0 7px;gap:3px;font-size:14px;letter-spacing:.03em;text-transform:none;font-family:var(--font,inherit)}.sg-kbl .sg-ik{width:18px;height:18px}.wd-h .sg-kbl{white-space:nowrap;flex:none}
 .sg-torso{display:block;width:min(100%,270px);margin:10px auto}
 body[data-dock=menu] #dock,body[data-dock^=sg-] #dock{max-height:none}
 @media(max-width:979px){html body[data-view=home][data-dock=menu] .orbbox,html body[data-view=home][data-dock^=sg-] .orbbox{height:clamp(84px,14dvh,130px)!important}html body[data-dock=menu] .tele,html body[data-dock^=sg-] .tele{display:none!important}}
@@ -90,6 +90,7 @@ const GRUP = [
   ['Kerja harian', 'Daily work', [['jam', '#qAgenda', '', buka('agenda')], ['dokumen', '#qDoc', '', buka('dokumen')], ['media', '#qMedia', '', buka('media')], ['kamera', 'Kamera dan ukur', 'Camera and measure', buka('kamera-pro')], ['pindai', 'Pindai dan kenali', 'Scan and identify', buka('pindai')], ['nada', 'Kenali lagu', 'Identify a song', buka('lagu')]]],
   ['Alat perangkat', 'Device tools', [['target', 'Mode Pilot (tanpa sentuh)', 'Pilot mode (touch-free)', () => { W.hide('user'); NK.modePilot.nyala({ ketuk: true }); }, '', () => !!NK.modePilot], ['senter', '#qFlash', '', buka('senter')], ['bulan', 'Mode malam', 'Night mode', buka('infrared')], ['remote', 'Remote laptop', 'Laptop remote', buka('remote')], ['chip', 'Perangkat saya', 'My device', buka('perangkat')], ['dokumen', 'Papan Tulis', 'Whiteboard', buka('papan')], ['gembok', '#qSec', '', buka('keamanan')], ['info', '#qAbout', '', buka('penjelasan')]]]
 ];
+if (NK.i18n && NK.i18n.on) NK.i18n.on(() => { const b = document.querySelector('.sg-kbl'); if (b) b.lastChild.nodeValue = T('qMenu'); });
 const nama = (a, b) => a[0] === '#' ? T(a.slice(1)) : ID() ? a : b;
 const ubin = ([ic, a, b, fn, c]) => { const e = h('button', { type: 'button', class: 'sg-u' + (c ? ' ' + c : ''), on: { click: () => { try { fn(); } catch (_) {} } } }, h('span', { text: nama(a, b) })); e.prepend(ikon(ic)); return e; };
 function menu() {
@@ -98,7 +99,7 @@ function menu() {
     const q = rapi(cari.value); isi.hidden = !!q; hasil.replaceChildren(); if (!q) return;
     const kata = q.split(' '), ada = s => kata.every(w => s.includes(w));
     for (const g of GRUP) for (const u of g[2]) if ((!u[5] || u[5]()) && ada(rapi(nama(u[1], u[2])))) hasil.append(ubin(u));
-    const t = []; for (const p in P) for (const s of P[p].sek) { const j = rapi(s.j), k = s.k.join(' '); const n = j.startsWith(q) || s.k.includes(q) ? 3 : ada(j) ? 2 : ada(j + ' ' + k) ? 1 : 0; if (n) t.push([n, p, s]); }
+    const t = []; for (const p in P) for (const s of P[p].sek) { const j = rapi(s.j), k = s.k.join(' ') + (ID() || !NK.i18n.terjemah ? '' : ' ' + rapi(NK.i18n.terjemah(s.j).s)); const n = j.startsWith(q) || s.k.includes(q) ? 3 : ada(j) ? 2 : ada(j + ' ' + k) ? 1 : 0; if (n) t.push([n, p, s]); }
     t.sort((a, b) => b[0] - a[0]).slice(0, 12).forEach(([, p, s]) => hasil.append(h('button', { type: 'button', class: 'sg-u', on: { click: buka('sg-' + p, { view: s.id }) } }, h('span', null, s.j, h('small', { text: P[p].judul })))));
     if (!hasil.firstChild) hasil.append(h('p', { text: ID() ? 'Tidak ada yang cocok. Coba kata lain, atau tanyakan langsung.' : 'No match.' }));
   } } });

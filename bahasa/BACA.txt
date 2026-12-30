@@ -1,0 +1,15 @@
+BAHASA MENU DAN PENJELASAN, ID NAVY
+Semua teks di layar dan naskah penjelasan suara ditulis dalam bahasa Indonesia oleh modulnya masing-masing. Saat bahasanya diganti, teks itu diterjemahkan di perangkat ketika tampil atau dibacakan. Teks aslinya disimpan, jadi kembali ke bahasa Indonesia selalu tepat. Tidak ada teks yang dikirim ke layanan luar.
+
+ISI
+en.json      Inggris. "t": kalimat utuh, angka ditulis #. "p": pola, bagian yang berubah ditulis {1}, {2}, dan seterusnya.
+lain.json    ja, zh, ar, es, fr, de, ko, ru: judul menu, judul bagian, dan tombol. Kuncinya kalimat Inggris dari en.json.
+pasang.mjs   pemasang. holo/pasang.mjs memanggilnya juga.
+Mesinnya ada di index.html (modul 17-i18n.js); bilah pemilih bahasa ada di modul 98-narasi.js.
+
+MENAMBAH TERJEMAHAN
+Tambahkan pasangan kalimat ke en.json atau lain.json, lalu jalankan: node holo/pasang.mjs
+Kalimat yang belum ada di kamus tetap tampil dalam bahasa Indonesia (atau Inggris, untuk delapan bahasa lain).
+
+BAHASA LAIN
+Melayu memakai teks Indonesianya. Untuk delapan bahasa di lain.json, isi panel yang belum diterjemahkan diserahkan ke penerjemah bawaan peramban bila ada (Chrome dan Edge di komputer, Chrome Android versi baru); hasilnya disimpan di perangkat. Di iPhone penerjemah itu tidak ada, jadi isinya tampil dalam bahasa Inggris.
