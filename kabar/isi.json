@@ -1,5 +1,31 @@
 [
  {
+  "sw": "2026-12-31",
+  "tgl": "31 Desember 2026",
+  "butir": [
+   {
+    "apa": "Pengetahuan pelayaran dan umum kini dijawab langsung, tanpa otak AI dan tanpa internet: COLREG, pelampung, GMDSS, MARPOL, skala Beaufort, istilah kapal, provinsi, dan lainnya.",
+    "di": "Percakapan, misalnya ketik: warna lampu lambung kiri"
+   },
+   {
+    "apa": "Hitungan langsung: jarak, waktu, kecepatan, ETA, baringan balik, zona waktu, satuan, jarak tampak cakrawala, dan persen.",
+    "di": "Percakapan, misalnya ketik: 120 mil dengan 12 knot berapa lama"
+   },
+   {
+    "apa": "Uji coba tiga otak: Gemini Helium saat ada internet, LFM3 1,7B atau Qwen3.5 4B saat tidak ada. Mati sampai Anda nyalakan, dan perlu kunci API Gemini milik sendiri.",
+    "di": "Pengaturan › Perangkat & AI › Uji coba tiga otak"
+   },
+   {
+    "apa": "Perbaikan: otak online sekarang bisa dinyalakan, dan kunci API langsung berlaku tanpa membuka ulang aplikasi.",
+    "di": "Pengaturan › Perangkat & AI › Otak cadangan online"
+   },
+   {
+    "apa": "Perbaikan: membuka halaman lain di situs ini tidak lagi mengganti ID NAVY yang tersimpan untuk dipakai tanpa internet.",
+    "di": "Berjalan sendiri, tidak perlu dibuka"
+   }
+  ]
+ },
+ {
   "sw": "2026-12-30 (5)",
   "tgl": "30 Desember 2026",
   "butir": [

@@ -746,7 +746,7 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 body[data-jari] .wd-btn,body[data-jari] .btn,body[data-jari] .inp,body[data-jari] .sg-u,body[data-jari] .nr-m{min-height:52px}body[data-jari] .wd-x,body[data-jari] .ib{min-width:48px;min-height:48px}
 
 </style>
-<meta name="idnavy-bahasa" content="2a4ff970c75d">
+<meta name="idnavy-bahasa" content="1db9cd6a6f17">
 </head>
 <body data-persona="jarvis">
 <div id="app" aria-live="off"></div>
@@ -757,7 +757,7 @@ body[data-jari] .wd-btn,body[data-jari] .btn,body[data-jari] .inp,body[data-jari
 /* ===== target ===== */
 globalThis.NK_TARGET = "standalone";
 globalThis.NK_ORIGIN = "static";
-globalThis.NK_BUILD = "b529cb95a195";
+globalThis.NK_BUILD = "533fa4cbaacf";
 /* ===== 00-util.js ===== */
 /* ID NAVY — 00-util: pembantu murni (tanpa DOM) */
 (function (NK) {
@@ -1112,6 +1112,172 @@ function fromWords(text) {
 
 NK.calc = { evaluate, fromWords, normNumStr };
 
+})(globalThis.NK = globalThis.NK || {});
+
+/* ===== 11-hitung.js ===== */
+/* ID NAVY — 11-hitung: soal hitungan pelaut dan harian dijawab seketika dengan rumus, bukan ditebak otak AI.
+   jarak–waktu–kecepatan (dan jam tiba) · baringan balik · baringan relatif → sejati · zona waktu · satuan · jarak cakrawala · persen dan potongan harga.
+   Prinsip: hanya menjawab bila SELURUH kalimat dikenali sebagai soal hitungan. Ada satu kata saja di luar itu (mis. "ongkos", "bangunkan") → null, biar perintah lain atau otak AI yang menangani. */
+(function (NK) {
+'use strict';
+
+const f = (n, d) => { const p = Math.pow(10, d == null ? 2 : d), v = Math.round((n + Number.EPSILON) * p) / p; try { return v.toLocaleString('id-ID', { maximumFractionDigits: d == null ? 2 : d }); } catch (_) { return String(v).replace('.', ','); } };
+const tepat = n => Math.abs(n) >= 1000 ? 1 : Math.abs(n) >= 10 ? 2 : Math.abs(n) >= 0.1 ? 3 : 5;
+const p3 = n => String(Math.round(((n % 360) + 360) % 360) % 360).padStart(3, '0');
+const SAT = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'];
+const eja = s => String(s).split('').map(c => SAT[+c] || c).join(' ');
+const U = new Set(SAT.concat('kosong'));
+
+/* ---------- 1. kata bilangan dan pemisah ribuan → angka biasa (titik desimal) ---------- */
+function angka(t) {
+  let s = ' ' + String(t || '').toLowerCase().replace(/[“”"'‘’`?!;:]+(?=\s|$)|[“”"‘’`]/g, ' ').replace(/[?!]/g, ' ').replace(/([a-z])[-–]([a-z])/g, '$1 $2').replace(/,(?=\s|$)/g, ' ').replace(/\.(?=\s|$)/g, ' ') + ' ';
+  s = s.replace(/(^|\s)(?!0\.)(\d{1,3}(?:\.\d{3})+)(,\d+)?(?=[\s%°a-z]|$)/g, (_, a, b, c) => a + b.replace(/\./g, '') + (c ? c.replace(',', '.') : '')).replace(/(\d),(\d)/g, '$1.$2').replace(/(\d)(?=(?:km|mil|knot|kts|kn|nm|m|kaki|ft|jam|menit|persen|derajat)\b)/g, '$1 ');
+  const K = s.trim().split(/\s+/), out = []; let run = [];
+  const tutup = () => {
+    if (!run.length) return; const r = run; run = [];
+    if (r.length === 1 && /^\d/.test(r[0])) { out.push(r[0]); return; }
+    if (r.length >= 2 && r.every(w => U.has(w))) { out.push(r.map(w => w === 'kosong' ? 0 : SAT.indexOf(w)).join('')); return; }      // "nol empat lima" → 045
+    const k = r.indexOf('koma'); if (k > 0) { const a = NK.wordsToNumber(r.slice(0, k)), b = r.slice(k + 1); if (a != null && b.length && b.every(w => U.has(w) || /^\d+$/.test(w))) { out.push(a + '.' + b.map(w => U.has(w) ? (w === 'kosong' ? 0 : SAT.indexOf(w)) : w).join('')); return; } }
+    const v = NK.wordsToNumber(r.filter(w => w !== 'koma')); out.push(v == null ? r.join(' ') : String(v));
+  };
+  for (let i = 0; i < K.length; i++) { const w = K[i]; if ((NK.isNumTok(w) && !(run.length === 1 && /^\d/.test(run[0]) && !/^(?:ribu|ratus|puluh|belas|setengah)$/.test(w))) || (w === 'koma' && run.length && (U.has(K[i + 1]) || /^\d/.test(K[i + 1] || '')))) run.push(w); else { tutup(); if (NK.isNumTok(w)) run.push(w); else out.push(w); } }
+  tutup(); return out.join(' ');
+}
+
+/* ---------- 2. satuan ---------- */
+const SATUAN = [
+  ['v', 'knot', 0.514444444, 'knot', /\b(?:knots?|kts?|kn)\b/],
+  ['v', 'kmj', 1 / 3.6, 'km/jam', /\bkm\/jam\b|\bkm\/h\b|\bkmh\b|\bkpj\b|\b(?:km|kilometer) (?:per|setiap|tiap) ?jam\b|\b(?:km|kilometer) sejam\b/],
+  ['v', 'ms', 1, 'm/detik', /\bm\/(?:s|dtk|detik)\b|\bmeter (?:per|setiap|tiap) ?detik\b/],
+  ['v', 'mph', 0.44704, 'mil darat per jam', /\bmph\b|\bmil darat per ?jam\b/],
+  ['l', 'miD', 1609.344, 'mil darat', /\bmil darat\b|\bstatute miles?\b/],
+  ['l', 'nm', 1852, 'mil laut', /\b(?:mil laut|nautical miles?|nautikal mil|nmi?|mil)\b/],
+  ['l', 'km', 1000, 'kilometer', /\b(?:km|kilometer|kilo meter)\b/],
+  ['l', 'kabel', 185.2, 'kabel', /\b(?:kabel|cables?)(?: length)?\b/],
+  ['l', 'depa', 1.8288, 'depa', /\b(?:depa|fathoms?)\b/],
+  ['l', 'yard', 0.9144, 'yard', /\b(?:yard|yards|yd)\b/],
+  ['l', 'kaki', 0.3048, 'kaki', /\b(?:kaki|feet|foot|ft)\b/],
+  ['l', 'inci', 0.0254, 'inci', /\b(?:inci|inch|inches|in)\b/],
+  ['l', 'cm', 0.01, 'sentimeter', /\b(?:cm|sentimeter|centimeter)\b/],
+  ['b', 'ton', 1000, 'ton', /\b(?:ton|metrik ton)\b/],
+  ['b', 'kg', 1, 'kilogram', /\b(?:kg|kilogram|kilo)\b/],
+  ['b', 'pon', 0.45359237, 'pon', /\b(?:pon|pounds?|lbs?)\b/],
+  ['i', 'm3', 1000, 'meter kubik', /\bmeter kubik\b|\bm3\b|\bm³/],
+  ['i', 'galon', 3.785411784, 'galon AS', /\b(?:galon|gallons?)(?: as| amerika)?\b/],
+  ['i', 'barel', 158.987295, 'barel', /\b(?:barel|barrels?|bbl)\b/],
+  ['i', 'liter', 1, 'liter', /\b(?:liter|litre|ltr)\b/],
+  ['p', 'hpa', 1, 'hPa', /\b(?:hpa|hektopascal|mbar|milibar|mb)\b/],
+  ['p', 'mmhg', 1.333223874, 'mmHg', /\bmm ?hg\b/],
+  ['p', 'inhg', 33.86389, 'inHg', /\bin ?hg\b/],
+  ['p', 'psi', 68.94757, 'psi', /\bpsi\b/],
+  ['p', 'atm', 1013.25, 'atm', /\b(?:atm|atmosfer)\b/],
+  ['p', 'bar', 1000, 'bar', /\bbar\b/],
+  ['s', 'C', 0, 'derajat Celsius', /(?:\bderajat |° ?)?\bcelsius\b|(?:\bderajat |° ?)celcius\b|\bcelcius\b|° ?c\b/],
+  ['s', 'F', 0, 'derajat Fahrenheit', /(?:\bderajat |° ?)?\bfahrenheit\b|° ?f\b/],
+  ['s', 'K', 0, 'kelvin', /(?:\bderajat )?\bkelvin\b/],
+  ['l', 'm', 1, 'meter', /\b(?:m|meter)\b/]
+];
+/* tandai satuan dalam teks sebagai «kode» supaya satu kata tidak terbaca dua kali; urutan tabel = prioritas */
+function tandai(s) { let t = s; for (const [d, k, , , re] of SATUAN) t = t.replace(new RegExp(re.source, 'g'), ' «' + d + '.' + k + '» '); return t.replace(/\s+/g, ' ').trim(); }
+const S = k => SATUAN.find(x => x[1] === k);
+const suhu = (v, a, b) => { const c = a === 'C' ? v : a === 'F' ? (v - 32) / 1.8 : v - 273.15; return b === 'C' ? c : b === 'F' ? c * 1.8 + 32 : c + 273.15; };
+
+/* kata yang boleh ada tanpa mengubah makna soal */
+const RINGAN = new Set(('berapa berapakah itu ini adalah sama dengan samadengan setara ya dong sih kah nya kalau jika bila maka jadi menjadi ke dalam dari konversi konversikan ubah hitung hitungkan tolong coba hasil hasilnya nilai saja kira kapal laut kita saya dan lalu selama untuk dengan pada di yang sejauh jauh berlayar melaju bergerak jalan butuh perlu diperlukan dibutuhkan waktu lama lamanya jarak jaraknya kecepatan kecepatannya laju ditempuh menempuh tempuh perjalanan tiba sampai adalah = rata-rata rata tetap').split(' '));
+const sisa = (s, boleh) => s.split(/\s+/).filter(w => w && !/^[\d.]+$/.test(w) && !/^«/.test(w) && !RINGAN.has(w) && !(boleh && boleh.test(w)));
+const durasi = j => { let m = Math.round(j * 60); const h = Math.floor(m / 60); m %= 60; return h >= 24 ? Math.floor(h / 24) + ' hari' + (h % 24 ? ' ' + (h % 24) + ' jam' : '') + (m ? ' ' + m + ' menit' : '') : (h ? h + ' jam' : '') + (m ? (h ? ' ' : '') + m + ' menit' : h ? '' : 'kurang dari 1 menit'); };
+const jamTeks = (h, m) => String(((h % 24) + 24) % 24).padStart(2, '0') + '.' + String(m).padStart(2, '0');
+const jw = (jawab, rumus, ucap) => ({ type: 'hitung', shown: jawab + (rumus ? '\n_' + rumus + '_' : ''), spoken: ucap || jawab });
+
+/* ---------- 3. zona waktu ---------- */
+const ZONA = [[/^wib$/, 7, 'WIB'], [/^wita$/, 8, 'WITA'], [/^wit$/, 9, 'WIT'], [/^(?:utc|gmt|zulu)$/, 0, 'UTC']];
+const KOTA = { jakarta: [7, 'WIB'], surabaya: [7, 'WIB'], medan: [7, 'WIB'], batam: [7, 'WIB'], padang: [7, 'WIB'], palembang: [7, 'WIB'], lampung: [7, 'WIB'], semarang: [7, 'WIB'], pontianak: [7, 'WIB'], makassar: [8, 'WITA'], denpasar: [8, 'WITA'], bali: [8, 'WITA'], balikpapan: [8, 'WITA'], manado: [8, 'WITA'], kupang: [8, 'WITA'], tarakan: [8, 'WITA'], lombok: [8, 'WITA'], ambon: [9, 'WIT'], ternate: [9, 'WIT'], sorong: [9, 'WIT'], jayapura: [9, 'WIT'], merauke: [9, 'WIT'], biak: [9, 'WIT'], timika: [9, 'WIT'], singapura: [8, 'waktu Singapura'], 'kuala lumpur': [8, 'waktu Kuala Lumpur'], tokyo: [9, 'waktu Tokyo'], jepang: [9, 'waktu Jepang'], mekkah: [3, 'waktu Mekkah'], mekah: [3, 'waktu Mekkah'], jeddah: [3, 'waktu Jeddah'], 'arab saudi': [3, 'waktu Arab Saudi'] };
+function waktu(mentah) {
+  let s = ' ' + String(mentah).toLowerCase().replace(/[?!,;"“”]/g, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\s+/g, ' ') + ' '; const Z = [];
+  s = s.replace(/\b(?:utc|gmt) ?([+-]) ?(\d{1,2})\b/g, (_, t, n) => { if (+n > 14) return _; Z.push([(t === '-' ? -1 : 1) * n, 'UTC' + (t === '-' ? '−' : '+') + n]); return ' #' + (Z.length - 1) + ' '; });
+  for (const k of Object.keys(KOTA)) s = s.replace(new RegExp('\\b(?:(?:di|waktu) )*' + k + '\\b', 'g'), () => { Z.push(KOTA[k]); return ' #' + (Z.length - 1) + ' '; });
+  s = s.replace(/\b(wib|wita|wit|utc|gmt|zulu)\b/g, w => { const z = ZONA.find(x => x[0].test(w)); Z.push([z[1], z[2]]); return ' #' + (Z.length - 1) + ' '; }).replace(/\s+/g, ' ');
+  if (Z.length !== 2) return null;
+  const T = [...s.matchAll(/(?:\b(?:pukul|jam) )?\b(\d{1,2})(?:[.:](\d{2})|(\d{2}))?\b(?: (pagi|siang|sore|petang|malam))?(?! ?(?:jam|menit|hari|orang))/g)].filter(m => !/#$/.test(s.slice(0, m.index + (m[0].length - m[0].trimStart().length)))); if (T.length !== 1) return null;
+  const m = T[0]; let h = +m[1], mm = +(m[2] || m[3] || 0); if (h > 24 || mm > 59) return null; if (/^(?:sore|petang|malam)$/.test(m[4] || '') && h < 12) h += 12; else if (m[4] === 'siang' && h < 5) h += 12; else if (m[4] === 'malam' && h === 12) h = 0; h %= 24;
+  const luar = s.replace(m[0], ' @ ').split(' ').filter(w => w && !/^[#@]/.test(w) && !/^(?:kalau|jika|bila|pukul|jam|berapa|berapakah|itu|ini|sama|dengan|samadengan|adalah|ya|di|ke|dalam|jadi|menjadi|maka|konversi|konversikan|ubah|setara|sih|dong|kah|=|waktu|dari|di|sana|tolong|hitung|zona)$/.test(w)); if (luar.length) return null;
+  if (!/\bberapa(?:kah)?\b|\b(?:ke|jadi|menjadi|konversi\w*|ubah|setara)\b|=/.test(s)) return null;
+  /* zona asal = yang paling dekat dengan jamnya, zona tujuan = yang paling dekat dengan kata "berapa" (atau yang disebut sesudah "ke") */
+  const kt = s.replace(m[0], ' @ ').trim().split(/\s+/), di = w => kt.indexOf(w), it = di('@'), ib = kt.findIndex(w => /^berapa/.test(w)), ik = kt.findIndex(w => /^(?:ke|jadi|menjadi)$/.test(w)), jr = (x, y) => Math.abs(x - y) + (y < x ? 0.4 : 0), biaya = (x, y) => jr(it, di('#' + x)) + (ib >= 0 ? jr(ib, di('#' + y)) : ik >= 0 ? jr(ik, di('#' + y)) : 0); const a = biaya(0, 1) <= biaya(1, 0) ? 0 : 1;
+  const [za, na] = Z[a], [zb, nb] = Z[1 - a]; if (na === nb) return null; let t = h * 60 + mm + (zb - za) * 60, hari = ''; if (t < 0) { t += 1440; hari = 'hari sebelumnya'; } else if (t >= 1440) { t -= 1440; hari = 'hari berikutnya'; }
+  const H = Math.floor(t / 60), M = t % 60, d = Math.abs(zb - za), arah = nb + ' ' + (zb > za ? 'lebih cepat ' : 'lebih lambat ') + d + ' jam dari ' + na; const cw = NK.say ? NK.say.clockWords : (x, y) => x + '.' + y;
+  return jw('Pukul ' + jamTeks(h, mm) + ' ' + na + ' sama dengan pukul ' + jamTeks(H, M) + ' ' + nb + (hari ? ', ' + hari : '') + '.', arah + '.', cw(h, mm).replace(/^p/, 'P') + ' ' + na + ' sama dengan ' + cw(H, M) + ' ' + nb + (hari ? ', ' + hari : '') + '.');
+}
+
+/* ---------- 4. baringan ---------- */
+function baringan(s) {
+  if (/\b(?:cara|rumus|bagaimana|gimana|kenapa|mengapa|jelaskan|apa itu|arti)\b/.test(s)) return null;
+  const N = [...s.matchAll(/(^|\s)(\d{1,3}(?:\.\d+)?)(?=\s|°|$)/g)].map(m => +m[2]); const bersih = s.replace(/°/g, ' derajat ');
+  if (/\brelatif\b/.test(s) && /\b(?:haluan|heading|hdg)\b/.test(s) && N.length === 2) {
+    const h = /\b(?:haluan|heading|hdg)(?: kapal| sejati| kita| saya)*(?: adalah| itu| di)? (\d{1,3}(?:\.\d+)?)/.exec(bersih), r = /\brelatif(?:nya)?(?: adalah| itu| di)? (\d{1,3}(?:\.\d+)?)(?: derajat)?(?: (kanan|kiri|lambung kanan|lambung kiri))?/.exec(bersih); if (!h || !r) return null;
+    if (sisa(bersih, /^(?:haluan|heading|hdg|baringan|baringannya|relatif|relatifnya|sejati|sejatinya|objek|obyek|benda|target|sasaran|derajat|kanan|kiri|lambung|lain|suar|terlihat|tampak|ada)$/).length) return null;
+    const R = /kiri/.test(r[2] || '') ? -r[1] : +r[1], b = p3(+h[1] + R); return +h[1] <= 360 && Math.abs(R) <= 360 ? jw('Baringan sejatinya ' + b + '°.', 'haluan ' + p3(+h[1]) + '° ' + (R < 0 ? '− ' : '+ ') + 'baringan relatif ' + Math.abs(R) + '°', 'Baringan sejatinya ' + eja(b) + ' derajat.') : null;
+  }
+  if (!/\bbalik(?:an)?(?:nya)?\b|\bbaliknya\b|\bkebalikan(?:nya)?\b|\breciprocal\b|\bresiprokal\b|\bberlawanan(?:nya)?\b|\bsebaliknya\b/.test(s) || !/\b(?:baringan(?:nya)?|haluan(?:nya)?|arah(?:nya)?|bearing|course|reciprocal|derajat)\b|°/.test(s) || N.length !== 1 || N[0] > 360) return null;
+  if (sisa(bersih, /^(?:baringan|baringannya|haluan|haluannya|arah|arahnya|bearing|course|balik|balikan|balikannya|baliknya|kebalikan|kebalikannya|reciprocal|resiprokal|berlawanan|berlawanannya|sebaliknya|derajat)$/).length) return null;
+  const b = p3(N[0] + 180); return jw('Baringan baliknya ' + b + '°.', p3(N[0]) + '° ' + (N[0] >= 180 ? '− 180°' : '+ 180°'), 'Baringan baliknya ' + eja(b) + ' derajat.');
+}
+
+/* ---------- 5. jarak, waktu, kecepatan ---------- */
+function gerak(s0) {
+  let s = tandai(s0), mulai = null; const jm = /\b(?:berangkat|mulai|tolak|bertolak|start|lepas)(?: tali| kapal)?(?: dari \w+)? ?(?:pukul|jam) (\d{1,2})(?:[.:](\d{2}))?/.exec(s); if (jm && +jm[1] < 24 && +(jm[2] || 0) < 60) { mulai = +jm[1] * 60 + +(jm[2] || 0); s = s.replace(jm[0], ' '); }
+  const amb = re => { const M = [...s.matchAll(re)]; return M.length === 1 ? M[0] : M.length ? NaN : null; };
+  const V = amb(/(\d+(?:\.\d+)?) «v\.(\w+)»/g), L = amb(/(\d+(?:\.\d+)?) «l\.(\w+)»/g); if (V !== V || L !== L) return null;
+  let T = 0, ada = false, dur = s.replace(/(\d+(?:\.\d+)?) (hari|jam|menit)\b(?: (0?\.5|0\.25)(?!\d))?/g, (_, n, u, x) => { ada = true; T += (+n + (x ? +x : 0)) * (u === 'hari' ? 24 : u === 'jam' ? 1 : 1 / 60); return ' «t» '; });
+  if ((V ? 1 : 0) + (L ? 1 : 0) + (ada ? 1 : 0) !== 2 || !/\bberapa(?:kah)?\b|\bkapan\b|\bhitung/.test(s)) return null;
+  if (sisa(dur.replace(/«[^»]*»/g, ' '), /^(?:kapan|jam|menit|hari|pukul|eta|etanya|speed|rute|tujuan|pelabuhan|kecepatanku|per)$/).length) return null;
+  const kj = V && V[1] * S(V[2])[2] * 3.6, km = L && L[1] * S(L[2])[2] / 1000, laut = V ? V[2] === 'knot' : L ? L[2] === 'nm' : true;
+  if (V && ada) { const j = kj * T, x = laut ? j / 1.852 : j; return x > 0 ? jw('Jaraknya ' + f(x, tepat(x)) + (laut ? ' mil laut' : ' km') + '.', f(+V[1]) + ' ' + S(V[2])[3] + ' × ' + f(T, 3) + ' jam' + (laut ? ' = ' + f(j, 1) + ' km' : '')) : null; }
+  if (V && L) {
+    if (!(kj > 0)) return null; const j = km / kj, jumlah = f(+L[1]) + ' ' + S(L[2])[3] + ' ÷ ' + f(+V[1]) + ' ' + S(V[2])[3]; if (/\bberapa(?:kah)? (?:«v|kecepatan|«l)/.test(s)) return null;
+    if (mulai != null) { const t = Math.round(mulai + j * 60), hr = Math.floor(t / 1440); return jw('Tiba sekitar pukul ' + jamTeks(Math.floor(t / 60), t % 60) + (hr === 1 ? ' hari berikutnya' : hr > 1 ? ', ' + hr + ' hari kemudian' : '') + '. Lama perjalanan ' + durasi(j) + '.', jumlah, 'Tiba sekitar ' + (NK.say ? NK.say.clockWords(Math.floor(t / 60) % 24, t % 60) : '') + (hr === 1 ? ' hari berikutnya' : hr > 1 ? ', ' + hr + ' hari kemudian' : '') + '. Lama perjalanan ' + durasi(j) + '.'); }
+    return jw('Lamanya ' + durasi(j) + '.', jumlah);
+  }
+  if (L && ada && T > 0) { const v = km / T, x = laut ? v / 1.852 : v; return jw('Kecepatannya ' + f(x, tepat(x)) + (laut ? ' knot' : ' km/jam') + '.', f(+L[1]) + ' ' + S(L[2])[3] + ' ÷ ' + f(T, 3) + ' jam' + (laut ? ' = ' + f(v, 1) + ' km/jam' : '')); }
+  return null;
+}
+
+/* ---------- 6. ubah satuan ---------- */
+function satuan(s0) {
+  if (!/\bberapa(?:kah)?\b|\b(?:ke|jadi|menjadi|dalam|konversi\w*|ubah|setara)\b|=/.test(s0)) return null;
+  let s = tandai(s0.replace(/(\d)(?= derajat (?:celsius|celcius|fahrenheit|c|f)\b)/g, '$1').replace(/\bderajat (c|f)\b/g, '°$1')); const M = [...s.matchAll(/(?:(-?\d+(?:\.\d+)?) )?«(\w)\.(\w+)»/g)]; if (M.length !== 2 || M[0][2] !== M[1][2]) return null;
+  let a = M.find(m => m[1] != null), b; if (a) { b = M.find(m => m !== a); if (b[1] != null) return null; } else { if (/\bberapa(?:kah)? «/.test(s)) { b = M.find(m => new RegExp('berapa(?:kah)? ' + m[0].trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(s)); a = M.find(m => m !== b); } else return null; }
+  if (!a || !b || a[3] === b[3] || [...s.matchAll(/(?:^|\s)-?\d+(?:\.\d+)?(?=\s|$)/g)].length > (a[1] != null ? 1 : 0)) return null;
+  if (sisa(s.replace(/«[^»]*»/g, ' '), /^(?:angin|angina|tinggi|kedalaman|dalamnya|panjang|panjangnya|suhu|suhunya|temperatur|tekanan|udara|air|berat|beratnya|volume|isi|satu|satuan|per|derajat|kalo|umum|tepatnya)$/).length) return null;
+  const v = a[1] == null ? 1 : +a[1], A = S(a[3]), B = S(b[3]), x = a[2] === 's' ? suhu(v, a[3], b[3]) : v * A[2] / B[2]; if (!isFinite(x)) return null;
+  const milBiasa = [a, b].some(m => m[3] === 'nm') && /\bmil\b/.test(s0) && !/\bmil laut\b/.test(s0), d = a[2] === 's' ? 1 : tepat(x) ;
+  return jw(f(v, 4) + ' ' + A[3] + ' = ' + f(x, d) + ' ' + B[3] + '.', milBiasa ? 'Dihitung sebagai mil laut (1.852 m). Mil darat 1.609 m.' : a[3] === 'nm' && b[3] === 'm' ? 'atau ' + f(x / 1000, 3) + ' kilometer' : '', f(v, 4) + ' ' + A[3] + ' sama dengan ' + f(x, d) + ' ' + B[3] + '.');
+}
+
+/* ---------- 7. jarak cakrawala dan jarak tampak suar ---------- */
+function cakrawala(s0) {
+  if (!/\b(?:cakrawala|horizon|horison|ufuk|jarak tampak|jarak terlihat|geographical range)\b/.test(s0) || !/\bberapa|\bhitung|\bjarak\b/.test(s0) || /\b(?:cara|rumus|bagaimana|kenapa|mengapa|jelaskan|apa itu)\b/.test(s0)) return null;
+  const s = tandai(s0), H = [...s.matchAll(/(\d+(?:\.\d+)?) «l\.(m|kaki)»/g)].map(m => m[1] * S(m[2])[2]); if (!H.length || H.length > 2) return null;
+  if (sisa(s.replace(/«[^»]*»/g, ' '), /^(?:cakrawala|horizon|horison|ufuk|tampak|terlihat|geographical|range|tinggi|setinggi|tingginya|ketinggian|mata|pengamat|suar|mercusuar|menara|lampu|objek|dilihat|anjungan)$/).length) return null;
+  const d = 2.08 * H.reduce((a, h) => a + Math.sqrt(h), 0); return jw((H.length > 1 ? 'Suar itu mulai tampak pada jarak sekitar ' : 'Jarak cakrawalanya sekitar ') + f(d, 1) + ' mil laut.', '2,08 × ' + (H.length > 1 ? '(√' + f(H[0]) + ' + √' + f(H[1]) + ')' : '√' + f(H[0])) + ' meter, keadaan atmosfer biasa');
+}
+
+/* ---------- 8. persen, potongan harga, dan hitungan biasa yang diawali angka ---------- */
+function persen(s) {
+  let m; const uang = /\b(?:rp|rupiah|harga)\b/.test(s), rp = x => (uang ? 'Rp' : '') + f(x);
+  const t = s.replace(/\brp ?(?=\d)/g, '').replace(/\brupiah\b/g, '').replace(/\s+/g, ' ').trim();
+  if ((m = /^(?:berapa |hitung |harga )*(\d+(?:\.\d+)?)(?: ribu| juta)? (?:diskon|dipotong|potongan|didiskon|kena diskon)(?: harga)? (\d+(?:\.\d+)?) ?(?:%|persen)(?: (?:jadi|menjadi|berapa|hasilnya|harganya))*$/.exec(t))) { const k = / juta /.test(m[0].slice(0, m[0].search(/diskon|dipotong|potongan/))) ? 1e6 : / ribu /.test(m[0].slice(0, m[0].search(/diskon|dipotong|potongan/))) ? 1e3 : 1, h = m[1] * k; if (+m[2] > 100) return null; return jw('Jadinya ' + rp(h * (1 - m[2] / 100)) + '.', 'potongannya ' + rp(h * m[2] / 100)); }
+  if ((m = /^(?:berapa |hitung |hasil )*(\d+(?:\.\d+)?) ?(?:%|persen) dari (\d+(?:\.\d+)?)(?: (juta|ribu|miliar))?(?: (?:itu|adalah|berapa|hasilnya|ya|jadi))*$/.exec(t))) { const x = m[1] / 100 * m[2]; return jw('Hasilnya ' + rp(x) + (m[3] ? ' ' + m[3] : '') + '.', f(+m[1]) + '% × ' + rp(+m[2]) + (m[3] ? ' ' + m[3] : '')); }
+  if ((m = /^(?:berapa persen )(\d+(?:\.\d+)?) dari (\d+(?:\.\d+)?)$|^(\d+(?:\.\d+)?) (?:itu |adalah )?berapa persen(?:nya)? dari (\d+(?:\.\d+)?)$/.exec(t))) { const a = +(m[1] || m[3]), b = +(m[2] || m[4]); return b ? jw('Sama dengan ' + f(a / b * 100) + ' persen.', f(a) + ' ÷ ' + f(b)) : null; }
+  if (/\d/.test(t) && /[a-z]/.test(t)) { const q = t.replace(/\b(?:berapa(?:kah)?|hasilnya|hasil|hitung(?:kan)?|sama dengan|itu|ya|jadi|adalah)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (/^\d/.test(q) && /\d.*\b(?:dikali|kali|x|dibagi|bagi|ditambah|tambah|plus|dikurangi|kurang|minus|pangkat)\b.*\d|\d ?[+\-*/^×÷] ?\d/.test(q)) { const e = NK.calc && NK.calc.fromWords(q.replace(/\b(\d+)\.(\d+)\b/g, (_, a, b) => a + ',' + b)); if (e) { const r = NK.calc.evaluate(e); if (r.ok) return { type: 'calc', expr: e, value: r.value }; } } }
+  return null;
+}
+
+function match(teks) {
+  const mentah = String(teks || '').trim(); if (!mentah || mentah.length > 180 || !/\d|\b(?:nol|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|puluh|belas|ratus|seratus|sepuluh|sebelas|seribu|setengah|mil laut|knot|kabel|depa)\b/i.test(mentah)) return null;
+  try { const z = waktu(mentah); if (z) return z; const s = angka(mentah); return baringan(s) || cakrawala(s) || gerak(s) || satuan(s) || persen(s); } catch (_) { return null; }
+}
+NK.hitung = { match, _: { angka, tandai } };
 })(globalThis.NK = globalThis.NK || {});
 
 /* ===== 12-platform.js ===== */
@@ -5196,11 +5362,13 @@ function matchOne(text) {
   if (/^(?:tanggal berapa(?: sekarang| hari ini| ini)?|hari apa(?: sekarang| ini)?|hari ini hari apa|sekarang hari apa|tanggal hari ini|hari ini tanggal berapa|sekarang tanggal berapa|hari dan tanggal)$/.test(s)) return { type: 'date' };
 
   if (NK.platform && NK.platform.standalone && NK.anjungan) { const an = NK.anjungan.match(s); if (an) return an; }   // gyro error, ETA, sholat, matahari, pasang surut, almanak (98-anjungan-ui)
+  const ht = NK.hitung ? NK.hitung.match(norm(raw, true)) : null; if (ht) return ht;       // jarak, waktu, baringan, zona waktu, satuan, persen (11-hitung)
   const pr = NK.perangkatku ? NK.perangkatku.match(s) : null; if (pr) return pr;       // perangkat saya, papan tulis (98-perangkatku)
   const ab = NK.about ? NK.about.match(s) : null; if (ab) return ab;
   const ag = NK.agenda ? NK.agenda.match(s) : null;                       // alarm jam tertentu, agenda, ringkasan pagi (54-agenda); sebelum timer karena "alarm jam 5" bukan hitung mundur
   if (ag) return ag;
   if ((m = /^(?:batalkan|hapus|matikan|hentikan|stop(?:kan)?|cancel)\s+(semua\s+)?(?:timer|alarm)(?:\s+(?:itu|ini|tadi))?$/.exec(s))) return { type: 'timer_cancel', all: !!m[1] };
+  if ((m = /^(?:batalkan|hapus|matikan|hentikan|stop(?:kan)?|cancel)\s+timer\s+(?:untuk\s+)?([a-z0-9][a-z0-9 ]{1,30}?)(?:\s+(?:itu|ini|tadi|saya))*$/.exec(s))) return { type: 'timer_cancel', all: false, label: m[1].trim() };   // "batalkan timer teh tadi"
   if (/^(?:timer|alarm)(?: apa saja| yang aktif| saya| ku)?$|^(?:lihat|tampilkan|daftar|cek|sisa)(?: semua)?(?: waktu)? ?(?:timer|alarm)$|^sisa waktu(?: timer)?$|^berapa lama lagi(?: timernya)?$/.test(s)) return { type: 'timer_list' };
   const tm = matchTimer(s); if (tm) return tm;
 
@@ -5462,6 +5630,200 @@ const ENGINE_TIER = { 'claude-fable-5-2': 'S+', 'claude-opus-5-5': 'S+', 'claude
 
 NK.knowledge = { EDITORS, EXTRA, ALL_ED, TOOLS, TIERS, ASOF, SRC, ENGINE_TIER, match, promptBlock, topicOf, findLang, editorAnswer, toolsAnswer, modelsAnswer, listWords };
 
+})(globalThis.NK = globalThis.NK || {});
+
+/* ===== 23-pustaka.js ===== */
+/* ID NAVY — 23-pustaka: pengetahuan navigasi, pelayaran, dan umum yang tidak berubah-ubah. Dijawab seketika, atau diberikan ke otak AI sebagai bahan.
+   Sumber (diperiksa 31 Desember 2026): COLREG 1972 (aturan 20–38), IALA Maritime Buoyage System (R1001), MARPOL 73/78 (IMO), SOLAS 1974, STCW A-VIII/1, UNCLOS 1982 dan UU 17/1985,
+   PP 37/2002 (ALKI), skala Beaufort (WMO/Met Office), daftar 38 provinsi (2022–2025), putusan MK Mei 2026 tentang ibu kota negara.
+   Tidak memuat hal yang berubah (pejabat, harga, jumlah kapal) dan tidak memuat data taktis.
+   Aturan menjawab: SEMUA pola kartu harus cocok, dan tidak boleh tersisa satu kata pun yang tidak dikenali. Bila ada sisa kata, kartu hanya menjadi bahan untuk otak AI. */
+(function (NK) {
+'use strict';
+
+const SUMBER = { colreg: 'COLREG 1972', iala: 'IALA, wilayah A', marpol: 'MARPOL', solas: 'SOLAS', stcw: 'STCW', gmdss: 'GMDSS', laut: 'UNCLOS 1982', alki: 'PP 37/2002', bf: 'Skala Beaufort', istilah: 'Istilah pelayaran', singkat: 'Singkatan', ri: 'Tentang Indonesia', bumi: 'Geografi', sains: 'Sains dasar' };
+const UMUM = new Set(('apa apakah apaan siapa siapakah kapan kapankah mana dimana manakah berapa berapakah itu ini sih ya dong nih kah lah adalah ialah yaitu yang di ke dari untuk dalam pada oleh dan tentang mengatur diatur artinya arti berarti maksud maksudnya dimaksud pengertian pengertiannya definisi definisinya istilah singkatan singkatannya kepanjangan kepanjangannya panjangannya sebutkan jelaskan terangkan tolong coba mohon nama namanya disebut bernama saja aja warna warnanya berwarna jumlah jumlahnya ada secara singkat sama dengan kapal laut navigasi pelayaran maritim pelaut nya isi isinya letak letaknya terletak berada bunyi bunyinya membahas menurut aturan peraturan international internasional hari tanggal tahun jatuh diperingati ketentuan sebenarnya biasanya umumnya').split(' '));
+const TOLAK = /\b(?:bukan|selain|kecuali|tidak|tak|belum|sekarang|kemarin|tadi|nanti|besok|menurutmu|pendapat\w*|ceritakan|cerita|bandingkan|buat|buatkan|terjemahkan|sebelum|sesudah|setelah|harga|cara|bagaimana|gimana|hitung|tahun (?:ini|depan|lalu)|ke ?berapa|hari apa|berapa lama lagi|berapa hari lagi)\b/;
+const bersih = t => ' ' + String(t || '').toLowerCase().replace(/[“”"'‘’`?!,;:()]/g, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\bibukota\b/g, 'ibu kota').replace(/\bsumatera\b/g, 'sumatra').replace(/\bsamudera\b/g, 'samudra').replace(/\bbaling baling\b/g, 'baling-baling').replace(/\s+/g, ' ') + ' ';
+const sisa = (s, b) => { const B = b ? new Set(b.split(' ')) : null; return s.split(' ').filter(w => w && !UMUM.has(w) && !UMUM.has(w.replace(/(?:nya|kah|lah)$/, '')) && !(B && (B.has(w) || B.has(w.replace(/nya$/, ''))))); };
+
+/* ---------- kartu: [sumber, [pola…], jawaban, kata tambahan yang boleh, boleh "kenapa"] ---------- */
+const K = [];
+const c = (s, k, j, b, y) => K.push({ s, k: k.map(r => new RegExp(r, 'g')), j, b: b || '', y: !!y });
+const LMB = '(?:lampu )?(?:lambung|sisi|samping)';
+/* lampu dan sosok */
+c('colreg', ['lampu (?:lambung|sisi|samping|navigasi) (?:kiri|port)|sidelight (?:kiri|port)'], 'Lampu lambung kiri berwarna merah, dengan busur 112,5 derajat: dari lurus ke depan sampai 22,5 derajat di belakang arah melintang.', 'busur derajat menyala');
+c('colreg', ['lampu (?:lambung|sisi|samping|navigasi) (?:kanan|starboard)|sidelight (?:kanan|starboard)'], 'Lampu lambung kanan berwarna hijau, dengan busur 112,5 derajat: dari lurus ke depan sampai 22,5 derajat di belakang arah melintang.', 'busur derajat menyala');
+c('colreg', ['lampu (?:lambung|sisi)(?! k)|sidelights?(?! [kps])'], 'Lampu lambung kiri merah dan lampu lambung kanan hijau. Masing-masing busurnya 112,5 derajat.', 'busur derajat masing-masing kiri kanan beda bedanya');
+c('colreg', ['lampu (?:buritan|belakang)|sternlight|stern light'], 'Lampu buritan berwarna putih, dengan busur 135 derajat, yaitu 67,5 derajat ke tiap sisi dari arah lurus ke belakang.', 'busur derajat sudut menyala');
+c('colreg', ['lampu tiang|lampu puncak|masthead light'], 'Lampu tiang berwarna putih, dengan busur 225 derajat ke arah depan, sampai 22,5 derajat di belakang arah melintang di tiap sisi.', 'busur derajat sudut agung');
+c('colreg', ['lampu tunda|towing light'], 'Lampu tunda berwarna kuning, dengan busur 135 derajat seperti lampu buritan, dan dipasang di atas lampu buritan.', 'busur derajat menunda');
+c('colreg', ['jarak (?:tampak|terlihat|lihat)', 'lampu (?:navigasi|kapal|lambung|tiang|buritan)'], 'Untuk kapal 50 meter atau lebih: lampu tiang 6 mil laut, sedangkan lampu lambung dan lampu buritan 3 mil laut. Untuk kapal 12 sampai kurang dari 50 meter: lampu tiang 5 mil, lainnya 2 mil.', 'minimum minimal mil meter lebih 50 lambung tiang buritan');
+c('colreg', ['kapan', 'lampu navigasi', 'dinyalakan|nyala|menyala|dihidupkan'], 'Lampu navigasi dinyalakan dari matahari terbenam sampai terbit, dan juga pada siang hari bila jarak tampak terbatas.', 'harus wajib');
+c('colreg', ['(?:sosok|tanda|bola|lampu)', 'berlabuh jangkar|lego jangkar|sedang berlabuh|kapal (?:yang )?berlabuh'], 'Kapal berlabuh jangkar: malam hari lampu putih keliling di bagian depan dan satu lagi yang lebih rendah di buritan; kapal di bawah 50 meter boleh satu lampu putih saja. Siang hari satu bola hitam di bagian depan.', 'siang malam hitam putih satu jangkar berlabuh sosok lampu bola tanda');
+c('colreg', ['(?:sosok|tanda|bola|lampu)', 'tidak terkendali|tidak dapat dikendalikan|not under command|\\bnuc\\b'], 'Kapal yang tidak terkendali: malam hari dua lampu merah keliling tegak lurus, siang hari dua bola hitam tegak lurus.', 'siang malam hitam merah dua sosok lampu bola tanda');
+c('colreg', ['(?:sosok|tanda|bola|lampu)', '(?:kapal )?kandas'], 'Kapal kandas: malam hari lampu jangkar ditambah dua lampu merah keliling tegak lurus, siang hari tiga bola hitam tegak lurus.', 'siang malam hitam merah tiga sosok lampu bola tanda');
+/* isyarat bunyi */
+c('colreg', ['(?:satu|1|sekali) (?:kali )?(?:tiup|tiupan|suling|bunyi)(?: suling)? pendek'], 'Satu tiup pendek berarti saya sedang mengubah haluan ke kanan.', 'mendengar saya kapal lain');
+c('colreg', ['(?:dua|2) (?:kali )?(?:tiup|tiupan|suling|bunyi)(?: suling)? pendek'], 'Dua tiup pendek berarti saya sedang mengubah haluan ke kiri.', 'mendengar saya kapal lain');
+c('colreg', ['(?:tiga|3) (?:kali )?(?:tiup|tiupan|suling|bunyi)(?: suling)? pendek'], 'Tiga tiup pendek berarti mesin saya sedang bergerak mundur.', 'mendengar saya kapal lain');
+c('colreg', ['(?:lima|5) (?:kali )?(?:tiup|tiupan|suling|bunyi)(?: suling)? pendek'], 'Lima tiup pendek atau lebih yang cepat adalah tanda ragu atau bahaya: niat atau tindakan kapal lain tidak dimengerti atau diragukan cukup.', 'mendengar saya kapal lain lebih atau cepat');
+c('colreg', ['lama|berapa detik', '(?:tiup|tiupan|suling) (?:pendek|panjang)'], 'Tiup pendek lamanya sekitar 1 detik, tiup panjang 4 sampai 6 detik.', 'lama lamanya satu detik pendek panjang tiup');
+c('colreg', ['berapa', '(?:jumlah )?aturan', 'colreg|p2tl|ptl'], 'COLREG 1972 memuat 41 aturan dalam enam bagian, ditambah empat lampiran.', 'jumlah total');
+c('colreg', ['colreg|p2tl', 'tahun|kapan'], 'COLREG dibuat tahun 1972 dan mulai berlaku 15 Juli 1977.', 'dibuat berlaku ditetapkan mulai');
+/* pelampung IALA A */
+c('iala', ['iala', 'indonesia'], 'Indonesia memakai sistem pelampungan IALA wilayah A (Region A): merah di kiri dan hijau di kanan bila kapal masuk dari laut.', 'region wilayah masuk memakai menganut termasuk pakai sistem pelampung pelampungan a atau b');
+c('iala', ['(?:pelampung|buoy|lateral|suar)', '\\bmerah\\b', 'sisi|kiri|kanan|lambung|sebelah'], 'Di Indonesia (IALA wilayah A), pelampung merah berada di sisi kiri kapal saat masuk pelabuhan dari laut, dan hijau di sisi kanan. Saat keluar berlaku sebaliknya.', 'pelampung buoy merah saat ketika masuk memasuki pelabuhan sisi kiri kanan lambung sebelah alur harus dilewati lateral suar');
+c('iala', ['(?:pelampung|buoy|lateral|suar)', '\\bhijau\\b', 'sisi|kiri|kanan|lambung|sebelah'], 'Di Indonesia (IALA wilayah A), pelampung hijau berada di sisi kanan kapal saat masuk pelabuhan dari laut, dan merah di sisi kiri. Saat keluar berlaku sebaliknya.', 'pelampung buoy hijau saat ketika masuk memasuki pelabuhan sisi kiri kanan lambung sebelah alur harus dilewati lateral suar');
+c('iala', ['(?:kardinal|cardinal)', '\\butara\\b'], 'Kardinal utara: hitam di atas kuning, tanda puncak dua kerucut hitam menghadap ke atas, lampu putih cerlang cepat terus-menerus. Lewati di sebelah utaranya.', 'pelampung buoy tanda suar lampu ciri cirinya');
+c('iala', ['(?:kardinal|cardinal)', '\\btimur\\b'], 'Kardinal timur: hitam, kuning, hitam; tanda puncak dua kerucut saling membelakangi alas; lampu putih tiga cerlang cepat. Lewati di sebelah timurnya.', 'pelampung buoy tanda suar lampu ciri cirinya');
+c('iala', ['(?:kardinal|cardinal)', '\\bselatan\\b'], 'Kardinal selatan: kuning di atas hitam, tanda puncak dua kerucut hitam menghadap ke bawah, lampu putih enam cerlang cepat diikuti satu cerlang panjang. Lewati di sebelah selatannya.', 'pelampung buoy tanda suar lampu ciri cirinya');
+c('iala', ['(?:kardinal|cardinal)', '\\bbarat\\b'], 'Kardinal barat: kuning, hitam, kuning; tanda puncak dua kerucut dengan ujung saling bertemu; lampu putih sembilan cerlang cepat. Lewati di sebelah baratnya.', 'pelampung buoy tanda suar lampu ciri cirinya');
+c('iala', ['bahaya (?:terpencil|terasing|tunggal)|isolated danger'], 'Tanda bahaya terpencil: hitam dengan pita merah, tanda puncak dua bola hitam, lampu putih dua cerlang. Air di sekelilingnya aman dilayari.', 'pelampung buoy tanda suar lampu ciri cirinya mark');
+c('iala', ['(?:perairan|air) aman|safe water'], 'Tanda perairan aman: garis tegak merah dan putih, tanda puncak bola merah, lampu putih. Air aman di semua sisinya.', 'pelampung buoy tanda suar lampu ciri cirinya mark');
+c('iala', ['(?:tanda|pelampung|buoy) khusus|special mark'], 'Tanda khusus: berwarna kuning, tanda puncak silang kuning berbentuk X, lampu kuning. Misalnya batas daerah latihan, kabel, atau pipa bawah laut.', 'pelampung buoy tanda suar lampu ciri cirinya mark');
+c('iala', ['(?:pelampung|tanda|buoy)', 'kerangka baru|bangkai kapal|wreck'], 'Pelampung kerangka kapal baru: garis tegak biru dan kuning, tanda puncak silang tegak kuning, lampu biru dan kuning bergantian.', 'pelampung buoy tanda darurat emergency marking kerangka');
+c('iala', ['(?:jenis|macam|tipe)', 'pelampung|tanda iala|tanda laut'], 'Sistem IALA mengenal enam tanda: lateral, kardinal, bahaya terpencil, perairan aman, khusus, dan kerangka kapal baru.', 'jenis macam tipe pelampung tanda suar iala');
+/* radio */
+c('gmdss', ['(?:saluran|kanal|channel|frekuensi|\\bch\\b)', 'vhf', 'darurat|bahaya|distress|marabahaya|mayday'], 'VHF kanal 16 (156,8 MHz) untuk panggilan darurat dengan suara, dan kanal 70 untuk DSC.', 'dipakai digunakan panggilan memanggil suara radio saluran kanal channel frekuensi darurat bahaya');
+c('gmdss', ['(?:saluran|kanal|channel|\\bch\\b) (?:vhf )?(?:16|enam belas)'], 'VHF kanal 16 (156,8 MHz) adalah kanal bahaya, keselamatan, dan panggilan. Kanal ini dijaga terus selama berlayar.', 'dipakai digunakan vhf fungsi fungsinya guna gunanya');
+c('gmdss', ['(?:saluran|kanal|channel|\\bch\\b) (?:vhf )?(?:70|tujuh puluh)'], 'VHF kanal 70 khusus untuk panggilan digital DSC. Kanal ini tidak boleh dipakai untuk suara.', 'dipakai digunakan vhf fungsi fungsinya guna gunanya');
+c('gmdss', ['(?:saluran|kanal|channel|\\bch\\b) (?:vhf )?(?:13|tiga belas)'], 'VHF kanal 13 dipakai untuk komunikasi keselamatan navigasi antaranjungan.', 'dipakai digunakan vhf fungsi fungsinya guna gunanya');
+c('gmdss', ['beda|perbedaan', 'mayday', 'pan pan|pan-pan|panpan'], 'MAYDAY untuk bahaya maut yang mendesak dan perlu pertolongan segera. PAN-PAN untuk keadaan mendesak yang belum mengancam jiwa secara langsung.', 'bedanya perbedaan antara');
+/* MARPOL, SOLAS, STCW */
+c('marpol', ['berapa', 'annex|lampiran', 'marpol'], 'MARPOL mempunyai enam annex: I minyak, II bahan cair beracun curah, III bahan berbahaya dalam kemasan, IV kotoran, V sampah, dan VI pencemaran udara.', 'jumlah punya memiliki mempunyai terdiri total');
+c('marpol', ['jarak|berapa mil', 'sisa makanan|limbah makanan|food waste', 'buang|dibuang|membuang'], 'Di luar daerah khusus, sisa makanan yang sudah digiling boleh dibuang paling dekat 3 mil laut dari daratan terdekat, dan yang tidak digiling paling dekat 12 mil laut. Kapal harus sedang berlayar.', 'boleh buang dibuang membuang mil daratan minimal paling dekat giling digiling');
+c('marpol', ['plastik', 'buang|dibuang|membuang'], 'Plastik dilarang dibuang ke laut di mana pun, tanpa kecuali.', 'boleh boleh sampah buang dibuang membuang');
+c('marpol', ['(?:kadar|kandungan|batas|berapa)', 'ppm|minyak', 'bilga|got|oily|\\bows\\b'], 'Air bilga hanya boleh dibuang bila kandungan minyaknya tidak lebih dari 15 ppm tanpa pengenceran, lewat alat pemisah yang disetujui, dan kapal sedang berlayar.', 'kadar kandungan batas maksimum maksimal air bilga got ppm minyak boleh dibuang ows');
+c('stcw', ['(?:jam|waktu|lama) istirahat|hours of rest|rest hours?|istirahat', 'stcw|minimum|minimal|pelaut|awak|jaga|mlc'], 'Paling sedikit 10 jam dalam setiap 24 jam dan 77 jam dalam setiap 7 hari. Boleh dibagi paling banyak dua bagian, salah satunya sedikitnya 6 jam, dan jeda antar istirahat tidak lebih dari 14 jam.', 'jam waktu lama istirahat stcw minimum minimal pelaut awak jaga mlc abk perwira paling sedikit');
+c('solas', ['solas', 'kenapa|mengapa|sejarah|titanic'], 'SOLAS pertama lahir tahun 1914 sebagai jawaban atas tenggelamnya Titanic tahun 1912. Yang berlaku sekarang adalah SOLAS 1974.', 'dibuat lahir ada titanic hubungan hubungannya', 1);
+c('solas', ['imo', 'markas|kantor|kantor pusat|berpusat|bermarkas'], 'IMO, Organisasi Maritim Internasional, bermarkas di London, Inggris.', 'pusat pusatnya kota');
+/* laut dan wilayah */
+c('laut', ['laut teritorial|teritorial'], 'Lebar laut teritorial paling jauh 12 mil laut dari garis pangkal.', 'lebar lebarnya batas mil jauh jaraknya luas indonesia garis pangkal panjang');
+c('laut', ['zona tambahan'], 'Zona tambahan membentang sampai 24 mil laut dari garis pangkal.', 'lebar batas mil jauh garis pangkal indonesia');
+c('laut', ['\\bzee\\b|zona ekonomi (?:eksklusif|ekslusif|exclusive)'], 'Zona Ekonomi Eksklusif membentang paling jauh 200 mil laut dari garis pangkal. Di sana negara pantai berhak atas sumber daya alamnya.', 'lebar batas mil jauh garis pangkal indonesia zee');
+c('laut', ['landas kontinen'], 'Landas kontinen sampai 200 mil laut dari garis pangkal, dan dapat diperluas paling jauh sampai 350 mil laut bila kelanjutan alamiah daratannya memenuhi syarat.', 'lebar batas mil jauh garis pangkal indonesia');
+c('laut', ['garis pangkal'], 'Garis pangkal adalah garis awal untuk mengukur lebar laut teritorial dan zona laut lainnya. Indonesia memakai garis pangkal lurus kepulauan.', 'indonesia');
+const A1 = 'ALKI I melintasi Laut Natuna, Selat Karimata, Laut Jawa, dan Selat Sunda, menghubungkan Laut Cina Selatan dengan Samudra Hindia.', A2 = 'ALKI II melintasi Laut Sulawesi, Selat Makassar, Laut Flores, dan Selat Lombok sampai Samudra Hindia.', A3 = 'ALKI III melintasi Laut Maluku, Laut Seram, dan Laut Banda, lalu bercabang antara lain lewat Selat Ombai dan Laut Sawu, menghubungkan Samudra Pasifik dengan Samudra Hindia.';
+const LW = 'lewat melewati melintasi melalui selat rute jalur mana saja alki satu dua tiga i ii iii 1 2 3 menghubungkan perairan';
+c('alki', ['\\balki (?:i|1|satu)\\b'], A1, LW); c('alki', ['\\balki (?:ii|2|dua)\\b'], A2, LW); c('alki', ['\\balki (?:iii|3|tiga)\\b'], A3, LW);
+c('alki', ['\\balki\\b(?! (?:i|ii|iii|1|2|3|satu|dua|tiga)\\b)'], 'ALKI adalah Alur Laut Kepulauan Indonesia, jalur bagi kapal dan pesawat asing untuk melintas terus-menerus dan langsung. Ada tiga: ALKI I lewat Selat Sunda dan Karimata, ALKI II lewat Selat Lombok dan Makassar, ALKI III lewat Laut Maluku dan Laut Banda.', 'jalur saja tiga lewat mana');
+/* istilah: bedanya */
+c('istilah', ['beda|perbedaan', '\\bhaluan\\b', '\\bburitan\\b'], 'Haluan adalah bagian depan kapal, buritan adalah bagian belakang kapal.', 'beda bedanya perbedaan perbedaannya antara');
+c('istilah', ['beda|perbedaan', 'variasi', 'deviasi'], 'Variasi adalah selisih utara magnet terhadap utara sejati, berasal dari medan magnet Bumi dan tergantung tempat. Deviasi adalah penyimpangan jarum kompas karena besi dan alat listrik di kapal, dan berubah menurut haluan kapal.', 'beda bedanya perbedaan perbedaannya antara kompas magnet');
+c('istilah', ['beda|perbedaan', '\\bgt\\b|gross tonnage', '\\bdwt\\b|deadweight|\\bnt\\b'], 'GT dan NT adalah ukuran isi ruangan kapal, bukan berat: GT seluruh ruang tertutup, NT ruang muatan. DWT adalah berat yang dapat diangkut kapal, dalam ton.', 'beda bedanya perbedaan perbedaannya antara nt dwt gt');
+c('istilah', ['beda|perbedaan', 'knot', 'mil laut|nautical mile|\\bmil\\b'], 'Mil laut adalah satuan jarak, 1.852 meter. Knot adalah satuan kecepatan, satu mil laut per jam.', 'beda bedanya perbedaan perbedaannya antara');
+c('istilah', ['beda|perbedaan', '\\bcog\\b', 'heading|\\bhdg\\b'], 'Heading adalah arah hadap haluan kapal. COG adalah arah gerak kapal yang sebenarnya di atas dasar laut, sesudah dipengaruhi arus dan angin.', 'beda bedanya perbedaan perbedaannya antara');
+c('istilah', ['beda|perbedaan', 'pasang purnama', 'perbani'], 'Pasang purnama terjadi saat bulan baru dan bulan purnama: air pasang paling tinggi dan surut paling rendah. Pasang perbani terjadi saat bulan separuh: beda pasang dan surutnya paling kecil.', 'beda bedanya perbedaan perbedaannya antara');
+c('istilah', ['pasang purnama|spring tide', 'kapan|terjadi|saat'], 'Pasang purnama terjadi saat bulan baru dan bulan purnama, ketika Matahari, Bulan, dan Bumi segaris.', 'terjadi kapan saat ketika');
+c('istilah', ['pasang perbani|neap tide', 'kapan|terjadi|saat'], 'Pasang perbani terjadi saat bulan separuh (kuartal pertama dan ketiga), ketika tarikan Bulan dan Matahari saling tegak lurus.', 'terjadi kapan saat ketika');
+c('istilah', ['pasang surut|pasang naik|air laut pasang|laut pasang', 'kenapa|mengapa|sebab|penyebab|disebabkan|terjadi|karena'], 'Pasang surut terjadi karena gaya gravitasi Bulan, dibantu gravitasi Matahari, menarik air laut, ditambah perputaran Bumi. Karena itu sebagian besar pantai mengalami satu atau dua kali pasang setiap hari.', 'mengalami terjadi surut pasang naik air laut apa sebab penyebabnya disebabkan kenapa mengapa karena bisa', 1);
+c('istilah', ['deviasi', 'sebab|penyebab|disebabkan|karena|kenapa|mengapa'], 'Deviasi disebabkan oleh magnet kapal sendiri: besi dan baja lambung, muatan, dan alat listrik di dekat kompas. Besarnya berubah menurut haluan kapal.', 'kompas magnet sebab penyebab disebabkan karena kenapa mengapa terjadi ada', 1);
+c('istilah', ['variasi', 'sebab|penyebab|disebabkan|karena|kenapa|mengapa'], 'Variasi ada karena kutub magnet Bumi tidak berimpit dengan kutub sejatinya. Besarnya tergantung tempat dan berubah perlahan tiap tahun; nilainya tertulis di mawar pedoman pada peta.', 'kompas magnet sebab penyebab disebabkan karena kenapa mengapa terjadi ada', 1);
+c('istilah', ['(?:segel|shackle)', '(?:rantai|jangkar)|meter|depa|panjang'], 'Satu segel rantai jangkar panjangnya 27,5 meter, atau 15 depa.', 'satu 1 segel shackle rantai jangkar meter depa panjang panjangnya');
+c('istilah', ['(?:berat jenis|massa jenis|densitas|kepadatan) air laut'], 'Massa jenis air laut sekitar 1.025 kilogram per meter kubik, sedangkan air tawar sekitar 1.000.', 'rata-rata');
+c('istilah', ['(?:kadar garam|salinitas)', 'laut'], 'Kadar garam air laut rata-rata sekitar 35 gram per kilogram air, atau 3,5 persen.', 'rata-rata air');
+c('istilah', ['(?:kecepatan|cepat rambat) (?:bunyi|suara)', '(?:air|laut)'], 'Bunyi merambat di air laut sekitar 1.500 meter per detik, lebih dari empat kali kecepatannya di udara.', 'air rambat');
+c('istilah', ['rumus|menghitung|hitung|mencari', 'baringan balik|haluan balik'], 'Baringan balik didapat dengan menambah 180 derajat bila baringannya kurang dari 180, atau mengurangi 180 derajat bila 180 atau lebih. Contohnya 045 menjadi 225.', 'rumus menghitung hitung mencari cara bagaimana', 1);
+/* Indonesia */
+c('ri', ['indonesia', 'merdeka|kemerdekaan|proklamasi'], 'Indonesia merdeka pada 17 Agustus 1945. Proklamasinya dibacakan Soekarno, didampingi Mohammad Hatta, di Jakarta.', 'merdeka kemerdekaan proklamasi republik');
+c('ri', ['proklamator'], 'Proklamator kemerdekaan Indonesia adalah Soekarno dan Mohammad Hatta.', 'indonesia kemerdekaan');
+c('ri', ['lagu kebangsaan|indonesia raya', 'pencipta|menciptakan|siapa|lagu'], 'Lagu kebangsaan Indonesia adalah Indonesia Raya, ciptaan Wage Rudolf Supratman.', 'pencipta menciptakan lagu kebangsaan indonesia republik');
+c('ri', ['semboyan|motto|moto', '(?:negara|bangsa)? ?indonesia'], 'Semboyan negara Indonesia adalah Bhinneka Tunggal Ika, artinya berbeda-beda tetapi tetap satu.', 'negara bangsa republik');
+c('ri', ['semboyan|motto|moto|jalesveva', 'tni al|tni-al|angkatan laut|jayamahe'], 'Motto TNI Angkatan Laut adalah Jalesveva Jayamahe, artinya "Justru di laut kita menang".', 'indonesia tni al angkatan jayamahe jalesveva');
+c('ri', ['(?:berapa|jumlah)', 'provinsi', 'indonesia'], 'Indonesia mempunyai 38 provinsi. Yang termuda adalah Papua Barat Daya, resmi pada Desember 2022.', 'punya memiliki mempunyai total');
+c('ri', ['ibu kota (?:negara )?(?:republik )?(?:indonesia|ri|negara indonesia)|ibu kota negara kita'], 'Ibu kota negara Indonesia masih Jakarta. Pemindahan ke Ibu Kota Nusantara berlaku setelah ada Keputusan Presiden; saat pengetahuan ini ditulis, Desember 2026, saya belum menemukan keputusan itu.', 'masih kita');
+c('ri', ['(?:berapa|jumlah)', 'pulau', 'indonesia'], 'Indonesia mempunyai lebih dari 17 ribu pulau.', 'punya memiliki mempunyai total');
+c('ri', ['(?:berapa|jumlah|apa saja)', 'zona waktu|pembagian waktu|waktu indonesia'], 'Indonesia mempunyai tiga zona waktu: WIB (UTC+7), WITA (UTC+8), dan WIT (UTC+9).', 'indonesia punya memiliki saja pembagian');
+c('ri', ['hari armada'], 'Hari Armada RI diperingati setiap 5 Desember, mengenang peresmian Komando Armada pada 5 Desember 1959.', 'ri indonesia republik');
+c('ri', ['(?:hut|ulang tahun|hari jadi|lahir)', 'tni al|tni-al|angkatan laut'], 'HUT TNI Angkatan Laut jatuh pada 10 September, mengenang berdirinya BKR Laut pada 10 September 1945.', 'ulang jadi lahirnya tni al angkatan');
+c('ri', ['(?:hut|ulang tahun|hari jadi|hari) tni(?! al|-al)'], 'HUT TNI jatuh pada 5 Oktober, mengenang berdirinya Tentara Keamanan Rakyat pada 5 Oktober 1945.', 'ulang jadi');
+c('ri', ['dharma samudra|darma samudra'], 'Hari Dharma Samudera diperingati setiap 15 Januari, mengenang Pertempuran Laut Aru pada 15 Januari 1962.', '');
+c('ri', ['hari nusantara|deklarasi (?:djuanda|juanda)'], 'Hari Nusantara diperingati setiap 13 Desember, mengenang Deklarasi Djuanda tahun 1957 yang menyatakan laut di antara pulau-pulau Indonesia sebagai satu kesatuan wilayah.', '');
+c('ri', ['hari pahlawan'], 'Hari Pahlawan diperingati setiap 10 November, mengenang Pertempuran Surabaya tahun 1945.', 'indonesia');
+c('ri', ['sumpah pemuda'], 'Sumpah Pemuda diikrarkan pada 28 Oktober 1928.', '');
+c('ri', ['(?:hari lahir|kelahiran|lahirnya) pancasila'], 'Hari Lahir Pancasila diperingati setiap 1 Juni.', '');
+c('ri', ['\\b(?:isi|sebutkan|bunyi|sila)\\b', '\\bpancasila\\b'], 'Pancasila: satu, Ketuhanan Yang Maha Esa. Dua, Kemanusiaan yang adil dan beradab. Tiga, Persatuan Indonesia. Empat, Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan. Lima, Keadilan sosial bagi seluruh rakyat Indonesia.', 'sila lima kelima');
+/* bumi dan sains */
+c('bumi', ['samudra', 'terluas|terbesar|paling luas'], 'Samudra terluas di dunia adalah Samudra Pasifik.', 'dunia bumi');
+c('bumi', ['(?:titik|tempat|palung|laut)', 'terdalam|paling dalam'], 'Titik terdalam di laut adalah Challenger Deep di Palung Mariana, sekitar 10.900 meter.', 'dunia bumi titik tempat palung samudra');
+c('bumi', ['gunung', 'tertinggi|paling tinggi', 'indonesia'], 'Gunung tertinggi di Indonesia adalah Puncak Jaya di Papua, 4.884 meter.', '');
+c('bumi', ['gunung', 'tertinggi|paling tinggi'], 'Gunung tertinggi di dunia adalah Everest, sekitar 8.849 meter.', 'dunia bumi');
+c('bumi', ['danau', 'terbesar|terluas|paling (?:besar|luas)', 'indonesia'], 'Danau terbesar di Indonesia adalah Danau Toba di Sumatra Utara.', '');
+c('bumi', ['pulau', 'terbesar|paling besar|terluas', 'dunia'], 'Pulau terbesar di dunia adalah Greenland.', '');
+c('bumi', ['(?:berapa|persen|persentase)', 'permukaan bumi|bumi', 'laut|air'], 'Sekitar 71 persen permukaan Bumi tertutup laut.', 'persen persentase permukaan tertutup ditutupi bagian luas air');
+c('sains', ['air', 'membeku|beku', 'suhu|derajat|berapa'], 'Air tawar membeku pada 0 derajat Celsius. Air laut membeku pada suhu lebih rendah, sekitar minus 1,8 derajat.', 'suhu derajat celsius titik tawar');
+c('sains', ['air', 'mendidih|didih', 'suhu|derajat|berapa'], 'Air mendidih pada 100 derajat Celsius pada tekanan udara 1 atmosfer.', 'suhu derajat celsius titik');
+c('sains', ['kecepatan cahaya'], 'Kecepatan cahaya sekitar 299.792 kilometer per detik, atau hampir 300 ribu kilometer per detik.', '');
+c('sains', ['planet', 'terbesar|paling besar'], 'Planet terbesar di tata surya adalah Jupiter.', 'tata surya');
+c('sains', ['planet', '(?:terdekat|paling dekat)', 'matahari'], 'Planet yang paling dekat dengan Matahari adalah Merkurius.', 'tata surya');
+c('sains', ['(?:berapa|jumlah)', 'planet'], 'Ada delapan planet di tata surya: Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, dan Neptunus.', 'tata surya');
+c('sains', ['jarak', 'bumi', 'bulan'], 'Jarak rata-rata Bumi ke Bulan sekitar 384.400 kilometer.', 'antara rata-rata');
+c('sains', ['jarak', 'bumi', 'matahari'], 'Jarak rata-rata Bumi ke Matahari sekitar 150 juta kilometer.', 'antara rata-rata');
+
+/* ---------- singkatan: "kepanjangan X", "X singkatan dari apa", "apa itu X" ---------- */
+const SK = { cpa: ['Closest Point of Approach', 'jarak terdekat yang akan terjadi antara kapal kita dan kapal lain'], tcpa: ['Time to Closest Point of Approach', 'waktu yang tersisa sampai kedua kapal berada pada jarak terdekat'], ecdis: ['Electronic Chart Display and Information System', 'sistem peta laut elektronik yang dapat menggantikan peta kertas bila memenuhi syarat IMO'], enc: ['Electronic Navigational Chart', 'peta laut elektronik resmi terbitan badan hidrografi'], ais: ['Automatic Identification System', 'alat yang memancarkan dan menerima identitas, posisi, haluan, dan kecepatan kapal lewat VHF'], arpa: ['Automatic Radar Plotting Aid', 'alat bantu radar yang mengikuti sasaran dan menghitung CPA serta TCPA'], gps: ['Global Positioning System', 'sistem penentuan posisi dengan satelit'], gnss: ['Global Navigation Satellite System', 'sebutan umum sistem navigasi satelit, misalnya GPS, GLONASS, Galileo, dan BeiDou'], vdr: ['Voyage Data Recorder', 'perekam data pelayaran, seperti kotak hitam pada pesawat'], bnwas: ['Bridge Navigational Watch Alarm System', 'alarm yang memastikan perwira jaga di anjungan tetap waspada'], lrit: ['Long-Range Identification and Tracking', 'pelaporan posisi kapal jarak jauh lewat satelit'], radar: ['Radio Detection and Ranging', 'alat yang mengukur arah dan jarak benda dengan pantulan gelombang radio'], sonar: ['Sound Navigation and Ranging', 'alat yang mengukur arah dan jarak benda di dalam air dengan bunyi'], eta: ['Estimated Time of Arrival', 'perkiraan waktu tiba'], etd: ['Estimated Time of Departure', 'perkiraan waktu berangkat'], cog: ['Course Over Ground', 'arah gerak kapal yang sebenarnya di atas dasar laut'], sog: ['Speed Over Ground', 'kecepatan kapal di atas dasar laut'], stw: ['Speed Through Water', 'kecepatan kapal terhadap air'], xte: ['Cross Track Error', 'jarak menyimpang kapal dari garis haluan yang direncanakan'], rot: ['Rate of Turn', 'kecepatan putar kapal, dalam derajat per menit'], ukc: ['Under Keel Clearance', 'jarak antara lunas kapal dan dasar laut'], lop: ['Line of Position', 'garis baringan tempat kapal berada'], mob: ['Man Overboard', 'orang jatuh ke laut'], solas: ['Safety of Life at Sea', 'konvensi internasional untuk keselamatan jiwa di laut, yang berlaku sekarang versi 1974'], marpol: ['Marine Pollution', 'konvensi internasional tentang pencegahan pencemaran laut dan udara dari kapal, dengan enam annex'], stcw: ['Standards of Training, Certification and Watchkeeping for Seafarers', 'konvensi internasional tentang standar pelatihan, sertifikasi, dan dinas jaga pelaut'], colreg: ['Collision Regulations', 'peraturan internasional pencegahan tubrukan di laut, tahun 1972'], p2tl: ['Peraturan Pencegahan Tubrukan di Laut', 'nama Indonesia untuk COLREG 1972'], ism: ['International Safety Management', 'kode manajemen keselamatan kapal dan perusahaan'], isps: ['International Ship and Port Facility Security', 'kode keamanan kapal dan fasilitas pelabuhan'], gmdss: ['Global Maritime Distress and Safety System', 'sistem marabahaya dan keselamatan pelayaran sedunia'], dsc: ['Digital Selective Calling', 'panggilan radio digital, termasuk untuk berita bahaya'], epirb: ['Emergency Position Indicating Radio Beacon', 'pemancar darurat 406 MHz yang mengirim posisi lewat satelit'], sart: ['Search and Rescue Transponder', 'alat yang menunjukkan letak korban di radar penolong'], navtex: ['Navigational Telex', 'penerima berita keselamatan pelayaran, utamanya di 518 kHz'], mmsi: ['Maritime Mobile Service Identity', 'nomor sembilan angka pengenal stasiun radio kapal'], imo: ['International Maritime Organization', 'badan PBB untuk keselamatan pelayaran dan pencegahan pencemaran dari kapal'], iala: ['International Association of Marine Aids to Navigation and Lighthouse Authorities', 'organisasi yang mengatur sistem pelampung dan suar'], iho: ['International Hydrographic Organization', 'organisasi hidrografi internasional'], unclos: ['United Nations Convention on the Law of the Sea', 'konvensi PBB tentang hukum laut, tahun 1982'], alki: ['Alur Laut Kepulauan Indonesia', 'jalur bagi kapal dan pesawat asing untuk melintasi perairan kepulauan'], tss: ['Traffic Separation Scheme', 'bagan pemisah lalu lintas kapal'], vts: ['Vessel Traffic Service', 'layanan pemantauan dan pengaturan lalu lintas kapal dari darat'], sar: ['Search and Rescue', 'pencarian dan pertolongan'], sopep: ['Shipboard Oil Pollution Emergency Plan', 'rencana darurat kapal untuk tumpahan minyak'], ows: ['Oily Water Separator', 'alat pemisah minyak dari air bilga'], smcp: ['Standard Marine Communication Phrases', 'kalimat baku komunikasi maritim dari IMO'], gt: ['Gross Tonnage', 'ukuran isi seluruh ruang tertutup kapal, bukan berat'], nt: ['Net Tonnage', 'ukuran isi ruang muatan kapal, bukan berat'], dwt: ['Deadweight Tonnage', 'berat muatan, bahan bakar, air, perbekalan, dan awak yang dapat diangkut kapal'], loa: ['Length Overall', 'panjang seluruh kapal dari ujung depan sampai ujung belakang'], lbp: ['Length Between Perpendiculars', 'panjang kapal antara garis tegak depan dan garis tegak belakang'], gm: ['jarak G ke M, tinggi metasentrum', 'jarak dari titik berat ke metasentrum; bila positif, kapal kembali tegak sesudah miring kecil'], utc: ['Coordinated Universal Time', 'waktu acuan dunia; WIB sama dengan UTC+7'], gmt: ['Greenwich Mean Time', 'waktu rata-rata Greenwich, untuk keperluan sehari-hari sama dengan UTC'], wib: ['Waktu Indonesia Barat', 'UTC+7'], wita: ['Waktu Indonesia Tengah', 'UTC+8'], wit: ['Waktu Indonesia Timur', 'UTC+9'], tni: ['Tentara Nasional Indonesia', ''], kri: ['Kapal Perang Republik Indonesia', ''], kal: ['Kapal Angkatan Laut', ''], kasal: ['Kepala Staf Angkatan Laut', ''], pushidrosal: ['Pusat Hidro-Oseanografi TNI Angkatan Laut', 'penerbit resmi peta laut Indonesia'], bmkg: ['Badan Meteorologi, Klimatologi, dan Geofisika', ''], lst: ['Landing Ship Tank', 'kapal pendarat yang membawa tank dan kendaraan sampai ke pantai'], lpd: ['Landing Platform Dock', 'kapal pendarat dengan dok di buritan untuk kapal pendarat kecil'], tros: null, rjp: ['Resusitasi Jantung Paru', 'pertolongan dengan menekan dada dan memberi napas bantuan'] };
+const ALIAS = { ptcpa: 'tcpa', colregs: 'colreg', xtd: 'xte', 'man overboard': 'mob', 'man over board': 'mob', 'closest point of approach': 'cpa' };
+/* ---------- istilah: "apa itu X", "pengertian X" ---------- */
+const IST = [
+  ['mil laut|nautical mile', 'Mil laut adalah satuan jarak di laut, 1.852 meter, kira-kira sama dengan satu menit busur lintang.'], ['knot', 'Knot adalah satuan kecepatan kapal: satu mil laut per jam, atau 1,852 kilometer per jam.'],
+  ['haluan(?: kapal)?', 'Haluan punya dua arti: bagian depan kapal, dan arah yang dituju kapal, misalnya haluan 090.'], ['buritan', 'Buritan adalah bagian belakang kapal.'], ['lambung(?: kapal)?', 'Lambung adalah badan luar kapal. Lambung kiri disebut port, lambung kanan disebut starboard.'], ['anjungan', 'Anjungan adalah ruang tempat kapal dikemudikan dan dinas jaga navigasi dilakukan.'], ['lunas(?: kapal)?|keel', 'Lunas adalah bagian memanjang paling bawah pada dasar kapal, seperti tulang punggungnya.'],
+  ['draft|draught|draf|sarat(?: air| kapal)?', 'Draft atau sarat kapal adalah jarak tegak dari garis air sampai bagian bawah lunas.'], ['freeboard|lambung timbul|lambung bebas', 'Lambung timbul adalah jarak tegak dari garis air sampai geladak lambung timbul, di tengah panjang kapal.'], ['trim', 'Trim adalah selisih sarat depan dan sarat belakang kapal.'], ['senget|kemiringan kapal', 'Senget atau list adalah kemiringan tetap kapal ke satu sisi, misalnya karena muatan tidak rata.'], ['displacement|displasemen|berat benaman', 'Displasemen adalah berat air yang dipindahkan kapal, sama dengan berat kapal beserta seluruh isinya.'], ['ballast|balas|air balas', 'Ballast adalah pemberat, biasanya air laut di tangki, untuk mengatur stabilitas, sarat, dan trim kapal.'], ['stabilitas(?: kapal)?', 'Stabilitas adalah kemampuan kapal untuk kembali tegak sesudah dimiringkan oleh gaya dari luar.'], ['metasentrum|metacenter|titik metasentrum', 'Metasentrum (M) adalah titik potong garis gaya apung dengan garis tengah kapal saat kapal miring kecil. Bila M di atas titik berat G, kapal stabil.'],
+  ['variasi(?: kompas| magnet)?|deklinasi magnet', 'Variasi adalah sudut antara utara sejati dan utara magnet. Besarnya tergantung tempat, berubah perlahan tiap tahun, dan tertulis di mawar pedoman pada peta.'], ['deviasi(?: kompas| magnet)?', 'Deviasi adalah sudut antara utara magnet dan arah utara yang ditunjuk kompas, karena besi dan alat listrik di kapal. Besarnya berubah menurut haluan.'], ['salah tunjuk(?: kompas| pedoman)?|sembir|compass error', 'Salah tunjuk kompas, atau sembir, adalah jumlah variasi dan deviasi.'], ['baringan', 'Baringan adalah arah suatu benda dilihat dari kapal, diukur 000 sampai 360 derajat searah jarum jam dari utara.'], ['baringan relatif', 'Baringan relatif adalah arah suatu benda diukur dari haluan kapal. Baringan sejati sama dengan haluan sejati ditambah baringan relatif.'], ['baringan balik', 'Baringan balik adalah arah kebalikan dari suatu baringan: ditambah atau dikurangi 180 derajat.'], ['dead reckoning|duga|posisi duga', 'Dead reckoning adalah menduga posisi dari posisi terakhir dengan haluan, kecepatan, dan waktu.'], ['great circle|lingkaran besar', 'Lingkaran besar adalah jarak terpendek antara dua tempat di permukaan Bumi. Haluannya berubah terus sepanjang pelayaran.'], ['rhumb line|loksodrom|garis loksodrom', 'Loksodrom atau rhumb line adalah garis dengan haluan tetap. Di peta Mercator tampak sebagai garis lurus.'], ['chart datum|muka surutan(?: peta)?', 'Muka surutan peta adalah permukaan acuan kedalaman di peta laut. Letaknya sangat rendah, sehingga kedalaman sebenarnya hampir selalu lebih dari angka di peta.'], ['lintang', 'Lintang adalah jarak sudut suatu tempat dari khatulistiwa, 0 sampai 90 derajat ke utara atau selatan.'], ['bujur', 'Bujur adalah jarak sudut suatu tempat dari meridian Greenwich, 0 sampai 180 derajat ke timur atau barat.'],
+  ['depa|fathom', 'Depa atau fathom adalah satuan kedalaman, 1,83 meter, atau 6 kaki.'], ['kabel|cable length', 'Kabel adalah sepersepuluh mil laut, sekitar 185 meter.'], ['pasang purnama|spring tide', 'Pasang purnama adalah pasang dengan beda pasang dan surut paling besar. Terjadi saat bulan baru dan bulan purnama.'], ['pasang perbani|neap tide', 'Pasang perbani adalah pasang dengan beda pasang dan surut paling kecil. Terjadi saat bulan separuh.'], ['alun|swell', 'Alun atau swell adalah gelombang panjang yang datang dari angin di tempat jauh, dan tetap berjalan walau anginnya sudah reda.'], ['lego jangkar', 'Lego jangkar adalah menurunkan jangkar untuk berlabuh.'], ['hibob(?: jangkar)?', 'Hibob jangkar adalah menarik jangkar naik.'], ['olah gerak', 'Olah gerak adalah menggerakkan kapal dengan mesin, kemudi, tali, atau jangkar untuk maksud tertentu, misalnya sandar atau menghindar.'], ['port|port side', 'Port adalah sisi kiri kapal bila menghadap ke haluan.'], ['starboard', 'Starboard adalah sisi kanan kapal bila menghadap ke haluan.'], ['mawar pedoman|compass rose', 'Mawar pedoman adalah lingkaran arah pada peta laut. Di dalamnya tertulis variasi magnet beserta perubahan tahunannya.'], ['garis pangkal lurus kepulauan', 'Garis pangkal lurus kepulauan menghubungkan titik terluar pulau dan karang kering terluar kepulauan.'], ['lintas damai|hak lintas damai|innocent passage', 'Lintas damai adalah hak kapal asing melewati laut teritorial secara terus-menerus dan cepat, tanpa mengganggu perdamaian dan keamanan negara pantai.'], ['simpul tiang|bowline', 'Simpul tiang atau bowline membentuk mata tali yang tidak menyempit saat ditarik dan mudah dibuka lagi.'], ['pandu(?: kapal)?|pilot kapal', 'Pandu adalah pelaut ahli perairan setempat yang membantu nakhoda melayarkan kapal di pelabuhan atau alur tertentu.'], ['nakhoda|nahkoda', 'Nakhoda adalah pemimpin tertinggi di kapal niaga, yang bertanggung jawab atas kapal, awak, dan muatannya.'], ['dermaga', 'Dermaga adalah bangunan tempat kapal bersandar dan ditambatkan.'], ['mercusuar|menara suar', 'Mercusuar adalah menara dengan lampu berciri tertentu untuk membantu pelaut menentukan posisi.']
+].map(([k, j]) => ({ re: new RegExp('^(?:' + k + ')$'), cari: new RegExp('\\b(?:' + k + ')\\b'), j }));
+
+/* ---------- tabel ---------- */
+const PROV = { aceh: 'Banda Aceh', 'nanggroe aceh darussalam': 'Banda Aceh', 'sumatra utara': 'Medan', 'sumatra barat': 'Padang', riau: 'Pekanbaru', 'kepulauan riau': 'Tanjungpinang', jambi: 'Jambi', 'sumatra selatan': 'Palembang', 'bangka belitung': 'Pangkalpinang', 'kepulauan bangka belitung': 'Pangkalpinang', bengkulu: 'Bengkulu', lampung: 'Bandar Lampung', banten: 'Serang', 'jawa barat': 'Bandung', 'jawa tengah': 'Semarang', yogyakarta: 'Yogyakarta', 'di yogyakarta': 'Yogyakarta', 'daerah istimewa yogyakarta': 'Yogyakarta', 'jawa timur': 'Surabaya', bali: 'Denpasar', 'nusa tenggara barat': 'Mataram', ntb: 'Mataram', 'nusa tenggara timur': 'Kupang', ntt: 'Kupang', 'kalimantan barat': 'Pontianak', 'kalimantan tengah': 'Palangka Raya', 'kalimantan selatan': 'Banjarbaru', 'kalimantan timur': 'Samarinda', 'kalimantan utara': 'Tanjung Selor', 'sulawesi utara': 'Manado', gorontalo: 'Gorontalo', 'sulawesi tengah': 'Palu', 'sulawesi barat': 'Mamuju', 'sulawesi selatan': 'Makassar', 'sulawesi tenggara': 'Kendari', maluku: 'Ambon', 'maluku utara': 'Sofifi', papua: 'Jayapura', 'papua barat': 'Manokwari', 'papua barat daya': 'Sorong', 'papua selatan': 'Merauke', 'papua tengah': 'Nabire', 'papua pegunungan': 'Wamena, di Kabupaten Jayawijaya' };
+const NEG = { malaysia: 'Kuala Lumpur', singapura: 'Singapura', brunei: 'Bandar Seri Begawan', 'brunei darussalam': 'Bandar Seri Begawan', thailand: 'Bangkok', vietnam: 'Hanoi', filipina: 'Manila', kamboja: 'Phnom Penh', laos: 'Vientiane', myanmar: 'Naypyidaw', 'timor leste': 'Dili', 'papua nugini': 'Port Moresby', australia: 'Canberra', 'selandia baru': 'Wellington', jepang: 'Tokyo', 'korea selatan': 'Seoul', 'korea utara': 'Pyongyang', china: 'Beijing', cina: 'Beijing', tiongkok: 'Beijing', india: 'New Delhi', pakistan: 'Islamabad', bangladesh: 'Dhaka', 'arab saudi': 'Riyadh', 'uni emirat arab': 'Abu Dhabi', qatar: 'Doha', kuwait: 'Kuwait City', oman: 'Muskat', yaman: 'Sanaa', yordania: 'Amman', lebanon: 'Beirut', turki: 'Ankara', mesir: 'Kairo', maroko: 'Rabat', kenya: 'Nairobi', nigeria: 'Abuja', 'amerika serikat': 'Washington, D.C.', amerika: 'Washington, D.C.', kanada: 'Ottawa', meksiko: 'Mexico City', brasil: 'Brasília', argentina: 'Buenos Aires', chili: 'Santiago', peru: 'Lima', rusia: 'Moskow', inggris: 'London', prancis: 'Paris', perancis: 'Paris', jerman: 'Berlin', italia: 'Roma', spanyol: 'Madrid', portugal: 'Lisbon', belanda: 'Amsterdam, sedangkan pemerintahannya di Den Haag', belgia: 'Brussel', swiss: 'Bern', austria: 'Wina', swedia: 'Stockholm', norwegia: 'Oslo', denmark: 'Kopenhagen', finlandia: 'Helsinki', yunani: 'Athena', polandia: 'Warsawa', ukraina: 'Kyiv' };
+const PRES = ['Soekarno', 'Soeharto', 'B.J. Habibie', 'Abdurrahman Wahid (Gus Dur)', 'Megawati Soekarnoputri', 'Susilo Bambang Yudhoyono', 'Joko Widodo', 'Prabowo Subianto'], KE = ['pertama', 'kedua', 'ketiga', 'keempat', 'kelima', 'keenam', 'ketujuh', 'kedelapan'];
+const SELAT = [['jawa', 'sumatra', 'Selat Sunda'], ['jawa', 'bali', 'Selat Bali'], ['bali', 'lombok', 'Selat Lombok'], ['lombok', 'sumbawa', 'Selat Alas'], ['kalimantan', 'sulawesi', 'Selat Makassar'], ['jawa', 'madura', 'Selat Madura'], ['sumatra', 'malaysia', 'Selat Malaka'], ['sumatra', 'semenanjung malaya', 'Selat Malaka'], ['sumatra', 'bangka', 'Selat Bangka'], ['bangka', 'belitung', 'Selat Gelasa'], ['belitung', 'kalimantan', 'Selat Karimata'], ['sumatra', 'kalimantan', 'Selat Karimata'], ['alor', 'timor', 'Selat Ombai'], ['singapura', 'batam', 'Selat Singapura']];
+const ANX = [['Annex I', 'pencegahan pencemaran oleh minyak'], ['Annex II', 'pengendalian pencemaran oleh bahan cair beracun yang diangkut secara curah'], ['Annex III', 'pencegahan pencemaran oleh bahan berbahaya dalam kemasan'], ['Annex IV', 'pencegahan pencemaran oleh kotoran (sewage) dari kapal'], ['Annex V', 'pencegahan pencemaran oleh sampah dari kapal'], ['Annex VI', 'pencegahan pencemaran udara dari kapal']];
+const SOL = { '1': 'ketentuan umum', '2-1': 'konstruksi, stabilitas, permesinan, dan listrik', '2-2': 'perlindungan, deteksi, dan pemadaman kebakaran', '3': 'alat dan pengaturan keselamatan jiwa', '4': 'komunikasi radio (GMDSS)', '5': 'keselamatan navigasi', '6': 'pengangkutan muatan dan bahan bakar', '7': 'pengangkutan barang berbahaya', '8': 'kapal nuklir', '9': 'manajemen keselamatan pengoperasian kapal (ISM Code)', '10': 'kapal berkecepatan tinggi', '11-1': 'tindakan khusus untuk meningkatkan keselamatan maritim', '11-2': 'tindakan khusus untuk meningkatkan keamanan maritim (ISPS Code)', '12': 'keselamatan tambahan untuk kapal curah', '13': 'verifikasi kepatuhan', '14': 'kapal di perairan kutub', '15': 'kapal yang mengangkut personel industri' };
+const ROM = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12, xiii: 13, xiv: 14, xv: 15, satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10 }, bil = w => /^\d+$/.test(w) ? +w : ROM[w] || 0;
+const BF = [[0, 0, 'tenang', 0], [1, 3, 'teduh', 0.1], [4, 6, 'sepoi lemah', 0.2], [7, 10, 'sepoi lembut', 0.6], [11, 16, 'sepoi sedang', 1], [17, 21, 'sepoi segar', 2], [22, 27, 'sepoi kuat', 3], [28, 33, 'hampir badai', 4], [34, 40, 'badai (gale)', 5.5], [41, 47, 'badai kuat (strong gale)', 7], [48, 55, 'badai besar (storm)', 9], [56, 63, 'badai hebat (violent storm)', 11.5], [64, 999, 'topan (hurricane)', 14]];
+const SS = ['0 meter', 'sampai 0,1 meter', '0,1 sampai 0,5 meter', '0,5 sampai 1,25 meter', '1,25 sampai 2,5 meter', '2,5 sampai 4 meter', '4 sampai 6 meter', '6 sampai 9 meter', '9 sampai 14 meter', 'lebih dari 14 meter'];
+const kom = n => String(n).replace('.', ',');
+const bfTeks = i => 'Beaufort ' + i + ', ' + BF[i][2] + ': angin ' + (i === 0 ? 'kurang dari 1 knot' : i === 12 ? '64 knot atau lebih' : BF[i][0] + ' sampai ' + BF[i][1] + ' knot') + (i ? ', tinggi gelombang di laut lepas sekitar ' + kom(BF[i][3]) + ' meter' + (i === 12 ? ' atau lebih' : '') : ', laut seperti cermin') + '.';
+
+/* tabel(s) → { j, s, sisa } atau null */
+function tabel(s) {
+  let m; const beri = (j, sb, luar, b) => ({ j, s: sb, sisa: sisa(luar, b) });
+  if ((m = /\bibu kota (?:dari )?(provinsi |negara )?(?:dari )?(.+)$/.exec(s.trim()))) {
+    const ekor = m[2].split(' '); for (let n = Math.min(4, ekor.length); n >= 1; n--) { const nm = ekor.slice(0, n).join(' '), lebih = ekor.slice(n).join(' '), dpn = s.trim().slice(0, m.index); const P = PROV[nm], N = NEG[nm]; if (P && m[1] !== 'negara ' && !(N && !m[1])) return beri('Ibu kota Provinsi ' + nm.replace(/\b(?:ntb|ntt|di)\b/g, x => x.toUpperCase()).replace(/\b[a-z]/g, x => x.toUpperCase()) + ' adalah ' + P + '.', 'ri', dpn + ' ' + lebih, 'kota'); if (N && m[1] !== 'provinsi ') return beri('Ibu kota ' + nm.replace(/\b[a-z]/g, x => x.toUpperCase()) + ' adalah ' + N + '.', 'bumi', dpn + ' ' + lebih, 'kota'); }
+  }
+  if (/\bpresiden\b/.test(s) && !/\bwakil\b/.test(s) && (m = new RegExp('\\bpresiden (?:republik indonesia |indonesia |ri )?(?:yang )?(?:ke ?-? ?(\\d)|(' + KE.join('|') + '))\\b').exec(s))) { const n = m[1] ? +m[1] : KE.indexOf(m[2]) + 1; if (n >= 1 && n <= 8) return beri('Presiden ' + KE[n - 1] + ' Republik Indonesia adalah ' + PRES[n - 1] + '.', 'ri', s.replace(m[0], ' '), 'republik indonesia ri kita'); }
+  if (/\bselat\b/.test(s) && /\b(?:memisahkan|antara|di antara|pemisah|menghubungkan|penghubung)\b/.test(s)) for (const [a, b, n] of SELAT) if (new RegExp('\\b' + a + '\\b').test(s) && new RegExp('\\b' + b + '\\b').test(s)) return beri(n + ' memisahkan ' + (a === 'semenanjung malaya' ? a : 'Pulau ' + a.replace(/^./, x => x.toUpperCase())) + ' dan ' + (/malay/.test(b) ? 'Semenanjung Malaya' : 'Pulau ' + b.replace(/^./, x => x.toUpperCase())) + '.', 'bumi', s.replace(new RegExp('\\b(?:' + a + '|' + b + ')\\b', 'g'), ' '), 'selat memisahkan antara pemisah menghubungkan penghubung pulau');
+  if (/\bmarpol\b/.test(s) && (m = /\b(?:annex|lampiran) (\w+)\b/.exec(s)) && bil(m[1]) >= 1 && bil(m[1]) <= 6) { const a = ANX[bil(m[1]) - 1]; return beri('MARPOL ' + a[0] + ' mengatur ' + a[1] + '.', 'marpol', s.replace(m[0], ' '), 'marpol'); }
+  if (/\bsolas\b/.test(s) && (m = /\b(?:bab|chapter) (\w+)(?:[ -]([12])\b)?/.exec(s))) { const k = bil(m[1]) + (m[2] ? '-' + m[2] : ''); if (SOL[k]) return beri('SOLAS bab ' + m[1].toUpperCase() + (m[2] ? '-' + m[2] : '') + ' mengatur ' + SOL[k] + '.', 'solas', s.replace(m[0], ' '), 'solas'); }
+  if (/\b(?:beaufort|bf|bofort)\b/.test(s)) {
+    if ((m = /\b(\d{1,3}) ?(?:knot|kts?)\b/.exec(s))) { const v = +m[1], i = BF.findIndex(b => v >= b[0] && v <= b[1]); if (i >= 0) return beri('Angin ' + v + ' knot termasuk ' + bfTeks(i), 'bf', s.replace(m[0], ' '), 'angin skala beaufort bf bofort termasuk masuk kecepatan'); }
+    if ((m = /\b(?:beaufort|bf|bofort)(?: skala| nomor| force)? (\d{1,2}|\w+)\b/.exec(s)) && (/^\d+$/.test(m[1]) ? +m[1] <= 12 : ROM[m[1]] && !/^[ivx]+$/.test(m[1]))) return beri(bfTeks(bil(m[1])), 'bf', s.replace(m[0], ' '), 'angin anginnya skala kecepatan knot gelombang tinggi keadaan');
+    if (/\b(?:skala )?beaufort\b/.test(s)) return beri('Skala Beaufort menyatakan kekuatan angin dari 0 (tenang) sampai 12 (topan, 64 knot atau lebih), berdasarkan keadaan laut yang terlihat.', 'bf', s, 'skala beaufort angin');
+  }
+  if ((m = /\b(?:sea state|keadaan laut|state) (\d)\b/.exec(s))) return beri('Sea state ' + m[1] + ': tinggi gelombang signifikan ' + SS[+m[1]] + '.', 'bf', s.replace(m[0], ' '), 'gelombang tinggi tingginya ombak meter');
+  return null;
+}
+/* "apa itu X" / "kepanjangan X" / "X itu apa" → sasaran X */
+const TANYA = /\b(?:apa(?:kah)?(?: itu| sih| yang dimaksud(?: dengan)?| arti(?:nya)?| kepanjangan(?:nya)?| singkatan(?:nya)?)?|arti(?:nya)?|kepanjangan(?:nya)?|panjangan(?:nya)?|singkatan(?:nya)?|pengertian(?:nya)?|definisi(?:nya)?|maksud(?:nya)?|istilah|jelaskan|terangkan|singkat dari|kepanjangan dari)\b/;
+function istilah(s) {
+  if (!TANYA.test(s)) return null; const inti = s.split(' ').filter(w => w && !UMUM.has(w) && !/^(?:radar|dunia|kalau)$/.test(w)), t = inti.join(' '), t2 = s.split(' ').filter(w => w && !UMUM.has(w)).join(' ');
+  for (const x of [t, t2, s.replace(new RegExp(TANYA.source, 'g'), ' ').replace(/\b(?:itu|ini|ya|sih|dalam|pada|di|dari|adalah|navigasi|pelayaran|dunia|maritim|yang|dimaksud|dengan|tentang|apa|secara|singkat|istilah|tolong|coba|dong|berarti|disebut)\b/g, ' ').replace(/\s+/g, ' ').trim()]) {
+    if (!x) continue; const k = ALIAS[x] || x; if (SK[k]) return { j: k.toUpperCase().replace('PUSHIDROSAL', 'Pushidrosal') + (k === 'gm' ? ' adalah ' : ' adalah singkatan dari ') + SK[k][0] + (SK[k][1] ? ', ' + (/^(?:UTC|yang)/.test(SK[k][1]) ? '' : 'yaitu ') + SK[k][1] : '') + '.', s: 'singkat', sisa: [] };
+    const d = IST.find(i => i.re.test(x)); if (d) return { j: d.j, s: 'istilah', sisa: [] };
+  }
+  const p = inti.map(w => ALIAS[w] || w).find(w => SK[w] && w.length >= 3); return p ? { j: p.toUpperCase() + ' adalah singkatan dari ' + SK[p][0] + (SK[p][1] ? ', yaitu ' + SK[p][1] : '') + '.', s: 'singkat', sisa: ['?'] } : null;
+}
+function kartu(s) {
+  const out = []; for (const k of K) { if (!k.k.every(r => { r.lastIndex = 0; return r.test(s); })) continue; let t = s; for (const r of k.k) t = t.replace(r, ' '); const w = sisa(t, k.b); if (!k.y && /\b(?:kenapa|mengapa)\b/.test(s)) w.push('kenapa'); out.push({ j: k.j, s: k.s, sisa: k.y ? w.filter(x => !/^(?:kenapa|mengapa|bagaimana|cara)$/.test(x)) : w, y: k.y }); }
+  return out;
+}
+function cocok(teks) { const s = bersih(teks); if (s.length < 5 || s.length > 170) return []; const out = kartu(s), t = tabel(s), i = istilah(s); if (t) out.push(t); if (i) out.push(i); return out.sort((a, b) => a.sisa.length - b.sisa.length); }
+/* jawab(teks): hanya bila seluruh kalimat dikenali */
+function jawab(teks) { const s = bersih(teks), c0 = cocok(teks)[0]; if (!c0 || c0.sisa.length || (TOLAK.test(s) && !c0.y && !/\btidak (?:terkendali|dapat dikendalikan)\b/.test(s))) return null; return { jawab: c0.j, dari: SUMBER[c0.s], s: c0.s }; }
+/* bahan(teks): paling banyak dua kartu yang polanya cocok; untuk dibaca otak AI */
+function bahan(teks) { return [...new Set(cocok(teks).filter(x => x.sisa.length <= 6).slice(0, 2).map(x => x.j))].join(' | '); }
+NK.pustaka = { jawab, bahan, SUMBER, jumlah: K.length + IST.length + Object.keys(SK).filter(k => SK[k]).length + Object.keys(PROV).length + Object.keys(NEG).length + PRES.length + SELAT.length + 6 + Object.keys(SOL).length + 13 + 10, _: { K, SK, IST, PROV, NEG, tabel, istilah, bersih } };
 })(globalThis.NK = globalThis.NK || {});
 
 /* ===== 26-catalog.js ===== */
@@ -5793,6 +6155,7 @@ const DEF = {
   theme: 'dark', converse: false, shortcut: 'Control+Shift+Space', desktopOn: false, uiv: 2,
   /* hanya perangkat ini (tidak disinkronkan): mendengarkan terus-menerus, kunci suara, kunci Face ID, notifikasi */
   handsFree: true, voiceLock: false, voiceStrict: 'normal', listenMode: 'smart', noWake: true, engageSec: 30, faceLock: false, lockAfter: 120, notifAuto: 'ringkas', arbitrate: true, laptopOn: true, netMode: 'auto',
+  onlineBrainOn: false, onlineBrainProvider: '', onlineBrainKey: '', onlineBrainModel: '', onlineBrainEndpoint: '', onlineBrainWhen: '',      // otak online (91-online): hanya di perangkat ini, tidak disinkronkan dan tidak ikut berkas cadangan
   /* AI di perangkat (hanya perangkat ini): bahasa pengenal suara, mesin pendengaran, HUD mengambang, dll. */
   /* dynamicIsland bawaan OFF: banyak perangkat (mis. iPhone 14 Pro ke atas) sudah punya Dynamic Island asli perangkat keras; pil status buatan aplikasi di atasnya hanya membingungkan/bertumpuk. Tetap tersedia sebagai pilihan di Pengaturan bagi yang mau. */
   uiLang: 'id', sttLang: 'id', sttEngine: 'auto', dynamicIsland: false, irHubUrl: '', selfCheckAt: 0,
@@ -11617,7 +11980,7 @@ function buildCompact(c) {
   const system = ['Kamu ID NAVY ("Ai Di Nevi"), asisten suara pribadi milik pengguna; berjalan sepenuhnya di perangkatnya. ' + style, rule, tools, honest, sk.text ? 'Peran: ' + cut(sk.text, 260) : ''].filter(Boolean).join('\n\n');
   /* konteks volatil, dipangkas menurut anggaran perangkat */
   const netNote = c.netless ? NET_NOTE : '';          // penting untuk kejujuran: tidak boleh terpotong oleh anggaran konteks yang kecil (juga tidak oleh pemotongan kedua di 87-ia.js)
-  const max = Math.max(160, (NK.ia && NK.ia.plan && NK.ia.plan.prompt && NK.ia.plan.prompt.ctxChars) || 700) + (netNote ? netNote.length + 1 : 0) + (c.rumit ? 110 : 0) + (c.knowledge ? 200 : 0);
+  const max = Math.max(160, (NK.ia && NK.ia.plan && NK.ia.plan.prompt && NK.ia.plan.prompt.ctxChars) || 700) + (netNote ? netNote.length + 1 : 0) + (c.rumit ? 110 : 0) + (c.knowledge ? Math.min(460, c.knowledge.length + 30) : 0);      // kartu pustaka tidak boleh terpotong di tengah kalimat
   const now = c.now || new Date(); let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) {}
   const parts = (c.rumit && !sk.screen ? ['Pertanyaan ini perlu jawaban lebih lengkap: inti jawabannya di kalimat pertama, lalu 3 sampai 6 kalimat padat.'] : []).concat([`Waktu: ${NK.fmtDateId(now)}, pukul ${NK.fmtClock(now.getTime())}${tz ? ' (' + tz + ')' : ''}.`]);
   const timers = (c.timers || []).slice(0, 3).map(t => `${t.label || 'tanpa nama'} sisa ${NK.fmtDuration((t.due - now.getTime()) / 1000)}`).join('; '); if (timers) parts.push('Timer: ' + timers + '.');
@@ -11625,10 +11988,10 @@ function buildCompact(c) {
   if (caps.length && !c.netless && caps.includes('cuaca')) parts.push('Cuaca: pakai alat cuaca.');
   const facts = (c.facts || []).map(f => f.text).filter(Boolean);
   const room = () => max - parts.join(' ').length - 12;
+  if (c.knowledge && room() > 80) parts.push('Pengetahuan terkait: ' + cut(c.knowledge, Math.min(c.knowledge.length + 1, room() - 22)) + '.');      // lebih dulu daripada profil: ini bahan jawabannya
   if (c.profile && room() > 60) parts.push('Profil: ' + cut(c.profile, Math.min(220, room() - 20)) + '.');
   if (facts.length && room() > 40) { const keep = []; for (const f of facts) { const add = cut(f, 120); if (keep.join('; ').length + add.length + 2 > room() - 12) break; keep.push(add); } if (keep.length) parts.push('Fakta tentang pengguna: ' + keep.join('; ') + '.'); }
   if (c.glossary && room() > 50) parts.push('Kosakata pengguna: ' + cut(c.glossary, Math.min(230, room() - 18)) + '.');
-  if (c.knowledge && room() > 80) parts.push('Pengetahuan terkait: ' + cut(c.knowledge, room() - 22) + '.');
   return { system, context: parts.join(' ').slice(0, max) };
 }
 
@@ -11894,12 +12257,13 @@ function cari(teks) {
 }
 /* jawaban langsung: hanya bila hampir seluruh pertanyaannya tercakup. Pertanyaan pribadi, pendapat, dan perbandingan selalu ke otak AI. */
 function tahu(teks) {
+  { const k = NK.pustaka && NK.pustaka.jawab(teks); if (k) return { judul: '', jawab: k.jawab, dari: k.dari, p: 'pustaka', id: null }; }      // 23-pustaka: polanya ketat, jadi didahulukan
   const s = String(teks || '').trim(); if (s.length < 6 || s.length > 140 || /\b(?:menurut(?:mu| kamu| anda)|pendapat|sebaiknya saya|cerita|puisi|bandingkan|buatkan|tuliskan|kenapa|mengapa|kemarin|tadi)\b/i.test(s)) return null;
   const c = cari(s)[0]; if (!c || (c.d.jenis === 'kartu' ? isi(s).length < 2 || c.tanya < 0.82 || c.judul < 0.72 : !c.inti || c.penuh < 0.97 || c.kena < 3.5 || c.tanya < 0.7)) return null;        // bagian: salah satu istilah kuncinya harus disebut utuh, dan tidak ada kata tanya yang di luar isinya
   const nama = NK.siaga.P[c.d.p].judul, t = c.d.jawab; return { judul: c.d.judul, jawab: /[.!?]$/.test(t) ? t : t + '.', dari: nama, p: c.d.p, id: c.d.id || null };
 }
 /* bahan untuk otak AI: paling banyak dua potong yang cukup mirip */
-function bahan(teks) { return cari(teks).filter(c => c.kena >= 3.5 && (c.d.jenis === 'kartu' ? c.judul >= 0.5 && c.tanya >= 0.5 : c.inti && c.tanya >= 0.4)).slice(0, 2).map(c => c.d.judul + ' ' + c.d.jawab).join(' | '); }
+function bahan(teks) { const p = NK.pustaka ? NK.pustaka.bahan(teks) : ''; if (p) return p; return cari(teks).filter(c => c.kena >= 3.5 && (c.d.jenis === 'kartu' ? c.judul >= 0.5 && c.tanya >= 0.5 : c.inti && c.tanya >= 0.4)).slice(0, 2).map(c => c.d.judul + ' ' + c.d.jawab).join(' | '); }
 
 /* =============== obrolan ringan =============== */
 /* [pola, kalimat JARVIS[], kalimat FRIDAY[], {ya, tag}]. {S} = Tuan atau Boss. Semua kalimat dan lelucon di sini buatan sendiri. */
@@ -13277,8 +13641,16 @@ const LLM = [
   { id: 'qwen3.5-2b', label: 'Qwen3.5 2B (eksperimen)', params: 2, tier: 'quick', idq: 3.5, tools: false, experimental: true, dlMB: 1400, note: 'Generasi lebih baru dari Qwen3; hanya GPU. Dicoba lewat uji mutu.',
     gpu: { id16: 'Qwen3.5-2B-q4f16_1-MLC', id32: 'Qwen3.5-2B-q4f32_1-MLC', vram16: 2245, vram32: 2592 }, cpu: null },
   { id: 'qwen3.5-4b', label: 'Qwen3.5 4B (eksperimen)', params: 4, tier: 'default', idq: 4.5, tools: true, experimental: true, dlMB: 2700, note: 'Generasi lebih baru dari Qwen3; hanya GPU. Dicoba lewat uji mutu.',
-    gpu: { id16: 'Qwen3.5-4B-q4f16_1-MLC', id32: 'Qwen3.5-4B-q4f32_1-MLC', vram16: 3868, vram32: 4680 }, cpu: null }
+    gpu: { id16: 'Qwen3.5-4B-q4f16_1-MLC', id32: 'Qwen3.5-4B-q4f32_1-MLC', vram16: 3868, vram32: 4680 }, cpu: null },
+  /* LFM3 1,7B (Liquid AI): GGUF saja, jadi memakai llama.cpp. ggpu = berkas GGUF yang SAMA dijalankan di GPU (WebGPU) — satu unduhan untuk prosesor dan grafis.
+     obrol 'bawaan' = pakai templat obrolan yang tersimpan di berkas modelnya (bukan rakitan ChatML Qwen). samp = pengaturan yang disarankan pembuatnya. needMB masih PERKIRAAN (bobot 1,05–1,1 GB + cache + kerja). */
+  { id: 'lfm3-1.7b', label: 'LFM3 1,7B (eksperimen)', params: 1.7, tier: 'quick', idq: 3.6, tools: true, experimental: true, dlMB: 1050, note: 'Ringan (±1 GB) dan patuh pada perintah; pengetahuan umumnya terbatas. Jalan di prosesor maupun grafis.',
+    gpu: null, ggpu: { needMB: 1350 }, obrol: 'bawaan', samp: { temp: 0.1, top_k: 50, repeat_penalty: 1.1 },
+    cpu: { src: [['LiquidAI/LFM3-1.7B-GGUF', 'LFM3-1.7B-Q4_K_M.gguf'], ['bartowski/LFM3-1.7B-GGUF', 'LFM3-1.7B-Q4_K_M.gguf']], ramMB: 1350 } }
 ];
+/* mesin: 'webllm' = GPU lewat WebLLM | 'wllama-gpu' = GPU lewat llama.cpp | 'wllama' = prosesor lewat llama.cpp */
+const ENGINES = ['webllm', 'wllama-gpu', 'wllama'];
+const isGpuEngine = e => e === 'webllm' || e === 'wllama-gpu';
 
 /* ---------- pengenal suara (Whisper lewat transformers.js / ONNX Runtime Web) ----------
    repos: dicoba berurutan (yang ada di Hugging Face dipakai). gpu = encoder fp32 + decoder q4 (WebGPU); wasm = q8 (CPU). */
@@ -13402,6 +13774,12 @@ function fitEngine(m, hw, engine, measured) {
     const f16 = hw.gpu.f16 && m.gpu.id16, need = f16 ? m.gpu.vram16 : m.gpu.id32 ? m.gpu.vram32 : 0, id = f16 ? m.gpu.id16 : m.gpu.id32;
     if (!id || !need) return { id: m.id, engine, level: 'no', fits: false, need: 0, tps: 0, pre: 0, why: 'Butuh GPU dengan fitur shader-f16.' };
     c = { engine, quant: f16 ? 'f16' : 'f32', need, budget: gb.budgetMB, tps: gb.bw / wGB, pre: gb.gflops / flop, id, measuredHw: !!(gb.measuredBw || gb.measuredFlops) };
+  } else if (engine === 'wllama-gpu') {
+    /* llama.cpp di GPU: berkas GGUF yang sama dengan CPU. Kernel WebGPU-nya belum seefisien WebLLM → perkiraan awal 0,7×; hasil ukur nyata menggantikannya. */
+    const gb = gpuBudget(hw); if (!m.ggpu || !m.cpu || gb.budgetMB <= 0 || !hw.gpu.f16) return null;
+    if (hw.gpu.kind === 'intel') return null;                            // diuji 31 Des 2026 di UHD 620 (ThinkPad X1 Yoga): 2,8 token/dtk, 7 token/dtk membaca, dan mesin berhenti pada prompt alat ±545 token → pakai prosesor
+    if (hw.gpu.maxBufMB > 0 && hw.gpu.maxBufMB < 256) return { id: m.id, engine, level: 'no', fits: false, need: m.ggpu.needMB, tps: 0, pre: 0, why: 'Batas buffer WebGPU terlalu kecil untuk model ini; memakai CPU.' };
+    c = { engine, quant: 'q4', need: m.ggpu.needMB, budget: gb.budgetMB, tps: gb.bw / wGB * 0.7, pre: gb.gflops / flop * 0.7, id: m.cpu.src[0][1], threads: cpuBudget(hw).threads, measuredHw: !!(gb.measuredBw || gb.measuredFlops) };
   } else {
     const cb = cpuBudget(hw); if (!m.cpu || cb.ramMB <= 0) return null;
     c = { engine, quant: 'q4', need: m.cpu.ramMB, budget: cb.ramMB, tps: cb.bw / wGB, pre: cb.gflops / flop, id: m.cpu.src[0][1], threads: cb.threads, measuredHw: !!(hw.bench && (hw.bench.memGBs || hw.bench.cpuGflops)) };
@@ -13420,20 +13798,22 @@ function fitEngine(m, hw, engine, measured) {
    banned: fungsi (kunci "model:mesin") → true bila mesin itu baru gagal di perangkat ini dan harus dilewati. */
 function fit(m, hw, measured, banned) {
   const out = { id: m.id, engine: null, quant: null, need: 0, tps: 0, pre: 0, level: 'no', why: '' };
-  const cands = ['webllm', 'wllama'].map(e => fitEngine(m, hw, e, measured)).filter(Boolean).filter(c => !(banned && banned(m.id + ':' + c.engine)));
+  const cands = ENGINES.map(e => fitEngine(m, hw, e, measured)).filter(Boolean).filter(c => !(banned && banned(m.id + ':' + c.engine)));
   const rank = { ok: 2, slow: 1, no: 0 };
   /* iGPU Intel tanpa shader-f16 (mis. Intel UHD 620) sering gagal/OOM pada WebLLM q4f32: dahulukan CPU WASM multi-inti bila tersedia & layak. */
   const preferCpu = !!(hw.gpu && hw.gpu.kind === 'intel' && !hw.gpu.f16 && hw.ramGB >= 8 && hw.wasm && hw.wasm.simd);
-  const engOrder = e => (preferCpu ? (e === 'wllama' ? -1 : 1) : (e === 'webllm' ? -1 : 1));
+  const engOrder = e => (preferCpu ? (e === 'wllama' ? -1 : 1) : (isGpuEngine(e) ? -1 : 1));
   cands.sort((a, b) => rank[b.level] - rank[a.level] || engOrder(a.engine) - engOrder(b.engine) || b.tps - a.tps);
-  const c = cands[0]; if (!c) { out.why = (banned && ['webllm', 'wllama'].some(e => banned(m.id + ':' + e))) ? 'Baru gagal di perangkat ini; dilewati sementara.' : (!m.gpu || hw.gpu.ok ? 'Tidak ada mesin yang cocok di perangkat ini.' : 'Butuh WebGPU.'); return out; }
+  const c = cands[0]; if (!c) { out.why = (banned && ENGINES.some(e => banned(m.id + ':' + e))) ? 'Baru gagal di perangkat ini; dilewati sementara.' : (!m.gpu || hw.gpu.ok ? 'Tidak ada mesin yang cocok di perangkat ini.' : 'Butuh WebGPU.'); return out; }
   return Object.assign(out, c);
 }
 
 /* Pilihan otomatis: model Indonesia terbaik yang muat DAN nyaman. Opsi: {measured, banned, experimental, lowPower}. */
 function recommend(hw, measured, o) {
-  o = o || {}; const pool = LLM.filter(m => o.experimental || !m.experimental);
-  const rows = pool.map(m => ({ m, f: fit(m, hw, measured, o.banned) }));
+  o = o || {}; const semua = LLM.filter(m => o.experimental || !m.experimental);
+  let rows = semua.map(m => ({ m, f: fit(m, hw, measured, o.banned) }));
+  /* uji coba tiga otak: di perangkat hanya Qwen3.5 4B (perangkat kuat) atau LFM3 (lainnya). Bila keduanya tidak layak, kembali ke pilihan biasa. */
+  if (o.tiga) { const R = LLM.map(m => ({ m, f: fit(m, hw, measured, o.banned) })).filter(r => (r.f.level === 'ok' || r.f.level === 'slow') && (r.m.id === 'lfm3-1.7b' ? !hw.iphone || r.f.need <= 1500 : r.m.id === 'qwen3.5-4b' && r.f.level === 'ok' && !hw.phone && hw.ramGB >= 16 && hw.gpu.kind !== 'intel')); if (R.length) rows = R; }
   let okRows = rows.filter(r => r.f.level === 'ok'); const slow = rows.filter(r => r.f.level === 'slow');
   if (o.lowPower) { const light = okRows.filter(r => r.m.params <= 2); if (light.length) okRows = light; }
   const score = r => r.m.idq * 10 + r.m.params + (r.m.tools ? 8 : 0);            // asisten ini hidup dari alat (timer, catatan, cuaca…): yang bisa memanggil alat diutamakan
@@ -13477,12 +13857,12 @@ function derivePlan(hw, o) {
   o = o || {}; const now = o.now || Date.now(), ban = (o.lessons && o.lessons.ban) || {};
   const banned = k => !!(ban[k] && ban[k] > now);
   const bat = hw.battery, lowPower = !!(bat && !bat.charging && bat.level <= 0.2);
-  const rec = recommend(hw, o.measured, { banned, experimental: !!o.experimental, lowPower });
+  const rec = recommend(hw, o.measured, { banned, experimental: !!o.experimental, tiga: !!o.tiga, lowPower });
   const warnings = rec.warnings.slice(), notes = [];
   const main = rec.pick ? Object.assign({ model: rec.pick.m.id, label: rec.pick.m.label, tier: rec.pick.m.tier, tools: rec.pick.m.tools }, rec.pick.f) : null;
   /* otak dalam: model lebih pintar daripada utama yang masih layak (boleh "lambat"); dimuat saat dibutuhkan (menggantikan otak utama di slot GPU) */
   let deep = null;
-  if (main && o.deep !== 'off') {
+  if (main && o.deep !== 'off' && !hw.iphone && !o.tiga) {                                          // iPhone: satu otak saja, dua otak sekaligus melewati batas halaman Safari
     const igp = hw.id && hw.id.gpu, sabar = !(igp && igp.kind === 'integrated' && igp.vendor !== 'apple' && igp.tf > 0 && igp.tf < 0.9 && !hw.phone);       // grafis terpadu lemah: otak dalam yang menjawab di bawah 5 token/dtk atau membaca lebih dari 45 dtk tidak layak ditunggu (mis. 8B di UHD 620); bila semuanya lambat, dipakai yang paling cepat
     const calon = rec.rows.filter(r => (r.f.level === 'ok' || r.f.level === 'slow') && !r.m.experimental && r.m.idq > rec.pick.m.idq && r.m.params > rec.pick.m.params).sort((a, b) => b.m.idq * 10 + b.m.params - (a.m.idq * 10 + a.m.params));
     const c = sabar ? calon[0] : calon.find(r => r.f.tps >= 5 && r.f.ttftCold <= 45) || calon.slice().sort((a, b) => b.f.tps - a.f.tps)[0];
@@ -13490,7 +13870,7 @@ function derivePlan(hw, o) {
   }
   /* otak refleks: model kecil di CPU untuk tugas latar (arbitrase ucapan, ringkasan, JSON) sambil otak GPU menjawab pengguna */
   let reflex = null; const cb = rec.cpu;
-  if (main && main.engine === 'webllm' && o.duo !== 'off' && !hw.phone && hw.ramGB >= 12 && cb.threads >= 3 && hw.wasm.simd) {
+  if (main && isGpuEngine(main.engine) && o.duo !== 'off' && !hw.phone && hw.ramGB >= 12 && cb.threads >= 3 && hw.wasm.simd) {
     const c = LLM.filter(m => !m.experimental && m.cpu && m.params <= 2).map(m => ({ m, f: fitEngine(m, hw, 'wllama', o.measured) })).filter(r => r.f && r.f.fits && r.f.tps >= 8 && r.f.pre >= 14 && !banned(r.m.id + ':wllama')).sort((a, b) => b.m.idq - a.m.idq || a.m.params - b.m.params)[0];
     const ramLeft = hw.ramGB * 1024 * 0.6 - (main.need || 0);
     if (c && c.f.need <= ramLeft) reflex = Object.assign({ model: c.m.id, label: c.m.label, tier: 'quick', tools: false }, c.f);
@@ -13567,14 +13947,14 @@ function specSummary(hw, p) {
   if (hw.battery) out.push(`Baterai ${Math.round(hw.battery.level * 100)}%${hw.battery.charging ? ' (mengisi)' : ''}`);
   if (hw.net) out.push(`Jaringan: ${hw.net.online ? 'daring' : 'luring'}${hw.net.type ? ' · ' + hw.net.type : ''}${hw.net.downMbps ? ' · ±' + hw.net.downMbps + ' Mbps' : ''}`);
   if (hw.bench && hw.bench.at) out.push(`Terukur: memori ±${hw.bench.memGBs.toFixed(0)} GB/dtk${hw.bench.gpuGBs ? ', GPU ±' + hw.bench.gpuGBs.toFixed(0) + ' GB/dtk' : ''}`);
-  if (p && p.main) out.push(`Otak utama: ${p.main.label} via ${p.main.engine === 'webllm' ? 'GPU' : 'CPU'} · ±${p.main.tps.toFixed(1)} token/dtk`);
+  if (p && p.main) out.push(`Otak utama: ${p.main.label} via ${isGpuEngine(p.main.engine) ? 'GPU' : 'CPU'} · ±${p.main.tps.toFixed(1)} token/dtk`);
   if (p && p.deep) out.push(`Otak dalam: ${p.deep.label} (lebih pintar, ±${Math.round(p.deep.ttftCold)} dtk membaca prompt)`);
   if (p && p.reflex) out.push(`Otak refleks (CPU): ${p.reflex.label}`);
   if (p && p.stt) out.push(`Telinga: ${p.stt.label} (${p.stt.device === 'webgpu' ? 'GPU' : 'CPU'})`);
   return out;
 }
 
-return { CATALOG_VERSION, LLM, STT, normalizeHw, gpuBudget, cpuBudget, COLD_TOK, fitEngine, fit, recommend, recommendStt, derivePlan, chooseMicConstraints, chooseCameraConstraints, specSummary };
+return { CATALOG_VERSION, LLM, ENGINES, isGpuEngine, STT, normalizeHw, gpuBudget, cpuBudget, COLD_TOK, fitEngine, fit, recommend, recommendStt, derivePlan, chooseMicConstraints, chooseCameraConstraints, specSummary };
 })();
 __lib.toolcall = (function () {
 // ID NAVY — toolcall: pemanggilan alat lewat TEKS untuk model yang berjalan di perangkat (Qwen/Hermes: <tool_call>{…}</tool_call>), tanpa fitur "function calling" bawaan.
@@ -13650,13 +14030,27 @@ function slim(schema, depth) {
   if (schema.items) o.items = slim(schema.items, depth + 1);
   return o;
 }
-function toolsPrompt(tools) {
+/* blok alat bergaya XML (Qwen3-Coder, LFM3): <function=nama><parameter=kunci>nilai</parameter></function>. tools (opsional) dipakai agar angka/benar-salah diubah sesuai skemanya. */
+function parseToolXml(raw, tools) {
+  const s = String(raw == null ? '' : raw), f = /<function=([A-Za-z0-9_-]{1,64})\s*>?/.exec(s); if (!f) return null;
+  const t = (tools || []).find(x => x && x.name === f[1]), props = (t && t.inputSchema && t.inputSchema.properties) || null, input = {};
+  const re = /<parameter=([^>\s]{1,64})\s*>([\s\S]*?)(?:<\/parameter>|(?=<parameter=)|(?=<\/function>)|$)/g; re.lastIndex = f.index + f[0].length; let m;
+  while ((m = re.exec(s))) {
+    const v = m[2].replace(/^\r?\n/, '').replace(/\r?\n$/, '').trim(), ty = props && props[m[1]] && props[m[1]].type, j = jparse(v);
+    input[m[1]] = ty === 'string' ? v : (ty === 'number' || ty === 'integer') ? (Number.isFinite(+v.replace(',', '.')) && v !== '' ? +v.replace(',', '.') : v) : ty === 'boolean' ? (/^(true|ya|benar)$/i.test(v) ? true : /^(false|tidak|salah)$/i.test(v) ? false : v)
+      : j !== undefined && (j === null || typeof j !== 'number' || String(j) === v) ? j : v;
+    if (m[0] === '') re.lastIndex++;
+  }
+  return { name: f[1], input };
+}
+const readTool = (raw, tools) => /<function=/.test(raw) ? parseToolXml(raw, tools) : toCall(repairJson(raw));
+function toolsPrompt(tools, gaya) {
   const list = (tools || []).filter(t => t && t.name);
   if (!list.length) return '';
   const defs = list.map(t => JSON.stringify({ name: t.name, description: short(t.description, 170), parameters: slim(t.inputSchema, 0) })).join('\n');
   return 'ALAT (hanya bila benar-benar perlu aksi nyata; bila tidak, jawab biasa)\n<tools>\n' + defs + '\n</tools>\n'
     + 'Untuk memakai alat, tulis SATU blok persis seperti ini lalu BERHENTI menulis (hasilnya datang sebagai <tool_response>):\n'
-    + TOOL_OPEN + '\n{"name": "<nama-alat>", "arguments": {<argumen>}}\n' + TOOL_CLOSE + '\n'
+    + (gaya === 'xml' ? TOOL_OPEN + '\n<function=nama-alat>\n<parameter=nama-argumen>\nnilai\n</parameter>\n</function>\n' + TOOL_CLOSE + '\n' : TOOL_OPEN + '\n{"name": "<nama-alat>", "arguments": {<argumen>}}\n' + TOOL_CLOSE + '\n')
     + 'Jangan mengarang hasil alat dan jangan menulis teks sebelum blok itu.';
 }
 
@@ -13763,14 +14157,16 @@ function heldTail(buf) {                                   // ekor buffer yang m
   const lt = buf.lastIndexOf('<'); if (lt < 0) return 0;
   const tail = buf.slice(lt); return TAGS.some(t => t.length > tail.length && t.startsWith(tail)) ? buf.length - lt : 0;
 }
-function makeStreamParser() {
+function makeStreamParser(opt) {
+  const tools = opt && opt.tools;
   let mode = 'text', buf = '', tool = '', n = 0, started = false, bad = 0;
   const out = [];
   const text = t => { if (!t) return; if (!started) { t = t.replace(/^\s+/, ''); if (!t) return; started = true; } out.push({ type: 'text', text: t }); };
-  const finishTool = raw => { const c = toCall(repairJson(raw)); if (c) out.push({ type: 'tool', id: 'call_' + (++n), name: c.name, input: c.input }); else { bad++; out.push({ type: 'badtool', raw: short(raw, 300) }); } };
+  const finishTool = raw => { const c = readTool(raw, tools); if (c) out.push({ type: 'tool', id: 'call_' + (++n), name: c.name, input: c.input }); else { bad++; out.push({ type: 'badtool', raw: short(raw, 300) }); } };
   function drain(final) {
     for (;;) {
       if (mode === 'text') {
+        const z = buf.indexOf(THINK_CLOSE); if (z >= 0 && buf.slice(0, z).indexOf('<') < 0) { text(buf.slice(0, z)); buf = buf.slice(z + THINK_CLOSE.length).replace(/^\s+/, ' '); continue; }      // penutup tanpa pembuka: tagnya jangan sampai terbaca pengguna
         const a = buf.indexOf(THINK_OPEN), b = buf.indexOf(TOOL_OPEN); let i = -1, which = '';
         if (a >= 0 && (b < 0 || a < b)) { i = a; which = 'think'; } else if (b >= 0) { i = b; which = 'tool'; }
         if (i >= 0) { text(buf.slice(0, i)); buf = buf.slice(i + (which === 'think' ? THINK_OPEN.length : TOOL_OPEN.length)); mode = which; continue; }
@@ -13796,12 +14192,12 @@ function makeStreamParser() {
 }
 
 /* teks akhir bersih (untuk non-aliran / uji) */
-function parseFull(s) { const p = makeStreamParser(); const ev = p.push(s).concat(p.end()); return { text: ev.filter(e => e.type === 'text').map(e => e.text).join('').trim(), tools: ev.filter(e => e.type === 'tool'), bad: ev.filter(e => e.type === 'badtool').length }; }
+function parseFull(s, tools) { const p = makeStreamParser({ tools }); const ev = p.push(s).concat(p.end()); return { text: ev.filter(e => e.type === 'text').map(e => e.text).join('').trim(), tools: ev.filter(e => e.type === 'tool'), bad: ev.filter(e => e.type === 'badtool').length }; }
 
 /* pesan perbaikan bila model menulis blok alat yang rusak */
 const FIX_TOOL_NOTE = 'Format blok alat tadi tidak valid. Tulis ulang HANYA satu blok ' + TOOL_OPEN + '{"name": "...", "arguments": {...}}' + TOOL_CLOSE + ' dengan JSON yang benar, atau jawab langsung tanpa alat.';
 
-return { TOOL_OPEN, repairJson, toCall, parseToolJson, toolsPrompt, rankTools, selectTools, toChatMessages, chatml, makeStreamParser, parseFull, FIX_TOOL_NOTE };
+return { TOOL_OPEN, repairJson, toCall, parseToolJson, parseToolXml, toolsPrompt, rankTools, selectTools, toChatMessages, chatml, makeStreamParser, parseFull, FIX_TOOL_NOTE };
 })();
 __lib.selfcheck = (function () {
 // ID NAVY — selfcheck: diagnosis diri, pelajaran dari kegagalan, dan uji mutu mini. MURNI (tanpa DOM/Node): dipakai peramban (NK.lib.selfcheck) dan uji Node.
@@ -13839,7 +14235,7 @@ function recordFailure(lessons, f) {
   const ban = (k, ms) => { const s = (L.strikes[k] || 0) + 1; L.strikes[k] = Math.min(s, 8); const dur = Math.min(24 * H, ms * Math.pow(2, Math.min(s - 1, 6))); L.ban[k] = Math.max(L.ban[k] || 0, now + dur); banned.push(k); };
   if (f.model && f.engine && cls.kind !== 'abort' && cls.kind !== 'net' && cls.kind !== 'storage') {
     if (cls.kind === 'oom') {                                          // larang model yang butuh memori ≥ 80% dari yang baru gagal (di mesin itu)
-      const need = m => f.engine === 'webllm' ? (m.gpu ? m.gpu.vram32 || m.gpu.vram16 || 0 : 0) : (m.cpu ? m.cpu.ramMB : 0), cur = LLM.find(m => m.id === f.model), lim = (+f.need > 0 ? +f.need : cur ? need(cur) : 0) * 0.8;
+      const need = m => f.engine === 'webllm' ? (m.gpu ? m.gpu.vram32 || m.gpu.vram16 || 0 : 0) : f.engine === 'wllama-gpu' ? (m.ggpu ? m.ggpu.needMB : 0) : (m.cpu ? m.cpu.ramMB : 0), cur = LLM.find(m => m.id === f.model), lim = (+f.need > 0 ? +f.need : cur ? need(cur) : 0) * 0.8;
       for (const m of LLM) if (m.id === f.model || (lim > 0 && need(m) >= lim)) { L.ban[keyOf(m.id, f.engine)] = Math.max(L.ban[keyOf(m.id, f.engine)] || 0, now + 24 * H); banned.push(keyOf(m.id, f.engine)); }
     } else if (cls.kind === 'device_lost' || cls.kind === 'unsupported') ban(keyOf(f.model, f.engine), 30 * 60000);
     else ban(keyOf(f.model, f.engine), 10 * 60000);
@@ -13881,7 +14277,7 @@ function diagnose(hw, plan, st) {
   if (eng.tps > 0 && eng.tps < 2.5) add('engine_slow', 'warn', 'AI terlalu lambat di perangkat ini', `Terukur ±${eng.tps.toFixed(1)} token/dtk. Beralih ke model yang lebih ringan akan terasa jauh lebih lancar.`, { id: 'downgrade_model', label: 'Pakai model lebih ringan' });
   else if (eng.pre > 0 && eng.pre < 8 && eng.tps >= 2.5) add('engine_prefill_slow', 'info', 'Jeda sebelum mulai menjawab agak panjang', `Perangkat ini membaca prompt ±${eng.pre.toFixed(0)} token/dtk; aplikasi memangkas prompt dan memakai ulang ingatan percakapan untuk memperpendek jeda.`, null);
   for (const b of activeBans(st.lessons, now)) {
-    const [mid, en] = b.key.split(':'), gpu = en === 'webllm' || en === 'webgpu', nama = mid === 'stt' ? 'Pengenal suara' : (LLM.find(m => m.id === mid) || {}).label || mid;
+    const [mid, en] = b.key.split(':'), gpu = en === 'webllm' || en === 'wllama-gpu' || en === 'webgpu', nama = mid === 'stt' ? 'Pengenal suara' : (LLM.find(m => m.id === mid) || {}).label || mid;
     const f = ((st.lessons && st.lessons.fails) || []).filter(x => x.key === b.key || (x.kind === 'oom' && x.key && x.key.endsWith(':' + en))).pop(), sebab = f && { oom: 'memori habis', device_lost: 'GPU terputus', unsupported: 'tidak didukung' }[f.kind] || (f ? 'gagal dimuat' : 'baru gagal');
     const lama = b.mins >= 90 ? '±' + Math.round(b.mins / 60) + ' jam' : '±' + b.mins + ' menit';
     add('ban:' + b.key, 'info', `${nama} di ${gpu ? 'GPU' : 'CPU'} dilewati ${lama} (${sebab})`, (f && f.msg ? 'Pesan mesin: ' + f.msg + '. ' : '') + 'Dicoba lagi sendiri sesudahnya.', { id: 'clear_bans', label: 'Coba lagi sekarang' });
@@ -15439,18 +15835,18 @@ const saveLessons = () => kvSet(K.lessons, S.lessons), saveMeasured = () => kvSe
 function replan() {
   const D = L().device; if (!D || !NK.probe || !NK.probe.hw) return null;
   S.hw = NK.probe.hw;
-  let p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
+  let p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, tiga: !!S.prefs.tiga, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
   /* Bila semua otak sempat terblokir oleh kegagalan lama sehingga main === null, bersihkan blokir lama agar perangkat tidak terkunci 'tidak ada otak'. */
   if (!p.brains.main && S.lessons && S.lessons.ban && Object.keys(S.lessons.ban).length) {
     S.lessons = Object.assign({}, S.lessons, { ban: {}, strikes: {} }); saveLessons();
-    p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
+    p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, tiga: !!S.prefs.tiga, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
   }
   /* Paksa mesin CPU atau GPU bila pengguna memilih manual */
-  const engPref = S.prefs.engine === 'cpu' ? 'wllama' : S.prefs.engine === 'gpu' ? 'webllm' : '';
+  const engPref = S.prefs.engine === 'cpu' ? ['wllama'] : S.prefs.engine === 'gpu' ? ['webllm', 'wllama-gpu'] : null;
   if (engPref) {
     const pool = D.LLM.filter(m => S.prefs.experimental || !m.experimental);
     const chosen = (S.prefs.brain && S.prefs.brain !== 'auto' ? [D.LLM.find(x => x.id === S.prefs.brain)].filter(Boolean) : pool)
-      .map(m => ({ m, f: D.fitEngine(m, S.hw, engPref, S.measured) }))
+      .flatMap(m => engPref.map(e => ({ m, f: D.fitEngine(m, S.hw, e, S.measured) })))
       .filter(r => r.f && r.f.fits)
       .sort((a, b) => ({ ok: 2, slow: 1, no: 0 }[b.f.level] - { ok: 2, slow: 1, no: 0 }[a.f.level]) || (b.m.idq * 10 + b.m.params) - (a.m.idq * 10 + a.m.params))[0];
     if (chosen) p.brains.main = Object.assign({ model: chosen.m.id, label: chosen.m.label, tier: chosen.m.tier, tools: chosen.m.tools }, chosen.f, { level: chosen.f.level === 'no' ? 'slow' : chosen.f.level });
@@ -15516,7 +15912,7 @@ function clearLoading() { try { NK.kv.del(K.loading); } catch (_) {} }
 
 async function unload(sl) {
   const e = sl.engine, w = sl.worker; sl.engine = null; sl.worker = null; sl.ready = false; sl.state = 'idle'; sl.log = { plain: [], sent: [] };
-  try { if (e) { if (sl.kind === 'webllm') await Promise.race([e.unload(), sleep(4000)]); else await Promise.race([e.exit(), sleep(4000)]); } } catch (_) {}
+  try { if (e) { if (typeof e.unload === 'function') await Promise.race([e.unload(), sleep(4000)]); else await Promise.race([e.exit(), sleep(4000)]); } } catch (_) {}
   try { w && w.terminate && w.terminate(); } catch (_) {}
   sl.model = null; sl.id = null;
 }
@@ -15533,12 +15929,15 @@ async function loadWllama(sl, b) {
   const m = await impWllama(); sl.mod = m; const base = baseUrl() + 'wllama/';
   const m0 = L().device.LLM.find(x => x.id === b.model), srcs = (m0 && m0.cpu && m0.cpu.src) || [];
   if (!srcs.length) throw new IaError('no_model_id', 'Model ini tidak punya berkas CPU.');
+  const diGpu = b.engine === 'wllama-gpu', bawaan = !!(m0 && m0.obrol === 'bawaan');
   const baseCtx = Math.min(4096, (S.plan && S.plan.rec && S.plan.rec.ctx) || 2048);
   const baseThreads = Math.max(1, (S.plan && S.plan.power && S.plan.power.threads) || b.threads || 1);
   /* Dua tahap kompatibilitas CPU universal:
      Tahap 1: wllama.wasm multi-inti dengan n_gpu_layers:0 (CPU murni, kebal driver GPU bermasalah).
      Tahap 2: compat.wasm 1-inti tanpa SIMD/JSPI (jalan di SEMUA CPU & peramban yang mendukung WebAssembly). */
-  const stages = [
+  /* 'wllama-gpu': berkas yang sama, seluruh lapisan di GPU. Satu tahap saja: bila gagal, tangga pemulihan melarang mesin GPU ini sementara dan berpindah ke prosesor TANPA mengunduh ulang. */
+  const jalur = f => ({ default: base + f, 'single-thread/wllama.wasm': base + f, 'multi-thread/wllama.wasm': base + f });
+  const stages = diGpu ? [{ name: 'gpu', paths: jalur('wllama.wasm'), compat: true, ctx: baseCtx, threads: baseThreads, batch: 512, gpu: true }] : [
     { name: 'optimal', paths: { default: base + 'wllama.wasm', 'single-thread/wllama.wasm': base + 'wllama.wasm', 'multi-thread/wllama.wasm': base + 'wllama.wasm' }, compat: true, ctx: baseCtx, threads: baseThreads, batch: 512 },
     { name: 'universal-compat', paths: { default: base + 'compat.wasm', 'single-thread/wllama.wasm': base + 'compat.wasm', 'multi-thread/wllama.wasm': base + 'compat.wasm' }, compat: false, ctx: Math.min(baseCtx, 1536), threads: 1, batch: 256 }
   ];
@@ -15547,13 +15946,15 @@ async function loadWllama(sl, b) {
     const W = new m.Wllama(st.paths, { allowOffline: true, suppressNativeLog: true, parallelDownloads: 2 });
     if (st.compat) { try { W.setCompat({ wasm: base + 'compat.wasm' }); } catch (_) {} }
     const opts = {
-      n_ctx: st.ctx, n_threads: st.threads, n_batch: st.batch, n_gpu_layers: 0, useCache: true, retries: 3,
+      n_ctx: st.ctx, n_threads: st.threads, n_batch: st.batch, n_gpu_layers: st.gpu ? 99999 : 0, n_parallel: 1, useCache: true, retries: 3,
       progressCallback: p => {
         const l = p && p.loaded ? Math.round(p.loaded / 1048576) : 0, t = p && p.total ? Math.round(p.total / 1048576) : 0;
-        const lbl = st.name === 'universal-compat' ? 'Mode kompatibel universal' : 'Mengunduh otak CPU';
-        progress('llm', p && p.total ? p.loaded / p.total : 0, t ? lbl + ' (' + l + ' / ' + t + ' MB)…' : lbl + '…', { model: b.model, engine: 'wllama', loaded: p && p.loaded, total: p && p.total });
+        const lbl = st.name === 'universal-compat' ? 'Mode kompatibel universal' : st.gpu ? 'Mengunduh otak' : 'Mengunduh otak CPU';
+        progress('llm', p && p.total ? p.loaded / p.total : 0, t ? lbl + ' (' + l + ' / ' + t + ' MB)…' : lbl + '…', { model: b.model, engine: b.engine, loaded: p && p.loaded, total: p && p.total });
       }
     };
+    /* model hibrida (LFM3) hanya bisa mundur ke titik simpan, dan titik simpan dibuat tiap batas batch: batch kecil → percakapan baru cukup membaca ±130–260 token, bukan seluruh prompt sistem */
+    if (bawaan) Object.assign(opts, { n_batch: st.gpu ? 256 : 128, jinja: true, reasoning_format: 'none', skip_chat_parsing: true });      // teks model diterima apa adanya; <think> dan <tool_call> diurai sendiri (toolcall.mjs)
     const t0 = Date.now(); let ok = false;
     for (const [repo, file] of srcs) {
       try {
@@ -15569,7 +15970,7 @@ async function loadWllama(sl, b) {
         }
       }
     }
-    if (ok) { sl.engine = W; sl.ctx = st.ctx; sl.threads = st.threads; sl.loadMs = Date.now() - t0; return; }
+    if (ok) { sl.engine = W; sl.bawaan = bawaan; sl.samp = (m0 && m0.samp) || null; sl.ctx = st.ctx; sl.threads = st.threads; sl.loadMs = Date.now() - t0; return; }
     try { await W.exit(); } catch (_) {}
     const SC = L().selfcheck, cls = SC ? SC.classifyError(lastErr) : { kind: 'other' };
     if (cls.kind === 'net' || cls.kind === 'storage') throw lastErr;
@@ -15580,19 +15981,21 @@ async function loadWllama(sl, b) {
 /* memastikan satu otak termuat di slotnya. Dipanggil berantai (satu pemuatan pada satu waktu: menjaga RAM). */
 function ensure(b, o) {
   o = o || {}; const sl = slotOf(b);
-  if (sl.ready && sl.model === b.model && sl.engine) return Promise.resolve(sl);
-  if (sl.loading && sl.loadingModel === b.model) return sl.loading;
+  const sama = () => sl.ready && sl.model === b.model && sl.engine && (!sl.eng || sl.eng === b.engine);
+  if (sama()) return Promise.resolve(sl);
+  if (sl.loading && sl.loadingModel === b.model + ':' + b.engine) return sl.loading;
   const run = async () => {
-    if (sl.ready && sl.model === b.model && sl.engine) return sl;
+    if (sama()) return sl;
     const mb = b.need || 0; if (S.hw && S.hw.net && !S.hw.net.online && o.needNet !== false && !(await isCached(b))) throw new IaError('offline', 'Model belum diunduh dan perangkat sedang luring.');
-    if (sl.model && sl.model !== b.model) await unload(sl);
+    if (sl.model && (sl.model !== b.model || (sl.eng && sl.eng !== b.engine))) await unload(sl);
     sl.state = 'loading'; sl.lastError = ''; emit('state', status());
     markLoading(b);
     try {
       if (b.engine === 'webllm') await loadWebllm(sl, b); else await loadWllama(sl, b);
-      sl.model = b.model; sl.ready = true; sl.state = 'ready'; sl.loadedAt = Date.now();
+      sl.model = b.model; sl.eng = b.engine; sl.ready = true; sl.state = 'ready'; sl.loadedAt = Date.now();
       S.installed.llm[b.model] = { engine: b.engine, id: sl.id, t: Date.now() }; saveInstalled();
       S.cache.llm[b.model + ':' + b.engine] = true;
+      { const mk = L().device.LLM.find(x => x.id === b.model); if (mk && mk.ggpu && b.engine !== 'webllm') S.cache.llm[b.model + ':wllama'] = S.cache.llm[b.model + ':wllama-gpu'] = true; }      // satu berkas dipakai prosesor dan GPU
       clearLoading(); endProgress('llm'); emit('state', status());
       return sl;
     } catch (e) {
@@ -15601,7 +16004,7 @@ function ensure(b, o) {
       throw e;
     }
   };
-  sl.loadingModel = b.model;
+  sl.loadingModel = b.model + ':' + b.engine;
   const p = S.loadQ.then(run, run); S.loadQ = p.catch(() => {});
   const q = p.finally(() => { if (sl.loading === q) { sl.loading = null; sl.loadingModel = null; } });
   sl.loading = q; return q;
@@ -15625,11 +16028,11 @@ async function refreshCache() {
     let w = null, wl = null, urls = null;
     try { w = await impWebllm(); } catch (_) {}
     for (const m of D.LLM) {
-      if (m.experimental && !S.prefs.experimental) continue;
+      if (m.experimental && !S.prefs.experimental && !(S.prefs.tiga && /^(?:lfm3-1\.7b|qwen3\.5-4b)$/.test(m.id))) continue;
       if (w && m.gpu && S.hw.gpu && S.hw.gpu.ok) { for (const id of new Set([m.gpu.id16, m.gpu.id32].filter(Boolean))) { try { if (await w.hasModelInCache(id, w.prebuiltAppConfig)) { out.llm[m.id + ':webllm'] = true; break; } } catch (_) {} } }
       if (m.cpu) {
         if (urls === null) { urls = []; try { const mm = await impWllama(); wl = new mm.Wllama({ default: baseUrl() + 'wllama/wllama.wasm' }, { allowOffline: true, suppressNativeLog: true }); urls = (await wl.modelManager.getModels()).map(x => String(x.url)); } catch (_) {} finally { try { wl && await wl.exit(); } catch (_) {} } }
-        if (m.cpu.src.some(([r, f]) => urls.some(u => u.includes('/' + r + '/') && u.endsWith(f)))) out.llm[m.id + ':wllama'] = true;
+        if (m.cpu.src.some(([r, f]) => urls.some(u => u.includes('/' + r + '/') && u.endsWith(f)))) { out.llm[m.id + ':wllama'] = true; if (m.ggpu) out.llm[m.id + ':wllama-gpu'] = true; }
       }
     }
   }
@@ -15674,12 +16077,13 @@ function noteToolUse(name) { S.toolUse[name] = (S.toolUse[name] || 0) + 1; kvSet
 function buildMessages(req, b, sl) {
   const TC = L().toolcall, pr = S.plan.prompt, tiny = !!req.tiny;
   let sys = String(req.system || ''); const maxSys = tiny ? pr.tiny : pr.sysChars; if (sys.length > maxSys) sys = L().providers.cutPrompt(sys, maxSys);
+  const gaya = sl.bawaan ? 'xml' : '';                                                                     // LFM3 dilatih dengan blok alat XML; Qwen dengan JSON
   const canTools = !tiny && b.tools !== false && (req.tools || []).length > 0 && pr.toolsMax > 0;
   const fixed = canTools && !pr.lean ? fixedTools(req.tools, pr.toolsMax) : [];                          // lean (ponsel dan mesin lambat): daftar alat tidak dibawa di setiap obrolan; yang relevan saja menyusul di pesannya
   const text = lastRealUser(req);
   let extras = [];
   if (canTools && TC.rankTools) extras = TC.rankTools(req.tools, text).filter(r => r.score >= 10 && !fixed.some(f => f.name === r.tool.name)).slice(0, pr.lean ? 3 : 2).map(r => r.tool);
-  const sysFull = sys + (fixed.length ? '\n\n' + TC.toolsPrompt(fixed) : (!tiny && (req.tools || []).length && b.tools === false ? '\n\nCATATAN: kamu belum bisa memakai alat; jangan mengaku sudah mengatur timer/catatan/membuka aplikasi. Sarankan perintah langsung seperti "timer 10 menit".' : ''));
+  const sysFull = sys + (fixed.length ? '\n\n' + TC.toolsPrompt(fixed, gaya) : (!tiny && (req.tools || []).length && b.tools === false ? '\n\nCATATAN: kamu belum bisa memakai alat; jangan mengaku sudah mengatur timer/catatan/membuka aplikasi. Sarankan perintah langsung seperti "timer 10 menit".' : ''));
   // toolChars ikut dipangkas separuh HANYA pada mode tiny (konsisten dengan histChars di atas) — sebelumnya dipangkas separuh TANPA SYARAT,
   // membuat anggaran hasil-alat normal jadi sekecil ±separuh dari yang sudah dihitung device.mjs (0.35 tokBudget), sampai berkas pendek sekalipun
   // bisa kehilangan catatan "data tak tepercaya"-nya sendiri gara-gara anggaran yang dipangkas dua kali berturut-turut.
@@ -15696,7 +16100,7 @@ function buildMessages(req, b, sl) {
   const lastP = plain[plain.length - 1], isReal = lastP.role === 'user' && !/^<tool_response>/.test(lastP.content);
   const vol = [];
   if (isReal && req.context && !tiny) { const NN = NK.brain && NK.brain.NET_NOTE, room = (/perlu jawaban lebih lengkap/.test(req.context) ? 110 : 0) + (/Pengetahuan terkait/.test(req.context) ? 200 : 0) + (pr.ctxChars || Math.round(pr.histChars * 0.6)) + (NN && String(req.context).includes(NN) ? NN.length + 1 : 0); vol.push('(Info saat ini: ' + short(req.context, room) + ')'); }   // catatan "tanpa internet" (kejujuran) tidak boleh ikut terpotong
-  if (extras.length) vol.push(TC.toolsPrompt(extras).replace(/^ALAT[^\n]*\n/, 'ALAT TAMBAHAN untuk pesan ini\n'));
+  if (extras.length) vol.push(TC.toolsPrompt(extras, gaya).replace(/^ALAT[^\n]*\n/, 'ALAT TAMBAHAN untuk pesan ini\n'));
   sent.push({ role: lastP.role, content: (vol.length ? vol.join('\n\n') + '\n\n' : '') + lastP.content });
   const messages = (sysFull ? [{ role: 'system', content: sysFull }] : []).concat(sent);
   return { messages, plain, sent, sysFull, canTools, fixed, extras, text };
@@ -15739,9 +16143,12 @@ async function* genWllama(sl, messages, o, ctl) {
   if (ctl.signal) { if (ctl.signal.aborted) throw Object.assign(new Error('Dibatalkan.'), { name: 'AbortError' }); ctl.signal.addEventListener('abort', () => ctl.abort('user'), { once: true }); }
   let n = 0; const t0 = performance.now(); let t1 = 0;
   try {
-    const it = await W.createCompletion({ prompt, stream: true, max_tokens: o.maxTokens, temperature: o.temp, top_p: 0.9, stop: ['<|im_end|>', '<|im_start|>'], abortSignal: ac.signal });
+    const sp = sl.samp || {};
+    const it = sl.bawaan
+      ? await W.createChatCompletion({ messages: messages.map(m => { const t = m.role === 'user' && /^<tool_response>\n([\s\S]*)\n<\/tool_response>$/.exec(m.content); return t && !t[1].includes('</tool_response>') ? { role: 'tool', content: t[1] } : { role: m.role, content: m.content }; }), stream: true, max_tokens: o.maxTokens, temperature: Math.min(o.temp, sp.temp || 0.3), top_k: sp.top_k || 50, top_p: 0.95, repeat_penalty: sp.repeat_penalty || 1.05, cache_prompt: true, chat_template_kwargs: { enable_thinking: !!o.think }, abortSignal: ac.signal })
+      : await W.createCompletion({ prompt, stream: true, max_tokens: o.maxTokens, temperature: o.temp, top_p: 0.9, cache_prompt: true, stop: ['<|im_end|>', '<|im_start|>'], abortSignal: ac.signal });
     for await (const ch of it) {
-      const c = ch.choices && ch.choices[0]; if (c && c.text) { if (!t1) t1 = performance.now(); n++; yield { text: c.text }; }
+      const c = ch.choices && ch.choices[0], isi = c && (c.text || (c.delta && c.delta.content)); if (isi) { if (!t1) t1 = performance.now(); n++; yield { text: isi }; }
       if (c && c.finish_reason) fin = c.finish_reason; if (ch.timings) tm = ch.timings; if (ctl.why) break;
     }
   } catch (e) { if (!(ctl.why && e && (e.name === 'AbortError' || /abort/i.test(String(e.name || e.message))))) throw e; }
@@ -15756,7 +16163,7 @@ async function* runBrain(b, req, signal, prio) {
   const ctx = Math.min(sl.ctx || 4096, (S.plan.rec && S.plan.rec.ctx) || 4096), promptTok = estTok(built.messages.map(m => m.content).join('\n'));
   const maxTokens = Math.max(48, Math.min(+req.maxTokens || pr.maxTokens, pr.maxTokens, ctx - promptTok - 48));
   const lock = await acquire(sl, prio, req.background ? 'bg' : 'ui'); const ctl = { signal, why: '', abort: null }; lock.job.abort = why => ctl.abort && ctl.abort(why);
-  const parser = TC.makeStreamParser(); let raw = '', yielded = 0, tools = 0, afterTool = 0, badtool = 0, end = null;
+  const parser = TC.makeStreamParser({ tools: req.tools }); let raw = '', yielded = 0, tools = 0, afterTool = 0, badtool = 0, end = null;
   const temp = built.fixed.length || built.extras.length ? Math.min(pr.temp, 0.4) : pr.temp;
   const o = { temp, maxTokens, think: false }; let done = false;
   try {
@@ -15819,7 +16226,7 @@ function installedBrains() {
   }
   return out.sort((a, b) => b.score - a.score);
 }
-const isLoaded = b => { const sl = slotOf(b); return sl.ready && sl.model === b.model; };
+const isLoaded = b => { const sl = slotOf(b); return sl.ready && sl.model === b.model && (!sl.eng || sl.eng === b.engine); };
 const isInstalled = b => isLoaded(b) || !!(S.installed.llm[b.model] && S.installed.llm[b.model].engine === b.engine) || !!(S.cache.llm && S.cache.llm[b.model + ':' + b.engine]);
 function resolveBrain(req, skip) {
   const bs = S.plan ? S.plan.brains : {}, sk = b => !!(skip && skip.has(b.model + ':' + b.engine));
@@ -15871,7 +16278,7 @@ function engines() {
   const add = b => {
     if (!b || seen.has(b.model)) return; seen.add(b.model);
     const sl = slotOf(b), cached = (sl.ready && sl.model === b.model) || !!S.cache.llm[b.model + ':' + b.engine] || !!(S.installed.llm[b.model] && S.installed.llm[b.model].engine === b.engine);
-    out.push({ id: b.model, label: b.label + (b.engine === 'webllm' ? ' · GPU' : ' · CPU'), tier: b.slot === 'deep' ? 'complex' : b.slot === 'reflex' ? 'quick' : (b.tier === 'quick' ? 'quick' : 'default'), tools: b.tools !== false, vision: false, available: cached, reason: cached ? undefined : 'not_installed', device: true, slot: b.slot || 'main', speed: +(b.tps || 0).toFixed(1) });
+    out.push({ id: b.model, label: b.label + (b.engine !== 'wllama' ? ' · GPU' : ' · CPU'), tier: b.slot === 'deep' ? 'complex' : b.slot === 'reflex' ? 'quick' : (b.tier === 'quick' ? 'quick' : 'default'), tools: b.tools !== false, vision: false, available: cached, reason: cached ? undefined : 'not_installed', device: true, slot: b.slot || 'main', speed: +(b.tps || 0).toFixed(1) });
   };
   brainList().forEach(add); installedBrains().forEach(add);                           // yang sudah terpasang tetap bisa dipakai walau rencana kini memilih yang lain
   return out;
@@ -16746,7 +17153,7 @@ function snapshot() {
   try { pl = ia.plan || null; hw = ia.hw || null; } catch (_) {}
   try { pp = ia.piper && ia.piper.brief ? ia.piper.brief() : null; } catch (_) {}
   const main = pl && pl.brains && pl.brains.main, reflex = pl && pl.brains && pl.brains.reflex, deep = pl && pl.brains && pl.brains.deep;
-  const eng = b => b ? { model: b.model, label: b.label || b.model, device: b.engine === 'webllm' ? 'GPU' : 'CPU', ctx: b.ctx || 0 } : null;
+  const eng = b => b ? { model: b.model, label: b.label || b.model, device: b.engine !== 'wllama' ? 'GPU' : 'CPU', ctx: b.ctx || 0 } : null;
   const route = {}; try { for (const p of ['jarvis', 'friday']) route[p] = NK.suara.label(p, (NK.store && NK.store.get('lang') !== 'auto' && NK.store.get('lang')) || 'id'); } catch (_) {}
   return { available: true, hw: hw ? { cores: hw.cores, ramGB: hw.ramGB, gpu: !!(hw.gpu && hw.gpu.ok), phone: !!hw.phone, name: (hw.device && (hw.device.name || hw.device.label)) || '' } : null,
     brains: { main: eng(main), reflex: eng(reflex), deep: eng(deep) }, llm: { tps: num(st.engine && st.engine.tps), pre: num(st.engine && st.engine.pre), state: st.engine && st.engine.state, cpuTps: num(st.cpu && st.cpu.tps) },
@@ -16921,7 +17328,7 @@ function run(o) {
     await step('rencana', 'Memilih otak yang cocok dengan chipset', async () => {
       try { if (ia.clearBans) ia.clearBans(); } catch (_) {}
       const plan = ia.replan(); if (!plan || !plan.brains.main) return { ok: false, note: 'belum ada model yang layak untuk perangkat ini' };
-      const m = plan.brains.main, dv = plan.device || {}; return { ok: true, note: m.label + ' di ' + (m.engine === 'webllm' ? 'GPU' : 'CPU') + (dv.chip || dv.gpu ? ' (' + (dv.chip || dv.gpu) + ')' : '') };
+      const m = plan.brains.main, dv = plan.device || {}; return { ok: true, note: m.label + ' di ' + (m.engine !== 'wllama' ? 'GPU' : 'CPU') + (dv.chip || dv.gpu ? ' (' + (dv.chip || dv.gpu) + ')' : '') };
     });
     /* 4) berkas mesin */
     await step('mesin', 'Menyimpan berkas mesin AI untuk luring', async () => {
@@ -17199,7 +17606,7 @@ function report(r) {
   const spec = (r.summary || []).filter(x => !/^(Otak|Telinga)/.test(x));                       // spek keras yang terbaca (CPU, RAM, GPU, layar, mikrofon, kamera, baterai, jaringan); otak/telinga ada di bawah
   if (spec.length) l.push('**Spek terbaca**:\n' + spec.slice(0, 9).map(x => '- ' + md(x)).join('\n'));
   l.push('**Skor kesehatan**: ' + r.score + '/100' + (r.worst === 'ok' ? ' — sehat' : ''));
-  if (b.main) l.push('**Otak utama**: ' + md(b.main.label) + ' di ' + (b.main.engine === 'webllm' ? 'GPU' : 'CPU') + (b.main.tps ? ', ±' + b.main.tps.toFixed(1) + ' token/dtk' : ''));
+  if (b.main) l.push('**Otak utama**: ' + md(b.main.label) + ' di ' + (b.main.engine !== 'wllama' ? 'GPU' : 'CPU') + (b.main.tps ? ', ±' + b.main.tps.toFixed(1) + ' token/dtk' : ''));
   if (b.reflex) l.push('**Otak refleks (CPU)**: ' + md(b.reflex.label));
   if (p.stt) l.push('**Telinga**: ' + md(p.stt.label) + ' (' + (p.stt.device === 'webgpu' ? 'GPU' : 'CPU') + '), bahasa ' + md(NK.store.get('sttLang') === 'auto' ? 'otomatis' : NK.store.get('sttLang') === 'en' ? 'Inggris' : 'Indonesia'));
   const V = NK.voice; if (V && V.chosenVoice) { const j = V.chosenVoice('jarvis', 'id'), f = V.chosenVoice('friday', 'id'); l.push('**Suara Indonesia**: JARVIS = ' + md(j.name) + '; FRIDAY = ' + md(f.name)); }
@@ -17216,7 +17623,7 @@ function speakable(r) {
   const hw = r.hw, bad = r.issues.filter(i => i.level === 'bad' || i.level === 'warn');
   const bits = []; if (r.device) bits.push(r.device + '.');
   if (hw && hw.cores) bits.push(hw.cores + ' inti prosesor, RAM ' + (hw.ramGB || '?') + ' giga' + (hw.gpu && hw.gpu.present && hw.gpu.name ? ', kartu grafis ' + String(hw.gpu.name).replace(/\(R\)|\(TM\)/g, '').replace(/\s+/g, ' ').trim() : '') + '.');
-  const p = r.plan && r.plan.brains && r.plan.brains.main; if (p) bits.push('Otak utama saya ' + p.label + ' di ' + (p.engine === 'webllm' ? 'GPU' : 'prosesor') + (p.tps ? ', sekitar ' + Math.round(p.tps) + ' kata per detik' : '') + '.');
+  const p = r.plan && r.plan.brains && r.plan.brains.main; if (p) bits.push('Otak utama saya ' + p.label + ' di ' + (p.engine !== 'wllama' ? 'GPU' : 'prosesor') + (p.tps ? ', sekitar ' + Math.round(p.tps) + ' kata per detik' : '') + '.');
   if (!bad.length) bits.push('Semua sehat, tidak ada yang perlu diperbaiki.');
   else bits.push('Ada ' + bad.length + ' hal yang perlu perhatian: ' + bad.slice(0, 3).map(i => i.title.toLowerCase()).join('; ') + '.');
   return bits.join(' ');
@@ -17987,17 +18394,19 @@ const PRESETS = {
   custom: { label: 'Kustom', base: '', model: '', vision: true },
 };
 
+const HELIUM = 'gemini-helium';
 function cfg() {
   const s = NK.store, get = k => (s && s.get && s.get(k)) || '';
   const provider = get(K.provider) || 'gemini', preset = PRESETS[provider] || PRESETS.custom;
   const base = provider === 'custom' ? get(K.endpoint) : preset.base;
-  return { on: !!(s && s.get && s.get(K.on)), provider, key: get(K.key), model: get(K.model) || preset.model, base, label: preset.label, vision: preset.vision };
+  return { on: !!(s && s.get && s.get(K.on)), provider, key: get(K.key), model: get(K.model) || preset.model, base, label: provider === 'gemini' && (get(K.model) || preset.model) === HELIUM ? 'Gemini Helium' : preset.label, vision: preset.vision };
 }
 /* kapan otak online didahulukan: 'cadangan' (bawaan: hanya bila otak perangkat gagal) | 'rumit' (pesan panjang dan pertanyaan rumit) | 'selalu'. Perintah yang butuh alat perangkat tetap di otak perangkat. */
 const kapan = () => { const k = NK.store && NK.store.get && NK.store.get(K.kapan); return k === 'rumit' || k === 'selalu' ? k : 'cadangan'; };
 const ALAT = /\b(?:ingatkan|alarm|timer|catat|simpan|ingat bahwa|cuaca|peta|lokasi saya|foto|kamera|pindai|lagu ini|agenda|laptop|buka aplikasi)\b/i;
+let jeda = 0;                                                                   // jatah gratis habis (429): otak perangkat dipakai dulu 10 menit, supaya tiap pertanyaan tidak menunggu penolakan
 function didahulukan(teks, tier) {
-  if (!ready() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return false; try { if (NK.store.get('netMode') === 'offline') return false; } catch (_) {} const k = kapan(), s = String(teks || ''); if (k === 'cadangan' || ALAT.test(s.slice(0, 200))) return false;
+  if (!ready() || Date.now() < jeda || (typeof navigator !== 'undefined' && navigator.onLine === false)) return false; try { if (NK.store.get('netMode') === 'offline') return false; } catch (_) {} const k = kapan(), s = String(teks || ''); if (k === 'cadangan' || ALAT.test(s.slice(0, 200))) return false;
   return k === 'selalu' || tier === 'complex' || s.length > 160 || (s.match(/\?/g) || []).length > 1 || (tier === 'default' && s.length > 60);
 }
 function ready() { const c = cfg(); return !!(c.on && c.key && c.base && c.model); }
@@ -18042,15 +18451,18 @@ async function* chat(req, env, signal) {
   /* waktu dan bahan pengetahuan ikut; profil dan fakta tersimpan tentang pengguna TIDAK dikirim ke luar perangkat */
   const info = String(req.context || '').replace(/\s*(?:Profil|Fakta tentang pengguna|Kosakata pengguna):[\s\S]*?(?=\s*Pengetahuan terkait:|$)/, ''), akhir = msgs[msgs.length - 1]; if (info.trim() && akhir && akhir.role === 'user' && typeof akhir.content === 'string') akhir.content = '(Info saat ini: ' + redactText(info.trim()) + ')\n\n' + akhir.content;
   const body = { model: c.model, messages: msgs, stream: true, max_tokens: Math.max(16, Math.min(8192, req.maxTokens || 1024)) };
-  let res;
+  /* Gemini generasi 4 ke atas selalu berpikir dulu, dan pikirannya memakan jatah max_tokens: pikirannya diringankan dan jatahnya dilonggarkan supaya jawabannya tidak kosong */
+  const berpikir = c.provider === 'gemini' && c.model === HELIUM; if (berpikir) { body.reasoning_effort = 'low'; body.max_tokens += 2048; }
+  let res; const kirim = () => fetch(c.base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + c.key }, body: JSON.stringify(body), signal });
   try {
-    res = await fetch(c.base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + c.key }, body: JSON.stringify(body), signal });
+    res = await kirim(); if (res.status === 400 && body.reasoning_effort) { delete body.reasoning_effort; res = await kirim(); }
   } catch (e) {
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
     const x = new Error('Otak online (' + c.label + ') tak terjangkau' + (offline ? ': perangkat sedang luring.' : ', periksa internet.')); x.code = offline ? 'offline' : 'network'; throw x;
   }
   if (!res.ok) {
     let msg = 'HTTP ' + res.status; try { const d = await res.json(); msg = (d && d.error && (d.error.message || d.error)) || msg; } catch (_) {}
+    if (res.status === 429) jeda = Date.now() + 600000;
     const code = (res.status === 401 || res.status === 403) ? 'no_provider' : res.status === 429 ? 'overloaded' : 'upstream_error';
     const x = new Error(c.label + ': ' + String(msg).slice(0, 300)); x.code = code; throw x;
   }
@@ -18090,12 +18502,22 @@ async function testConnection() {
   if (!cfg().key) return { ok: false, message: 'Isi kunci API dulu.' };
   try {
     let text = '';
-    for await (const ev of chat({ system: '', messages: [{ role: 'user', content: 'Balas dengan satu kata saja: OK' }], maxTokens: 12 }, {}, undefined)) if (ev.type === 'text') text += ev.text;
+    for await (const ev of chat({ system: '', messages: [{ role: 'user', content: 'Balas dengan satu kata saja: OK' }], maxTokens: 256 }, {}, undefined)) if (ev.type === 'text') text += ev.text;
     return { ok: true, message: 'Terhubung. Balasan: "' + (text.trim().slice(0, 60) || '(kosong)') + '"' };
   } catch (e) { return { ok: false, message: (e && e.message) || 'Gagal terhubung.' }; }
 }
 
-NK.online = { K, PRESETS, cfg, ready, kapan, didahulukan, chat, ensureRegistered, testConnection, _redactText: redactText, _toOpenAIContent: toOpenAIContent };
+/* setelah saklar, kunci, atau model berubah: daftar mesin dibaca ulang, supaya langsung berlaku tanpa membuka ulang aplikasi */
+let tSegar = 0; const segarkan = () => { jeda = 0; clearTimeout(tSegar); tSegar = setTimeout(() => { try { if (NK.core && NK.core.refresh) NK.core.refresh().catch(() => {}); } catch (_) {} }, 400); };
+/* Uji coba tiga otak: Helium saat ada internet, LFM3 atau Qwen3.5 4B saat tidak ada. Mati bawaan; saat dimatikan, pengaturan sebelumnya dikembalikan. */
+const tiga = () => !!(NK.ia && NK.ia.prefs && NK.ia.prefs.tiga);
+function setTiga(v) {
+  const ia = NK.ia, s = NK.store; if (!ia || !!v === tiga()) return;
+  if (v) { ia.setPref('tigaLama', { on: !!s.get(K.on), provider: s.get(K.provider) || '', model: s.get(K.model) || '', key: s.get(K.key) || '', kapan: s.get(K.kapan) || '', brain: ia.prefs.brain }); if ((s.get(K.provider) || 'gemini') !== 'gemini') s.set(K.key, ''); /* kunci layanan lain jangan sampai terkirim ke Google */ s.set(K.provider, 'gemini'); s.set(K.model, HELIUM); s.set(K.kapan, 'selalu'); s.set(K.on, true); ia.setPref('brain', 'auto'); }
+  else { const l = ia.prefs.tigaLama || {}; s.set(K.on, !!l.on); if ((l.provider || 'gemini') !== 'gemini') s.set(K.key, l.key || ''); s.set(K.provider, l.provider || 'gemini'); s.set(K.model, l.model || ''); s.set(K.kapan, l.kapan || 'cadangan'); ia.setPref('brain', l.brain || 'auto'); }
+  segarkan(); ia.setPref('tiga', !!v); if (ia.refreshCache) ia.refreshCache().catch(() => {});
+}
+NK.online = { segarkan, tiga, setTiga, HELIUM, K, PRESETS, cfg, ready, kapan, didahulukan, chat, ensureRegistered, testConnection, _redactText: redactText, _toOpenAIContent: toOpenAIContent };
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -19718,7 +20140,7 @@ const U = NK.ui, h = U.h, IA = () => NK.ia, ST = () => NK.store;
 const mb = n => n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + ' GB' : Math.round(n) + ' MB';
 const hint = t => h('p', { class: 'hint', text: t });
 const LV = { ok: ['ok', 'Sehat'], info: ['ok', 'Info'], warn: ['mid', 'Perhatian'], bad: ['bad', 'Masalah'] };
-const eng = b => b ? (b.engine === 'webllm' ? 'GPU' : 'CPU') : '';
+const eng = b => b ? (b.engine !== 'wllama' ? 'GPU' : 'CPU') : '';
 const busy = new Set();
 
 function abtn(label, fn, cls, dis, key) {
@@ -19754,7 +20176,7 @@ function brainRows(root, plan, st) {
   for (const [k, title, tip] of slots) {
     const b = plan.brains[k]; if (!b) { if (k === 'main') root.append(U.row(title, chip('bad', 'tidak ada'), 'Perangkat ini terlalu terbatas untuk model yang tersedia.')); continue; }
     const key = b.model + ':' + b.engine, cached = !!(S.cache.llm[key] || (S.installed.llm[b.model] && S.installed.llm[b.model].engine === b.engine));
-    const loaded = (b.engine === 'webllm' ? S.gpu : S.cpu); const isLoaded = loaded.ready && loaded.model === b.model;
+    const loaded = (b.engine !== 'wllama' ? S.gpu : S.cpu); const isLoaded = loaded.ready && loaded.model === b.model;
     const dl = ((D && D.LLM.find(m => m.id === b.model)) || {}).dlMB || b.dlMB || 0;
     const meas = (ia.measured && ia.measured[key]) || {}, spd = (meas.dec || b.tps || 0);
     const line = b.label + ' · ' + eng(b) + (spd ? ' · ±' + spd.toFixed(1).replace('.', ',') + ' token/dtk' + (meas.dec ? ' (terukur)' : ' (perkiraan)') : '') + (b.level === 'slow' ? ' · agak lambat' : '');
@@ -19794,7 +20216,7 @@ function calibBlock(root) {
   }
   if (NK.perangkatku) root.append(h('div', { class: 'btns' }, U.btn('Lihat semua bagian perangkat', () => { U.closeSheet(); NK.widgets.show('perangkat', {}); })));
   const main = plan.brains.main, chipTxt = id.chip ? id.chip.name : id.gpu ? id.gpu.name : '';
-  root.append(U.row('Otak utama = chipset perangkat', chip(main ? 'ok' : 'bad', main ? (main.engine === 'webllm' ? 'GPU' : 'CPU') : 'tidak ada'),
+  root.append(U.row('Otak utama = chipset perangkat', chip(main ? 'ok' : 'bad', main ? (main.engine !== 'wllama' ? 'GPU' : 'CPU') : 'tidak ada'),
     (chipTxt ? chipTxt + ' · kelas ' + id.tier + ' (±' + Math.round(id.bw) + ' GB/dtk)' : 'kelas ' + id.tier) + (main ? ' → ' + main.label + (main.tps ? ' · ±' + main.tps.toFixed(1).replace('.', ',') + ' token/dtk' : '') : '') + '. Jawaban dihitung di perangkat ini, daring maupun luring; internet hanya dipakai untuk mengunduh sekali dan layanan data publik.'));
   const [sc, stext] = STATE_TXT[st.state] || STATE_TXT.belum, cert = st.cert;
   root.append(U.row('Status penyesuaian', chip(sc, stext), (cert ? 'Terakhir ' + new Date(cert.at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + (cert.measured ? ' · terukur ±' + cert.measured.tps.toFixed(1).replace('.', ',') + ' token/dtk' : '') + '. ' : '') + st.reasons.join(' ')));
@@ -19836,7 +20258,7 @@ function blocks(root) {
   /* pilihan manual */
   const rows = (plan.rec && plan.rec.rows || []).filter(r => (r.f.fits || r.f.level === 'ok' || r.f.level === 'slow') && (ia.prefs.experimental || !r.m.experimental)).sort((a, b) => (b.m.idq * 10 + b.m.params) - (a.m.idq * 10 + a.m.params));
   const sel = h('select', { class: 'inp', 'aria-label': 'Pilih otak utama', 'data-k': 'ia-brain', on: { change: e => { ia.setPref('brain', e.target.value); rerender(); } } },
-    h('option', { value: 'auto', text: 'Otomatis (disarankan)', selected: ia.prefs.brain === 'auto' }), rows.map(r => h('option', { value: r.m.id, text: r.m.label + ' · ' + (r.f.engine === 'webllm' ? 'GPU' : 'CPU') + (r.f.level === 'slow' ? ' (lambat)' : ''), selected: ia.prefs.brain === r.m.id })));
+    h('option', { value: 'auto', text: 'Otomatis (disarankan)', selected: ia.prefs.brain === 'auto' }), rows.map(r => h('option', { value: r.m.id, text: r.m.label + ' · ' + (r.f.engine !== 'wllama' ? 'GPU' : 'CPU') + (r.f.level === 'slow' ? ' (lambat)' : ''), selected: ia.prefs.brain === r.m.id })));
   root.append(
     U.row('Mesin pemroses AI', U.seg([['auto', 'Otomatis'], ['cpu', 'CPU (Stabil)'], ['gpu', 'GPU (Cepat)']], ia.prefs.engine || 'auto', v => { ia.clearBans(); ia.setPref('engine', v); rerender(); }, 'ia-eng'), 'Jika pemasangan lewat GPU gagal di laptop Intel lama, pilih CPU (Stabil) — langsung berjalan lancar memakai RAM & prosesor.'),
     U.row('Pilih otak utama', sel, 'Otomatis memilih yang paling cerdas yang masih nyaman di perangkat ini (hasil ukur nyata menggantikan perkiraan).'),
@@ -19959,7 +20381,7 @@ const UI = { testing: false, testMsg: '', testOk: null };
 function field(label, inputEl, hintTxt) { return U.row(label, inputEl, hintTxt); }
 function textInput(key, ph, type) {
   const O = NK.online; return h('input', { class: 'inp', type: type || 'text', placeholder: ph || '', value: O.cfg()[key] || '', autocapitalize: 'off', autocomplete: 'off', spellcheck: false,
-    on: { input: e => { NK.store.set(O.K[key], e.target.value); } } });
+    on: { input: e => { NK.store.set(O.K[key], e.target.value.trim()); O.segarkan(); } } });
 }
 
 function block(root) {
@@ -19968,12 +20390,20 @@ function block(root) {
   // Dibungkus 1 wadah beratribut `data-panel="online-brain"` (bukan langsung ke `root`) supaya alat/uji
   // lain (mis. pemeriksa "tidak ada istilah AI awan di Pengaturan") bisa dgn andal MENGECUALIKAN hanya
   // bagian opsional/mati-bawaan ini lewat selector, tanpa menebak-nebak kata per kata — lihat e2e-app.mjs "I2".
-  const wrap = h('div', { 'data-panel': 'online-brain' });
-  wrap.append(U.sec('Otak cadangan online (opsional)'));
-  wrap.append(hint('Mati secara bawaan. Otak di perangkat ini SELALU tetap yang dipakai sehari-hari — ini hanya cadangan: dipakai bila Bapak nyalakan di sini DAN mengisi kunci API milik sendiri. Saat dipakai, isi percakapan (termasuk foto bila ada) terkirim ke server pihak ketiga (bukan lagi sepenuhnya di perangkat); info yang terlihat spt sandi/OTP/nomor kartu disaring dulu sebelum terkirim (upaya terbaik, bukan jaminan mutlak).'));
-  wrap.append(U.row('Nyalakan otak cadangan online', U.sw(c.on, v => { NK.store.set(O.K.on, v); UI.testMsg = ''; rerender(); }, 'Nyalakan otak cadangan online', 'onlineOn')));
+  /* judul bagian langsung di root (bukan di dalam wadah), supaya Pengaturan menaruhnya di tab Perangkat & AI */
+  let wrap = h('div', { 'data-panel': 'online-brain' }); const wrap0 = wrap;
+  if (NK.ia && NK.ia.prefs) {
+    const on = O.tiga(), b = NK.ia.plan && NK.ia.plan.brains && NK.ia.plan.brains.main;
+    root.append(U.sec('Uji coba tiga otak')); wrap.append(U.row('Pakai tiga otak', U.sw(on, v => { O.setTiga(v); UI.testMsg = ''; rerender(); }, 'Pakai tiga otak', 'tigaOtak'), 'Gemini Helium saat ada internet; LFM3 1,7B atau Qwen3.5 4B saat tidak ada, menurut kemampuan perangkat. Pengaturan lama kembali bila dimatikan.'));
+    if (on) { wrap.append(warn('Saat ada internet, semua obrolan dikirim ke server Google. Pada jatah gratis, Google dapat memakainya untuk mengembangkan produknya. Jangan kirim data dinas, posisi kapal, atau nama personel.'));
+      if (b) wrap.append(hint('Otak tanpa internet untuk perangkat ini: ' + b.label + '. Unduh lewat bagian AI di perangkat bila belum ada. Selama belum diunduh, otak lama tetap dipakai.'));
+      if (!c.key) wrap.append(hint('Isi kunci API Gemini di bawah ini supaya Helium aktif.')); }
+  }
+  root.append(wrap0, U.sec('Otak cadangan online (opsional)')); wrap = h('div', { 'data-panel': 'online-brain' });
+  if (!(O.tiga && O.tiga())) wrap.append(hint('Mati secara bawaan. Otak di perangkat ini SELALU tetap yang dipakai sehari-hari — ini hanya cadangan: dipakai bila Bapak nyalakan di sini DAN mengisi kunci API milik sendiri. Saat dipakai, isi percakapan (termasuk foto bila ada) terkirim ke server pihak ketiga (bukan lagi sepenuhnya di perangkat); info yang terlihat spt sandi/OTP/nomor kartu disaring dulu sebelum terkirim (upaya terbaik, bukan jaminan mutlak).'));
+  wrap.append(U.row('Nyalakan otak cadangan online', U.sw(c.on, v => { NK.store.set(O.K.on, v); O.segarkan(); UI.testMsg = ''; rerender(); }, 'Nyalakan otak cadangan online', 'onlineOn')));
   if (c.on) {
-    wrap.append(U.row('Penyedia', U.seg([['gemini', 'Gemini'], ['openrouter', 'OpenRouter'], ['custom', 'Kustom']], c.provider, v => { NK.store.set(O.K.provider, v); rerender(); }, 'onlineProvider'),
+    wrap.append(U.row('Penyedia', U.seg([['gemini', 'Gemini'], ['openrouter', 'OpenRouter'], ['custom', 'Kustom']], c.provider, v => { NK.store.set(O.K.provider, v); O.segarkan(); rerender(); }, 'onlineProvider'),
       'Gemini: perlu kunci API dari Google AI Studio (aistudio.google.com). OpenRouter: perlu kunci dari openrouter.ai, beberapa model ":free" tak berbayar. Kustom: alamat apa pun yang kompatibel-OpenAI (mis. layanan lain yang Bapak percaya).'));
     wrap.append(field('Kunci API', textInput('key', 'Tempel kunci API di sini…', 'password'), 'Tersimpan HANYA di perangkat ini (tidak ikut tersinkron ke perangkat lain yang ditautkan, tidak dikirim ke mana pun selain langsung ke ' + c.label + ' saat dipakai).'));
     wrap.append(field('Model', textInput('model', c.model || 'nama model'), 'Boleh dikosongkan untuk pakai bawaan: ' + (O.PRESETS[c.provider] || O.PRESETS.custom).model + '.'));
@@ -20113,7 +20543,7 @@ function netBlock(rerender) {
 /* ---------- versi iPhone mandiri: server, suara, mendengarkan, kunci suara, Face ID, notifikasi, pasang ---------- */
 function standaloneBlocks(root, rerender) {
   const a = A(), st = ST(), core = NK.core, W = NK.widgets, D = NK.device, LK = NK.platform.link;
-  NK.aipanel.calibBlock(root); NK.aipanel.blocks(root); NK.aipanel.deviceBlock(root); NK.aipanel.selfBlock(root);
+  NK.aipanel.calibBlock(root); NK.aipanel.blocks(root); if (NK.onlinepanel) NK.onlinepanel.block(root, rerender); NK.aipanel.deviceBlock(root); NK.aipanel.selfBlock(root);
   root.append(...netBlock(rerender));
 
   const persona = st.get('persona');
@@ -20161,7 +20591,6 @@ function standaloneBlocks(root, rerender) {
 
   if (NK.nativepanel) NK.nativepanel.block(root, rerender);
   if (NK.peerpanel) NK.peerpanel.block(root, rerender);
-  if (NK.onlinepanel) NK.onlinepanel.block(root, rerender);
   if (NK.pilotui) NK.pilotui.connBlock(root, rerender);
   if (NK.native) return;                                                      // di aplikasi komputer: tanpa pendamping terpisah, kode pasangan, dan panduan pasang
   pairBlocks(root, rerender);
@@ -20209,6 +20638,7 @@ function classifySec(title) {
   if (NK.native && /aplikasi id navy|\(aplikasi\)/.test(t)) return 'aplikasi';
   if (/persona|suara|bahasa|kosakata|pelafalan/.test(t)) return 'suara';
   if (/mendengarkan|mikrofon|kunci suara/.test(t)) return 'mik';
+  if (/tiga otak|otak cadangan online/.test(t)) return 'perangkat';
   if (/sesuaikan|ai di perangkat|perangkat ini|pemeriksaan|riwayat perbaikan|fitur perangkat/.test(t)) return 'perangkat';
   if (/layanan internet|tautan jarak jauh|pendamping|notifikasi|laptop|pasang di/.test(t)) return 'sambungan';
   return 'umum';
@@ -22940,13 +23370,13 @@ function setupPlan() {
   const ia = NK.ia; if (!ia || !ia.available) return null;
   const plan = ia.plan, st = ia.status(), D = NK.lib && NK.lib.device; if (!plan || !plan.brains.main) return { plan, st, rows: [], total: 0 };
   const rows = [], dl = id => ((D && D.LLM.find(m => m.id === id)) || {}).dlMB || 0;
-  const main = plan.brains.main; rows.push({ k: 'llm', t: 'Otak bahasa', n: main.label + ' · ' + (main.engine === 'webllm' ? 'GPU' : 'CPU'), mb: main.dlMB || dl(main.model), have: st.cache.llm });
+  const main = plan.brains.main; rows.push({ k: 'llm', t: 'Otak bahasa', n: main.label + ' · ' + (main.engine !== 'wllama' ? 'GPU' : 'CPU'), mb: main.dlMB || dl(main.model), have: st.cache.llm });
   if (plan.stt) rows.push({ k: 'stt', t: 'Telinga (pengenal suara)', n: plan.stt.label + ' · ' + (plan.stt.device === 'webgpu' ? 'GPU' : 'CPU'), mb: plan.stt.dlMB || 0, have: st.cache.stt });
   const activeLang = ((NK.store && NK.store.get && NK.store.get('lang')) || 'id').replace(/^auto$/, 'id');
   const activePersona = (NK.store && NK.store.get && NK.store.get('persona')) === 'friday' ? 'friday' : 'jarvis';
   const piperPick = ia.piper && ia.piper.ok() ? ia.piper.pick(activePersona, activeLang) : null;
   if (piperPick) rows.push({ k: 'piper', t: 'Suara neural (' + activeLang.toUpperCase() + ')', n: ((piperPick.voice && (piperPick.voice.title || piperPick.voice.name)) || piperPick.id) + ' · suara offline', mb: (piperPick.voice && piperPick.voice.mb) || 60, have: !!(ia.piper.have && ia.piper.have(piperPick.id)), optional: true, voiceId: piperPick.id });
-  const deep = plan.brains.deep; if (deep && deep.model !== main.model) rows.push({ k: 'deep', t: 'Otak dalam (opsional)', n: deep.label + ' · ' + (deep.engine === 'webllm' ? 'GPU' : 'CPU'), mb: deep.dlMB || dl(deep.model), have: !!(NK.ia.state.cache.llm[deep.model + ':' + deep.engine]), optional: true, off: !SETUP.deep });
+  const deep = plan.brains.deep; if (deep && deep.model !== main.model) rows.push({ k: 'deep', t: 'Otak dalam (opsional)', n: deep.label + ' · ' + (deep.engine !== 'wllama' ? 'GPU' : 'CPU'), mb: deep.dlMB || dl(deep.model), have: !!(NK.ia.state.cache.llm[deep.model + ':' + deep.engine]), optional: true, off: !SETUP.deep });
   const total = rows.filter(r => !r.have && !r.off).reduce((n, r) => n + r.mb, 0);
   return { plan, st, rows, total, piperId: piperPick ? piperPick.id : '' };
 }
@@ -23724,7 +24154,7 @@ async function bagian() {
   let hello = false, dev = []; try { hello = await F.available(); } catch (_) {} try { dev = await navigator.mediaDevices.enumerateDevices(); } catch (_) {} await cekSensor(1200);
   const lbl = k => { const a = dev.find(q => q.kind === k && q.label && !/^(default|communications)/i.test(q.deviceId)); return a ? a.label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i, '') : ''; }, ada = k => dev.filter(q => q.kind === k && !/^(default|communications)$/.test(q.deviceId)).length;
   add('Prosesor', (L ? L.cpu + ', ' : i.cpu ? i.cpu.name + ', ' : i.chip ? i.chip.name + ', ' : '') + x.cores + ' utas', x.isolated ? 'Telinga dan suara saya dihitung di sini memakai ' + thr + ' utas. Sisanya untuk layar, supaya tetap lancar.' : 'Baru satu utas yang boleh dipakai di halaman ini. Biasanya terbuka semua sesudah halaman dimuat ulang sekali.');
-  add('Grafis', i.gpu ? i.gpu.name : 'belum terbaca', (m ? 'Menjalankan otak ' + m.label + (m.engine === 'webllm' ? '' : ' lewat prosesor') + ', kira-kira ' + koma(m.tps, 0) + ' token per detik. ' : '') + (p.ui.holo ? 'Hologram dijalankan ' + p.ui.holo.fps + ' gambar per detik yang rata, dan turun ke ' + p.ui.holo.pikir + ' saat otaknya bekerja, karena keduanya berbagi chip ini.' : 'Hologramnya juga digambar di sini.'));
+  add('Grafis', i.gpu ? i.gpu.name : 'belum terbaca', (m ? 'Menjalankan otak ' + m.label + (m.engine !== 'wllama' ? '' : ' lewat prosesor') + ', kira-kira ' + koma(m.tps, 0) + ' token per detik. ' : '') + (p.ui.holo ? 'Hologram dijalankan ' + p.ui.holo.fps + ' gambar per detik yang rata, dan turun ke ' + p.ui.holo.pikir + ' saat otaknya bekerja, karena keduanya berbagi chip ini.' : 'Hologramnya juga digambar di sini.'));
   add('Memori', x.ramGB + ' GB' + (x.ramKnown ? '' : ' (perkiraan)'), d ? 'Muat untuk otak utama, dan otak dalam ' + d.label + ' untuk pertanyaan berat (lebih lambat, sekitar ' + Math.round(d.ttftCold) + ' detik sebelum mulai menjawab).' : 'Menentukan otak AI terbesar yang muat.');
   if (x.display.w) add('Layar', Math.round(x.display.w * x.display.dpr) + ' × ' + Math.round(x.display.h * x.display.dpr) + (navigator.maxTouchPoints ? ', sentuh ' + navigator.maxTouchPoints + ' titik' : ''), navigator.maxTouchPoints ? 'Semua tombol bisa disentuh.' + (HP() ? '' : ' Saat layar dilipat jadi tablet, tombolnya saya perbesar.') : '');
   if ((L && L.pena) || kv().get('idnavy.pena')) add('Pena', L && L.pena ? L.pena : 'terbaca', 'Menulis dan menggambar di Papan Tulis. Tebal garisnya mengikuti tekanan pena, dan telapak tangan diabaikan.', [['Buka Papan Tulis', () => W().show('papan', {})]]);
@@ -24558,7 +24988,7 @@ const balas = (shown, o) => ({ m: { type: 'anjungan', sapa: Object.assign({ show
 function jawab(teks) {
   sentuh = kini(); if (tunda) { tunda = null; hadir(); } clearTimeout(susulan); const t = T; if (!t) return null; if (kini() > t.sampai) { T = null; return null; }
   const s = rapi(teks).replace(/^(?:hai |halo |hey )?(?:jarvis|friday|id navy) /, ''); T = null;
-  if (t.jawab) { if (TIDAK.test(s)) return balas(kata('tak', ['Baik, {S}.'], ['Oke, {S}!'])); const m = NK.intents.match(teks); if (m && m.type !== 'calc') return null; return t.jawab(teks); }
+  if (t.jawab) { if (TIDAK.test(s)) return balas(kata('tak', ['Baik, {S}.'], ['Oke, {S}!'])); const m = NK.intents.match(teks); if (m && m.type !== 'calc' && m.type !== 'hitung') return null; return t.jawab(teks); }
   if (YA.test(s)) return typeof t.ya === 'function' ? t.ya() : { perintah: t.ya };
   if (TIDAK.test(s)) return balas(kata('tak', ['Baik, {S}. Saya siaga bila diperlukan.', 'Dimengerti, {S}.', 'Baik, {S}. Panggil saja bila perlu.'], ['Oke, {S}! Panggil saja kalau butuh.', 'Siap, {S}. Saya standby.', 'Aman, {S}.']));
   return null;
@@ -25954,6 +26384,11 @@ function localReply(m, lang) {
     }
     case 'timer_cancel': {
       const run = ST.activeTimers(); if (!run.length) return rp('timer_none');
+      if (m.label) {                                                            // disebut namanya: hanya timer itu yang dibatalkan, yang lain tidak tersentuh
+        const q = m.label.toLowerCase(), kena = run.filter(t => { const l = String(t.label || '').toLowerCase(); return l && (l === q || l.includes(q) || q.includes(l)); });
+        if (kena.length === 1) { ST.cancelTimers(false, kena[0].id); return same(ok + ' Timer ' + kena[0].label + ' dibatalkan.'); }
+        const daftar = run.map(t => t.label || 'tanpa nama').join(', '); return same(kena.length ? 'Ada ' + kena.length + ' timer dengan nama itu. Batalkan satu per satu di panel Timer.' : 'Tidak ada timer bernama ' + m.label + '. Yang aktif: ' + daftar + '.');
+      }
       if (!m.all && run.length > 1) return same(idl ? 'Ada ' + run.length + ' timer aktif. Katakan "batalkan semua timer", atau batalkan satu per satu di panel Timer.' : run.length + ' timers are active. Say "cancel all timers", or cancel them one by one in the Timer panel.');
       const n = ST.cancelTimers(!!m.all); if (!idl) return rp('timer_cancel'); return same(ok + ' ' + (n > 1 ? n + ' timer dibatalkan.' : 'Timer dibatalkan.'));
     }
@@ -25994,6 +26429,7 @@ function localReply(m, lang) {
       const ns = ST.listNotes(); if (!ns.length) return same('Belum ada catatan.');
       return { shown: ns.slice(0, 6).map(n => '- ' + n.text).join('\n') + (ns.length > 6 ? '\n… dan ' + (ns.length - 6) + ' lagi (lihat panel Catatan).' : ''), spoken: 'Ada ' + NK.say.numWords(ns.length) + ' catatan. Terbaru: ' + NK.stripMd(ns.slice(0, 3).map(n => NK.truncate(n.text, 80)).join('. ')) + '.' };
     }
+    case 'hitung': return { shown: m.shown, spoken: m.spoken, tag: 'Hitungan' };
     case 'calc': return { shown: 'Hasilnya ' + NK.fmtNum(m.value) + '.', spoken: 'Hasilnya ' + NK.say.numWords(m.value) + '.' };
     case 'persona': case 'wake': {
       const p = m.type === 'persona' ? m.value : m.persona;
@@ -26259,7 +26695,7 @@ function agendaTick(now) {
 let WL = null;
 A.wakeLock = async () => { const on = !!NK.kv.get('idnavy.wake'); if (!on) { try { WL && WL.release(); } catch (_) {} WL = null; return; } if (!navigator.wakeLock || document.hidden || (WL && !WL.released)) return; try { WL = await navigator.wakeLock.request('screen'); } catch (_) { WL = null; } };
 /* perintah tanpa layar (Telegram): hanya yang aman; tidak ada persetujuan, kamera, lokasi, berkas, atau laptop */
-const REMOTE_OK = new Set(['time', 'date', 'timer', 'timer_list', 'timer_cancel', 'alarm_add', 'alarm_list', 'alarm_del', 'agenda_add', 'agenda_list', 'note_add', 'note_list', 'calc', 'knowledge', 'help', 'about', 'device_spec', 'recent']);
+const REMOTE_OK = new Set(['hitung', 'time', 'date', 'timer', 'timer_list', 'timer_cancel', 'alarm_add', 'alarm_list', 'alarm_del', 'agenda_add', 'agenda_list', 'note_add', 'note_list', 'calc', 'knowledge', 'help', 'about', 'device_spec', 'recent']);
 A.headless = async text => {
   const m0 = NK.intents.match(text), m = m0 && m0.sapa ? null : m0, t = Object.assign(newTurn(text, {}), { speak: false, quiet: true, lang: 'id' });
   if (m && m.type === 'weather') { if (!m.q) return 'Sebutkan kotanya, misalnya “cuaca Surabaya”. Lokasi perangkat tidak saya kirim lewat Telegram.'; const w = await NK.device.weather({ q: m.q }); return (w.place ? w.place + '\n' : '') + w.spoken; }
@@ -26320,11 +26756,11 @@ function kilat(t, teks, ai) {
     const L = C.ringkas(tg.badan), n = C.kalimat(tg.badan).length;
     return beri('**Ringkasan kilat** (' + L.length + ' kalimat asli dari ' + n + ')\n' + L.map(x => '- ' + x).join('\n'), 'Ini intinya. ' + L.join(' ') + ' Mau saya tulis ulang dengan kalimat saya sendiri?', 'Kilat', () => ({ perintah: 'Tulis ulang inti teks berikut dengan kalimatmu sendiri, singkat dan jelas. ' + tg.badan.slice(0, 9000) }));
   }
-  const k = C.tahu(teks); if (k) return beri(k.jawab + '\n_Dari ' + k.dari + ' di MENU_', k.jawab, 'Kilat', null);
+  const k = C.tahu(teks); if (k) return beri(k.jawab + '\n_' + (k.p === 'pustaka' ? 'Pustaka ID NAVY · ' + k.dari : 'Dari ' + k.dari + ' di MENU') + '_', k.jawab, 'Kilat', null);
   return false;
 }
 /* pesan berisi beberapa pertanyaan: yang bisa dijawab perangkat dijawab langsung, sisanya ditanyakan satu per satu supaya otak kecil tidak bingung */
-const BOLEH = new Set(['time', 'date', 'calc', 'knowledge', 'timer', 'timer_list', 'alarm_add', 'alarm_list', 'agenda_add', 'agenda_list', 'note_add', 'note_list', 'weather', 'location', 'anjungan', 'about', 'device_spec']);
+const BOLEH = new Set(['hitung', 'time', 'date', 'calc', 'knowledge', 'timer', 'timer_list', 'alarm_add', 'alarm_list', 'agenda_add', 'agenda_list', 'note_add', 'note_list', 'weather', 'location', 'anjungan', 'about', 'device_spec']);
 async function jawabBagian(t, B, x) {
   const n = B.bagian.length, cukup = B.bagian.map(b => { const m = NK.intents.match(b.replace(/[?.!]+$/, '')); return m && BOLEH.has(m.type) && !(m.sapa && m.sapa.k !== 'obrol') ? m : null; });
   const sample = A.caps.sample; let acc = '', adaAI = 0; const tampil = () => { t.acc = acc; if (acc && !t.kata1) t.kata1 = performance.now(); x.ai.stream(acc); x.feed(acc); };
@@ -26734,6 +27170,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script src="siaga/siaga.js?v=fe895dbc5625"></script>
 <script src="langit/langit.js?v=fa73abbbfe03"></script>
 <script src="pog/pog.js?v=1600dd192214"></script>
-<script src="kabar/kabar.js?v=fbb1d736c4f4"></script>
+<script src="kabar/kabar.js?v=50d5c2bdef75"></script>
 </body>
 </html>
