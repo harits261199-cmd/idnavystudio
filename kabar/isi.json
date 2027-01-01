@@ -1,5 +1,27 @@
 [
  {
+  "sw": "2027-01-02",
+  "tgl": "2 Januari 2027",
+  "butir": [
+   {
+    "apa": "Jawaban kini mengikuti bahasa pertanyaannya, walau bahasa menunya berbeda. Dulu memilih menu Inggris ikut mengunci bahasa jawaban.",
+    "di": "Di obrolan, ketik atau ucapkan. Untuk mengunci satu bahasa: Pengaturan › Bahasa jawaban"
+   },
+   {
+    "apa": "Penjelasan 36 rasi bintang dan kerajaan Nusantara, dalam bahasa Indonesia dan Inggris, dijawab seketika tanpa internet.",
+    "di": "Tanyakan: “Ceritakan tentang kerajaan Sriwijaya” atau “Tell me about Orion”"
+   },
+   {
+    "apa": "Otak di perangkat tidak lagi dibebani alat yang tidak perlu, misalnya kata “Jakarta” atau “sejarah” dulu memanggil alat hitung dan peta.",
+    "di": "Berlaku sendiri untuk semua pertanyaan ke otak AI"
+   },
+   {
+    "apa": "Panel Duo/Trio Hybrid, otak online, dan Mode Sejuk kini berbahasa Inggris bila menunya Inggris.",
+    "di": "Pengaturan › Perangkat & AI"
+   }
+  ]
+ },
+ {
   "sw": "2027-01-01",
   "tgl": "1 Januari 2027",
   "butir": [
