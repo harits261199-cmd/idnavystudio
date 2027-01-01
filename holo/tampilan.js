@@ -167,7 +167,7 @@ function label() {
 }
 var riwayat = [];
 function gelombang() {
-  if (!S.hidup || document.hidden || !D) return; S.lvl *= .72; var hl = S.lvl < .02 ? '0' : S.lvl.toFixed(2); if (hl !== S.hl) { S.hl = hl; D.mic.style.setProperty('--hl', hl); } if (!lebar()) return;       // di tombolnya saja: memasangnya di #app memaksa seluruh halaman dihitung ulang 16 kali per detik
+  if (!S.hidup || document.hidden || !D || (S.sejuk && H && H.diam && S.hl === '0')) return; S.lvl *= .72; var hl = S.lvl < .02 ? '0' : S.lvl.toFixed(2); if (hl !== S.hl) { S.hl = hl; D.mic.style.setProperty('--hl', hl); } if (!lebar()) return;       // di tombolnya saja: memasangnya di #app memaksa seluruh halaman dihitung ulang 16 kali per detik
   var c = D.wc, w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; var r = Math.min(2, window.devicePixelRatio || 1); if (c.width !== (w * r | 0) || c.height !== (h * r | 0)) { c.width = w * r | 0; c.height = h * r | 0; }
   var g = c.getContext('2d'), n = 46, b = c.width / n, col = getComputedStyle(document.body).getPropertyValue('--hc').trim() || '77,214,255'; riwayat.unshift(S.lvl); if (riwayat.length > n) riwayat.pop(); g.clearRect(0, 0, c.width, c.height);
   for (var i = 0; i < n; i++) { var y = Math.max(.02, (riwayat[i] || 0)) * c.height * .9; g.fillStyle = 'rgba(' + col + ',' + (1 - i / n * .8).toFixed(2) + ')'; g.fillRect(c.width - (i + 1) * b, (c.height - y) / 2, b * .5, y); }
@@ -249,12 +249,12 @@ function nyala() {
   H = NK.humanoid.create(cv, { box: D.L, hit: D.box, still: D.s, base: BASE, ver: VER, persona: p, hue: WARNA[p][0], hue2: WARNA[p][1], frame: frame, onframe: tiapBingkai, emosi: EM, emosiBase: BASE, ucapan: NK.voice && NK.voice.kini ? function () { return NK.voice.kini(.045); } : null, force: /holo-uji/.test(location.hash),
     mouth: function (m) { D.im[1].style.opacity = m > .3 ? 1 : 0; }, onkind: function (k, why) { D.L.classList.toggle('diam', k !== '3D'); if (k !== '3D') { D.call.style.opacity = 0; try { NK.log('info', 'hologram', 'gambar diam: ' + (why || '')); } catch (_) {} diam(); } detik(); },
     onmissing: function () { S.gagal = true; terapkan(); } });                                                               // berkas model tak ada: reaktor klasik
-  H.setLite(S.lite); dayakan(); H.set(S.st); terapkanGerak(); ikon();
+  H.setLite(S.lite); dayakan(); H.setSejuk(S.sejuk); H.set(S.st); terapkanGerak(); ikon();
 }
 function padam() {
   if (!S.hidup) return; S.hidup = false; delete root.dataset.reaktor; if (H) { H.destroy(); H = null; } if (D.cv) { D.cv.remove(); D.cv = null; }
 }
-function klasikan() { if (!lama) { lama = klasik(D ? D.orb : S.orb); lama.setLite && lama.setLite(S.lite); } lama.recolor(); lama.set(S.st); }
+function klasikan() { if (!lama) { lama = klasik(D ? D.orb : S.orb); lama.setLite && lama.setLite(S.lite); lama.setSejuk && lama.setSejuk(S.sejuk || null); } lama.recolor(); lama.set(S.st); }
 function terapkan() { if (D && mode() === 'holo' && gelap() && !S.gagal) nyala(); else { padam(); klasikan(); } }
 function ikon() { if (!D) return; var st = S.st === 'thinking' || S.st === 'speaking' ? 'stop' : 'mic'; if (D.ik !== st) { D.ik = st; D.mic.innerHTML = svg(st); } }
 
@@ -274,6 +274,7 @@ NK.makeOrb = function (canvas) {
     pulse: function (a) { a = a || .5; S.lvl = Math.max(S.lvl, Math.min(1, a * 3.2)); if (H) H.pulse(a); if (lama && !S.hidup) lama.pulse(a); },
     recolor: function () { if (!S.siap) return; if ((mode() === 'holo' && gelap() && !S.gagal) !== S.hidup) terapkan(); if (S.hidup && H) { var p = persona(); H.setPersona(p, WARNA[p][0], WARNA[p][1]); gambar(); } if (lama) lama.recolor(); },
     setDaya: function (d) { S.daya = d || null; dayakan(); },
+    setSejuk: function (v) { S.sejuk = v || null; if (H) H.setSejuk(S.sejuk); if (lama && lama.setSejuk) lama.setSejuk(S.sejuk); },
     setLite: function (v) { S.lite = !!v; if (H) H.setLite(v); if (lama && lama.setLite) lama.setLite(v); },
     wake: function () { if (H) H.wake(); if (lama && lama.wake) lama.wake(); }, error: function () { if (H) H.error(); rasa('menyesal', 5); if (lama && lama.error) lama.error(); }, effort: function (l) { if (lama && lama.effort) lama.effort(l); },
     get state() { return S.st; }, get lite() { return S.lite; }, get kind() { return S.hidup ? (H ? H.kind : 'holo') : lama ? lama.kind : '2d'; }

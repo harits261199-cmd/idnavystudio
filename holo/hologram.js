@@ -440,6 +440,12 @@ function create(canvas, opt) {
   var E = null, raf = 0, last = 0, t = 0, q = 0, slow = 0, good = 0, tries = 0, avg = 16, chk = null, lock = false, dead = false, gone = false, lite = false, kind = 'muat', say = null, sayT = 0, uId = null, uAt = -9, fr = 0, off = [], ro = null, rdt = .016;
   var W = {}, head = [0, 0, 0], gaze = [0, 0], glow = .7, pup = .36, look = [0, 0], sac = [0, 0], nextSac = 1, nextBlink = 1.8, bl = -1, az = 0, el = .02, azT = 0, elT = .02, span = 0, cy = 0, rk = 1, vowel = 'a', vT = 0, mouthL = 0;
   var build = null, sw = null, scat = 0, net = .1, open = 0, redK = 0, gli = 0, nextG = 3, hue = P.hue.slice(), hue2 = P.hue2.slice(), lv = 0, bloom = 1, red = false;
+  /* Mode Sejuk {tingkat, beku}: derau mikrofon yang pelan TIDAK dihitung kegiatan (dulu membuat hologram terus 60 gambar per detik selama mikrofon menyala). Sesudah `beku` detik sepi, gambar berhenti total sampai ada kegiatan lagi. */
+  var sejuk = null, ramaiAt = 0;
+  function ramai() {
+    var n = now_(); if (P.st === 'speaking' || P.st === 'thinking' || P.drag || sw || build < 40 || (P.inp > .06 && n - P.inAt < 1) || n - P.wakeAt < 6 || n - P.errAt < 4 || n - P.okAt < 3) ramaiAt = n;
+    return n - ramaiAt < 3;
+  }
   var daya = null, top = 60, topAt = 0, topN = 0, act = 0, rs = 0, ck = 0;
   var tampilT = true, diam = false, napas = 0, tutL = 0, tutR = 0, hueC = P.hue.slice(), MUL = { smile: 1, frown: 1, smileL: 1, smileR: 1, frownL: 1, frownR: 1, puff: 1, mouthL: 1, mouthR: 1, shrugLo: 1, shrugUp: 1, jawFwd: 1, jawL: 1, jawR: 1, dimpleL: 1, dimpleR: 1, pressL: 1, pressR: 1, upperL: 1, upperR: 1, lowerL: 1, lowerR: 1, stretchL: 1, stretchR: 1, sneerL: .5, sneerR: .5 };
   var QUAL = [2, 1.5, 1.15, .85, .65];                                            // skala ketajaman, dari penuh ke paling ringan
@@ -450,6 +456,7 @@ function create(canvas, opt) {
   /* Batas bingkai per detik: 60 atau 30, supaya jatuhnya selalu pas dengan layar 60/120 Hz. Angka seperti 40 atau 24 membuat jarak antarbingkai tidak rata dan terasa tersendat.
      60 selama ada kegiatan (bicara, mendengar, disentuh, menyusun diri); 30 saat AI berpikir (GPU dipakai otak bahasa) atau sudah lama diam (hemat baterai, tidak cepat panas). */
   function cap() {
+    if (sejuk) return ramai() ? (P.st === 'speaking' && sejuk.tingkat < 2 && !lite ? top : 30) : 15;                                                         // Mode Sejuk: bicara tetap mulus, 30 saat bekerja, 15 saat sepi (semuanya rata di layar 60/120 Hz)
     if (daya && !phone) return P.st === 'thinking' ? daya.pikir : daya.fps;                       // grafis terpadu lemah: langsung laju yang sanggup dan rata, tidak mencoba 60 dulu
     if (lite || P.st === 'thinking') return 30; if (!phone) return top;                    // top: turun ke 30 yang rata bila 60 tidak tercapai (dulu hanya berlaku di HP, sehingga laptop bergrafis lemah tersendat)
     var n = now_(); if (P.st !== 'idle' || P.drag || sw || build < 40 || n - P.inAt < 3 || n - P.wakeAt < 6 || n - P.errAt < 4) act = n;
@@ -545,6 +552,7 @@ function create(canvas, opt) {
 
   function loop(ms) {
     raf = 0; if (dead || document.hidden || !E) return;
+    if (sejuk && !E.lost && !E.dead && !rs && !ramai() && now_() - ramaiAt > sejuk.beku) { last = 0; return; }        // diam total: gambar terakhir tetap tampil
     raf = requestAnimationFrame(loop); if (E.lost) return; if (E.dead) return fail('konteks grafis hilang');
     var now = ms / 1000, d = last ? now - last : .016, gap = 1 / cap(); if (last && d < gap - .006) return; last = now; if (rs) { rs = 0; size(); }        // ganti ketajaman tepat sebelum menggambar: tidak ada bingkai kosong yang berkedip
     rdt = Math.min(d, .4); try { frame(Math.min(d, .06), now_()); } catch (e) { return fail(e && e.message); }
@@ -553,6 +561,7 @@ function create(canvas, opt) {
   /* Mutu otomatis. Hanya menilai saat perangkat tenang: lambat karena AI sedang bekerja bukan berarti perangkatnya lemah. */
   function tune(d, gap) {
     if (++fr < 25 || d > .5) return;
+    if (gap > .05) { slow = good = 0; chk = null; avg = gap * 1000; ck = gap; return; }                 // Mode Sejuk, sepi: 15 gambar per detik itu disengaja, bukan tanda perangkat lambat
     if (P.st === 'thinking') { slow = good = 0; chk = null; avg = gap * 1000; ck = gap; return; }
     if (gap !== ck) { ck = gap; avg = gap * 1000; slow = good = 0; if (chk) { q = chk.q; E.detail = q >= 3 ? 0 : 1; rs = 1; chk = null; } return; }                       // batasnya baru berganti: mulai menilai dari awal
     avg += (Math.min(d * 1000, 200) - avg) * .06; var cepat = gap < .02, want = cepat ? 21 : Math.max(phone ? 40 : 27, gap * 1250);
@@ -576,6 +585,7 @@ function create(canvas, opt) {
   /* iOS kadang membuang permintaan gambar saat aplikasi ditidurkan: mulai ulang dari nol begitu tampil lagi */
   function again() { if (document.hidden) return; if (raf) { cancelAnimationFrame(raf); raf = 0; } kick(); }
   function kick() { if (!raf && !dead && E) { last = 0; raf = requestAnimationFrame(loop); } }
+  function segar() { ramaiAt = now_(); kick(); }
   function show(three) { canvas.style.opacity = three ? 1 : 0; if (still) still.style.opacity = three ? 0 : 1; }
   function fail(m) { if (dead) return; dead = true; if (raf) cancelAnimationFrame(raf); raf = 0; kind = 'gambar'; show(false); if (opt.onkind) opt.onkind(kind, m); tick2(); }
 
@@ -599,6 +609,7 @@ function create(canvas, opt) {
 
   // geser untuk memutar kepala; ketukan biasa tetap sampai ke aplikasi
   var dn = null;
+  on(document, 'pointerdown', function () { if (sejuk) segar(); }, { passive: true });
   on(hit, 'pointerdown', function (e) { dn = [e.clientX, e.clientY, azT, elT, 0]; });
   on(window, 'pointermove', function (e) {
     if (dn) { var dx = e.clientX - dn[0], dy = e.clientY - dn[1]; if (Math.abs(dx) > 10) { dn[4] = 1; P.drag = true; } if (dn[4]) { azT = clamp(dn[2] - dx * .008, -1.25, 1.25); elT = clamp(dn[3] + dy * .004, -.22, .35); } }
@@ -609,10 +620,12 @@ function create(canvas, opt) {
 
   var api = {
     engine: null, dragged: 0,
-    set: function (s) { if ((P.st === 'speaking' || P.st === 'thinking') && (s === 'idle' || s === 'listening')) { P.okAt = now_(); say = null; } P.st = s; kick(); },
-    pulse: function (a) { P.inp = Math.max(now_() - P.inAt < .05 ? P.inp : P.inp * .55, a || .5); P.inAt = now_(); },
+    set: function (s) { if ((P.st === 'speaking' || P.st === 'thinking') && (s === 'idle' || s === 'listening')) { P.okAt = now_(); say = null; } P.st = s; segar(); },
+    pulse: function (a) { P.inp = Math.max(now_() - P.inAt < .05 ? P.inp : P.inp * .55, a || .5); P.inAt = now_(); if (sejuk && !raf && P.inp > .06) segar(); },
+    setSejuk: function (v) { if (JSON.stringify(v || null) === JSON.stringify(sejuk)) return; sejuk = v || null; chk = null; slow = good = 0; segar(); },
+    get diam() { return !raf && !dead && !!E; },
     setPersona: function (p, h1, h2) { if (!PERS[p]) return; P.hue = h1; P.hue2 = h2; if (dead) { P.per = p; return; } if (p !== (sw || want || P.per)) { if (E) { want = null; swap(p); } else want = p; } },
-    wake: function () { P.wakeAt = now_(); }, error: function () { P.errAt = now_(); }, effort: function () {},
+    wake: function () { P.wakeAt = now_(); segar(); }, error: function () { P.errAt = now_(); segar(); }, effort: function () {},
     /* teks yang sedang diucapkan + lamanya: bibir mengikuti kata */
     say: function (txt, ms) { if (say && say.u) return; say = visemes(txt); if (!say) return; if (ms > 200) { var f = ms / 1000 / say.dur; say.list.forEach(function (x) { x.t *= f; }); say.dur *= f; } sayT = 0; },
     /* batas untuk grafis terpadu yang lemah: {mx: titik gambar paling banyak, q: tingkat ketajaman awal, fps, pikir: laju saat otak AI bekerja}. HP punya batasnya sendiri. */

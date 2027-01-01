@@ -1718,6 +1718,8 @@ LISENSI MODEL
 
 MODEL AI YANG DIUNDUH PERANGKAT (tidak ikut dalam paket ini; diunduh langsung dari Hugging Face saat pertama dipakai dan disimpan di perangkat):
 - Qwen3 (Alibaba Cloud): Apache License 2.0.
+- Qwen3.5 (Alibaba Cloud): lihat lisensi di halaman modelnya di Hugging Face.
+- LFM3-1.7B (Liquid AI): LFM Open License. Diunduh langsung dari Hugging Face oleh pengguna; pemakaian komersial gratis hanya untuk usaha berpendapatan di bawah batas dalam lisensinya.
 - Gemma (Google): Gemma Terms of Use dan Prohibited Use Policy (ai.google.dev/gemma/terms).
 - Whisper (OpenAI): MIT License.
 - Suara Piper (rhasspy/piper-voices di Hugging Face): lisensi TIAP SUARA ditentukan pembuat datasetnya dan tertulis di berkas MODEL_CARD suara itu (ada yang CC BY, CC0, MIT, dan seterusnya); periksa sebelum membagikan ulang. Suara tidak ikut dalam paket; diunduh pengguna sendiri ke perangkatnya.

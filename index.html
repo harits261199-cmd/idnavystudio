@@ -746,7 +746,7 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 body[data-jari] .wd-btn,body[data-jari] .btn,body[data-jari] .inp,body[data-jari] .sg-u,body[data-jari] .nr-m{min-height:52px}body[data-jari] .wd-x,body[data-jari] .ib{min-width:48px;min-height:48px}
 
 </style>
-<meta name="idnavy-bahasa" content="1db9cd6a6f17">
+<meta name="idnavy-bahasa" content="cc16eaae2f61">
 </head>
 <body data-persona="jarvis">
 <div id="app" aria-live="off"></div>
@@ -757,7 +757,7 @@ body[data-jari] .wd-btn,body[data-jari] .btn,body[data-jari] .inp,body[data-jari
 /* ===== target ===== */
 globalThis.NK_TARGET = "standalone";
 globalThis.NK_ORIGIN = "static";
-globalThis.NK_BUILD = "533fa4cbaacf";
+globalThis.NK_BUILD = "1ae18df85905";
 /* ===== 00-util.js ===== */
 /* ID NAVY — 00-util: pembantu murni (tanpa DOM) */
 (function (NK) {
@@ -5415,6 +5415,10 @@ function matchOne(text) {
   if (/^(?:buka |tampilkan |nyalakan |open |start )?(?:lidar|ukur jarak|pengukur jarak|depth|sensor ar|kompas ar|ar compass|measure distance)$/.test(s)) return { type: 'hw_lidar' };
   if (/^(?:buka |tampilkan |nyalakan |open )?(?:infrared|inframerah|kamera malam|night vision|mode malam|termal|thermal)$/.test(s)) return { type: 'hw_ir' };
   if (/^(?:buka |tampilkan |open )?(?:remote|kendali jarak jauh|kontrol laptop|remote kontrol|remote control)$/.test(s)) return { type: 'hw_remote' };
+  { const J = '(?:mode )?(?:sejuk|hemat|dingin|hemat daya|hemat baterai|sejuk dan hemat)', x = s.replace(/ (?:dong|ya|tolong|sekarang)$/, '').replace(/^tolong /, '');
+    if (new RegExp('^(?:nyalakan|hidupkan|aktifkan|pakai) ' + J + '$').test(x)) return { type: 'sejuk', v: 'selalu' }; if (new RegExp('^(?:matikan|nonaktifkan) ' + J + '$').test(x)) return { type: 'sejuk', v: 'mati' };
+    if (/^mode (?:sejuk|hemat|dingin)(?: dan hemat)? otomatis$/.test(x)) return { type: 'sejuk', v: 'auto' }; if (/^(?:status )?mode (?:sejuk|hemat|dingin|hemat daya|hemat baterai)$/.test(x)) return { type: 'sejuk' };
+    if (/^(?:hp|ponsel|handphone|iphone|laptop|perangkat)(?:nya|ku| saya| ini)? (?:jadi |cepat |terasa |sangat |mulai )?(?:panas|kepanasan)(?: sekali| banget)?$/.test(x)) return { type: 'sejuk', v: 'selalu', panas: true }; }
   if (/^(?:volume naik|naikkan volume|besarkan suara|keraskan suara|volume up)(?: laptop)?$/.test(s)) return { type: 'hw_remote_act', action: 'vol_up' };
   if (/^(?:volume turun|turunkan volume|kecilkan suara|volume down)(?: laptop)?$/.test(s)) return { type: 'hw_remote_act', action: 'vol_down' };
   if (/^(?:mute laptop|bisukan laptop|senyapkan laptop)$/.test(s)) return { type: 'hw_remote_act', action: 'mute' };
@@ -6154,7 +6158,7 @@ const DEF = {
   model: 'auto', effort: 'auto', role: 'suara', codeLang: '',
   theme: 'dark', converse: false, shortcut: 'Control+Shift+Space', desktopOn: false, uiv: 2,
   /* hanya perangkat ini (tidak disinkronkan): mendengarkan terus-menerus, kunci suara, kunci Face ID, notifikasi */
-  handsFree: true, voiceLock: false, voiceStrict: 'normal', listenMode: 'smart', noWake: true, engageSec: 30, faceLock: false, lockAfter: 120, notifAuto: 'ringkas', arbitrate: true, laptopOn: true, netMode: 'auto',
+  handsFree: true, voiceLock: false, voiceStrict: 'normal', listenMode: 'smart', noWake: true, engageSec: 30, faceLock: false, lockAfter: 120, notifAuto: 'ringkas', arbitrate: true, laptopOn: true, netMode: 'auto', sejuk: 'auto',
   onlineBrainOn: false, onlineBrainProvider: '', onlineBrainKey: '', onlineBrainModel: '', onlineBrainEndpoint: '', onlineBrainWhen: '',      // otak online (91-online): hanya di perangkat ini, tidak disinkronkan dan tidak ikut berkas cadangan
   /* AI di perangkat (hanya perangkat ini): bahasa pengenal suara, mesin pendengaran, HUD mengambang, dll. */
   /* dynamicIsland bawaan OFF: banyak perangkat (mis. iPhone 14 Pro ke atas) sudah punya Dynamic Island asli perangkat keras; pil status buatan aplikasi di atasnya hanya membingungkan/bertumpuk. Tetap tersedia sebagai pilihan di Pengaturan bagi yang mau. */
@@ -12085,7 +12089,7 @@ function errText(e, lang) {
     case 'stt_failed': return R('err_stt_failed', {});
     case 'network': case 'timeout': return dev ? R('err_network_dev', {}) : R('err_network_web', {});
     case 'upstream_error': return dev ? R('err_upstream_dev', {}) : R('err_upstream_web', {});
-    case 'overloaded': return R('err_overloaded', {});
+    case 'overloaded': { const o = /^(Gemini(?: Helium)?|OpenRouter|Kustom): /.exec(String((e && e.message) || '')); if (o && (!lang || lang === 'id' || lang === 'ms')) return 'Jatah ' + o[1] + ' sedang habis, dan otak di perangkat ini belum siap menggantikan. Unduh otaknya di Pengaturan › Perangkat & AI, atau coba lagi nanti.'; return R('err_overloaded', {}); }
     case 'bad_engine': return R('err_bad_engine', {});
     case 'offline_mode': return R('err_offline_mode', {});
     case 'no_vision': return R('err_no_vision', {});
@@ -13640,11 +13644,11 @@ const LLM = [
   /* Keluarga Qwen3.5 (lebih baru, 200+ bahasa): ada di katalog WebLLM yang terbundel, tetapi BELUM diuji di perangkat Anda → eksperimental. Tidak dipilih otomatis; "Uji & pilih model terbaik" yang menentukan. */
   { id: 'qwen3.5-2b', label: 'Qwen3.5 2B (eksperimen)', params: 2, tier: 'quick', idq: 3.5, tools: false, experimental: true, dlMB: 1400, note: 'Generasi lebih baru dari Qwen3; hanya GPU. Dicoba lewat uji mutu.',
     gpu: { id16: 'Qwen3.5-2B-q4f16_1-MLC', id32: 'Qwen3.5-2B-q4f32_1-MLC', vram16: 2245, vram32: 2592 }, cpu: null },
-  { id: 'qwen3.5-4b', label: 'Qwen3.5 4B (eksperimen)', params: 4, tier: 'default', idq: 4.5, tools: true, experimental: true, dlMB: 2700, note: 'Generasi lebih baru dari Qwen3; hanya GPU. Dicoba lewat uji mutu.',
+  { id: 'qwen3.5-4b', label: 'Qwen3.5 4B', params: 4, tier: 'default', idq: 4.5, tools: true, experimental: true, dlMB: 2700, note: 'Generasi lebih baru dari Qwen3; hanya GPU. Dicoba lewat uji mutu.',
     gpu: { id16: 'Qwen3.5-4B-q4f16_1-MLC', id32: 'Qwen3.5-4B-q4f32_1-MLC', vram16: 3868, vram32: 4680 }, cpu: null },
   /* LFM3 1,7B (Liquid AI): GGUF saja, jadi memakai llama.cpp. ggpu = berkas GGUF yang SAMA dijalankan di GPU (WebGPU) — satu unduhan untuk prosesor dan grafis.
      obrol 'bawaan' = pakai templat obrolan yang tersimpan di berkas modelnya (bukan rakitan ChatML Qwen). samp = pengaturan yang disarankan pembuatnya. needMB masih PERKIRAAN (bobot 1,05–1,1 GB + cache + kerja). */
-  { id: 'lfm3-1.7b', label: 'LFM3 1,7B (eksperimen)', params: 1.7, tier: 'quick', idq: 3.6, tools: true, experimental: true, dlMB: 1050, note: 'Ringan (±1 GB) dan patuh pada perintah; pengetahuan umumnya terbatas. Jalan di prosesor maupun grafis.',
+  { id: 'lfm3-1.7b', label: 'LFM3 1,7B', params: 1.7, tier: 'quick', idq: 3.6, tools: true, experimental: true, dlMB: 1050, note: 'Ringan (±1 GB) dan patuh pada perintah; pengetahuan umumnya terbatas. Jalan di prosesor maupun grafis.',
     gpu: null, ggpu: { needMB: 1350 }, obrol: 'bawaan', samp: { temp: 0.1, top_k: 50, repeat_penalty: 1.1 },
     cpu: { src: [['LiquidAI/LFM3-1.7B-GGUF', 'LFM3-1.7B-Q4_K_M.gguf'], ['bartowski/LFM3-1.7B-GGUF', 'LFM3-1.7B-Q4_K_M.gguf']], ramMB: 1350 } }
 ];
@@ -13812,8 +13816,8 @@ function fit(m, hw, measured, banned) {
 function recommend(hw, measured, o) {
   o = o || {}; const semua = LLM.filter(m => o.experimental || !m.experimental);
   let rows = semua.map(m => ({ m, f: fit(m, hw, measured, o.banned) }));
-  /* uji coba tiga otak: di perangkat hanya Qwen3.5 4B (perangkat kuat) atau LFM3 (lainnya). Bila keduanya tidak layak, kembali ke pilihan biasa. */
-  if (o.tiga) { const R = LLM.map(m => ({ m, f: fit(m, hw, measured, o.banned) })).filter(r => (r.f.level === 'ok' || r.f.level === 'slow') && (r.m.id === 'lfm3-1.7b' ? !hw.iphone || r.f.need <= 1500 : r.m.id === 'qwen3.5-4b' && r.f.level === 'ok' && !hw.phone && hw.ramGB >= 16 && hw.gpu.kind !== 'intel')); if (R.length) rows = R; }
+  /* Duo/Trio Hybrid: di perangkat hanya Qwen3.5 4B (perangkat kuat) atau LFM3 (lainnya). Bila keduanya tidak layak, kembali ke pilihan biasa. */
+  if (o.hibrida) { const R = LLM.map(m => ({ m, f: fit(m, hw, measured, o.banned) })).filter(r => (r.f.level === 'ok' || r.f.level === 'slow') && (r.m.id === 'lfm3-1.7b' ? !hw.iphone || r.f.need <= 1500 : r.m.id === 'qwen3.5-4b' && r.f.level === 'ok' && !hw.phone && !hw.tablet && hw.ramGB >= 16 && hw.gpu.kind !== 'intel')); if (R.length) rows = R; }
   let okRows = rows.filter(r => r.f.level === 'ok'); const slow = rows.filter(r => r.f.level === 'slow');
   if (o.lowPower) { const light = okRows.filter(r => r.m.params <= 2); if (light.length) okRows = light; }
   const score = r => r.m.idq * 10 + r.m.params + (r.m.tools ? 8 : 0);            // asisten ini hidup dari alat (timer, catatan, cuaca…): yang bisa memanggil alat diutamakan
@@ -13857,12 +13861,12 @@ function derivePlan(hw, o) {
   o = o || {}; const now = o.now || Date.now(), ban = (o.lessons && o.lessons.ban) || {};
   const banned = k => !!(ban[k] && ban[k] > now);
   const bat = hw.battery, lowPower = !!(bat && !bat.charging && bat.level <= 0.2);
-  const rec = recommend(hw, o.measured, { banned, experimental: !!o.experimental, tiga: !!o.tiga, lowPower });
+  const rec = recommend(hw, o.measured, { banned, experimental: !!o.experimental, hibrida: !!o.hibrida, lowPower });
   const warnings = rec.warnings.slice(), notes = [];
   const main = rec.pick ? Object.assign({ model: rec.pick.m.id, label: rec.pick.m.label, tier: rec.pick.m.tier, tools: rec.pick.m.tools }, rec.pick.f) : null;
   /* otak dalam: model lebih pintar daripada utama yang masih layak (boleh "lambat"); dimuat saat dibutuhkan (menggantikan otak utama di slot GPU) */
   let deep = null;
-  if (main && o.deep !== 'off' && !hw.iphone && !o.tiga) {                                          // iPhone: satu otak saja, dua otak sekaligus melewati batas halaman Safari
+  if (main && o.deep !== 'off' && !hw.iphone && !o.hibrida) {                                          // iPhone: satu otak saja, dua otak sekaligus melewati batas halaman Safari
     const igp = hw.id && hw.id.gpu, sabar = !(igp && igp.kind === 'integrated' && igp.vendor !== 'apple' && igp.tf > 0 && igp.tf < 0.9 && !hw.phone);       // grafis terpadu lemah: otak dalam yang menjawab di bawah 5 token/dtk atau membaca lebih dari 45 dtk tidak layak ditunggu (mis. 8B di UHD 620); bila semuanya lambat, dipakai yang paling cepat
     const calon = rec.rows.filter(r => (r.f.level === 'ok' || r.f.level === 'slow') && !r.m.experimental && r.m.idq > rec.pick.m.idq && r.m.params > rec.pick.m.params).sort((a, b) => b.m.idq * 10 + b.m.params - (a.m.idq * 10 + a.m.params));
     const c = sabar ? calon[0] : calon.find(r => r.f.tps >= 5 && r.f.ttftCold <= 45) || calon.slice().sort((a, b) => b.f.tps - a.f.tps)[0];
@@ -13892,11 +13896,11 @@ function derivePlan(hw, o) {
   const mic = chooseMicConstraints(hw);
   const camera = chooseCameraConstraints(hw);
   const liteFx = hw.watch || hw.cores <= 2 || hw.ramGB <= 3 || hw.gpu.software || hw.display.reducedMotion || lowPower;
-  const ui = { fx: liteFx ? 'lite' : 'full', fps: hw.watch || lowPower ? 30 : hw.display.hz >= 100 ? 60 : hw.display.hz > 0 ? Math.min(60, Math.round(hw.display.hz)) : 60, dark: hw.display.dark, touch: hw.display.touch || hw.watch, big: hw.phone, watch: !!hw.watch };
+  const ui = { fx: liteFx ? 'lite' : 'full', fps: hw.watch || lowPower || o.sejuk ? 30 : hw.display.hz >= 100 ? 60 : hw.display.hz > 0 ? Math.min(60, Math.round(hw.display.hz)) : 60, dark: hw.display.dark, touch: hw.display.touch || hw.watch, big: hw.phone, watch: !!hw.watch };
   /* grafis terpadu yang lemah (mis. Intel UHD 620) dipakai bersama oleh hologram dan otak bahasa: jumlah titik hologram dibatasi, lebih hemat lagi saat memakai baterai.
      Angkanya dari pengukuran di ThinkPad X1 Yoga Gen 4 (30 Des 2026): satu bingkai 27 ms pada 1,16 juta titik, 21 ms pada 0,74 juta, 16 ms pada 0,29 juta. 60 fps (16,7 ms) tidak mungkin tercapai, jadi dipilih 30 yang rata. */
   const gp = hw.id && hw.id.gpu; if (gp && gp.kind === 'integrated' && gp.vendor !== 'apple' && gp.tf > 0 && gp.tf < 0.9 && !hw.phone && !hw.watch) ui.holo = { mx: 8.5e5, mxBat: 5.5e5, q: 1, fps: 30, pikir: 20 };
-  const power = { low: lowPower, charging: !bat || bat.charging, level: bat ? bat.level : 1, threads: lowPower ? Math.max(1, Math.floor(cb.threads / 2)) : cb.threads };
+  const power = { low: lowPower, charging: !bat || bat.charging, level: bat ? bat.level : 1, threads: lowPower || o.sejuk > 1 ? Math.max(1, Math.floor(cb.threads / 2)) : cb.threads };
   const summary = specSummary(hw, { main, deep, reflex, stt });
   const idv = hw.id || null, device = idv ? { text: describe(idv), model: idv.model, brand: idv.brand, chip: idv.chip ? idv.chip.name : '', gpu: idv.gpu ? idv.gpu.name : '', tier: idv.tier, ramGB: hw.ramGB, ramKnown: hw.ramKnown, bw: idv.bw, tf: idv.tf, npu: idv.npu, confidence: idv.confidence, laptop: idv.laptop || null, ambiguous: !!idv.ambiguous, candidates: (idv.candidates || []).slice(0, 8), evidence: (idv.evidence || []).slice(0, 8), signature: idv.signature, os: idv.os, form: idv.form } : null;
   if (device && device.ambiguous) notes.push('Model perangkat belum pasti (' + device.candidates.length + ' kemungkinan); dipakai perkiraan yang paling aman. Pilih model Anda di Pengaturan → Perangkat agar lebih tepat.');
@@ -15826,7 +15830,9 @@ const slotOf = b => (b && b.engine === 'wllama') ? S.cpu : S.gpu;
 function loadPersisted() {
   const SC = L().selfcheck; S.lessons = SC ? SC.pruneLessons(jget(K.lessons, SC.newLessons())) : { ban: {} };
   S.measured = jget(K.measured, {}); S.installed = jget(K.installed, { llm: {}, stt: null }); delete S.installed.tts; S.warm = jget(K.warmed, null);
-  S.prefs = Object.assign({ brain: 'auto', engine: 'auto', deep: 'auto', duo: 'auto', stt: 'auto', experimental: false }, jget(K.prefs, {}));
+  S.prefs = Object.assign({ brain: 'auto', engine: 'auto', deep: 'auto', duo: 'auto', stt: 'auto', experimental: false, hibrida: true }, jget(K.prefs, {}));
+  /* Jan 2027: otak diatur ulang ke Duo/Trio Hybrid, sekali saja. Pilihan otak lama dan larangan untuk kedua otak baru dihapus; unduhan lama tetap ada sampai pengguna menghapusnya. */
+  if (!(S.prefs.otakV >= 2)) { const b = S.lessons && S.lessons.ban; if (b) for (const k of Object.keys(b)) if (/^(?:lfm3-1\.7b|qwen3\.5-4b):/.test(k)) delete b[k]; delete S.prefs.tiga; delete S.prefs.tigaLama; Object.assign(S.prefs, { otakV: 2, hibrida: true, brain: 'auto', engine: 'auto' }); savePrefs(); saveLessons(); }
   S.toolUse = jget(K.toolUse, {});
 }
 const saveLessons = () => kvSet(K.lessons, S.lessons), saveMeasured = () => kvSet(K.measured, S.measured), savePrefs = () => kvSet(K.prefs, S.prefs), saveInstalled = () => kvSet(K.installed, S.installed);
@@ -15835,11 +15841,11 @@ const saveLessons = () => kvSet(K.lessons, S.lessons), saveMeasured = () => kvSe
 function replan() {
   const D = L().device; if (!D || !NK.probe || !NK.probe.hw) return null;
   S.hw = NK.probe.hw;
-  let p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, tiga: !!S.prefs.tiga, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
+  let p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, hibrida: S.prefs.hibrida !== false, sejuk: (NK.sejuk && NK.sejuk.tingkat) || 0, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
   /* Bila semua otak sempat terblokir oleh kegagalan lama sehingga main === null, bersihkan blokir lama agar perangkat tidak terkunci 'tidak ada otak'. */
   if (!p.brains.main && S.lessons && S.lessons.ban && Object.keys(S.lessons.ban).length) {
     S.lessons = Object.assign({}, S.lessons, { ban: {}, strikes: {} }); saveLessons();
-    p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, tiga: !!S.prefs.tiga, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
+    p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, hibrida: S.prefs.hibrida !== false, sejuk: (NK.sejuk && NK.sejuk.tingkat) || 0, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
   }
   /* Paksa mesin CPU atau GPU bila pengguna memilih manual */
   const engPref = S.prefs.engine === 'cpu' ? ['wllama'] : S.prefs.engine === 'gpu' ? ['webllm', 'wllama-gpu'] : null;
@@ -16028,7 +16034,7 @@ async function refreshCache() {
     let w = null, wl = null, urls = null;
     try { w = await impWebllm(); } catch (_) {}
     for (const m of D.LLM) {
-      if (m.experimental && !S.prefs.experimental && !(S.prefs.tiga && /^(?:lfm3-1\.7b|qwen3\.5-4b)$/.test(m.id))) continue;
+      if (m.experimental && !S.prefs.experimental && !(S.prefs.hibrida !== false && /^(?:lfm3-1\.7b|qwen3\.5-4b)$/.test(m.id))) continue;
       if (w && m.gpu && S.hw.gpu && S.hw.gpu.ok) { for (const id of new Set([m.gpu.id16, m.gpu.id32].filter(Boolean))) { try { if (await w.hasModelInCache(id, w.prebuiltAppConfig)) { out.llm[m.id + ':webllm'] = true; break; } } catch (_) {} } }
       if (m.cpu) {
         if (urls === null) { urls = []; try { const mm = await impWllama(); wl = new mm.Wllama({ default: baseUrl() + 'wllama/wllama.wasm' }, { allowOffline: true, suppressNativeLog: true }); urls = (await wl.modelManager.getModels()).map(x => String(x.url)); } catch (_) {} finally { try { wl && await wl.exit(); } catch (_) {} } }
@@ -16161,7 +16167,7 @@ async function* runBrain(b, req, signal, prio) {
   const TC = L().toolcall, sl = await ensure(b), pr = S.plan.prompt;
   const built = buildMessages(req, b, sl);
   const ctx = Math.min(sl.ctx || 4096, (S.plan.rec && S.plan.rec.ctx) || 4096), promptTok = estTok(built.messages.map(m => m.content).join('\n'));
-  const maxTokens = Math.max(48, Math.min(+req.maxTokens || pr.maxTokens, pr.maxTokens, ctx - promptTok - 48));
+  const maxTokens = Math.max(48, Math.min(+req.maxTokens || pr.maxTokens, pr.maxTokens, (NK.sejuk && NK.sejuk.maks) || 1e9, ctx - promptTok - 48));
   const lock = await acquire(sl, prio, req.background ? 'bg' : 'ui'); const ctl = { signal, why: '', abort: null }; lock.job.abort = why => ctl.abort && ctl.abort(why);
   const parser = TC.makeStreamParser({ tools: req.tools }); let raw = '', yielded = 0, tools = 0, afterTool = 0, badtool = 0, end = null;
   const temp = built.fixed.length || built.extras.length ? Math.min(pr.temp, 0.4) : pr.temp;
@@ -16207,7 +16213,8 @@ async function* runBrain(b, req, signal, prio) {
   }
   /* catat log persis → giliran berikutnya memakai ulang prefiks (KV) */
   sl.log = { plain: built.plain.concat([{ role: 'assistant', content: raw.trim() }]), sent: built.sent.concat([{ role: 'assistant', content: raw.trim() }]) };
-  if (end) { succeed(b, end.dec, end.pre); sl.tps = end.dec || sl.tps; sl.pre = end.pre || sl.pre; }
+  if (end) { succeed(b, end.dec, end.pre); sl.tps = end.dec || sl.tps; sl.pre = end.pre || sl.pre; if (!req.background && raw.length > 120) emit('laju', { kunci: b.model + ':' + b.engine, laju: end.dec }); }
+  S.pakaiAt = Date.now();
   const stop = tools ? 'tool_use' : end && end.finish === 'length' ? 'max_tokens' : 'end';
   yield { type: 'done', stop, ext: { raw: raw.trim(), brain: b.model } };
 }
@@ -16554,6 +16561,12 @@ async function preload() {
   try { if (!(await isCached(b))) return false; await ensure(b, { needNet: false }); return true; } catch (e) { fail(b, e); return false; }
 }
 
+/* Mode Sejuk: otak yang menganggur dilepas dari memori; dimuat lagi sendiri saat dibutuhkan. Tidak pernah saat sedang dipakai, dimuat, atau ditunggu. */
+async function istirahat() {
+  const A = [S.gpu, S.cpu], ada = A.filter(s => s.ready); if (!ada.length || A.some(s => s.loading || s.running || s.queue.length) || (S.prog && !S.prog.done)) return false;
+  for (const s of ada) await unload(s); emit('state', status()); return true;
+}
+
 /* jembatan internal untuk 87-piper.js (suara offline): hanya fungsi dan keadaan yang dibutuhkan */
 /* hanya bila tidak ada permintaan lain yang sedang berjalan (mis. pengenal suara) */
 function restartVoice() { if (S.voice.pending.size) return false; dropVoiceWorker(new Error('Pekerja suara dimulai ulang')); return true; }
@@ -16572,6 +16585,7 @@ NK.ia = {
   clearBans() { const SC = L().selfcheck; S.lessons = Object.assign({}, S.lessons, { ban: {}, strikes: {} }); saveLessons(); replan(); emit('state', status()); return S.plan; },
   async reloadEngine(slot) { const sl = slot === 'cpu' ? S.cpu : S.gpu; await unload(sl); const b = brainList().find(x => slotOf(x) === sl && x.slot === 'main') || brainList().find(x => slotOf(x) === sl); if (b && (await isCached(b))) await ensure(b, { needNet: false }); return status(); },
   async reloadStt() { S.stt.state = 'idle'; S.stt.fails = 0; try { await vrpc({ op: 'asr.unload' }); } catch (_) {} await sttEnsure(); return status(); },
+  istirahat,
   async unloadAll() { await unload(S.gpu); await unload(S.cpu); },
   recordFailure: fail, recordSuccess: succeed, estTok,
   on(e, fn) { (S.H[e] = S.H[e] || []).push(fn); },
@@ -17403,6 +17417,81 @@ NK.calib = {
   on(e, fn) { (S.H[e] = S.H[e] || []).push(fn); }
 };
 
+})(globalThis.NK = globalThis.NK || {});
+
+/* ===== 88-sejuk.js ===== */
+/* ID NAVY — 88-sejuk: Mode Sejuk & Hemat (satu mode, karena cara menurunkan panas dan menghemat baterai sama: mengurangi kerja perangkat).
+   Pilihan: 'auto' (bawaan) | 'selalu' | 'mati'. Tingkat yang sedang berlaku: 0 biasa · 1 sejuk · 2 sejuk penuh.
+   Otomatis: HP dan tablet selalu tingkat 1; laptop tingkat 1 saat memakai baterai; naik ke tingkat 2 selama 10 menit bila ada tanda panas, atau baterai 20% ke bawah.
+   Tanda panas yang bisa dibaca peramban (suhu sendiri tidak pernah diberikan): tekanan prosesor (Compute Pressure, Chrome/Edge) dan otak AI yang menulis jauh lebih lambat dari biasanya.
+   Yang dikurangi: laju hologram (diam total saat sepi), mikrofon yang menyala terus, otak AI yang menganggur di memori, panjang jawaban, dan jumlah inti prosesor.
+   Yang TIDAK disentuh: alarm, timer, peringatan, panduan RJP, dan Mode Pilot. */
+(function (NK) {
+'use strict';
+const g = globalThis, MENIT = 60000, kini = () => Date.now();
+const BATAS = { 1: { mik: 5 * MENIT, otak: 5 * MENIT, beku: 60, maks: 560 }, 2: { mik: 2 * MENIT, otak: 2 * MENIT, beku: 15, maks: 400 } };
+const S = { mulai: false, tingkat: 0, alasan: '', sentuh: kini(), bat: null, panasSampai: 0, kabarAt: -1e12, puncak: {}, lambat: 0, tekan: 0, mik: false, H: {}, t: 0 };
+const emit = (e, p) => (S.H[e] || []).slice().forEach(fn => { try { fn(p); } catch (_) {} });
+const mode = () => { const v = NK.store && NK.store.get && NK.store.get('sejuk'); return v === 'selalu' || v === 'mati' ? v : 'auto'; };
+const hp = () => { const h = NK.ia && NK.ia.hw; if (h && (h.phone || h.tablet || h.watch)) return true; const n = g.navigator || {}; return /iPhone|iPad|iPod|Android/i.test(n.userAgent || '') || (n.maxTouchPoints > 1 && /Macintosh/.test(n.userAgent || '')); };
+
+function hitung() {
+  const m = mode(), b = S.bat; if (m === 'mati') return [0, '']; if (m === 'selalu') return [2, 'dinyalakan terus'];
+  if (kini() < S.panasSampai) return [2, 'perangkat terasa bekerja berat']; if (b && !b.charging && b.level <= 0.2) return [2, 'baterai tinggal sedikit'];
+  if (hp()) return [1, 'HP atau tablet']; if (b && !b.charging) return [1, 'memakai baterai']; return [0, ''];
+}
+function terapkan() {
+  const [t, a] = hitung(); S.alasan = a; const beda = t !== S.tingkat; S.tingkat = t;
+  try { const o = NK.ui && NK.ui.orb; if (o && o.setSejuk) o.setSejuk(t ? { tingkat: t, beku: BATAS[t].beku } : null); } catch (_) {}
+  if (beda) { try { if (NK.ia && NK.ia.plan) NK.ia.replan(); } catch (_) {} emit('ubah', { tingkat: t, alasan: a }); try { NK.ui && NK.ui.refreshSheet && NK.ui.refreshSheet('settings'); } catch (_) {} }
+  return t;
+}
+function panas(sebab) {
+  if (mode() !== 'auto') return; S.panasSampai = kini() + 10 * MENIT; const t0 = S.tingkat; terapkan(); try { NK.log && NK.log('info', 'sejuk', 'tanda panas: ' + sebab); } catch (_) {}
+  if (t0 < 2 && kini() - S.kabarAt > 30 * MENIT) { S.kabarAt = kini(); try { NK.ui.toast('Perangkat bekerja berat. Mode Sejuk diperketat selama 10 menit.', { ms: 5000 }); } catch (_) {} }
+}
+/* otak AI melambat karena panas: dua jawaban berturut-turut di bawah 55% laju terbaiknya sejak aplikasi dibuka */
+function ukur(kunci, laju) {
+  if (!(laju > 0)) return; const p = S.puncak[kunci] = Math.max(S.puncak[kunci] || 0, laju); if (laju < p * 0.55) { if (++S.lambat >= 2) { S.lambat = 0; panas('otak AI melambat'); } } else S.lambat = 0;
+}
+
+const sibuk = () => { const u = NK.ui && NK.ui.state; return u === 'thinking' || u === 'speaking' || !!(NK.perform && NK.perform.playing) || !!(NK.narasi && NK.narasi.jalan); };
+const sentuh = () => { S.sentuh = kini(); };
+function istirahatMik() {
+  const H = NK.hands; if (!H || !H.active || H.engaged || (NK.modePilot && NK.modePilot.on) || (NK.native && NK.native.siaga && NK.native.siaga.on)) return false;
+  S.mik = true; H.stop(false); emit('mik', { istirahat: true });
+  try { NK.ui.toast('Mikrofon istirahat supaya perangkat tetap sejuk. Ketuk layar untuk mendengarkan lagi.', { ms: 7000 }); } catch (_) {} return true;
+}
+/* ketukan pertama sesudah mikrofon istirahat menyalakannya lagi. Ketukan pada reaktor atau tombol mikrofon sudah ditangani aplikasi: di sini hanya dipastikan menyala. */
+function bangun() {
+  sentuh(); if (!S.mik) return; S.mik = false; try { NK.audio && NK.audio.unlock && NK.audio.unlock(); } catch (_) {}
+  setTimeout(() => { const H = NK.hands; if (!H || H.active || H.stage !== 'off' || (NK.store && NK.store.get('handsFree') === false)) return; H.start().then(() => emit('mik', { istirahat: false })).catch(() => {}); }, 350);
+}
+function periksa() {
+  terapkan(); const t = S.tingkat; if (!t || (g.document && g.document.hidden)) return; if (sibuk()) { sentuh(); return; } const B = BATAS[t], d = kini() - S.sentuh;
+  if (d >= B.mik) istirahatMik();
+  if (d >= B.otak && NK.ia && NK.ia.istirahat) Promise.resolve(NK.ia.istirahat()).then(ya => { if (ya) emit('otak', { istirahat: true }); }).catch(() => {});
+}
+
+function start() {
+  if (S.mulai || !g.document) return; S.mulai = true; const d = g.document;
+  ['pointerdown', 'keydown'].forEach(e => d.addEventListener(e, sentuh, { passive: true, capture: true })); d.addEventListener('click', bangun, true);
+  d.addEventListener('visibilitychange', () => { if (d.hidden) return; sentuh(); if (S.mik) { S.mik = false; try { NK.hands.resume(); } catch (_) {} } terapkan(); });
+  try { NK.hands.on('heard', sentuh); NK.hands.on('stage', e => { if (e && e.stage === 'listening') S.mik = false; }); } catch (_) {}
+  try { NK.ia.on('laju', e => ukur(e.kunci, e.laju)); } catch (_) {}
+  try { if (g.navigator.getBattery) g.navigator.getBattery().then(b => { S.bat = b; ['chargingchange', 'levelchange'].forEach(e => b.addEventListener(e, terapkan)); terapkan(); }).catch(() => {}); } catch (_) {}
+  try { if (g.PressureObserver) { const o = new g.PressureObserver(r => { const s = r[r.length - 1].state; if (s === 'critical' || s === 'serious') { if (++S.tekan >= 3) { S.tekan = 0; panas('prosesor ' + s); } } else S.tekan = 0; }); const p = o.observe('cpu', { sampleInterval: 10000 }); if (p && p.catch) p.catch(() => {}); } } catch (_) {}
+  terapkan(); S.t = setInterval(periksa, 10000);
+}
+function atur(v) { NK.store.set('sejuk', v === 'selalu' || v === 'mati' ? v : 'auto'); if (v !== 'auto') S.panasSampai = 0; sentuh(); if (v === 'mati') bangun(); return terapkan(); }
+const NAMA = ['biasa', 'sejuk', 'sejuk penuh'];
+function kabar() { const t = S.tingkat; return 'Mode Sejuk ' + (mode() === 'auto' ? 'otomatis' : mode() === 'selalu' ? 'menyala terus' : 'mati') + '. Sekarang: ' + NAMA[t] + (S.alasan ? ' (' + S.alasan + ')' : '') + '.'; }
+function block(root, rerender) {
+  const U = NK.ui, h = U.h; root.append(U.sec('Mode Sejuk & Hemat'),
+    U.row('Mode Sejuk', U.seg([['auto', 'Otomatis'], ['selalu', 'Selalu'], ['mati', 'Mati']], mode(), v => { atur(v); rerender(); }, 'sejuk'), 'Mengurangi panas dan pemakaian baterai: hologram melambat lalu diam saat sepi, mikrofon istirahat sesudah ' + (S.tingkat === 2 ? 2 : 5) + ' menit tanpa percakapan, otak AI dilepas dari memori saat menganggur, dan jawabannya lebih ringkas.'),
+    h('div', { class: 'hint', text: kabar() + ' Saat mikrofon istirahat, panggilan “Jarvis” tidak terdengar; ketuk layar untuk menyalakannya lagi. Alarm, panduan RJP, dan Mode Pilot tidak terpengaruh.' }));
+}
+NK.sejuk = { start, atur, kabar, block, periksa, sentuh, get mode() { return mode(); }, get tingkat() { return S.tingkat; }, get alasan() { return S.alasan; }, get maks() { return S.tingkat ? BATAS[S.tingkat].maks : 0; }, get mikIstirahat() { return S.mik; }, on(e, fn) { (S.H[e] = S.H[e] || []).push(fn); }, _S: S, _ukur: ukur, _panas: panas, _terapkan: terapkan };
 })(globalThis.NK = globalThis.NK || {});
 
 /* ===== 88-self.js ===== */
@@ -18389,7 +18478,7 @@ NK.tools = { build, T };
 
 const K = { on: 'onlineBrainOn', provider: 'onlineBrainProvider', key: 'onlineBrainKey', model: 'onlineBrainModel', endpoint: 'onlineBrainEndpoint', kapan: 'onlineBrainWhen' };
 const PRESETS = {
-  gemini: { label: 'Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai/', model: 'gemini-3.5-flash-lite', vision: true },
+  gemini: { label: 'Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai/', model: 'gemini-helium', vision: true },
   openrouter: { label: 'OpenRouter', base: 'https://openrouter.ai/api/v1/', model: 'openrouter/auto', vision: true },
   custom: { label: 'Kustom', base: '', model: '', vision: true },
 };
@@ -18462,7 +18551,7 @@ async function* chat(req, env, signal) {
   }
   if (!res.ok) {
     let msg = 'HTTP ' + res.status; try { const d = await res.json(); msg = (d && d.error && (d.error.message || d.error)) || msg; } catch (_) {}
-    if (res.status === 429) jeda = Date.now() + 600000;
+    if (res.status === 429 || res.status === 401 || res.status === 403) jeda = Date.now() + 600000;      // jatah habis atau kunci ditolak: otak perangkat dulu selama 10 menit
     const code = (res.status === 401 || res.status === 403) ? 'no_provider' : res.status === 429 ? 'overloaded' : 'upstream_error';
     const x = new Error(c.label + ': ' + String(msg).slice(0, 300)); x.code = code; throw x;
   }
@@ -18509,15 +18598,17 @@ async function testConnection() {
 
 /* setelah saklar, kunci, atau model berubah: daftar mesin dibaca ulang, supaya langsung berlaku tanpa membuka ulang aplikasi */
 let tSegar = 0; const segarkan = () => { jeda = 0; clearTimeout(tSegar); tSegar = setTimeout(() => { try { if (NK.core && NK.core.refresh) NK.core.refresh().catch(() => {}); } catch (_) {} }, 400); };
-/* Uji coba tiga otak: Helium saat ada internet, LFM3 atau Qwen3.5 4B saat tidak ada. Mati bawaan; saat dimatikan, pengaturan sebelumnya dikembalikan. */
-const tiga = () => !!(NK.ia && NK.ia.prefs && NK.ia.prefs.tiga);
-function setTiga(v) {
-  const ia = NK.ia, s = NK.store; if (!ia || !!v === tiga()) return;
-  if (v) { ia.setPref('tigaLama', { on: !!s.get(K.on), provider: s.get(K.provider) || '', model: s.get(K.model) || '', key: s.get(K.key) || '', kapan: s.get(K.kapan) || '', brain: ia.prefs.brain }); if ((s.get(K.provider) || 'gemini') !== 'gemini') s.set(K.key, ''); /* kunci layanan lain jangan sampai terkirim ke Google */ s.set(K.provider, 'gemini'); s.set(K.model, HELIUM); s.set(K.kapan, 'selalu'); s.set(K.on, true); ia.setPref('brain', 'auto'); }
-  else { const l = ia.prefs.tigaLama || {}; s.set(K.on, !!l.on); if ((l.provider || 'gemini') !== 'gemini') s.set(K.key, l.key || ''); s.set(K.provider, l.provider || 'gemini'); s.set(K.model, l.model || ''); s.set(K.kapan, l.kapan || 'cadangan'); ia.setPref('brain', l.brain || 'auto'); }
-  segarkan(); ia.setPref('tiga', !!v); if (ia.refreshCache) ia.refreshCache().catch(() => {});
+/* Duo Hybrid (HP, tablet) dan Trio Hybrid (laptop, komputer): Helium saat ada internet dan kuncinya terisi; otak perangkat (LFM3, atau Qwen3.5 4B di komputer kuat) saat tidak ada. Menyala bawaan sejak Jan 2027.
+   Tanpa kunci tidak ada obrolan yang keluar dari perangkat. */
+const hibrida = () => !(NK.ia && NK.ia.prefs && NK.ia.prefs.hibrida === false);
+const namaHibrida = () => { const h = NK.ia && NK.ia.hw; return h && (h.phone || h.tablet || h.watch) ? 'Duo Hybrid' : 'Trio Hybrid'; };
+function setHibrida(v) { const ia = NK.ia; if (!ia || !!v === hibrida()) return; ia.setPref('hibrida', !!v); ia.setPref('brain', 'auto'); segarkan(); if (ia.refreshCache) ia.refreshCache().catch(() => {}); }
+/* kunci pertama kali diisi = pengguna memang mau memakainya: otak online dinyalakan, dan (bila belum pernah memilih) dipakai untuk semua obrolan saat online. Peringatannya tampil tepat di atas kolom kunci. */
+function isiKunci(v) {
+  const s = NK.store, baru = String(v || '').trim(), lama = s.get(K.key) || ''; s.set(K.key, baru);
+  if (baru && !lama && hibrida()) { s.set(K.on, true); if (!s.get(K.kapan)) s.set(K.kapan, 'selalu'); } segarkan();
 }
-NK.online = { segarkan, tiga, setTiga, HELIUM, K, PRESETS, cfg, ready, kapan, didahulukan, chat, ensureRegistered, testConnection, _redactText: redactText, _toOpenAIContent: toOpenAIContent };
+NK.online = { segarkan, hibrida, namaHibrida, setHibrida, isiKunci, HELIUM, K, PRESETS, cfg, ready, kapan, didahulukan, chat, ensureRegistered, testConnection, _redactText: redactText, _toOpenAIContent: toOpenAIContent };
 
 })(globalThis.NK = globalThis.NK || {});
 
@@ -19646,17 +19737,20 @@ function make2D(canvas) {
     if (P.reduced) { P.level = 0; draw(0); return; }
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     raf = requestAnimationFrame(loop);
+    if (sejuk) { const aktif = P.state === 'thinking' || P.state === 'speaking' || P.level > .12; if (aktif) gerakAt = now; if (now - gerakAt > sejuk.beku * 1000) { cancelAnimationFrame(raf); raf = 0; return; } if (now - lastDraw < (aktif ? 30 : 62)) return; }
     if (P.state === 'idle' && now - lastDraw < 30) return;       // diam: ~30 bingkai/dtk cukup, hemat baterai
     lastDraw = now;
     const t0 = performance.now(); draw(dt);
     if (!P.lite && ++frames > 40) { if (performance.now() - t0 > 11) { if (++slowFrames > 30) { P.lite = true; } } else if (slowFrames > 0) slowFrames--; }
   }
-  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  let sejuk = null, gerakAt = 0;                                // Mode Sejuk: 30 gambar/dtk saat bekerja, 16 saat sepi, lalu diam
+  function kick() { gerakAt = performance.now(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  document.addEventListener('pointerdown', () => { if (sejuk) kick(); }, { passive: true });
   new ResizeObserver(() => { resize(); kick(); }).observe(canvas); resize(); colors();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
   kick();
   return {
-    set(s) { P.state = s; kick(); }, pulse(a) { P.level = Math.min(1, P.level + (a || 0.5)); }, recolor() { colors(); kick(); },
+    set(s) { P.state = s; kick(); }, pulse(a) { P.level = Math.min(1, P.level + (a || 0.5)); if (sejuk && !raf && P.level > .12) kick(); }, setSejuk(v) { if (JSON.stringify(v) === JSON.stringify(sejuk)) return; sejuk = v || null; kick(); }, recolor() { colors(); kick(); },
     get state() { return P.state; }, get lite() { return P.lite; }, setLite(v) { P.lite = !!v; kick(); }, get kind() { return '2d'; },
     // Status kaya (wake/tool/galat/effort) tak dimodelkan reaktor 2D ini — abai dgn aman agar
     // pemanggil (99-main.js) bisa memanggilnya tanpa syarat, terlepas dari renderer mana yg aktif.
@@ -20391,34 +20485,46 @@ function block(root) {
   // lain (mis. pemeriksa "tidak ada istilah AI awan di Pengaturan") bisa dgn andal MENGECUALIKAN hanya
   // bagian opsional/mati-bawaan ini lewat selector, tanpa menebak-nebak kata per kata — lihat e2e-app.mjs "I2".
   /* judul bagian langsung di root (bukan di dalam wadah), supaya Pengaturan menaruhnya di tab Perangkat & AI */
-  let wrap = h('div', { 'data-panel': 'online-brain' }); const wrap0 = wrap;
+  const H = O.hibrida(), kotak = () => h('div', { 'data-panel': 'online-brain' });
   if (NK.ia && NK.ia.prefs) {
-    const on = O.tiga(), b = NK.ia.plan && NK.ia.plan.brains && NK.ia.plan.brains.main;
-    root.append(U.sec('Uji coba tiga otak')); wrap.append(U.row('Pakai tiga otak', U.sw(on, v => { O.setTiga(v); UI.testMsg = ''; rerender(); }, 'Pakai tiga otak', 'tigaOtak'), 'Gemini Helium saat ada internet; LFM3 1,7B atau Qwen3.5 4B saat tidak ada, menurut kemampuan perangkat. Pengaturan lama kembali bila dimatikan.'));
-    if (on) { wrap.append(warn('Saat ada internet, semua obrolan dikirim ke server Google. Pada jatah gratis, Google dapat memakainya untuk mengembangkan produknya. Jangan kirim data dinas, posisi kapal, atau nama personel.'));
-      if (b) wrap.append(hint('Otak tanpa internet untuk perangkat ini: ' + b.label + '. Unduh lewat bagian AI di perangkat bila belum ada. Selama belum diunduh, otak lama tetap dipakai.'));
-      if (!c.key) wrap.append(hint('Isi kunci API Gemini di bawah ini supaya Helium aktif.')); }
+    const a = kotak(), ia = NK.ia, b = ia.plan && ia.plan.brains && ia.plan.brains.main, C = (ia.state && ia.state.cache && ia.state.cache.llm) || {}, I = (ia.state && ia.state.installed && ia.state.installed.llm) || {};
+    const ada = id => !!(C[id + ':webllm'] || C[id + ':wllama'] || C[id + ':wllama-gpu'] || I[id]), chip = (k, t) => h('span', { class: k, text: t });
+    root.append(U.sec(O.namaHibrida())); a.append(U.row('Pakai ' + O.namaHibrida(), U.sw(H, v => { O.setHibrida(v); UI.testMsg = ''; rerender(); }, 'Pakai ' + O.namaHibrida(), 'hibrida'), 'Gemini Helium menjawab saat ada internet, otak di perangkat menjawab saat tidak ada. Pengetahuan pelayaran, hitungan, alarm, dan perintah selalu dikerjakan di perangkat ini.'));
+    if (H) {
+      a.append(U.row('Gemini Helium', chip(O.ready() ? 'ok' : 'mid', O.ready() ? 'siap' : c.key ? 'dimatikan' : 'isi kunci'), 'Saat ada internet. Dihitung di server Google, jadi perangkat ini tidak ikut panas.'));
+      if (b) a.append(U.row(b.label, ada(b.model) ? chip('ok', 'terpasang') : U.btn('Unduh', () => { U.closeSheet(); NK.installui.openSetup(); }, 'pri'), 'Saat tidak ada internet.' + (ada(b.model) ? '' : ' Selama belum diunduh, otak lama tetap dipakai.') + (b.model === 'qwen3.5-4b' ? ' LFM3 1,7B menjadi cadangannya.' : b.model !== 'lfm3-1.7b' ? ' LFM3 terlalu berat untuk perangkat ini, jadi otak yang lebih ringan dipakai.' : O.namaHibrida() === 'Trio Hybrid' ? ' Qwen3.5 4B terlalu berat untuk perangkat ini, jadi LFM3 yang dipakai.' : '')));
+      const lama = ((NK.lib && NK.lib.device && NK.lib.device.LLM) || []).filter(m => b && m.id !== b.model && ada(m.id));
+      if (b && ada(b.model) && lama.length) a.append(U.row('Otak lama', U.btn('Hapus', async () => { if (!(await U.confirm({ title: 'Hapus otak lama?', detail: lama.map(m => m.label).join(', ') + ' dihapus dari perangkat ini supaya ruangnya lega. Bisa diunduh lagi kapan saja.', okLabel: 'Hapus', danger: true }))) return; await ia.clearUnusedModels(); rerender(); }), lama.map(m => m.label).join(', ') + ' masih tersimpan dan tidak dipakai lagi.'));
+      kunci(a, c);
+    }
+    root.append(a);
   }
-  root.append(wrap0, U.sec('Otak cadangan online (opsional)')); wrap = h('div', { 'data-panel': 'online-brain' });
-  if (!(O.tiga && O.tiga())) wrap.append(hint('Mati secara bawaan. Otak di perangkat ini SELALU tetap yang dipakai sehari-hari — ini hanya cadangan: dipakai bila Bapak nyalakan di sini DAN mengisi kunci API milik sendiri. Saat dipakai, isi percakapan (termasuk foto bila ada) terkirim ke server pihak ketiga (bukan lagi sepenuhnya di perangkat); info yang terlihat spt sandi/OTP/nomor kartu disaring dulu sebelum terkirim (upaya terbaik, bukan jaminan mutlak).'));
+  const wrap = kotak(); root.append(U.sec(H ? 'Otak online: pengaturan lanjutan' : 'Otak cadangan online (opsional)'));
+  if (!H) wrap.append(hint('Mati secara bawaan. Otak di perangkat ini tetap yang dipakai sehari-hari; otak online hanya dipakai bila dinyalakan di sini DAN kunci API milik sendiri diisi.'));
   wrap.append(U.row('Nyalakan otak cadangan online', U.sw(c.on, v => { NK.store.set(O.K.on, v); O.segarkan(); UI.testMsg = ''; rerender(); }, 'Nyalakan otak cadangan online', 'onlineOn')));
   if (c.on) {
-    wrap.append(U.row('Penyedia', U.seg([['gemini', 'Gemini'], ['openrouter', 'OpenRouter'], ['custom', 'Kustom']], c.provider, v => { NK.store.set(O.K.provider, v); O.segarkan(); rerender(); }, 'onlineProvider'),
-      'Gemini: perlu kunci API dari Google AI Studio (aistudio.google.com). OpenRouter: perlu kunci dari openrouter.ai, beberapa model ":free" tak berbayar. Kustom: alamat apa pun yang kompatibel-OpenAI (mis. layanan lain yang Bapak percaya).'));
-    wrap.append(field('Kunci API', textInput('key', 'Tempel kunci API di sini…', 'password'), 'Tersimpan HANYA di perangkat ini (tidak ikut tersinkron ke perangkat lain yang ditautkan, tidak dikirim ke mana pun selain langsung ke ' + c.label + ' saat dipakai).'));
-    wrap.append(field('Model', textInput('model', c.model || 'nama model'), 'Boleh dikosongkan untuk pakai bawaan: ' + (O.PRESETS[c.provider] || O.PRESETS.custom).model + '.'));
+    wrap.append(U.row('Penyedia', U.seg([['gemini', 'Gemini'], ['openrouter', 'OpenRouter'], ['custom', 'Kustom']], c.provider, v => { if (v !== c.provider) NK.store.set(O.K.key, ''); NK.store.set(O.K.provider, v); O.segarkan(); rerender(); }, 'onlineProvider'),
+      'Gemini: kunci dari Google AI Studio (aistudio.google.com). OpenRouter: kunci dari openrouter.ai. Kustom: alamat lain yang kompatibel-OpenAI. Mengganti penyedia mengosongkan kunci, supaya kunci satu layanan tidak terkirim ke layanan lain.'));
+    if (!H) kunci(wrap, c);
+    wrap.append(field('Model', textInput('model', c.model || 'nama model'), 'Boleh dikosongkan untuk memakai bawaan: ' + (O.PRESETS[c.provider] || O.PRESETS.custom).model + '.'));
     if (c.provider === 'custom') wrap.append(field('Alamat (base URL)', textInput('endpoint', 'https://.../v1/'), 'Alamat dasar yang kompatibel-OpenAI (diakhiri /chat/completions oleh aplikasi secara otomatis).'));
-
-    wrap.append(U.row('Dipakai untuk', U.seg([['cadangan', 'Cadangan saja'], ['rumit', 'Panjang & rumit'], ['selalu', 'Semua obrolan']], O.kapan(), v => { NK.store.set(O.K.kapan, v); rerender(); }, 'onlineWhen'), '“Panjang & rumit” membuat pesan panjang dan pertanyaan berat dijawab jauh lebih cepat, terutama di ponsel. Isi pesannya dikirim ke ' + c.label + '. Obrolan ringan, alarm, catatan, dan perintah perangkat tetap di perangkat ini.'));
-    const testBtn = U.btn(UI.testing ? 'Menguji…' : 'Tes koneksi', async () => {
-      if (UI.testing) return; UI.testing = true; UI.testMsg = ''; rerender();
-      const r = await O.testConnection(); UI.testing = false; UI.testOk = r.ok; UI.testMsg = r.message; rerender();
-    }, 'pri', UI.testing || !c.key);
-    wrap.append(U.row('Uji sebelum dipakai', testBtn, c.key ? '' : 'Isi kunci API dulu.'));
-    if (UI.testMsg) wrap.append(UI.testOk ? h('div', { class: 'row' }, h('span', { class: 'ok', text: UI.testMsg })) : warn(UI.testMsg));
-    wrap.append(hint('Catatan jujur: tombol ini hanya mengirim satu uji singkat, bukan jaminan ' + c.label + ' akan terus tersedia/gratis selamanya — itu di luar kendali ID NAVY.'));
   }
   root.append(wrap);
+}
+/* peringatan, kolom kunci, kapan dipakai, dan tes koneksi: satu tempat saja, di bagian hibrida bila menyala */
+function kunci(wrap, c) {
+  const O = NK.online, siapa = c.provider === 'gemini' ? 'server Google' : c.label;
+  wrap.append(warn('Obrolan yang dijawab otak online dikirim ke ' + siapa + (c.provider === 'gemini' ? '. Pada jatah gratis, Google dapat memakainya untuk mengembangkan produknya' : '') + '. Jangan kirim data dinas, posisi kapal, atau nama personel.'));
+  const isi = h('input', { class: 'inp', type: 'password', placeholder: 'Tempel kunci API di sini…', value: c.key || '', autocapitalize: 'off', autocomplete: 'off', spellcheck: false, 'aria-label': 'Kunci API', 'data-k': 'onlineKey', on: { input: e => O.isiKunci(e.target.value), change: () => rerender() } });
+  wrap.append(field('Kunci API', isi, (c.provider === 'gemini' ? 'Gratis dari aistudio.google.com, tanpa kartu. Kunci yang terhubung ke penagihan Google akan dikenai biaya. ' : '') + 'Tersimpan hanya di perangkat ini: tidak ikut sinkronisasi atau berkas cadangan.'));
+  if (!c.key) return;
+  wrap.append(U.row('Dipakai untuk', U.seg([['cadangan', 'Cadangan saja'], ['rumit', 'Panjang & rumit'], ['selalu', 'Semua obrolan']], O.kapan(), v => { NK.store.set(O.K.kapan, v); rerender(); }, 'onlineWhen'), '“Semua obrolan” paling pintar dan paling sejuk. “Panjang & rumit” menjaga obrolan ringan tetap di perangkat. Bila internet putus atau jatah gratis habis, otak di perangkat mengambil alih.'));
+  const testBtn = U.btn(UI.testing ? 'Menguji…' : 'Tes koneksi', async () => {
+    if (UI.testing) return; UI.testing = true; UI.testMsg = ''; rerender();
+    const r = await O.testConnection(); UI.testing = false; UI.testOk = r.ok; UI.testMsg = r.message; rerender();
+  }, 'pri', UI.testing || !c.key);
+  wrap.append(U.row('Uji sebelum dipakai', testBtn, 'Mengirim satu pesan singkat.'));
+  if (UI.testMsg) wrap.append(UI.testOk ? h('div', { class: 'row' }, h('span', { class: 'ok', text: UI.testMsg })) : warn(UI.testMsg));
 }
 
 NK.onlinepanel = { block, _UI: UI };
@@ -20543,7 +20649,7 @@ function netBlock(rerender) {
 /* ---------- versi iPhone mandiri: server, suara, mendengarkan, kunci suara, Face ID, notifikasi, pasang ---------- */
 function standaloneBlocks(root, rerender) {
   const a = A(), st = ST(), core = NK.core, W = NK.widgets, D = NK.device, LK = NK.platform.link;
-  NK.aipanel.calibBlock(root); NK.aipanel.blocks(root); if (NK.onlinepanel) NK.onlinepanel.block(root, rerender); NK.aipanel.deviceBlock(root); NK.aipanel.selfBlock(root);
+  NK.aipanel.calibBlock(root); if (NK.sejuk) NK.sejuk.block(root, rerender); NK.aipanel.blocks(root); if (NK.onlinepanel) NK.onlinepanel.block(root, rerender); NK.aipanel.deviceBlock(root); NK.aipanel.selfBlock(root);
   root.append(...netBlock(rerender));
 
   const persona = st.get('persona');
@@ -20638,7 +20744,7 @@ function classifySec(title) {
   if (NK.native && /aplikasi id navy|\(aplikasi\)/.test(t)) return 'aplikasi';
   if (/persona|suara|bahasa|kosakata|pelafalan/.test(t)) return 'suara';
   if (/mendengarkan|mikrofon|kunci suara/.test(t)) return 'mik';
-  if (/tiga otak|otak cadangan online/.test(t)) return 'perangkat';
+  if (/hybrid|otak online|otak cadangan online|mode sejuk/.test(t)) return 'perangkat';
   if (/sesuaikan|ai di perangkat|perangkat ini|pemeriksaan|riwayat perbaikan|fitur perangkat/.test(t)) return 'perangkat';
   if (/layanan internet|tautan jarak jauh|pendamping|notifikasi|laptop|pasang di/.test(t)) return 'sambungan';
   return 'umum';
@@ -23418,7 +23524,8 @@ function otakCard(d, ctl) {
     }
     const sp = setupPlan(), hw = ia.hw || {};
     if (!sp || !sp.plan) { kids.push(h('div', { class: 'sn-wait', text: 'Membaca spek perangkat…' })); f.replaceChildren(...kids); ia.init().then(draw, draw); return; }
-    kids.push(h('p', { class: 'wd-p in-lead', text: 'ID NAVY berpikir langsung di perangkat ini: prosesor, GPU, dan RAM Anda sendiri. Tanpa kunci, tanpa akun, tanpa server, tanpa batas pemakaian. Unduh sekali, lalu bekerja penuh tanpa internet.' }));
+    const HB = NK.online && NK.online.hibrida && NK.online.hibrida(), nm = HB ? NK.online.namaHibrida() : '', om = sp.plan.brains.main;
+    kids.push(h('p', { class: 'wd-p in-lead', text: (HB && om ? nm + ': ' + om.label + ' di perangkat ini untuk saat tidak ada internet, dan Gemini Helium saat ada internet bila sudah diaktifkan di Pengaturan › Perangkat & AI › ' + nm + '. ' : '') + 'Otak di perangkat berpikir dengan prosesor, GPU, dan RAM Anda sendiri, tanpa batas pemakaian. Unduh sekali, lalu bekerja tanpa internet.' }));
     const spec = (sp.plan.summary || []).slice(0, 3).map(x => String(x).replace(/\s+/g, ' ').slice(0, 140));
     if (spec.length) kids.push(h('div', { class: 'ky-spec', 'aria-label': 'Spek perangkat yang terbaca' }, h('b', { text: 'Perangkat terbaca' }), spec.map(x => h('div', { text: x }))));
     if (!sp.plan.brains.main) { kids.push(note('Perangkat ini terlalu terbatas untuk model yang tersedia. Pakai Chrome atau Edge terbaru (iPhone: iOS 26 atau lebih baru), atau perangkat dengan RAM lebih besar. Atau pinjam otak perangkat lain milik Anda: Pengaturan › Tautan jarak jauh (opsional).', 'warn')); f.replaceChildren(...kids); return; }
@@ -26222,6 +26329,9 @@ function coreStatus() {
     if (NK.segar && NK.segar.lanjut) { /* baru memperbarui diri: ajakan ini sudah tampil tadi */ } else if (!(UI && UI.promptSetup())) U.toast('Otak AI belum terpasang di perangkat ini. Unduh sekali, lalu bekerja tanpa internet.', { kind: 'warn', ms: 10000, action: UI ? { label: 'Pasang otak AI', fn: () => UI.openSetup() } : act });
   }
   else if (S.error) U.toast('Mesin AI di perangkat ini bermasalah (' + S.error + '). ID NAVY mencoba memperbaiki dirinya; lihat Pengaturan › Pemeriksaan & perbaikan diri.', { kind: 'warn', ms: 9000, action: act });
+  else if (NK.ia && NK.online && NK.online.hibrida() && NK.installui && !NK.kv.get('idnavy.hibrida.ajak')) {      // pengguna lama: otak lama masih dipakai, LFM3 (atau Qwen3.5) belum diunduh → diberi tahu sekali; unduhan hanya lewat ketukan
+    const b = NK.ia.plan && NK.ia.plan.brains.main, st = NK.ia.status(); if (b && /^(?:lfm3-1\.7b|qwen3\.5-4b)$/.test(b.model)) { NK.kv.set('idnavy.hibrida.ajak', '1'); if (!st.cache.llm) setTimeout(() => U.toast('Otak baru: ' + NK.online.namaHibrida() + '. Unduh ' + b.label + ' untuk dipakai tanpa internet.', { ms: 15000, action: { label: 'Pasang', fn: () => NK.installui.openSetup() } }), 4000); }
+  }
   if (NK.installui) NK.installui.start();                           // tawaran pasang-sebagai-aplikasi: sekali, setelah kartu pasang otak (bila ada) selesai
   refreshState(); renderEmpty(); U.refreshSheet('settings');
 }
@@ -26324,6 +26434,7 @@ function bootStandalone() {
     try { NK.voicepanel && NK.voicepanel.init(); } catch (e) { NK.log('warn', 'voicepanel', e && e.message); }
     try { startVoicePrep(); } catch (e) { NK.log('warn', 'voiceprep', e && e.message); }
     try { NK.calib.init(); } catch (e) { NK.log('warn', 'calib', e && e.message); }
+    try { NK.sejuk.start(); } catch (e) { NK.log('warn', 'sejuk', e && e.message); }
     try { NK.self.start(); } catch (e) { NK.log('warn', 'self', e && e.message); }
   }
   NK.laptop.subscribe(() => U.refreshSheet('settings')); NK.laptop.refresh(); offerPendingLink(); if (NK.native) mulaiNative();
@@ -26429,6 +26540,7 @@ function localReply(m, lang) {
       const ns = ST.listNotes(); if (!ns.length) return same('Belum ada catatan.');
       return { shown: ns.slice(0, 6).map(n => '- ' + n.text).join('\n') + (ns.length > 6 ? '\n… dan ' + (ns.length - 6) + ' lagi (lihat panel Catatan).' : ''), spoken: 'Ada ' + NK.say.numWords(ns.length) + ' catatan. Terbaru: ' + NK.stripMd(ns.slice(0, 3).map(n => NK.truncate(n.text, 80)).join('. ')) + '.' };
     }
+    case 'sejuk': { if (m.v) NK.sejuk.atur(m.v); return same(NK.sejuk.kabar() + (m.panas ? ' Kalau masih panas, tutup aplikasi lain, lepas casing, dan jangan sambil mengisi daya.' : '')); }
     case 'hitung': return { shown: m.shown, spoken: m.spoken, tag: 'Hitungan' };
     case 'calc': return { shown: 'Hasilnya ' + NK.fmtNum(m.value) + '.', spoken: 'Hasilnya ' + NK.say.numWords(m.value) + '.' };
     case 'persona': case 'wake': {
@@ -27162,14 +27274,14 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })(globalThis.NK = globalThis.NK || {});
 
 </script>
-<script src="holo/emosi.js?v=ae133a09b75c"></script>
-<script src="holo/tangan.js?v=ae133a09b75c"></script>
-<script src="holo/hologram.js?v=ae133a09b75c"></script>
-<script src="holo/tampilan.js?v=ae133a09b75c"></script>
+<script src="holo/emosi.js?v=fc0169531e9c"></script>
+<script src="holo/tangan.js?v=fc0169531e9c"></script>
+<script src="holo/hologram.js?v=fc0169531e9c"></script>
+<script src="holo/tampilan.js?v=fc0169531e9c"></script>
 <script src="siaga/isi.js?v=fe895dbc5625"></script>
 <script src="siaga/siaga.js?v=fe895dbc5625"></script>
 <script src="langit/langit.js?v=fa73abbbfe03"></script>
 <script src="pog/pog.js?v=1600dd192214"></script>
-<script src="kabar/kabar.js?v=50d5c2bdef75"></script>
+<script src="kabar/kabar.js?v=a79ad1f53b96"></script>
 </body>
 </html>

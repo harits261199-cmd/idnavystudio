@@ -1,5 +1,31 @@
 [
  {
+  "sw": "2027-01-01",
+  "tgl": "1 Januari 2027",
+  "butir": [
+   {
+    "apa": "Otak baru: Duo Hybrid di HP dan tablet, Trio Hybrid di laptop dan komputer. Gemini Helium menjawab saat ada internet, otak di perangkat (LFM3 1,7B, atau Qwen3.5 4B di komputer kuat) saat tidak ada.",
+    "di": "Pengaturan › Perangkat & AI › Duo Hybrid atau Trio Hybrid"
+   },
+   {
+    "apa": "Pilihan otak lama diatur ulang sekali. Otak lama tetap dipakai sampai yang baru diunduh, lalu bisa dihapus supaya ruangnya lega.",
+    "di": "Pengaturan › Perangkat & AI"
+   },
+   {
+    "apa": "Mode Sejuk & Hemat: mengurangi panas dan pemakaian baterai. Di HP menyala sendiri; di laptop menyala saat memakai baterai.",
+    "di": "Pengaturan › Perangkat & AI › Mode Sejuk & Hemat"
+   },
+   {
+    "apa": "Mikrofon istirahat sesudah beberapa menit tanpa percakapan. Ketuk layar untuk mendengarkan lagi.",
+    "di": "Berjalan sendiri selama Mode Sejuk menyala"
+   },
+   {
+    "apa": "Perbaikan: hologram tidak lagi bekerja penuh selama mikrofon menyala. Ini salah satu penyebab HP cepat panas.",
+    "di": "Berjalan sendiri, tidak perlu dibuka"
+   }
+  ]
+ },
+ {
   "sw": "2026-12-31",
   "tgl": "31 Desember 2026",
   "butir": [

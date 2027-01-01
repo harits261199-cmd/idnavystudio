@@ -1,5 +1,5 @@
-// ID NAVY service worker · aplikasi 83b00300f212 · mesin df5604660f
-// CATATAN: hash aplikasi (83b00300f212) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
+// ID NAVY service worker · aplikasi a1c89c589e23 · mesin df5604660f
+// CATATAN: hash aplikasi (a1c89c589e23) dihitung ULANG persis spt build.mjs — permintaan pengguna (2026-12-24,
 // menyusul fix nada-saja sebelumnya yg ditolak): "ganti saja karakter suaranya, jangan damayanti lagi, cari yg
 // penting pria dan wanita". Indonesia blm py suara neural pria/wanita resminya sendiri (satu²nya yg ada di Piper
 // maupun iOS, pembaca berita/Damayanti, perempuan — sdh dicek ulang, tak ada alternatif terbuka yg layak), jadi
@@ -43,14 +43,15 @@
 // 2026-12-30 (4): Pemberitahuan ganti bahasa lebih tepat; bila penerjemah peramban tidak menjawab, disebutkan bahwa isinya tampil dalam bahasa Inggris.
 // 2026-12-30 (5): Papan Olah Gerak (POG) di Navigasi Anjungan; tujuh hitungan otomatis, dan cara manual dengan pena, mistar, segitiga busur, jangka, dan divider di lembar seperti papan cetak; peringatan tubrukan, angin kencang, dan data yang berhenti; halu dan kecepatan dari GPS atau suara, angin dan sasaran dari anemometer dan ARPA kapal lewat port GPS kapal; 11 bahasa; bisa tanpa internet (folder pog/). Setiap pembaruan diberitahukan di dalam aplikasi beserta letaknya (folder kabar/). Kompas mengikuti bahasa yang dipilih, dan kadran yang berputar tidak lagi melebarkan panel di HP.
 // 2026-12-31: Uji coba tiga otak (Gemini Helium, LFM3 1,7B, Qwen3.5 4B) di Pengaturan, mati bawaan; otak online kini sungguh bisa dinyalakan; 386 butir pengetahuan dan hitungan pelayaran dijawab langsung tanpa otak AI; halaman uji/ untuk mengukur LFM3; perbaikan: halaman lain tidak lagi menimpa simpanan luring
-const V = 'idnavy-app-83b00300f212', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
+// 2027-01-01: otak diatur ulang ke Duo Hybrid (HP: Gemini Helium + LFM3 1,7B) dan Trio Hybrid (laptop: ditambah Qwen3.5 4B di komputer kuat); Mode Sejuk & Hemat; hologram tidak lagi 60 gambar per detik selama mikrofon menyala
+const V = 'idnavy-app-a1c89c589e23', IA = 'idnavy-ia-df5604660f', BASE = new URL('./', self.registration.scope).pathname;
 const NAVV = '7e9d25ae3e18', NAV = 'idnavy-nav-' + NAVV, NAVF = ['astronomy.js', 'tide.js', 'magnet.js', 'navigasi.js', 'pasut.json'].map(f => 'nav/' + f + '?v=' + NAVV);   // kalkulator Navigasi Anjungan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const HOLOV = 'ae133a09b75c', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['emosi.js', 'tangan.js', 'hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'emosi-wajah.json', 'emosi-wajah.bin', 'tangan.json', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const HOLOV = 'fc0169531e9c', HOLO = 'idnavy-holo-' + HOLOV, HOLOF = ['emosi.js', 'tangan.js', 'hologram.js', 'tampilan.js', 'model.json', 'model.bin', 'emosi-wajah.json', 'emosi-wajah.bin', 'tangan.json', 'f5.woff2', 'f6.woff2', 'jarvis_a.webp', 'jarvis_m.webp', 'jarvis_0.webp', 'jarvis_1.webp', 'friday_a.webp', 'friday_m.webp', 'friday_0.webp', 'friday_1.webp'].map(f => 'holo/' + f + '?v=' + HOLOV);   // hologram: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SIAGAV = 'fe895dbc5625', SIAGA = 'idnavy-siaga-' + SIAGAV, SIAGAF = ['isi.js', 'siaga.js'].map(f => 'siaga/' + f + '?v=' + SIAGAV);   // MENU dan panel Siaga: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const LANGITV = 'fa73abbbfe03', LANGIT = 'idnavy-langit-' + LANGITV, LANGITF = ['data.js', 'rinci.js', 'langit.js'].map(f => 'langit/' + f + '?v=' + LANGITV);   // Rasi Bintang: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const BAHASAV = '1db9cd6a6f17', BAHASA = 'idnavy-bahasa-' + BAHASAV, BAHASAF = ['en.json', 'lain.json'].map(f => 'bahasa/' + f + '?v=' + BAHASAV);   // kamus isi menu dan penjelasan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const BAHASAV = 'cc16eaae2f61', BAHASA = 'idnavy-bahasa-' + BAHASAV, BAHASAF = ['en.json', 'lain.json'].map(f => 'bahasa/' + f + '?v=' + BAHASAV);   // kamus isi menu dan penjelasan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const POGV = '1600dd192214', POG = 'idnavy-pog-' + POGV, POGF = ['hitung.js', 'bahasa.js', 'papan.js', 'pog.js'].map(f => 'pog/' + f + '?v=' + POGV);   // Papan Olah Gerak: simpanan sendiri, diunduh ulang hanya bila isinya berubah
-const KABARV = '50d5c2bdef75', KABAR = 'idnavy-kabar-' + KABARV, KABARF = ['isi.json', 'kabar.js'].map(f => 'kabar/' + f + '?v=' + KABARV);   // Pemberitahuan pembaruan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
+const KABARV = 'a79ad1f53b96', KABAR = 'idnavy-kabar-' + KABARV, KABARF = ['isi.json', 'kabar.js'].map(f => 'kabar/' + f + '?v=' + KABARV);   // Pemberitahuan pembaruan: simpanan sendiri, diunduh ulang hanya bila isinya berubah
 const SHELL = ['manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'zxing_reader.wasm', 'ia/mic-worklet.js', 'ia/files.json'];
 const NEVER = p => p.startsWith(BASE + 'api/') || p === BASE + 'sw.js' || p === BASE + 'pasang' || p.startsWith(BASE + 'idnavy.mobileconfig') || p.startsWith(BASE + 'qr.') || p === BASE + 'perangkat.json';
 const IOS = /iPhone|iPad|iPod/.test((self.navigator && self.navigator.userAgent) || '');
