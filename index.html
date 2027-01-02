@@ -745,8 +745,18 @@ html[data-target=standalone] .sheet .tabs button{flex:1 1 auto;max-width:none;mi
 /* layar laptop terlipat (tablet, tenda, berdiri): sasaran jari lebih besar */
 body[data-jari] .wd-btn,body[data-jari] .btn,body[data-jari] .inp,body[data-jari] .sg-u,body[data-jari] .nr-m{min-height:52px}body[data-jari] .wd-x,body[data-jari] .ib{min-width:48px;min-height:48px}
 
+/* Belajar dari Helium (96-gurupanel) */
+.guru-daftar{display:grid;gap:8px;margin:10px 0}
+.guru-c{border:1px solid var(--line,rgba(77,214,255,.22));border-radius:8px;padding:10px 12px}
+.guru-c summary{cursor:pointer;display:grid;gap:3px;list-style:none}
+.guru-c summary::-webkit-details-marker{display:none}
+.guru-c summary b{font-weight:600;overflow-wrap:anywhere}
+.guru-c small{opacity:.7}
+.guru-c p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;line-height:1.5}
+.guru-cari{margin-top:12px;width:100%;max-width:none}
+
 </style>
-<meta name="idnavy-bahasa" content="3d19b580b3c7">
+<meta name="idnavy-bahasa" content="7d0050fea795">
 </head>
 <body data-persona="jarvis">
 <div id="app" aria-live="off"></div>
@@ -757,7 +767,7 @@ body[data-jari] .wd-btn,body[data-jari] .btn,body[data-jari] .inp,body[data-jari
 /* ===== target ===== */
 globalThis.NK_TARGET = "standalone";
 globalThis.NK_ORIGIN = "static";
-globalThis.NK_BUILD = "eb3db57e9375";
+globalThis.NK_BUILD = "e0686ca3cf64";
 /* ===== 00-util.js ===== */
 /* ID NAVY — 00-util: pembantu murni (tanpa DOM) */
 (function (NK) {
@@ -5396,6 +5406,11 @@ function matchOne(text) {
 
   const sc = norm(raw, true);
   { const rc = NK.recent && NK.recent.matchIntent ? NK.recent.matchIntent(s, sc) : null; if (rc) return rc; }   // "Terbaru" & grup: sebelum catatan, karena "tambahkan catatan terakhir ke grup X" mirip perintah catat
+  /* otak online mengajari otak di perangkat (91-guru). "ajari saya …" dan "ajari kata …" bukan ini */
+  { const x = sc.replace(/^(?:(?:tolong|coba|jarvis|friday|helium)[, ]+)+/i, ''), OT = '(?:otak (?:offline|luring|perangkat|hp|laptop|lokal|kecil|cadangan)|lfm ?3?|qwen ?3?(?:[.,]5)?|(?:the )?(?:offline|local) brain|otakmu|dirimu|yourself)', TT = '(?:tentang|soal|mengenai|materi|topik|perihal|about|on)'; let y;
+    if ((y = new RegExp('^(?:ajari|ajarkan|latih|bekali|teach)(?: (?:ke|kepada|pada))? ' + OT + '(?:(?: dan| and|,) ' + OT + ')*(?: ' + TT + ')? (.{3,160})$', 'i').exec(x)) || (y = new RegExp('^(?:belajar|belajarlah|pelajari|learn)(?: ' + TT + ')? (.{3,160}?) (?:dari|from|lewat|sama) helium$', 'i').exec(x)) || (y = new RegExp('^(?:belajar|belajarlah|pelajari|learn)(?: lagi)? (?:dari|from|sama) helium(?: ' + TT + ')? (.{3,160})$', 'i').exec(x)) || (y = new RegExp('^(?:siapkan|buat|buatkan) (?:pelajaran|catatan|bekal) (?:offline|luring|helium|dari helium) ' + TT + ' (.{3,160})$', 'i').exec(x))) return { type: 'guru', op: 'ajar', topik: y[1].replace(/[?.!]+$/, '').trim() };
+    if (/^(?:apa (?:saja )?(?:yang )?(?:sudah |telah )?(?:kamu |anda )?(?:pelajari|dipelajari|diajarkan)(?: oleh| dari)? helium|(?:tampilkan |lihat |buka |daftar |cek |berapa (?:banyak |jumlah )?)?(?:catatan|pelajaran)(?: dari)? helium|(?:show |open )?(?:the )?helium notes)$/i.test(x)) return { type: 'guru', op: 'daftar' };
+    if ((y = /^(?:hapus|hapuskan|lupakan|buang|delete|forget)( semua| all)? (?:(?:catatan|pelajaran)(?: dari)? helium|(?:the )?helium notes)(?: (?:tentang|soal|mengenai|about) (.{2,80}))?$/i.exec(x))) return { type: 'guru', op: 'hapus', semua: !!y[1] && !y[2], topik: y[2] || '' }; }
   if ((m = /^(?:catat(?:kan)?|buat(?:kan)? catatan|tulis(?:kan)? catatan|tambah(?:kan)? catatan|simpan catatan)(?:\s+(?:bahwa|tentang|ini|berikut))?\s*[:,]?\s+(.+)$/i.exec(sc))) return { type: 'note_add', text: m[1].trim() };
   if (/^(?:tampilkan|lihat|baca(?:kan)?|buka|daftar|apa saja|cek)(?: semua| daftar)? catatan(?: saya| ku)?$|^catatan(?: saya| ku)?$|^apa (?:saja )?catatan(?:ku| saya)?$/.test(s)) return { type: 'note_list' };
 
@@ -6256,6 +6271,7 @@ const DEF = {
   theme: 'dark', converse: false, shortcut: 'Control+Shift+Space', desktopOn: false, uiv: 2,
   /* hanya perangkat ini (tidak disinkronkan): mendengarkan terus-menerus, kunci suara, kunci Face ID, notifikasi */
   handsFree: true, voiceLock: false, voiceStrict: 'normal', listenMode: 'smart', noWake: true, engageSec: 30, faceLock: false, lockAfter: 120, notifAuto: 'ringkas', arbitrate: true, laptopOn: true, netMode: 'auto', sejuk: 'auto',
+  guruOn: true,                                                                            /* 91-guru: jawaban otak online disimpan untuk dipakai tanpa internet (perangkat ini) */
   onlineBrainOn: false, onlineBrainProvider: '', onlineBrainKey: '', onlineBrainModel: '', onlineBrainEndpoint: '', onlineBrainWhen: '',      // otak online (91-online): hanya di perangkat ini, tidak disinkronkan dan tidak ikut berkas cadangan
   /* AI di perangkat (hanya perangkat ini): bahasa pengenal suara, mesin pendengaran, HUD mengambang, dll. */
   /* dynamicIsland bawaan OFF: banyak perangkat (mis. iPhone 14 Pro ke atas) sudah punya Dynamic Island asli perangkat keras; pil status buatan aplikasi di atasnya hanya membingungkan/bertumpuk. Tetap tersedia sebagai pilihan di Pengaturan bagi yang mau. */
@@ -6599,7 +6615,7 @@ NK.store = {
       settings: Object.fromEntries(SYNCED.map(k => [k, S.settings[k]])),
       groups: this.listGroups().map(g => ({ name: g.name, color: g.color })),
       facts: this.listFacts().map(f => Object.assign({ text: f.text, cat: f.cat }, this._markOut('fact', f.id))), notes: this.listNotes().map(n => Object.assign({ text: n.text }, this._markOut('note', n.id))),
-      routines: this.listRoutines().map(r => Object.assign({ name: r.name, instruksi: r.instruksi }, this._markOut('routine', r.id))), profile: this.getProfile() }, null, 2);
+      routines: this.listRoutines().map(r => Object.assign({ name: r.name, instruksi: r.instruksi }, this._markOut('routine', r.id))), profile: this.getProfile(), ...(NK.guru && NK.guru.jumlah ? { guru: NK.guru.ekspor() } : {}) }, null, 2);
   },
   _markOut(kind, id) { const m = this.getMark(this.markKey(kind, id)); const o = {}; if (m.g.length) o.g = m.g.map(x => S.groups[x].name); if (m.pin) o.pin = true; return o; },
   _markIn(kind, id, x, gmap) { if (!id || !x || (!x.pin && !Array.isArray(x.g))) return; const ids = (Array.isArray(x.g) ? x.g : []).map(n => gmap.get(normName(n))).filter(Boolean).slice(0, MAX_PER_ITEM); if (ids.length || x.pin) this.setMark(this.markKey(kind, id), { add: ids, pin: !!x.pin }); },
@@ -6611,7 +6627,7 @@ NK.store = {
     for (const x of (o.notes || []).slice(0, 1000)) if (x) { const a = this.addNote(x.text); if (a) { n++; this._markIn('note', a.id, x, gmap); } }
     for (const x of (o.routines || []).slice(0, 100)) if (x) { const a = this.setRoutine(x.name, x.instruksi); if (a) { r++; this._markIn('routine', a.id, x, gmap); } }
     if (o.profile && !this.getProfile()) this.setProfile(o.profile);
-    return { facts: f, notes: n, routines: r, groups: gr };
+    return { facts: f, notes: n, routines: r, groups: gr, guru: NK.guru && o.guru ? NK.guru.impor(o.guru) : 0 };
   },
   wipeLocal() { S = fresh(); NK.hlc.last = 0; NK.kv.del(KEY); emit('change', { kind: 'all', id: null, remote: false }); emit('timers', {}); }
 };
@@ -12253,7 +12269,7 @@ NK.brain = {
     const emit = o.onText ? e => { if (e && typeof e.text === 'string') shown = e.text; o.onText(e); } : undefined;
     let call;
     if (sample.standalone) {                           // versi mandiri: otak di perangkat; prompt ringkas + stabil, konteks (waktu, fakta) di pesan terakhir
-      const so = { signal: o.signal, modelTier: o.tier, system: compact.system, context: compact.context, maxTokens: sk.screen ? LIM.screen : LIM.answer, engine: o.engine || 'auto', onEngine: o.onEngine, background: !!o.background, tiny: !!o.tiny, percakapan: true, ingat: pengingatBahasa(hist, ctx.lang) };
+      const so = { signal: o.signal, modelTier: o.tier, system: compact.system, context: compact.context, maxTokens: sk.screen ? LIM.screen : LIM.answer, engine: o.engine || 'auto', onEngine: o.onEngine, background: !!o.background, tiny: !!o.tiny, percakapan: true, ingat: pengingatBahasa(hist, ctx.lang), guru: NK.guru && !o.background && !(o.images && o.images.length) ? NK.guru.bahan(text, (hist.slice(0, -1).filter(m => m.role === 'user').pop() || {}).content, 1000) : '' };      // guru: catatan dari otak online, hanya dibaca otak di perangkat (91-online mengabaikannya)
       if (o.tools && o.tools.length) so.tools = o.tools; if (o.images && o.images.length) so.images = o.images;
       call = (h, onText) => sample(h, Object.assign(onText ? { onText } : {}, so));
     } else {
@@ -12452,7 +12468,7 @@ function obrol(teks, friday, S) {
   return null;
 }
 
-NK.cepat = { padatkan, ringkas, tugas, pecah, tahu, bahan, cari, obrol, kalimat, _: { isi, akar, O } };
+NK.cepat = { padatkan, ringkas, tugas, pecah, tahu, bahan, cari, obrol, kalimat, _: { isi, akar, kata, HENTI, O } };
 })(globalThis.NK = globalThis.NK || {});
 
 /* ===== 82-core.js ===== */
@@ -12527,7 +12543,7 @@ async function readSSE(res, onEvent, signal) {
 /* satu putaran model → {text, tools[], stop, ext}; onDelta(t) dipanggil untuk tiap potongan teks */
 async function streamOnce(engine, system, messages, tools, o) {
   let res;
-  try { res = await P().api('/api/chat', { json: { engine: engine.id, system, context: o.context || '', ingat: o.ingat || '', messages, tools, maxTokens: o.maxTokens || 1024, tiny: !!o.tiny, background: !!o.background }, signal: o.signal, timeout: o.connectTimeout || 0 }); }
+  try { res = await P().api('/api/chat', { json: { engine: engine.id, system, context: o.context || '', ingat: o.ingat || '', guru: o.guru || '', messages, tools, maxTokens: o.maxTokens || 1024, tiny: !!o.tiny, background: !!o.background }, signal: o.signal, timeout: o.connectTimeout || 0 }); }
   catch (e) { if (e && (e.code === 'cancelled')) throw e; throw mkErr(e && e.code === 'timeout' ? 'timeout' : 'network', 'Mesin AI di perangkat tidak menjawab.'); }
   if (!res.ok) { let d = null; try { d = await res.json(); } catch (_) {} throw mkErr((d && d.code) || 'upstream_error', (d && d.message) || 'HTTP ' + res.status); }
   const out = { text: '', tools: [], stop: 'end', ext: null };
@@ -15625,7 +15641,7 @@ function chat(o) {
   const b = o.json; const P = lib().providers;
   if (!b || typeof b.engine !== 'string' || !Array.isArray(b.messages) || !b.messages.length || b.messages.length > 400) return failR(400, 'bad_request', 'Permintaan chat tidak lengkap.');
   const tools = Array.isArray(b.tools) ? b.tools.slice(0, 40).filter(t => t && typeof t.name === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(t.name)).map(t => ({ name: t.name, description: String(t.description || '').slice(0, 1500), inputSchema: t.inputSchema && typeof t.inputSchema === 'object' ? t.inputSchema : { type: 'object', properties: {} } })) : [];
-  const req = { engine: b.engine.slice(0, 80), system: typeof b.system === 'string' ? b.system.slice(0, 60000) : '', context: typeof b.context === 'string' ? b.context.slice(0, 4000) : '', ingat: typeof b.ingat === 'string' ? b.ingat.slice(0, 120) : '', messages: b.messages, tools,
+  const req = { engine: b.engine.slice(0, 80), system: typeof b.system === 'string' ? b.system.slice(0, 60000) : '', context: typeof b.context === 'string' ? b.context.slice(0, 4000) : '', ingat: typeof b.ingat === 'string' ? b.ingat.slice(0, 120) : '', guru: typeof b.guru === 'string' ? b.guru.slice(0, 1400) : '', messages: b.messages, tools,
     maxTokens: Math.max(48, Math.min(8192, +b.maxTokens || 1024)), tiny: !!b.tiny, background: !!b.background };
   const ctl = new AbortController(), enc = new TextEncoder();
   if (o.signal) { if (o.signal.aborted) ctl.abort(); else o.signal.addEventListener('abort', () => ctl.abort(), { once: true }); }
@@ -16227,8 +16243,8 @@ function buildMessages(req, b, sl) {
   /* pesan panjang dirapatkan (81-cepat), bukan dipotong: pertanyaan, angka, dan intinya tetap terbaca. Pesan terdahulu cukup ringkas. */
   const PD = NK.cepat && NK.cepat.padatkan, batas = tiny ? pr.histChars : (pr.msgChars || pr.histChars); let akhirU = -1; (req.messages || []).forEach((m, i) => { if (m.role === 'user' && !(Array.isArray(m.content) && m.content.some(b => b.type === 'tool_result'))) akhirU = i; });
   const rapat = PD ? Object.assign({}, req, { messages: (req.messages || []).map((m, i) => { const maks = i === akhirU ? batas : Math.max(260, Math.round(pr.histChars * 0.55)); const f = s => s.length > maks ? PD(s, maks) : s; if (m.ext && m.ext.raw && i !== akhirU) return m; return typeof m.content === 'string' ? Object.assign({}, m, { content: f(m.content) }) : Array.isArray(m.content) ? Object.assign({}, m, { content: m.content.map(b => b.type === 'text' ? Object.assign({}, b, { text: f(b.text || '') }) : b) }) : m; }) }) : req;
-  const pjg = text.length > batas; if (!tiny && !req.background) S.rapat = pjg && !!PD; const jatahAkhir = Math.min(text.length, batas);
-  const msgs = TC.toChatMessages(rapat, { histChars: (tiny ? pr.histChars / 2 : pr.histChars) + jatahAkhir, toolChars: tiny ? Math.round(pr.toolChars / 2) : pr.toolChars });
+  const pjg = text.length > batas; if (!tiny && !req.background) S.rapat = pjg && !!PD; const jatahAkhir = Math.min(text.length, batas), guru = !tiny && req.guru ? short(req.guru, pr.lean ? 720 : 1000) : '';      // catatan dari otak online (91-guru): mengambil jatah riwayat lama, bukan menambah bacaan
+  const msgs = TC.toChatMessages(rapat, { histChars: (tiny ? pr.histChars / 2 : guru ? Math.max(pr.histChars * 0.4, pr.histChars - guru.length) : pr.histChars) + jatahAkhir, toolChars: tiny ? Math.round(pr.toolChars / 2) : pr.toolChars });
   const plain = msgs.map(m => ({ role: m.role, content: m.content }));
   /* pakai kembali teks yang PERSIS sama dengan yang dikirim terakhir (prefiks stabil → cache KV terpakai) */
   const log = sl.log, sent = []; let i = 0;
@@ -16237,6 +16253,7 @@ function buildMessages(req, b, sl) {
   const lastP = plain[plain.length - 1], isReal = lastP.role === 'user' && !/^<tool_response>/.test(lastP.content);
   const vol = [], en = /^You are /.test(sys);
   if (isReal && req.context && !tiny) { const NN = NK.brain && (en ? NK.brain.NET_NOTE_EN : NK.brain.NET_NOTE), room = (/perlu jawaban lebih lengkap|needs a fuller answer/.test(req.context) ? 110 : 0) + (/Pengetahuan terkait|Related knowledge/.test(req.context) ? 200 : 0) + (pr.ctxChars || Math.round(pr.histChars * 0.6)) + (NN && String(req.context).includes(NN) ? NN.length + 1 : 0); vol.push((en ? '(Current info: ' : '(Info saat ini: ') + short(req.context, room) + ')'); }   // catatan "tanpa internet" (kejujuran) tidak boleh ikut terpotong
+  if (isReal && guru) vol.push((en ? '(Notes saved earlier from a larger AI. When they fit the question, base the answer on them and add nothing of your own: ' : '(Catatan yang disimpan dari AI yang lebih besar. Bila cocok dengan pertanyaannya, jawab berdasarkan catatan ini dan jangan menambah karangan sendiri: ') + guru + ')');
   if (extras.length) vol.push(TC.toolsPrompt(extras, gaya, en).replace(/^(?:ALAT|TOOLS)[^\n]*\n/, en ? 'EXTRA TOOLS for this message\n' : 'ALAT TAMBAHAN untuk pesan ini\n'));
   sent.push({ role: lastP.role, content: (vol.length ? vol.join('\n\n') + '\n\n' : '') + lastP.content + (isReal && !tiny && req.ingat ? '\n\n' + req.ingat : '') });
   const messages = (sysFull ? [{ role: 'system', content: sysFull }] : []).concat(sent);
@@ -18593,6 +18610,185 @@ NK.tools = { build, T };
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 91-guru.js ===== */
+/* ID NAVY — 91-guru: otak online (Gemini Helium) "mengajari" otak di perangkat (LFM3 di HP dan laptop biasa, Qwen di komputer kuat).
+   Cara kerjanya bukan mengubah isi modelnya (itu butuh komputer server), melainkan buku catatan:
+   1. Setiap jawaban Helium disimpan di perangkat ini, lengkap dengan tanggalnya.
+   2. Saat tidak ada internet atau jatah habis: pertanyaan yang sama dijawab langsung dari catatan; yang hanya berkaitan diberikan ke otak perangkat sebagai bahan, jadi LFM3/Qwen menjawab dari isi catatan, bukan mengarang.
+   3. "Ajari otak offline tentang COLREG": satu permintaan ke Helium untuk menyiapkan belasan catatan tentang satu topik sebelum berlayar.
+   Catatan tersimpan hanya di perangkat ini (IndexedDB), ikut berkas cadangan, dan tidak pernah dikirim balik ke server.
+   Yang TIDAK disimpan: perintah alat, cuaca/posisi, jawaban yang gagal atau berupa penolakan. Sandi dan kode yang dikenali disamarkan dulu. */
+(function (NK) {
+'use strict';
+
+const g = globalThis, MAKS = 1500, MAKS_HURUF = 6000, HARI = 86400000;
+const S = { dipakai: '', muat: false, gen: 0, c: new Map(), df: new Map(), L: [], janji: null, ajar: null, terakhir: '' };
+const emit = () => { S.L.slice().forEach(f => { try { f(); } catch (_) {} }); };
+const nyala = () => !(NK.store && NK.store.get && NK.store.get('guruOn') === false);
+
+/* ---------- simpanan ---------- */
+const DB = {
+  buka: () => new Promise((ya, tidak) => { try { const r = g.indexedDB.open('idnavy-guru', 1); r.onupgradeneeded = () => r.result.createObjectStore('catatan', { keyPath: 'id' }); r.onsuccess = () => ya(r.result); r.onerror = () => tidak(r.error); } catch (e) { tidak(e); } }),
+  /* satu per satu menurut urutan: "simpan" yang masih berjalan tidak boleh mendahului "hapus semua" */
+  tulis(f) { return (this.antre = (this.antre || Promise.resolve()).then(() => this._tulis(f))); },
+  async _tulis(f) { try { const d = await this.buka(); await new Promise((ya, tidak) => { const t = d.transaction('catatan', 'readwrite'); f(t.objectStore('catatan')); t.oncomplete = ya; t.onerror = t.onabort = () => tidak(t.error); }); d.close(); return true; } catch (e) { NK.log && NK.log('warn', 'guru', 'gagal menyimpan: ' + (e && e.message)); return false; } },
+  semua() { const p = (this.antre || Promise.resolve()).then(() => this._semua()); this.antre = p; return p; },
+  async _semua() { try { const d = await this.buka(); const r = await new Promise((ya, tidak) => { const q = d.transaction('catatan').objectStore('catatan').getAll(); q.onsuccess = () => ya(q.result || []); q.onerror = () => tidak(q.error); }); d.close(); return r; } catch (_) { return []; } }
+};
+function mulai() {
+  if (S.janji) return S.janji;
+  const gen = S.gen; return S.janji = DB.semua().then(a => { if (gen !== S.gen) return 0; for (const x of a) if (x && x.id && x.q && x.a && !S.c.has(x.id)) pasang(x); S.muat = true; emit(); return S.c.size; });
+}
+
+/* ---------- kata kunci ---------- */
+const EN = new Set('what whats who whos when where why how which whose the an is are was were be been do does did can could will would should shall may might have has had of for from with about into onto over under than then that this these those there here it its they them their he she his her you your me my we our us and or but not no yes please tell explain describe give show say know mean means meaning some any all more most much many very just also only so if as at by on up out let lets'.split(' '));
+/* kata yang boleh ada atau tidak tanpa mengubah maksud pertanyaannya: ditandai ~ dan berbobot kecil */
+const GENERIK = new Set('kerajaan negara kota pulau nama orang benda istilah kata singkat lengkap jelas detail sebenarnya sebutan kingdom empire country city name word term short brief called'.split(' '));
+/* akar kata yang lebih teliti daripada 81-cepat: "menemukannya", "ditemukan", "penemuan" → temu; "penerima", "menerima" → terima */
+function akar(w) {
+  if (w.length < 6 || /\d/.test(w)) return w; let x = w.replace(/(?:nya|lah|kah)$/, ''); if (x.length < 4) x = w; const y = x.replace(/(?:kan|an|i)$/, ''); if (y.length >= 4) x = y;
+  for (const [re, ke, min] of [[/^(?:men|pen)(?=[aiueo])/, 't', 4], [/^(?:mem|pem)(?=[aiueo])/, 'p', 4], [/^(?:meny|peny)(?=[aiueo])/, 's', 4], [/^(?:meng|peng|mem|pem|men|pen)/, '', 4], [/^(?:di|ke|se)/, '', 4], [/^(?:ber|ter|per|me|pe)/, '', 5]]) { const z = x.replace(re, ke); if (z !== x && z.length >= min) return z; } return x;
+}
+const isiKata = s => { const C = NK.cepat && NK.cepat._, t = String(s || '').replace(/^\s*(?:(?:nah|jadi|lalu|terus|kalau|dan|and|then|so|but)[, ]+)+/i, ''), lain = [];
+  for (const m of t.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+/g) || []) { if (m.length === 1) lain.push(m); for (let i = 0; i + 1 < m.length; i++) lain.push(m.slice(i, i + 2)); }            // Jepang, Tionghoa, Korea: tanpa spasi, jadi pasangan huruf
+  for (const m of t.toLowerCase().match(/[\u0370-\u1fff]{3,}/g) || []) lain.push(m);                                                                                                   // Yunani, Kiril, Arab, Hindi, Thai, dan lainnya
+  return C.kata(t).filter(w => (w.length > 2 || /\d/.test(w)) && !C.HENTI.has(w) && !C.HENTI.has(w.replace(/(?:kah|lah)$/, '')) && !EN.has(w)).map(w => GENERIK.has(w) ? '~' + w : w === 'bekerja' || w === 'pekerjaan' ? 'kerja' : akar(w)).concat(lain); };
+const angka = s => (String(s || '').match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(',', '.')).sort().join('|');
+const INGKAR = /\b(?:tidak|tak|bukan|tanpa|jangan|selain|kecuali|not|without|never|except|don'?t|isn'?t)\b/i;
+const jenis = s => { const t = ' ' + String(s || '').toLowerCase() + ' '; return /\b(?:siapa\w*|who|whose)\b/.test(t) ? 'siapa' : /\b(?:kapan\w*|when|tahun berapa|what year|tanggal berapa)\b/.test(t) ? 'kapan' : /\b(?:(?:di ?|ke ?|dari ?)mana|where)\b/.test(t) ? 'mana' : /\b(?:berapa\w*|how (?:many|much|long|far|old|deep|high|fast|big))\b/.test(t) ? 'berapa' : /\b(?:kenapa|mengapa|why)\b/.test(t) ? 'kenapa' : /\b(?:bagaimana\w*|gimana|cara|how)\b/.test(t) ? 'cara' : ''; };
+/* pertanyaan yang baru bermakna bila dibaca bersama pertanyaan sebelumnya */
+const LANJUTAN = /^(?:lalu|terus|kalau|dan|nah|jadi|then|and|so|but)\b|\b(?:itu|tersebut|tadi|dia|ia|mereka|beliau|begitu|it|that|they|them|he|she|his|her|their|this|these|those)\b|\b\w{3,}nya\b/i;
+const lanjutan = q => q.length < 90 && LANJUTAN.test(String(q).replace(/\bitu (?=(?:apa|siapa|di ?mana|kapan|berapa|bagaimana|kenapa)\b)/gi, '').replace(/^\s*(?:apa|siapa|what|who) (?:itu|is that) (?=\S)/i, '').replace(/\b(?:apa|siapa|maksud|arti|sebenar|biasa|umum|khusus|hanya|punya|tanya)nya\b/gi, '')) && isiKata(q).length <= (/\b(?:itu|tersebut|this|that|these|those)\b/i.test(q) && !/\b(?:dia|ia|mereka|beliau|it|they|he|she|his|her|their)\b|\w{3,}nya\b/i.test(q) ? 2 : 3);
+const WAKTU = /\b(?:sekarang|saat ini|hari ini|kemarin|besok|lusa|minggu ini|bulan ini|tahun ini|terbaru|terkini|terakhir kali|harga|kurs|berita|skor|klasemen|jadwal|menjabat|presiden|menteri|gubernur|panglima|kasal|today|tonight|tomorrow|yesterday|now|currently|current|latest|newest|price|news|score|this (?:week|month|year))\b/i;
+
+function indeks(x) { const q = new Set(isiKata(x.q)), k = new Set(isiKata((x.k || '') + ' ' + (x.topik || ''))), a = new Set(isiKata(x.a)); Object.defineProperty(x, '_', { value: { q, k, a, n: angka(x.q), j: jenis(x.q), tolak: INGKAR.test(x.q) }, enumerable: false, configurable: true, writable: true }); }
+const hitungDf = (x, d) => { for (const w of new Set([...x._.q, ...x._.k])) { const n = (S.df.get(w) || 0) + d; if (n > 0) S.df.set(w, n); else S.df.delete(w); } };
+function pasang(x) { const l = S.c.get(x.id); if (l) hitungDf(l, -1); indeks(x); S.c.set(x.id, x); hitungDf(x, 1); }
+function cabut(id) { const l = S.c.get(id); if (!l) return false; hitungDf(l, -1); S.c.delete(id); return true; }
+const bobot = w => (w[0] === '~' ? 0.25 : 1) * (0.6 + Math.log(1 + (S.c.size + 1) / (1 + Math.max(1, S.df.get(w) || 0))));
+const jml = a => { let n = 0; for (const w of a) n += bobot(w); return n; };
+/* kata yang sama, atau beda satu huruf pada kata panjang (salah ketik) */
+function dekat(a, b) { if (a === b) return true; if (a.length < 6 || Math.abs(a.length - b.length) > 1 || /\d/.test(a + b)) return false; let i = 0, j = 0, beda = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++beda > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return beda + (a.length - i) + (b.length - j) <= 1; }
+const punya = (set, w) => { if (set.has(w)) return true; for (const x of set) if (dekat(w, x)) return true; return false; };
+
+/* ---------- mencari ---------- */
+/* langsung(q, bahasa): catatan yang pertanyaannya sama (boleh beda susunan kata, tidak boleh beda maksud) */
+function langsung(q, bhs) {
+  const Q = [...new Set(isiKata(q))]; if (!Q.length || lanjutan(q)) return null; const n = angka(q), j = jenis(q), tk = INGKAR.test(q), wQ = jml(Q); let hasil = null, top = 0;
+  for (const x of S.c.values()) {
+    const i = x._; if (x.k || (bhs && x.l && x.l !== bhs) || i.n !== n || i.tolak !== tk) continue;
+    const kena = Q.filter(w => punya(i.q, w)); if (!kena.length) continue; const cq = jml(kena) / wQ, N = [...i.q], cn = jml(N.filter(w => Q.some(y => dekat(w, y)))) / jml(N);
+    if (i.j !== j && !((!i.j || !j) && cq > 0.999 && cn > 0.999)) continue;
+    if (cn < 0.72 || cq < 0.6 || Q.some(w => !kena.includes(w) && !i.a.has(w))) continue;                                       // kata yang tidak ada di pertanyaan lama hanya boleh bila ada di jawabannya
+    const nilai = cq * 0.55 + cn * 0.45 + (x.at || 0) / 1e15; if (nilai > top) { top = nilai; hasil = x; }
+  }
+  return hasil;
+}
+/* terkait(q, sebelumnya): catatan yang membahas hal yang sama, untuk dibaca otak perangkat */
+function terkait(q, sebelum, maks) {
+  const Q = new Map(); for (const w of isiKata(q)) Q.set(w, 1); if (sebelum && lanjutan(q)) for (const w of isiKata(sebelum)) if (!Q.has(w)) Q.set(w, 0.7); if (!Q.size) return [];
+  let total = 0; for (const [w, b] of Q) total += bobot(w) * b; const out = [], umum = Math.max(4, S.c.size * 0.3);
+  for (const x of S.c.values()) { const i = x._; let s = 0, inti = false; for (const [w, b] of Q) { const di = punya(i.q, w) ? 1 : i.k.has(w) ? 0.9 : i.a.has(w) ? 0.6 : 0; if (!di) continue; s += bobot(w) * b * di; if ((S.df.get(w) || 0) <= umum && w.length > 3 || /[^\x00-\x7f]/.test(w)) inti = true; } const r = s / total; if (inti && r >= 0.45) out.push([r + (x.src === 'ajar' ? 0.02 : 0), x]); }
+  return out.sort((a, b) => b[0] - a[0]).slice(0, maks || 3).map(x => x[1]);
+}
+const polos = t => String(t || '').replace(/```[\s\S]*?```/g, ' ').replace(/^#{1,6}\s*/gm, '').replace(/[*_`>|]+/g, '').replace(/^\s*[-•]\s+/gm, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+const tgl = (ms, bhs) => { try { return new Date(ms).toLocaleDateString(bhs === 'id' || bhs === 'ms' || !bhs ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } };
+/* kalimat jawaban yang paling menyangkut pertanyaannya, urutan aslinya dipertahankan */
+function petik(x, q, maks) {
+  const t = polos(x.a), K = NK.cepat && NK.cepat.kalimat ? NK.cepat.kalimat(t) : t.split(/(?<=[.!?])\s+/); if (t.length <= maks) return K.join(' '); const Q = new Set(isiKata(q)), pilih = new Set(); let n = 0;
+  for (const i of K.map((k, i) => [i, isiKata(k).filter(w => Q.has(w)).length + (i === 0 ? 0.5 : 0)]).sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(z => z[0])) { if (n + K[i].length > maks) continue; pilih.add(i); n += K[i].length + 1; }
+  return pilih.size ? [...pilih].sort((a, b) => a - b).map(i => K[i]).join(' ') : K[0].slice(0, maks - 1).replace(/\s+\S*$/, '') + '…';
+}
+
+/* kutip(teks, sebelumnya, bahasa): pertanyaan baru yang jawabannya sudah tertulis di satu catatan. Dikutip apa adanya, karena otak kecil kadang mengubah isi catatan
+   (2 Januari 2027: dari catatan "uang hadiahnya ia sumbangkan kepada universitasnya", LFM3 menjawab "untuk membiayai penemuan sinar X"). Syaratnya ketat: paling banyak satu kata kerja yang tidak ada di catatannya. */
+const SURUH = /^(?:(?:tolong|coba|jarvis|friday|bisa|please)[, ]+)*(?:buat|buatkan|bikin|tulis|tuliskan|terjemahkan|bandingkan|hitung|ringkas|rangkum|ubah|susun|cerita|ceritakan|puisi|write|translate|compare|summari[sz]e|make|create)\b/i;
+const kataKerja = w => /^(?:di|me[mnr]?|meng|meny|ber|ter)[a-z]{3,}$/.test(w) && w.length >= 6;
+function pilihan(x, Q, maks) {
+  const t = polos(x.a), K = NK.cepat.kalimat(t); if (!K.length) return ''; const nilai = K.map((k, i) => { const w = new Set(isiKata(k)); let s = 0; for (const q of Q) if (punya(w, q)) s += x._.q.has(q) ? 1 : 5; return [s, i]; }), ada = nilai.filter(z => z[0] > 0).sort((a, b) => b[0] - a[0] || a[1] - b[1]); if (!ada.length) return '';
+  const p = new Set([ada[0][1]]); if (ada[1] && ada[1][0] >= 5 && ada[1][0] >= ada[0][0] * 0.5) p.add(ada[1][1]); if ([...p].some(i => i > 0 && /\b(?:ia|dia|mereka|itu|ini|tersebut|it|he|she|they|this|that|his|her|its)\b|\w{3,}nya\b/i.test(K[i]))) p.add(0);      // kata ganti: kalimat pertama menyebut siapa atau apa yang dimaksud
+  let out = ''; for (const i of [...p].sort((a, b) => a - b)) if (out.length + K[i].length <= maks) out += (out ? ' ' : '') + K[i]; return out;
+}
+function kutip(teks, sebelum, bhs) {
+  if (!nyala() || !S.c.size) return null; const q = String(teks || '').trim(), j = jenis(q); if (q.length < 8 || q.length > 200 || SURUH.test(q) || j === 'kenapa' || j === 'cara' || INGKAR.test(q)) return null; const C = NK.cepat._, asal = new Map(C.kata(q.replace(/^\s*(?:(?:nah|jadi|lalu|terus|kalau|dan|and|then|so|but)[, ]+)+/i, '')).map(w => [isiKata(w)[0], w]).filter(z => z[0])), lanjut = lanjutan(q), Q = [...asal.keys()].filter(w => w[0] !== '~'); if (Q.length < (lanjut ? 1 : 2)) return null;
+  for (const x of terkait(q, sebelum, 3)) {
+    if (bhs && x.l && x.l !== bhs) continue; const i = x._, di = w => punya(i.q, w) || i.k.has(w) || i.a.has(w), hilang = Q.filter(w => !di(w)); if (hilang.length > 1 || (hilang.length && (Q.length < 4 || !kataKerja(asal.get(hilang[0]))))) continue;
+    if (lanjut) { const P = isiKata(sebelum || ''); if (!P.length || !P.some(w => w[0] !== '~' && (punya(i.q, w) || i.k.has(w)))) continue; } if ((angka(q).split('|').filter(Boolean)).some(a => !(x.q + ' ' + x.a).replace(/(\d),(?=\d)/g, '$1.').includes(a))) continue;
+    const isi = pilihan(x, Q, 420); if (!isi || !Q.some(w => i.a.has(w))) continue; x.n = (x.n || 0) + 1; S.terakhir = x.id; const id = /^(?:id|ms|jv|su)$/.test(x.l || 'id');
+    return { id: x.id, jawab: isi, awal: '', kaki: (id ? 'Kutipan catatan ' : 'Quoted from ') + (x.dari || 'otak online') + ' “' + x.q.slice(0, 90) + '” · ' + tgl(x.at, x.l), ucap: isi };
+  }
+  return null;
+}
+/* jawab(teks, bahasa) → jawaban langsung dari catatan, atau null */
+function jawab(teks, bhs) {
+  if (!nyala() || !S.c.size) return null; const q = String(teks || '').trim(); if (q.length < 4 || q.length > 400) return null; const x = langsung(q, bhs); if (!x) return null;
+  x.n = (x.n || 0) + 1; DB.tulis(s => s.put(Object.assign({}, x))); S.terakhir = x.id; const id = /^(?:id|ms|jv|su)$/.test(x.l || 'id'), lama = x.w && Date.now() - x.at > HARI / 2;
+  const awal = lama ? (id ? 'Ini jawaban ' + (x.dari || 'otak online') + ' tanggal ' + tgl(x.at, 'id') + ', jadi mungkin sudah berubah.' : 'This is the answer from ' + (x.dari || 'the online brain') + ' on ' + tgl(x.at, 'en') + ', so it may have changed.') : '';
+  return { id: x.id, jawab: x.a, awal, kaki: (id ? 'Catatan dari ' : 'Saved from ') + (x.dari || 'otak online') + ' · ' + tgl(x.at, x.l), ucap: (awal ? awal + ' ' : '') + polos(x.a) };
+}
+/* bahan(teks, sebelumnya) → teks ringkas untuk otak perangkat, atau '' */
+function bahan(teks, sebelum, maks) {
+  S.dipakai = ''; if (!nyala() || !S.c.size) return ''; maks = maks || 900; const A = terkait(teks, sebelum, 3); if (!A.length) return ''; let out = '';
+  for (const x of A) { const tanya = ((x.k ? x.k + ' › ' : '') + x.q).replace(/\s+/g, ' ').slice(0, 160), sisa = maks - out.length - tanya.length - 24; if (sisa < 90) break; const isi = petik(x, teks + ' ' + (sebelum && lanjutan(teks) ? sebelum : ''), Math.min(sisa, Math.round(maks * 0.62))); out += (out ? ' | ' : '') + tanya + ' → ' + (x.w ? '[' + tgl(x.at, 'id') + '] ' : '') + isi; }
+  if (out) S.dipakai = 'Catatan ' + (A[0].dari || 'otak online') + ' (' + tgl(A[0].at, 'id') + '): ' + petik(A[0], teks + ' ' + (sebelum || ''), 260); return out;
+}
+
+/* ---------- menyimpan ---------- */
+const TOLAKAN = /^(?:(?:mohon )?maaf|sayangnya|saya (?:tidak|belum) (?:bisa|dapat|tahu|memiliki|punya|yakin)|(?:i'?m )?sorry|unfortunately|i (?:can'?t|cannot|don'?t|do not|am unable))/i;
+const ALAT = /\b(?:ingatkan|alarm|timer|catat(?:kan)?|ingat bahwa|cuaca|lokasi saya|posisi saya|di mana saya|siapa (?:nama )?saya|nama saya|foto ini|gambar ini|lagu ini|teks ini|tulisan ini|berikut ini|remind me|weather|where am i|my name|this (?:photo|picture|text|song))\b/i;
+function buang() { if (S.c.size <= MAKS) return []; const a = [...S.c.values()].sort((x, y) => (x.n || 0) - (y.n || 0) || x.at - y.at).slice(0, S.c.size - MAKS).map(x => x.id); a.forEach(cabut); return a; }
+function simpan(x) {
+  const sama = [...S.c.values()].find(y => y.l === x.l && (y.k || '') === (x.k || '') && y.q.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() === x.q.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()) || (x.k ? null : (() => { const y = langsung(x.q, x.l); return y && y._.q.size === new Set(isiKata(x.q)).size ? y : null; })());
+  if (sama) { x.id = sama.id; x.n = sama.n || 0; } else x.id = NK.uid ? NK.uid(10) : String(Date.now()) + Math.random().toString(36).slice(2, 7); pasang(x); return x;
+}
+/* catat({ q, a, l, sebelum, dari }): dipanggil sesudah otak online menjawab. Mengembalikan id atau '' */
+function catat(o) {
+  if (!nyala()) return ''; const R = (NK.online && NK.online._redactText) || (s => s), q = R(String(o.q || '').replace(/\s+/g, ' ').trim()), a = R(String(o.a || '').trim());
+  if (q.length < 4 || q.length > 400 || a.length < 12 || ALAT.test(q) || (TOLAKAN.test(a) && a.length < 260) || !isiKata(q + ' ' + (o.sebelum || '')).length) return '';
+  const k = o.sebelum && lanjutan(q) ? R(String(o.sebelum).replace(/\s+/g, ' ').trim()).slice(0, 300) : '', x = simpan({ q, ...(k ? { k } : {}), ...(WAKTU.test(q) ? { w: true } : {}), a: a.length > MAKS_HURUF ? a.slice(0, MAKS_HURUF).replace(/\s+\S*$/, '') + '…' : a, l: o.l || '', at: Date.now(), n: 0, src: 'tanya', dari: o.dari || 'Gemini Helium' });
+  const keluar = buang(); DB.tulis(s => { s.put(Object.assign({}, x)); keluar.forEach(i => s.delete(i)); }); emit(); return x.id;
+}
+
+/* ---------- mengajari satu topik: satu permintaan, belasan catatan ---------- */
+function urai(t) {
+  const out = [], coba = s => { try { const o = JSON.parse(s); if (o && typeof o.q === 'string' && typeof o.a === 'string') out.push(o); else if (Array.isArray(o)) o.forEach(y => y && typeof y.q === 'string' && typeof y.a === 'string' && out.push(y)); return true; } catch (_) { return false; } };
+  const b = String(t || '').replace(/```(?:json[l]?)?/gi, '').trim(); if (/^\[/.test(b) && coba(b)) return out; for (const r of b.match(/\{[^{}]*\}/g) || []) coba(r.replace(/\n/g, ' ')); return out;
+}
+async function ajar(topik, bhs, sinyal) {
+  const O = NK.online, R = (O && O._redactText) || (s => s); topik = R(String(topik || '').replace(/\s+/g, ' ').trim()).slice(0, 160); const gagal = (k, m) => Object.assign(new Error(m), { kode: k });
+  if (topik.length < 3) throw gagal('topik', 'Sebutkan topiknya dulu.'); if (S.ajar) throw gagal('sibuk', 'Masih menyiapkan pelajaran tentang ' + S.ajar + '. Tunggu sebentar.');
+  if (!O || !O.ready()) throw gagal('kunci', 'Helium belum aktif. Isi dulu kuncinya di Pengaturan › Perangkat & AI.'); if ((typeof navigator !== 'undefined' && navigator.onLine === false) || (NK.store.get && NK.store.get('netMode') === 'offline')) throw gagal('luring', 'Mengajari butuh internet. Lakukan sebelum berlayar, lalu catatannya bisa dipakai tanpa internet.');
+  const nama = (() => { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(bhs || 'id'); } catch (_) { return 'Indonesian'; } })(), ada = [...S.c.values()].filter(x => (x.topik || '').toLowerCase() === topik.toLowerCase()).map(x => x.q).slice(-40);
+  S.ajar = topik; emit();
+  try {
+    let t = ''; const sys = 'You write study notes that a small offline assistant will read later, when there is no internet. Output only JSON Lines: one object per line, exactly {"q":"question","a":"answer"}, no other text.';
+    const isi = 'Topic: ' + topik + '\nLanguage of every question and answer: ' + nama + '\nWrite 15 notes. The first is a general overview in 4 to 6 sentences; the others answer the questions people ask most, in 1 to 3 sentences each. Name the subject in every question, never "it" or "this". Only established facts; leave a note out if you are not sure. No news, prices, or current office holders. Plain text, no markdown.' + (ada.length ? '\nAlready known, do not repeat: ' + ada.join(' | ') : '');
+    for await (const e of O.chat({ system: sys, messages: [{ role: 'user', content: isi }], maxTokens: 4000, sabar: true }, {}, sinyal)) if (e && e.type === 'text') t += e.text;
+    const K = urai(t).map(x => ({ q: x.q.replace(/\s+/g, ' ').trim().slice(0, 300), a: x.a.replace(/\s+/g, ' ').trim().slice(0, 1500) })).filter(x => x.q.length > 5 && x.a.length > 11 && !TOLAKAN.test(x.a)).slice(0, 30);
+    if (!K.length) throw gagal('kosong', 'Helium tidak mengirim pelajaran yang bisa dibaca. Coba ulangi dengan topik yang lebih jelas.');
+    const dari = O.cfg().label || 'Gemini Helium', X = K.map(x => simpan({ q: x.q, a: x.a, l: bhs || 'id', at: Date.now(), n: 0, src: 'ajar', topik, dari })), keluar = buang();
+    await DB.tulis(s => { X.forEach(x => s.put(Object.assign({}, x))); keluar.forEach(i => s.delete(i)); }); return { n: X.length, topik, contoh: K.slice(0, 3).map(x => x.q) };
+  } finally { S.ajar = null; emit(); }
+}
+
+/* ---------- mengelola ---------- */
+const semua = () => [...S.c.values()].sort((a, b) => b.at - a.at);
+function daftar(cari) { const k = String(cari || '').toLowerCase().trim(); return k ? semua().filter(x => (x.q + ' ' + (x.topik || '') + ' ' + x.a).toLowerCase().includes(k)) : semua(); }
+function hapus(ids) { const a = [].concat(ids).filter(cabut); if (a.length) { DB.tulis(s => a.forEach(i => s.delete(i))); emit(); } return a.length; }
+function kosongkan() { const n = S.c.size; S.gen++; S.c.clear(); S.df.clear(); DB.tulis(s => s.clear()); emit(); return n; }
+const ekspor = () => semua().slice(0, MAKS).map(x => Object.assign({}, x));
+function impor(a) {
+  let n = 0; const X = []; for (const o of (Array.isArray(a) ? a : []).slice(0, MAKS)) {
+    if (!o || typeof o.q !== 'string' || typeof o.a !== 'string' || o.q.length < 4 || o.a.length < 12) continue; const at = Math.min(Date.now(), Math.max(0, +o.at || 0));
+    const x = { q: o.q.slice(0, 400), a: o.a.slice(0, MAKS_HURUF + 1), l: /^[a-z]{2,3}$/.test(o.l || '') ? o.l : '', at, n: 0, src: o.src === 'ajar' ? 'ajar' : 'tanya', dari: String(o.dari || 'Gemini Helium').slice(0, 40) }; if (o.w) x.w = true; if (typeof o.k === 'string' && o.k) x.k = o.k.slice(0, 300); if (typeof o.topik === 'string' && o.topik) x.topik = o.topik.slice(0, 160);
+    const y = S.c.get(o.id) || null; if (y && y.at >= at) continue; X.push(simpan(x)); n++;
+  } const keluar = buang(); if (X.length) { DB.tulis(s => { X.forEach(x => S.c.has(x.id) && s.put(Object.assign({}, x))); keluar.forEach(i => s.delete(i)); }); emit(); } return n;
+}
+const topik = () => { const m = new Map(); for (const x of S.c.values()) if (x.topik) m.set(x.topik, (m.get(x.topik) || 0) + 1); return [...m]; };
+
+NK.guru = { mulai, nyala, catat, jawab, kutip, bahan, ajar, daftar, hapus, kosongkan, ekspor, impor, topik, get jumlah() { return S.c.size; }, get sedang() { return S.ajar; }, get terakhir() { return S.terakhir; }, get dipakai() { return S.dipakai; }, on(f) { S.L.push(f); return () => { S.L = S.L.filter(x => x !== f); }; }, _: { S, langsung, terkait, isiKata, jenis, lanjutan, urai, petik, polos, tgl } };
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 91-online.js ===== */
 /* ID NAVY — 91-online: otak CADANGAN online (opsional, MATI bawaan) lewat API awan kompatibel-OpenAI
    (Gemini, OpenRouter, atau alamat kustom), memakai KUNCI API MILIK PENGGUNA SENDIRI.
@@ -18674,13 +18870,17 @@ async function* chat(req, env, signal) {
   const body = { model: c.model, messages: msgs, stream: true, max_tokens: Math.max(16, Math.min(8192, req.maxTokens || 1024)) };
   /* Gemini generasi 4 ke atas selalu berpikir dulu, dan pikirannya memakan jatah max_tokens: pikirannya diringankan dan jatahnya dilonggarkan supaya jawabannya tidak kosong */
   const berpikir = c.provider === 'gemini' && c.model === HELIUM; if (berpikir) { body.reasoning_effort = 'low'; body.max_tokens += 2048; }
-  let res; const kirim = () => fetch(c.base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + c.key }, body: JSON.stringify(body), signal });
+  /* Wi-Fi kapal sering tersambung tanpa internet: permintaan yang menggantung diputus, lalu otak perangkat dipakai dulu sebentar */
+  const putus = typeof AbortController === 'function' ? new AbortController() : { signal, abort() {} }, teruskan = () => putus.abort(); if (signal) { if (signal.aborted) putus.abort(); else signal.addEventListener('abort', teruskan, { once: true }); } const batasTunggu = setTimeout(() => putus.abort(), req.sabar ? 90000 : 25000);
+  let res; const kirim = () => fetch(c.base.replace(/\/+$/, '') + '/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + c.key }, body: JSON.stringify(body), signal: putus.signal });
   try {
     res = await kirim(); if (res.status === 400 && body.reasoning_effort) { delete body.reasoning_effort; res = await kirim(); }
   } catch (e) {
+    clearTimeout(batasTunggu); if (!(signal && signal.aborted)) jeda = Math.max(jeda, Date.now() + 60000);
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
     const x = new Error('Otak online (' + c.label + ') tak terjangkau' + (offline ? ': perangkat sedang luring.' : ', periksa internet.')); x.code = offline ? 'offline' : 'network'; throw x;
   }
+  clearTimeout(batasTunggu);
   if (!res.ok) {
     let msg = 'HTTP ' + res.status; try { const d = await res.json(); msg = (d && d.error && (d.error.message || d.error)) || msg; } catch (_) {}
     if (res.status === 429 || res.status === 401 || res.status === 403) jeda = Date.now() + 600000;      // jatah habis atau kunci ditolak: otak perangkat dulu selama 10 menit
@@ -20557,6 +20757,34 @@ NK.aipanel = {
 
 })(globalThis.NK = globalThis.NK || {});
 
+/* ===== 96-gurupanel.js ===== */
+/* ID NAVY — 96-gurupanel: bagian "Belajar dari Helium" di Pengaturan › Perangkat & AI (lihat 91-guru.js) */
+(function (NK) {
+'use strict';
+const P = { buka: false, cari: '', topik: '', pesan: '', baik: true };
+
+function block(root, rerender) {
+  const G = NK.guru, U = NK.ui; if (!G || !U) return; const h = U.h, O = NK.online, aktif = !!(O && O.ready()), otak = (NK.ia && NK.ia.plan && NK.ia.plan.brains && NK.ia.plan.brains.main && NK.ia.plan.brains.main.label) || 'Otak di perangkat';
+  const w = h('div', { 'data-panel': 'guru' }); root.append(U.sec('Belajar dari Helium'), w);
+  w.append(U.row('Simpan jawaban Helium', U.sw(G.nyala(), v => { NK.store.set('guruOn', v); rerender(); }, 'Simpan jawaban Helium', 'guru'), 'Jawaban Helium disimpan di perangkat ini. Saat tidak ada internet, pertanyaan yang sama dijawab dari catatannya, dan pertanyaan yang berkaitan dijawab ' + otak + ' dengan bahan itu.'));
+  /* ajari satu topik */
+  const isi = h('input', { class: 'inp', type: 'text', placeholder: 'mis. COLREG', value: P.topik, maxlength: 160, 'aria-label': 'Topik pelajaran', 'data-k': 'guruTopik', on: { input: e => { P.topik = e.target.value; }, keydown: e => { if (e.key === 'Enter') { e.preventDefault(); mulai(); } } } });
+  const mulai = async () => { if (G.sedang) return; const t = P.topik.trim(); P.pesan = ''; try { const j = G.ajar(t, NK.app && NK.app.bahasaCatatan ? NK.app.bahasaCatatan() : 'id'); rerender(); const r = await j; P.pesan = r.n + ' catatan tentang ' + r.topik + ' tersimpan.'; P.baik = true; P.topik = ''; } catch (e) { P.pesan = (e && e.message) || 'Gagal.'; P.baik = false; } rerender(); };
+  w.append(U.row('Ajari satu topik', isi, 'Helium menyiapkan sekitar 15 catatan dengan satu permintaan. Lakukan sebelum berlayar.'), h('div', { class: 'btns' }, U.btn(G.sedang ? 'Menyiapkan…' : 'Ajari', mulai, 'pri', !!G.sedang || !aktif)));
+  if (!aktif) w.append(h('p', { class: 'hint', text: 'Helium belum aktif. Isi dulu kuncinya di bagian atas.' }));
+  if (P.pesan) w.append(h('div', { class: P.baik ? 'row' : 'wd-note warn', role: 'status' }, h('span', { class: P.baik ? 'ok' : '', text: P.pesan })));
+  /* daftar catatan */
+  const n = G.jumlah; w.append(U.row('Catatan tersimpan', n ? U.btn(P.buka ? 'Tutup' : 'Lihat', () => { P.buka = !P.buka; rerender(); }) : h('span', { class: 'mid', text: 'belum ada' }), n ? n + ' catatan. Hanya di perangkat ini, dan ikut dalam berkas Ekspor cadangan, jadi bisa dipindahkan ke perangkat lain.' : 'Terisi sendiri setiap kali Helium menjawab.'));
+  if (!n || !P.buka) return;
+  const d = h('div', { class: 'guru-daftar' }), gambar = () => {
+    const a = G.daftar(P.cari); d.replaceChildren(...a.slice(0, 40).map(x => { const s = h('details', { class: 'guru-c notranslate', translate: 'no' }, h('summary', null, h('b', { text: x.q }), h('small', { text: G._.tgl(x.at, 'id') + (x.topik ? ' · ' + x.topik : '') + (x.k ? ' · lanjutan dari: ' + x.k.slice(0, 60) : '') })), h('p', { text: G._.polos(x.a) }), U.btn('Hapus', () => { G.hapus(x.id); rerender(); })); return s; }), ...(a.length > 40 ? [h('p', { class: 'hint', text: 'Menampilkan 40 dari ' + a.length + '. Persempit dengan pencarian.' })] : a.length ? [] : [h('p', { class: 'hint', text: 'Tidak ada yang cocok.' })])); };
+  w.append(h('input', { class: 'inp guru-cari', type: 'search', placeholder: 'Cari di catatan', value: P.cari, 'aria-label': 'Cari di catatan', 'data-k': 'guruCari', on: { input: e => { P.cari = e.target.value; gambar(); } } }), d,
+    h('div', { class: 'btns' }, U.btn('Hapus semua', async () => { if (await U.confirm({ title: 'Hapus semua catatan Helium?', detail: n + ' catatan dihapus dari perangkat ini.', okLabel: 'Hapus', danger: true })) { G.kosongkan(); P.buka = false; rerender(); } })));
+  gambar();
+}
+NK.gurupanel = { block, _P: P };
+})(globalThis.NK = globalThis.NK || {});
+
 /* ===== 96-nativepanel.js ===== */
 /* ID NAVY — 96-nativepanel: Pengaturan › Aplikasi. Hanya tampil di dalam aplikasi ID NAVY untuk komputer (13-native). */
 (function (NK) {
@@ -20781,7 +21009,7 @@ function netBlock(rerender) {
 /* ---------- versi iPhone mandiri: server, suara, mendengarkan, kunci suara, Face ID, notifikasi, pasang ---------- */
 function standaloneBlocks(root, rerender) {
   const a = A(), st = ST(), core = NK.core, W = NK.widgets, D = NK.device, LK = NK.platform.link;
-  NK.aipanel.calibBlock(root); if (NK.sejuk) NK.sejuk.block(root, rerender); NK.aipanel.blocks(root); if (NK.onlinepanel) NK.onlinepanel.block(root, rerender); NK.aipanel.deviceBlock(root); NK.aipanel.selfBlock(root);
+  NK.aipanel.calibBlock(root); if (NK.sejuk) NK.sejuk.block(root, rerender); NK.aipanel.blocks(root); if (NK.onlinepanel) NK.onlinepanel.block(root, rerender); if (NK.gurupanel) NK.gurupanel.block(root, rerender); NK.aipanel.deviceBlock(root); NK.aipanel.selfBlock(root);
   root.append(...netBlock(rerender));
 
   const persona = st.get('persona');
@@ -20876,7 +21104,7 @@ function classifySec(title) {
   if (NK.native && /aplikasi id navy|\(aplikasi\)/.test(t)) return 'aplikasi';
   if (/persona|suara|bahasa|kosakata|pelafalan/.test(t)) return 'suara';
   if (/mendengarkan|mikrofon|kunci suara/.test(t)) return 'mik';
-  if (/hybrid|otak online|otak cadangan online|mode sejuk/.test(t)) return 'perangkat';
+  if (/hybrid|otak online|otak cadangan online|mode sejuk|belajar dari helium/.test(t)) return 'perangkat';
   if (/sesuaikan|ai di perangkat|perangkat ini|pemeriksaan|riwayat perbaikan|fitur perangkat/.test(t)) return 'perangkat';
   if (/layanan internet|tautan jarak jauh|pendamping|notifikasi|laptop|pasang di/.test(t)) return 'sambungan';
   return 'umum';
@@ -20963,7 +21191,7 @@ function buildSettings() {
   }
 
   raw.append(U.sec('Data'),
-    hint('Cadangan berisi memori, catatan, rutinitas, grup beserta penanda (disematkan, anggota grup), profil, dan pengaturan suara. Riwayat percakapan tidak ikut.'),
+    hint('Cadangan berisi memori, catatan, rutinitas, grup beserta penanda (disematkan, anggota grup), profil, pengaturan suara, dan catatan dari Helium (pertanyaan beserta jawabannya). Riwayat percakapan tidak ikut.'),
     h('div', { class: 'btns' },
       asyncBtn('Ekspor cadangan', () => a.exportData()),
       (() => { const f = h('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Impor cadangan', on: { change: async e => { const file = e.target.files && e.target.files[0]; e.target.value = ''; if (file) { try { await a.importFile(file); rerender(); } catch (x) { U.toast(errMsg(x), { kind: 'bad' }); } } } } }); return h('span', null, f, U.btn('Impor cadangan', () => f.click())); })(),
@@ -26574,6 +26802,7 @@ function bootStandalone() {
     try { startVoicePrep(); } catch (e) { NK.log('warn', 'voiceprep', e && e.message); }
     try { NK.calib.init(); } catch (e) { NK.log('warn', 'calib', e && e.message); }
     try { NK.sejuk.start(); } catch (e) { NK.log('warn', 'sejuk', e && e.message); }
+    try { NK.guru.mulai(); } catch (e) { NK.log('warn', 'guru', e && e.message); }
     try { NK.self.start(); } catch (e) { NK.log('warn', 'self', e && e.message); }
   }
   NK.laptop.subscribe(() => U.refreshSheet('settings')); NK.laptop.refresh(); offerPendingLink(); if (NK.native) mulaiNative();
@@ -26954,7 +27183,24 @@ A.headless = async text => {
   if (m && m.type === 'brief') return G.brief({ noWeather: 'katakan “cuaca <kota>”', notes: [] }).shown;
   if (m || NK.pilot.PC_PREFIX.test(text)) return 'Perintah itu hanya bisa dijalankan langsung di aplikasinya.'; try { return await askText(text, {}); } catch (e) { return brainErr(e); }
 };
+/* "ajari otak offline tentang COLREG", "catatan helium", "hapus catatan helium tentang X" (91-guru) */
+async function guruAction(m, t) {
+  const Gu = NK.guru, id = !/^(?!id$|ms$|jv$|su$)/.test(t.lang || 'id'), beri = (shown, spoken) => ({ shown, spoken: spoken || shown, tag: 'Catatan' });
+  if (m.op === 'ajar') {
+    t.ai.stream(id ? 'Helium sedang menyiapkan pelajaran tentang ' + m.topik + '…' : 'Helium is preparing notes about ' + m.topik + '…');
+    try { const r = await Gu.ajar(m.topik, t.lang || 'id', t.abort.signal); return id ? beri(r.n + ' catatan tentang ' + r.topik + ' sudah tersimpan di perangkat ini dan bisa dipakai tanpa internet. Misalnya:\n' + r.contoh.map(x => '- ' + x).join('\n') + '\n\nUntuk hal penting, tetap periksa sumber resminya.', 'Selesai. ' + r.n + ' catatan tentang ' + r.topik + ' sudah tersimpan dan bisa dipakai tanpa internet.') : beri(r.n + ' notes about ' + r.topik + ' are saved on this device and work without internet. For example:\n' + r.contoh.map(x => '- ' + x).join('\n') + '\n\nFor anything important, still check the official source.', 'Done. ' + r.n + ' notes about ' + r.topik + ' are saved and work without internet.'); }
+    catch (e) { if (t.aborted || (e && e.name === 'AbortError')) throw Object.assign(new Error('batal'), { code: 'cancelled' }); return beri(e && e.kode ? e.message : 'Helium belum bisa menyiapkannya: ' + ((e && e.message) || 'sambungan gagal') ); }
+  }
+  if (m.op === 'hapus') {
+    const a = m.semua || !m.topik ? null : Gu.daftar(m.topik); if (a && !a.length) return beri('Tidak ada catatan Helium tentang ' + m.topik + '.'); if (!Gu.jumlah) return beri('Belum ada catatan dari Helium.');
+    if (!(await U.confirm({ title: 'Hapus catatan Helium?', detail: a ? a.length + ' catatan yang memuat “' + m.topik + '” dihapus dari perangkat ini.' : 'Semua ' + Gu.jumlah + ' catatan dihapus dari perangkat ini.', okLabel: 'Hapus', danger: true, signal: t.abort.signal }))) return beri('Baik, tidak ada yang dihapus.');
+    const n = a ? Gu.hapus(a.map(x => x.id)) : Gu.kosongkan(); return beri(n + ' catatan Helium dihapus.');
+  }
+  const a = Gu.daftar(); if (!a.length) return beri(id ? 'Belum ada catatan dari Helium. Setiap jawaban Helium saat ada internet akan tersimpan sendiri, atau katakan “ajari otak offline tentang COLREG”.' : 'There are no notes from Helium yet. Every Helium answer is saved by itself, or say “teach the offline brain about COLREG”.');
+  return id ? beri(a.length + ' catatan dari Helium tersimpan di perangkat ini. Terbaru:\n' + a.slice(0, 8).map(x => '- ' + x.q).join('\n') + '\n\nSelengkapnya: Pengaturan › Perangkat & AI › Belajar dari Helium.', 'Ada ' + a.length + ' catatan dari Helium. Yang terbaru: ' + a.slice(0, 2).map(x => x.q).join('. ')) : beri(a.length + ' notes from Helium are saved on this device. Latest:\n' + a.slice(0, 8).map(x => '- ' + x.q).join('\n') + '\n\nMore: Settings › Device & AI › Learn from Helium.', 'There are ' + a.length + ' notes from Helium.');
+}
 function runLocal(t, m) {
+  if (m.type === 'guru') return runAsync(t, m, guruAction);
   if (m.type === 'about') return runAsync(t, m, async (x, y) => aboutAction(x, y));
   if (m.type === 'perangkat' || m.type === 'papan') return runAsync(t, m, async (x, y) => prAction(x, y));
   if (AGENDA_TYPES.has(m.type)) return runAsync(t, m, agendaAction);
@@ -27020,7 +27266,7 @@ async function jawabBagian(t, B, x) {
   for (let i = 0; i < n; i++) {
     if (t.aborted) return false; const kepala = (acc ? '\n\n' : '') + '**' + (i + 1) + '.** ', dasar = acc + kepala, tanya = B.bagian[i]; let jawab = '';
     try {
-      const k = cukup[i] ? null : (NK.kisah && NK.kisah.jawab(tanya, t.lang || 'id')) || NK.cepat.tahu(tanya);
+      const k = cukup[i] ? null : (NK.kisah && NK.kisah.jawab(tanya, t.lang || 'id')) || NK.cepat.tahu(tanya) || (NK.guru && (x => x && { jawab: (x.awal ? x.awal + ' ' : '') + x.jawab })(NK.guru.jawab(tanya, t.lang)));
       if (cukup[i]) { const r = await execLocal(cukup[i], Object.assign(newTurn(tanya, {}), { speak: false, quiet: true, lang: t.lang, ai: null, abort: t.abort })); jawab = (r && r.shown) || ''; }
       else if (k) jawab = k.jawab;
       else {
@@ -27037,6 +27283,9 @@ async function runClaude(t) {
   const sample = A.caps.sample, ai = t.ai = U.addAssistant(), teks = (t.o && t.o.send) || t.raw || t.text, murni = SA && !(t.o && (t.o.send || t.o.images)); t.mulai = performance.now();
   if (murni && NK.cepat && kilat(t, teks, ai)) { finishTurn(t); return; }                      // sebelum alat dan memori disiapkan: jawabannya sudah ada
   if (NK.sapa && sample && !t.tgg) t.tgg = NK.sapa.menunggu(t);
+  /* catatan dari otak online (91-guru): dipakai bila otak online tidak akan menjawab kali ini */
+  const sblm = (x => x && Date.now() - (x.ts || 0) < 1800000 ? x.t : '')(ST.state.convo.filter(x => x.r === 'u').pop()), dariGuru = () => { const k = murni && NK.guru && (NK.guru.jawab(teks, t.lang) || NK.guru.kutip(teks, sblm, t.lang)); if (!k) return false; const shown = (k.awal ? '_' + k.awal + '_\n\n' : '') + k.jawab + '\n\n_' + k.kaki + '_'; ai.done(shown, { tag: 'Catatan', onReplay: replay }); lastReply = k.jawab; ST.pushTurn('u', t.text); ST.pushTurn('a', k.jawab); ST.bumpStats(); if (t.speak) for (const s of NK.cepat.kalimat(k.ucap)) sayChunk(t, s); finishTurn(t); return true; };
+  if (!sample && dariGuru()) return;
   if (!sample) { ai.done(NO_CLAUDE, { tag: 'Tanpa Claude' }); finishTurn(t); return; }
   const host = makeHost(t), useTools = !A.noTools && (A.limits ? !!A.limits.tools : true);
   let tools = null;
@@ -27046,6 +27295,7 @@ async function runClaude(t) {
   const sel = NK.skills.selection(k => ST.get(k));
   let tier = sel.model ? sel.model.tier : NK.brain.pickTier(t.text, ST.get('tier'), sel.role.id); const tiers = tierList();
   if (tiers && !tiers.includes(tier)) tier = tiers.includes('default') ? 'default' : undefined;
+  if (!(NK.online && NK.online.didahulukan(teks, tier)) && dariGuru()) return;
   const LPon = !!(tools && host.deviceOn && laptopOn());
   const ctx = { where: SA ? (NK.platform.ios ? 'iPhone (aplikasi mandiri)' : 'peramban di komputer (aplikasi mandiri)') : A.desktopMode ? A.platform + ' (aplikasi desktop)' : 'web', speakOn: t.speak, device: !!(tools && host.deviceOn), connectors: host.connectors,
     caps: SA && tools ? ['cuaca', 'lokasi', 'peta', 'kamera', 'berkas', 'buka_aplikasi', 'notifikasi', 'surel', 'nyanyi', 'beatbox', 'kenali_lagu', 'pindai', 'kenali_gambar'].filter(k => !(netless && NO_NET.has(k))).concat(LPon ? ['laptop'] : []) : undefined, netless: !!netless,
@@ -27066,7 +27316,9 @@ async function runClaude(t) {
     const applied = r && r.modelApplied ? NK.skills.modelById(r.modelApplied) : null;
     if (!SA && sel.model && !applied) once('mf:' + sel.model.key, () => U.toast(sel.model.name + ' tidak bisa dipakai di akun atau tampilan ini, jadi dijawab dengan tingkat ' + ((r && TIERTXT[r.modelTierApplied]) || 'standar') + '.', { kind: 'warn', ms: 8000 }));
     A.lastModel = SA ? ((NK.core.byId(r && r.engine) || {}).label || '') : applied ? applied.name : '';
-    ai.done(out, { tag: r && r.truncated ? 'terpotong' : r && r.local ? ((NK.core.byId(r.engine) || {}).label || 'Lokal') + lama(t) + (NK.ia && NK.ia.dirapatkan && r.engine !== 'online' ? ' · pesan dirapatkan' : '') : applied ? applied.name : (r && TIERTXT[r.modelTierApplied]) || '', onReplay: replay });
+    const disimpan = murni && r && r.engine === 'online' && NK.guru ? NK.guru.catat({ q: teks, a: r.truncated ? out.replace(/(?<=[.!?])[^.!?]*$/, '') : out, l: t.lang, sebelum: sblm, dari: NK.online.cfg().label }) : '';
+    const bukti = murni && r && r.engine !== 'online' && NK.guru && NK.guru.dipakai ? '\n\n_' + NK.guru.dipakai.replace(/_/g, ' ') + '_' : '';      // isi catatan aslinya ikut tampil, supaya jawaban otak kecil bisa dicocokkan
+    ai.done(out + bukti, { tag: r && r.truncated ? 'terpotong' : r && r.local ? ((NK.core.byId(r.engine) || {}).label || 'Lokal') + lama(t) + (NK.ia && NK.ia.dirapatkan && r.engine !== 'online' ? ' · pesan dirapatkan' : '') + (disimpan ? ' · disimpan untuk luring'  : '') : applied ? applied.name : (r && TIERTXT[r.modelTierApplied]) || '', onReplay: replay });
     lastReply = out; ST.pushTurn('u', t.text); ST.pushTurn('a', out); ST.bumpStats();
     finishTurn(t);
   } catch (e) {
@@ -27074,6 +27326,7 @@ async function runClaude(t) {
     U.orb && U.orb.error && U.orb.error();
     NK.log('error', 'sample', (e && (e.code || e.message)) + '');
     if (e && e.code === 'tools_unavailable' && tools && !t.retried) { A.noTools = true; t.retried = true; ai.remove(); t.ai = null; t.fed = 0; t.acc = ''; return runClaude(t); }
+    if (!t.acc && dariGuru()) return;                                                       // otak online dan otak perangkat sama-sama gagal, tetapi jawabannya pernah disimpan
     const fbLang = t.langSure ? t.lang : ST.get('lang');
     const fb = NK.brain.offlineFallback ? NK.brain.offlineFallback(t.text, e, fbLang) : { text: NK.brain.errText(e, fbLang), action: null };
     t.tipe = 'gagal'; ai.done(fb.text, { tag: 'Respon cepat', onReplay: replay });
@@ -27245,14 +27498,15 @@ A.saveText = async (filename, text) => {
   try { await d.save({ filename, data: text }); U.toast('Tersimpan.', { kind: 'ok' }); }
   catch (e) { if (e && e.code === 'declined') { const x = new Error(); x.silent = true; throw x; } throw new Error(dlMsg(e)); }
 };
+A.bahasaCatatan = () => { const l = ST.get('lang'); return l && l !== 'auto' ? (NK.lang.has(NK.lang.norm(l)) ? NK.lang.norm(l) : 'id') : (ST.get('uiLang') || 'id'); };
 A.exportData = () => A.saveText('idnavy-cadangan-' + new Date().toISOString().slice(0, 10) + '.json', ST.exportData());
 A.importFile = async file => {
-  if (file.size > 2e6) throw new Error('Berkas terlalu besar.');
+  if (file.size > 12e6) throw new Error('Berkas terlalu besar.');
   let o; try { o = JSON.parse(await file.text()); } catch (_) { throw new Error('Berkas bukan JSON yang valid.'); }
-  const r = ST.importData(o); U.toast('Diimpor: ' + r.facts + ' fakta, ' + r.notes + ' catatan, ' + r.routines + ' rutinitas.', { kind: 'ok' });
+  const r = ST.importData(o); U.toast('Diimpor: ' + r.facts + ' fakta, ' + r.notes + ' catatan, ' + r.routines + ' rutinitas' + (r.guru ? ', ' + r.guru + ' catatan Helium' : '') + '.', { kind: 'ok' });
 };
 A.clearConvo = () => { cancelTurn(); ST.clearConvo(); lastReply = ''; renderHistory(); };
-A.wipeLocal = async () => { cancelTurn(); cancelListening(); ST.wipeLocal(); G.wipe(); NK.telegram.wipe(); NK.kv.del('idnavy.icsUrl'); lastReply = ''; applyPrefs(); renderHistory(); U.toast('Data lokal dihapus.', { kind: 'ok' }); };
+A.wipeLocal = async () => { cancelTurn(); cancelListening(); ST.wipeLocal(); if (NK.guru) NK.guru.kosongkan(); G.wipe(); NK.telegram.wipe(); NK.kv.del('idnavy.icsUrl'); lastReply = ''; applyPrefs(); renderHistory(); U.toast('Data lokal dihapus.', { kind: 'ok' }); };
 
 /* =====================================================================
    Konektor (mcp)
@@ -27423,6 +27677,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script src="siaga/siaga.js?v=fe895dbc5625"></script>
 <script src="langit/langit.js?v=fa73abbbfe03"></script>
 <script src="pog/pog.js?v=1600dd192214"></script>
-<script src="kabar/kabar.js?v=64b472b13ce3"></script>
+<script src="kabar/kabar.js?v=f1fcf1833633"></script>
 </body>
 </html>

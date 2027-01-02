@@ -1,5 +1,23 @@
 [
  {
+  "sw": "2027-01-02 (2)",
+  "tgl": "2 Januari 2027",
+  "butir": [
+   {
+    "apa": "Helium mengajari otak di perangkat: setiap jawaban Helium disimpan, lalu dipakai saat tidak ada internet. Pertanyaan yang sama dijawab langsung, yang berkaitan dijawab LFM3 atau Qwen dengan bahan itu.",
+    "di": "Berjalan sendiri. Lihat isinya di Pengaturan › Perangkat & AI › Belajar dari Helium"
+   },
+   {
+    "apa": "Ajari satu topik sebelum berlayar: Helium menyiapkan sekitar 15 catatan dengan satu permintaan.",
+    "di": "Katakan “ajari otak offline tentang COLREG”, atau Pengaturan › Perangkat & AI › Belajar dari Helium"
+   },
+   {
+    "apa": "Bila Wi-Fi tersambung tetapi tidak ada internet, otak di perangkat langsung dipakai selama semenit, tanpa menunggu Helium lagi.",
+    "di": "Berjalan sendiri, tidak perlu dibuka"
+   }
+  ]
+ },
+ {
   "sw": "2027-01-02",
   "tgl": "2 Januari 2027",
   "butir": [
