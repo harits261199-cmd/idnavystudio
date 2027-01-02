@@ -755,8 +755,14 @@ body[data-jari] .wd-btn,body[data-jari] .btn,body[data-jari] .inp,body[data-jari
 .guru-c p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;line-height:1.5}
 .guru-cari{margin-top:12px;width:100%;max-width:none}
 
+.lipat{border-top:1px solid var(--line);margin-top:6px}
+.lipat>summary{cursor:pointer;padding:14px 0;font-weight:600;list-style-position:inside}
+.lipat>summary:focus-visible{outline:2px solid var(--a1);outline-offset:3px}
+#confirm pre{font-family:inherit;font-size:15px;line-height:1.5}
+.row .redup{color:var(--faint)}
+
 </style>
-<meta name="idnavy-bahasa" content="7d0050fea795">
+<meta name="idnavy-bahasa" content="0319ed80ef8c">
 </head>
 <body data-persona="jarvis">
 <div id="app" aria-live="off"></div>
@@ -767,7 +773,7 @@ body[data-jari] .wd-btn,body[data-jari] .btn,body[data-jari] .inp,body[data-jari
 /* ===== target ===== */
 globalThis.NK_TARGET = "standalone";
 globalThis.NK_ORIGIN = "static";
-globalThis.NK_BUILD = "e0686ca3cf64";
+globalThis.NK_BUILD = "22408c3ad882";
 /* ===== 00-util.js ===== */
 /* ID NAVY — 00-util: pembantu murni (tanpa DOM) */
 (function (NK) {
@@ -3870,7 +3876,7 @@ function muatKamus() {
 }
 
 /* ---------- mengganti teks yang tampil ---------- */
-const ASLI = new WeakMap(), SIFAT = ['placeholder', 'aria-label', 'title', 'alt'], LEWAT = '.msg .b,pre,code,textarea,script,style,[translate=no],.notranslate,[contenteditable=true],.st-lang', AKAR = new Set();
+const ASLI = new WeakMap(), SIFAT = ['placeholder', 'aria-label', 'title', 'alt'], LEWAT = '.msg .b,pre:not(#confirm pre),code,textarea,script,style,[translate=no],.notranslate,[contenteditable=true],.st-lang', AKAR = new Set();
 const cap = () => current() + KM.v; let PERNAH = false;
 const induk = n => n.parentElement || (n.parentNode && n.parentNode.host) || null;
 function simpul(n, paksa) {
@@ -13758,37 +13764,39 @@ const CATALOG_VERSION = 4;
 /* ---------- katalog bahasa (LLM) ----------
    gpu: model MLC untuk WebLLM (WebGPU). id16 = kuantisasi q4f16 (butuh fitur shader-f16), id32 = q4f32 (jalan di GPU tanpa f16, mis. Intel UHD 620).
    cpu: berkas GGUF untuk llama.cpp-WASM (wllama). Beberapa sumber dicoba berurutan: sumber pertama yang ada di Hugging Face dipakai (diperiksa saat unduh).
+   Sejak 2 Jan 2027 hanya dua otak yang dipakai (rencana Duo/Trio Hybrid): LFM3 1,7B di semua perangkat dan Qwen3.5 4B di komputer kuat; darurat: true = pengganti bila LFM3 pun tidak muat.
+   lama: true = otak pensiunan. Tidak ditawarkan lagi; tetap tercatat supaya yang sudah terunduh masih menjawab sampai LFM3 siap, lalu bisa dihapus bersih (87-ia rapikan).
    idq: mutu bahasa Indonesia (1–5) menurut pengamatan umum keluarga modelnya, bukan hasil uji di perangkat Anda. */
 const LLM = [
-  { id: 'smollm2-360m', label: 'SmolLM2 360M (Universal)', params: 0.36, tier: 'quick', idq: 1.8, tools: false, dlMB: 250, note: 'Ultra-ringan universal: pasti bisa dipasang di hampir semua CPU/GPU, ponsel lama, hingga smartwatch tanpa lag.',
+  { id: 'smollm2-360m', lama: true, label: 'SmolLM2 360M (Universal)', params: 0.36, tier: 'quick', idq: 1.8, tools: false, dlMB: 250, note: 'Ultra-ringan universal: pasti bisa dipasang di hampir semua CPU/GPU, ponsel lama, hingga smartwatch tanpa lag.',
     gpu: { id16: 'SmolLM2-360M-Instruct-q4f16_1-MLC', id32: 'SmolLM2-360M-Instruct-q4f32_1-MLC', vram16: 377, vram32: 580 },
     cpu: { src: [['HuggingFaceTB/SmolLM2-360M-Instruct-GGUF', 'smollm2-360m-instruct-q4_k_m.gguf'], ['bartowski/SmolLM2-360M-Instruct-GGUF', 'SmolLM2-360M-Instruct-Q4_K_M.gguf']], ramMB: 480 } },
-  { id: 'qwen2.5-0.5b', label: 'Qwen2.5 0,5B (Ringan)', params: 0.5, tier: 'quick', idq: 2.4, tools: false, dlMB: 390, note: 'Ringan, cepat, dan paham bahasa Indonesia dasar. Cocok untuk PC/HP RAM 2–4 GB.',
+  { id: 'qwen2.5-0.5b', lama: true, label: 'Qwen2.5 0,5B (Ringan)', params: 0.5, tier: 'quick', idq: 2.4, tools: false, dlMB: 390, note: 'Ringan, cepat, dan paham bahasa Indonesia dasar. Cocok untuk PC/HP RAM 2–4 GB.',
     gpu: { id16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC', id32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC', vram16: 945, vram32: 1061 },
     cpu: { src: [['Qwen/Qwen2.5-0.5B-Instruct-GGUF', 'qwen2.5-0.5b-instruct-q4_k_m.gguf'], ['unsloth/Qwen2.5-0.5B-Instruct-GGUF', 'Qwen2.5-0.5B-Instruct-Q4_K_M.gguf']], ramMB: 720 } },
-  { id: 'qwen3-0.6b', label: 'Qwen3 0,6B', params: 0.6, tier: 'quick', idq: 2.6, tools: false, dlMB: 420, note: 'Sangat ringan dan cepat; cocok untuk perangkat lama atau hemat baterai.',
+  { id: 'qwen3-0.6b', darurat: true, label: 'Qwen3 0,6B', params: 0.6, tier: 'quick', idq: 2.6, tools: false, dlMB: 420, note: 'Hanya untuk perangkat yang tidak kuat menjalankan LFM3.',
     gpu: { id16: 'Qwen3-0.6B-q4f16_1-MLC', id32: 'Qwen3-0.6B-q4f32_1-MLC', vram16: 1403, vram32: 1925 },
     cpu: { src: [['unsloth/Qwen3-0.6B-GGUF', 'Qwen3-0.6B-Q4_K_M.gguf'], ['Qwen/Qwen3-0.6B-GGUF', 'Qwen3-0.6B-Q8_0.gguf']], ramMB: 900 } },
-  { id: 'qwen2.5-1.5b', label: 'Qwen2.5 1,5B', params: 1.5, tier: 'quick', idq: 3.1, tools: true, dlMB: 980, note: 'Stabil dan hemat memori untuk laptop & HP kelas menengah (GPU/CPU).',
+  { id: 'qwen2.5-1.5b', lama: true, label: 'Qwen2.5 1,5B', params: 1.5, tier: 'quick', idq: 3.1, tools: true, dlMB: 980, note: 'Stabil dan hemat memori untuk laptop & HP kelas menengah (GPU/CPU).',
     gpu: { id16: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', id32: 'Qwen2.5-1.5B-Instruct-q4f32_1-MLC', vram16: 1630, vram32: 1889 },
     cpu: { src: [['Qwen/Qwen2.5-1.5B-Instruct-GGUF', 'qwen2.5-1.5b-instruct-q4_k_m.gguf']], ramMB: 1500 } },
-  { id: 'qwen3-1.7b', label: 'Qwen3 1,7B', params: 1.7, tier: 'quick', idq: 3.3, tools: true, dlMB: 1050, note: 'Seimbang: pintar berbahasa Indonesia dan cepat. Pilihan utama iPhone & laptop.',
+  { id: 'qwen3-1.7b', lama: true, label: 'Qwen3 1,7B', params: 1.7, tier: 'quick', idq: 3.3, tools: true, dlMB: 1050, note: 'Seimbang: pintar berbahasa Indonesia dan cepat. Pilihan utama iPhone & laptop.',
     gpu: { id16: 'Qwen3-1.7B-q4f16_1-MLC', id32: 'Qwen3-1.7B-q4f32_1-MLC', vram16: 2037, vram32: 2635 },
     cpu: { src: [['unsloth/Qwen3-1.7B-GGUF', 'Qwen3-1.7B-Q4_K_M.gguf'], ['Qwen/Qwen3-1.7B-GGUF', 'Qwen3-1.7B-Q8_0.gguf']], ramMB: 1700 } },
-  { id: 'qwen3-4b', label: 'Qwen3 4B', params: 4, tier: 'default', idq: 4, tools: true, dlMB: 2300, note: 'Pintar dan masih lancar di laptop 16 GB. Pilihan utama laptop.',
+  { id: 'qwen3-4b', lama: true, label: 'Qwen3 4B', params: 4, tier: 'default', idq: 4, tools: true, dlMB: 2300, note: 'Pintar dan masih lancar di laptop 16 GB. Pilihan utama laptop.',
     gpu: { id16: 'Qwen3-4B-q4f16_1-MLC', id32: 'Qwen3-4B-q4f32_1-MLC', vram16: 3432, vram32: 4328 },
     cpu: { src: [['unsloth/Qwen3-4B-GGUF', 'Qwen3-4B-Q4_K_M.gguf'], ['Qwen/Qwen3-4B-GGUF', 'Qwen3-4B-Q4_K_M.gguf']], ramMB: 3600 } },
-  { id: 'gemma4-e2b', label: 'Gemma 4 E2B', params: 2, tier: 'default', idq: 4, tools: false, dlMB: 3000, note: 'Keluarga Gemma: bahasa Indonesia sangat baik, tetapi unduhan besar.',
+  { id: 'gemma4-e2b', lama: true, label: 'Gemma 4 E2B', params: 2, tier: 'default', idq: 4, tools: false, dlMB: 3000, note: 'Keluarga Gemma: bahasa Indonesia sangat baik, tetapi unduhan besar.',
     gpu: { id16: 'gemma-4-E2B-it-q4f16_1-MLC', id32: 'gemma-4-E2B-it-q4f32_1-MLC', vram16: 3387, vram32: 3863 }, cpu: null },
-  { id: 'qwen3-8b', label: 'Qwen3 8B', params: 8, tier: 'complex', idq: 4.5, tools: true, dlMB: 4600, note: 'Terpintar yang disediakan; butuh GPU kuat atau RAM besar. Di GPU terpadu biasanya lambat.',
+  { id: 'qwen3-8b', lama: true, label: 'Qwen3 8B', params: 8, tier: 'complex', idq: 4.5, tools: true, dlMB: 4600, note: 'Terpintar yang disediakan; butuh GPU kuat atau RAM besar. Di GPU terpadu biasanya lambat.',
     gpu: { id16: 'Qwen3-8B-q4f16_1-MLC', id32: 'Qwen3-8B-q4f32_1-MLC', vram16: 5696, vram32: 6853 },
     cpu: { src: [['unsloth/Qwen3-8B-GGUF', 'Qwen3-8B-Q4_K_M.gguf'], ['Qwen/Qwen3-8B-GGUF', 'Qwen3-8B-Q4_K_M.gguf']], ramMB: 6400 } },
-  { id: 'gemma3-1b', label: 'Gemma 3 1B', params: 1, tier: 'quick', idq: 3, tools: false, dlMB: 700, note: 'Kecil dan hemat; alternatif untuk iPhone lama.',
+  { id: 'gemma3-1b', lama: true, label: 'Gemma 3 1B', params: 1, tier: 'quick', idq: 3, tools: false, dlMB: 700, note: 'Kecil dan hemat; alternatif untuk iPhone lama.',
     gpu: { id16: 'gemma3-1b-it-q4f16_1-MLC', id32: null, vram16: 711, vram32: 0 }, cpu: null },
   /* Keluarga Qwen3.5 (lebih baru, 200+ bahasa): ada di katalog WebLLM yang terbundel, tetapi BELUM diuji di perangkat Anda → eksperimental. Tidak dipilih otomatis; "Uji & pilih model terbaik" yang menentukan. */
-  { id: 'qwen3.5-2b', label: 'Qwen3.5 2B (eksperimen)', params: 2, tier: 'quick', idq: 3.5, tools: false, experimental: true, dlMB: 1400, note: 'Generasi lebih baru dari Qwen3; hanya GPU. Dicoba lewat uji mutu.',
+  { id: 'qwen3.5-2b', lama: true, label: 'Qwen3.5 2B (eksperimen)', params: 2, tier: 'quick', idq: 3.5, tools: false, experimental: true, dlMB: 1400, note: 'Generasi lebih baru dari Qwen3; hanya GPU. Dicoba lewat uji mutu.',
     gpu: { id16: 'Qwen3.5-2B-q4f16_1-MLC', id32: 'Qwen3.5-2B-q4f32_1-MLC', vram16: 2245, vram32: 2592 }, cpu: null },
-  { id: 'qwen3.5-4b', label: 'Qwen3.5 4B', params: 4, tier: 'default', idq: 4.5, tools: true, experimental: true, dlMB: 2700, note: 'Generasi lebih baru dari Qwen3; hanya GPU. Dicoba lewat uji mutu.',
+  { id: 'qwen3.5-4b', label: 'Qwen3.5 4B', params: 4, tier: 'default', idq: 4.5, tools: true, experimental: true, dlMB: 2700, note: 'Paling pintar tanpa internet; hanya untuk komputer dengan GPU kuat.',
     gpu: { id16: 'Qwen3.5-4B-q4f16_1-MLC', id32: 'Qwen3.5-4B-q4f32_1-MLC', vram16: 3868, vram32: 4680 }, cpu: null },
   /* LFM3 1,7B (Liquid AI): GGUF saja, jadi memakai llama.cpp. ggpu = berkas GGUF yang SAMA dijalankan di GPU (WebGPU) — satu unduhan untuk prosesor dan grafis.
      obrol 'bawaan' = pakai templat obrolan yang tersimpan di berkas modelnya (bukan rakitan ChatML Qwen). samp = pengaturan yang disarankan pembuatnya. needMB masih PERKIRAAN (bobot 1,05–1,1 GB + cache + kerja). */
@@ -13956,12 +13964,19 @@ function fit(m, hw, measured, banned) {
   return Object.assign(out, c);
 }
 
+/* Otak menurut rencana, dari yang didahulukan: Qwen3.5 4B hanya di komputer yang benar-benar kuat, LFM3 di semua perangkat lain yang memuatnya. Kosong = perangkat ini butuh otak darurat. */
+const DARURAT = 'qwen3-0.6b';
+function bolehRencana(id, f, hw) {
+  if (!f || !(f.level === 'ok' || f.level === 'slow')) return false;
+  return id === 'lfm3-1.7b' ? !hw.iphone || f.need <= 1500 : id === 'qwen3.5-4b' && f.level === 'ok' && !hw.phone && !hw.tablet && hw.ramGB >= 16 && hw.gpu.kind !== 'intel';
+}
+
 /* Pilihan otomatis: model Indonesia terbaik yang muat DAN nyaman. Opsi: {measured, banned, experimental, lowPower}. */
 function recommend(hw, measured, o) {
   o = o || {}; const semua = LLM.filter(m => o.experimental || !m.experimental);
   let rows = semua.map(m => ({ m, f: fit(m, hw, measured, o.banned) }));
-  /* Duo/Trio Hybrid: di perangkat hanya Qwen3.5 4B (perangkat kuat) atau LFM3 (lainnya). Bila keduanya tidak layak, kembali ke pilihan biasa. */
-  if (o.hibrida) { const R = LLM.map(m => ({ m, f: fit(m, hw, measured, o.banned) })).filter(r => (r.f.level === 'ok' || r.f.level === 'slow') && (r.m.id === 'lfm3-1.7b' ? !hw.iphone || r.f.need <= 1500 : r.m.id === 'qwen3.5-4b' && r.f.level === 'ok' && !hw.phone && !hw.tablet && hw.ramGB >= 16 && hw.gpu.kind !== 'intel')); if (R.length) rows = R; }
+  /* Duo/Trio Hybrid (yang dipakai aplikasi): hanya otak dalam rencana; bila tak satu pun layak, otak darurat. Tanpa hibrida, seluruh katalog dinilai (dipakai uji mesin). */
+  if (o.hibrida) { const baris = m => ({ m, f: fit(m, hw, measured, o.banned) }), R = LLM.filter(m => !m.lama && !m.darurat).map(baris).filter(r => bolehRencana(r.m.id, r.f, hw)); rows = R.length ? R : [baris(LLM.find(m => m.id === DARURAT))]; }
   let okRows = rows.filter(r => r.f.level === 'ok'); const slow = rows.filter(r => r.f.level === 'slow');
   if (o.lowPower) { const light = okRows.filter(r => r.m.params <= 2); if (light.length) okRows = light; }
   const score = r => r.m.idq * 10 + r.m.params + (r.m.tools ? 8 : 0);            // asisten ini hidup dari alat (timer, catatan, cuaca…): yang bisa memanggil alat diutamakan
@@ -13973,7 +13988,7 @@ function recommend(hw, measured, o) {
       fitted.f = Object.assign({}, fitted.f, { level: 'slow' });
       pick = fitted;
     } else {
-      const tiny = LLM.find(m => m.cpu) || LLM[0];
+      const tiny = (o.hibrida && LLM.find(m => m.id === DARURAT)) || LLM.find(m => m.cpu) || LLM[0];
       const fTiny = fitEngine(tiny, hw, 'wllama', measured) || { engine: 'wllama', quant: 'q4', need: tiny.cpu.ramMB, budget: 512, tps: 3, pre: 8, id: tiny.cpu.src[0][1], threads: 1, fits: true, ttftCold: 55, ttftWarm: 15, m: tiny.id, mid: tiny.id };
       pick = { m: tiny, f: Object.assign({}, fTiny, { level: 'slow', fits: true }) };
     }
@@ -14019,7 +14034,7 @@ function derivePlan(hw, o) {
   /* otak refleks: model kecil di CPU untuk tugas latar (arbitrase ucapan, ringkasan, JSON) sambil otak GPU menjawab pengguna */
   let reflex = null; const cb = rec.cpu;
   if (main && isGpuEngine(main.engine) && o.duo !== 'off' && !hw.phone && hw.ramGB >= 12 && cb.threads >= 3 && hw.wasm.simd) {
-    const c = LLM.filter(m => !m.experimental && m.cpu && m.params <= 2).map(m => ({ m, f: fitEngine(m, hw, 'wllama', o.measured) })).filter(r => r.f && r.f.fits && r.f.tps >= 8 && r.f.pre >= 14 && !banned(r.m.id + ':wllama')).sort((a, b) => b.m.idq - a.m.idq || a.m.params - b.m.params)[0];
+    const c = LLM.filter(m => m.cpu && (o.hibrida ? m.id === 'lfm3-1.7b' && main.model !== m.id : !m.experimental && m.params <= 2)).map(m => ({ m, f: fitEngine(m, hw, 'wllama', o.measured) })).filter(r => r.f && r.f.fits && r.f.tps >= 8 && r.f.pre >= 14 && !banned(r.m.id + ':wllama')).sort((a, b) => b.m.idq - a.m.idq || a.m.params - b.m.params)[0];
     const ramLeft = hw.ramGB * 1024 * 0.6 - (main.need || 0);
     if (c && c.f.need <= ramLeft) reflex = Object.assign({ model: c.m.id, label: c.m.label, tier: 'quick', tools: false }, c.f);
   }
@@ -14102,7 +14117,7 @@ function specSummary(hw, p) {
   return out;
 }
 
-return { CATALOG_VERSION, LLM, ENGINES, isGpuEngine, STT, normalizeHw, gpuBudget, cpuBudget, COLD_TOK, fitEngine, fit, recommend, recommendStt, derivePlan, chooseMicConstraints, chooseCameraConstraints, specSummary };
+return { CATALOG_VERSION, LLM, ENGINES, isGpuEngine, STT, normalizeHw, gpuBudget, cpuBudget, COLD_TOK, fitEngine, fit, DARURAT, bolehRencana, recommend, recommendStt, derivePlan, chooseMicConstraints, chooseCameraConstraints, specSummary };
 })();
 __lib.toolcall = (function () {
 // ID NAVY — toolcall: pemanggilan alat lewat TEKS untuk model yang berjalan di perangkat (Qwen/Hermes: <tool_call>{…}</tool_call>), tanpa fitur "function calling" bawaan.
@@ -15980,6 +15995,8 @@ function loadPersisted() {
   S.prefs = Object.assign({ brain: 'auto', engine: 'auto', deep: 'auto', duo: 'auto', stt: 'auto', experimental: false, hibrida: true }, jget(K.prefs, {}));
   /* Jan 2027: otak diatur ulang ke Duo/Trio Hybrid, sekali saja. Pilihan otak lama dan larangan untuk kedua otak baru dihapus; unduhan lama tetap ada sampai pengguna menghapusnya. */
   if (!(S.prefs.otakV >= 2)) { const b = S.lessons && S.lessons.ban; if (b) for (const k of Object.keys(b)) if (/^(?:lfm3-1\.7b|qwen3\.5-4b):/.test(k)) delete b[k]; delete S.prefs.tiga; delete S.prefs.tigaLama; Object.assign(S.prefs, { otakV: 2, hibrida: true, brain: 'auto', engine: 'auto' }); savePrefs(); saveLessons(); }
+  /* 2 Jan 2027: pilihan otak pensiunan kembali ke otomatis (lihat device.mjs) */
+  if (!(S.prefs.otakV >= 3)) { const D = L().device, m = D && D.LLM.find(x => x.id === S.prefs.brain); if (!S.prefs.bebas) { if (m && (m.lama || m.darurat)) S.prefs.brain = 'auto'; S.prefs.experimental = false; } S.prefs.otakV = 3; savePrefs(); }
   S.toolUse = jget(K.toolUse, {});
 }
 const saveLessons = () => kvSet(K.lessons, S.lessons), saveMeasured = () => kvSet(K.measured, S.measured), savePrefs = () => kvSet(K.prefs, S.prefs), saveInstalled = () => kvSet(K.installed, S.installed);
@@ -15988,15 +16005,17 @@ const saveLessons = () => kvSet(K.lessons, S.lessons), saveMeasured = () => kvSe
 function replan() {
   const D = L().device; if (!D || !NK.probe || !NK.probe.hw) return null;
   S.hw = NK.probe.hw;
-  let p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, hibrida: S.prefs.hibrida !== false, sejuk: (NK.sejuk && NK.sejuk.tingkat) || 0, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
+  let p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, hibrida: !S.prefs.bebas, sejuk: (NK.sejuk && NK.sejuk.tingkat) || 0, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
   /* Bila semua otak sempat terblokir oleh kegagalan lama sehingga main === null, bersihkan blokir lama agar perangkat tidak terkunci 'tidak ada otak'. */
   if (!p.brains.main && S.lessons && S.lessons.ban && Object.keys(S.lessons.ban).length) {
     S.lessons = Object.assign({}, S.lessons, { ban: {}, strikes: {} }); saveLessons();
-    p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, hibrida: S.prefs.hibrida !== false, sejuk: (NK.sejuk && NK.sejuk.tingkat) || 0, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
+    p = D.derivePlan(S.hw, { measured: S.measured, lessons: S.lessons, now: Date.now(), experimental: !!S.prefs.experimental, hibrida: !S.prefs.bebas, sejuk: (NK.sejuk && NK.sejuk.tingkat) || 0, duo: S.prefs.duo === 'off' ? 'off' : 'auto', deep: S.prefs.deep === 'off' ? 'off' : 'auto' });
   }
   /* Paksa mesin CPU atau GPU bila pengguna memilih manual */
   const engPref = S.prefs.engine === 'cpu' ? ['wllama'] : S.prefs.engine === 'gpu' ? ['webllm', 'wllama-gpu'] : null;
-  if (engPref) {
+  if (engPref && !S.prefs.bebas) {                                                     // mesin dipilih sendiri: otaknya tetap menurut rencana
+    for (const id of ['qwen3.5-4b', 'lfm3-1.7b', D.DARURAT]) { const m = D.LLM.find(x => x.id === id), F = engPref.map(e => D.fitEngine(m, S.hw, e, S.measured)).filter(f => f && f.fits && (id === D.DARURAT || id === 'lfm3-1.7b' || D.bolehRencana(id, f, S.hw))); if (F.length) { p.brains.main = Object.assign({ model: m.id, label: m.label, tier: m.tier, tools: m.tools }, F[0], { level: F[0].level === 'no' ? 'slow' : F[0].level }); break; } }
+  } else if (engPref) {
     const pool = D.LLM.filter(m => S.prefs.experimental || !m.experimental);
     const chosen = (S.prefs.brain && S.prefs.brain !== 'auto' ? [D.LLM.find(x => x.id === S.prefs.brain)].filter(Boolean) : pool)
       .flatMap(m => engPref.map(e => ({ m, f: D.fitEngine(m, S.hw, e, S.measured) })))
@@ -16004,7 +16023,7 @@ function replan() {
       .sort((a, b) => ({ ok: 2, slow: 1, no: 0 }[b.f.level] - { ok: 2, slow: 1, no: 0 }[a.f.level]) || (b.m.idq * 10 + b.m.params) - (a.m.idq * 10 + a.m.params))[0];
     if (chosen) p.brains.main = Object.assign({ model: chosen.m.id, label: chosen.m.label, tier: chosen.m.tier, tools: chosen.m.tools }, chosen.f, { level: chosen.f.level === 'no' ? 'slow' : chosen.f.level });
   } else if (S.prefs.brain && S.prefs.brain !== 'auto') {
-    const m = D.LLM.find(x => x.id === S.prefs.brain), ban = (S.lessons && S.lessons.ban) || {};
+    const m = D.LLM.find(x => x.id === S.prefs.brain && (S.prefs.bebas || !x.lama)), ban = (S.lessons && S.lessons.ban) || {};
     if (m) {
       const f = D.fit(m, S.hw, S.measured, k => !!(ban[k] && ban[k] > Date.now()));
       if (f && f.fits && f.engine) p.brains.main = Object.assign({ model: m.id, label: m.label, tier: m.tier, tools: m.tools }, f, { level: f.level === 'no' ? 'slow' : f.level });
@@ -16181,7 +16200,7 @@ async function refreshCache() {
     let w = null, wl = null, urls = null;
     try { w = await impWebllm(); } catch (_) {}
     for (const m of D.LLM) {
-      if (m.experimental && !S.prefs.experimental && !(S.prefs.hibrida !== false && /^(?:lfm3-1\.7b|qwen3\.5-4b)$/.test(m.id))) continue;
+      if (S.prefs.bebas && m.experimental && !S.prefs.experimental) continue;
       if (w && m.gpu && S.hw.gpu && S.hw.gpu.ok) { for (const id of new Set([m.gpu.id16, m.gpu.id32].filter(Boolean))) { try { if (await w.hasModelInCache(id, w.prebuiltAppConfig)) { out.llm[m.id + ':webllm'] = true; break; } } catch (_) {} } }
       if (m.cpu) {
         if (urls === null) { urls = []; try { const mm = await impWllama(); wl = new mm.Wllama({ default: baseUrl() + 'wllama/wllama.wasm' }, { allowOffline: true, suppressNativeLog: true }); urls = (await wl.modelManager.getModels()).map(x => String(x.url)); } catch (_) {} finally { try { wl && await wl.exit(); } catch (_) {} } }
@@ -16204,7 +16223,7 @@ function fail(b, err, extra) {
 function succeed(b, dec, pre) {
   const SC = L().selfcheck; if (!b) return;
   if (SC) { S.lessons = SC.recordSuccess(S.lessons, { model: b.model, engine: b.engine, dec, pre, now: Date.now() }); saveLessons(); }
-  if (dec > 0) { const k = b.model + ':' + b.engine, o = S.measured[k] || {}; S.measured[k] = { dec: o.dec ? +(o.dec * 0.5 + dec * 0.5).toFixed(2) : +dec.toFixed(2), pre: pre > 0 ? (o.pre ? +(o.pre * 0.5 + pre * 0.5).toFixed(1) : +pre.toFixed(1)) : o.pre || 0, t: Date.now() }; saveMeasured(); }
+  if (dec > 0) { const k = b.model + ':' + b.engine, o = S.measured[k] || {}; S.measured[k] = { dec: o.dec ? +(o.dec * 0.5 + dec * 0.5).toFixed(2) : +dec.toFixed(2), pre: pre > 0 ? (o.pre ? +(o.pre * 0.5 + pre * 0.5).toFixed(1) : +pre.toFixed(1)) : o.pre || 0, t: Date.now() }; saveMeasured(); if (!S.prefs.bebas && !S.rapiT && S.plan && S.plan.brains.main && S.plan.brains.main.model === b.model) S.rapiT = setTimeout(() => { S.rapiT = 0; rapikan().catch(() => {}); }, 20000); }
 }
 /* Halaman sempat mati saat memuat model (iOS mematikan halaman yang kehabisan memori): anggap itu OOM dan jangan ulangi. */
 function recoverFromCrash() {
@@ -16465,7 +16484,7 @@ async function installLlm(o) {
     /* Tangga universal terakhir untuk slot 'main': bila seluruh pilihan utama gagal (mis. GPU menolak shader), paksa pasang model CPU ringan universal berurutan sampai berhasil! */
     if (!ok && k === 'main') {
       const D = L().device;
-      const ladder = ['qwen3-0.6b', 'qwen2.5-0.5b', 'smollm2-360m'];
+      const ladder = S.prefs.bebas ? ['qwen3-0.6b', 'qwen2.5-0.5b', 'smollm2-360m'] : [D.DARURAT];
       for (const mid of ladder) {
         const m0 = D && D.LLM.find(x => x.id === mid && x.cpu); if (!m0) continue;
         const cand = { model: m0.id, label: m0.label, tier: 'quick', tools: false, engine: 'wllama', quant: 'q4', need: m0.cpu.ramMB, id: m0.cpu.src[0][1], threads: 1, slot: 'main' };
@@ -16494,19 +16513,31 @@ async function removeLlm(model) {
     }
     if (m0.cpu && m0.cpu.src) {
       try { if (wlList === null) { const mm = await impWllama(); wl = new mm.Wllama({ default: baseUrl() + 'wllama/wllama.wasm' }, { allowOffline: true, suppressNativeLog: true }); wlList = await wl.modelManager.getModels({ includeInvalid: true }); } for (const x of wlList) { if (m0.cpu.src.some(([r, f]) => String(x.url).includes('/' + r + '/') && String(x.url).endsWith(f))) { await x.remove(); removed = true; } } } catch (_) {}
-      delete S.cache.llm[m0.id + ':wllama'];
+      delete S.cache.llm[m0.id + ':wllama']; delete S.cache.llm[m0.id + ':wllama-gpu'];
     }
     if (S.installed.llm[m0.id] || removed) { delete S.installed.llm[m0.id]; done.push(m0.id); }
   }
   try { if (wl) await wl.exit(); } catch (_) {}
   saveInstalled(); await refreshCache(); return done;
 }
+/* otak yang tersimpan tetapi di luar rencana: pensiunan, dan otak darurat bila LFM3 sudah menggantikannya. LFM3 selalu dipertahankan (cadangan Qwen3.5 di komputer kuat). */
+function otakLama() {
+  const D = L().device; if (!D || !S.plan) return []; const keep = new Set(brainList().map(b => b.model)); keep.add('lfm3-1.7b');
+  return D.LLM.filter(m => !keep.has(m.id) && (S.cache.llm[m.id + ':webllm'] || S.cache.llm[m.id + ':wllama'] || S.cache.llm[m.id + ':wllama-gpu'] || S.installed.llm[m.id]));
+}
 async function clearUnusedModels() {
-  await init(); await refreshCache();
-  const keep = new Set(brainList().map(b => b.model));
-  const D = L().device, all = (D && D.LLM) || [], removed = [];
-  for (const m of all) { if (keep.has(m.id)) continue; if (S.cache.llm[m.id + ':webllm'] || S.cache.llm[m.id + ':wllama'] || S.installed.llm[m.id]) removed.push(...(await removeLlm(m.id))); }
-  return removed;
+  await init(); await refreshCache(); const removed = []; for (const m of otakLama()) removed.push(...(await removeLlm(m.id))); return removed;
+}
+/* Membuang otak lama dengan sendirinya, HANYA bila otak rencana sudah terpasang dan terbukti menjawab di perangkat ini (ada laju terukur). Sebelum itu otak lama masih dibutuhkan. */
+function terbukti() { const b = S.plan && S.plan.brains.main; if (!b || !isInstalled(b)) return false; const m = S.measured[b.model + ':' + b.engine]; return !!(m && m.dec > 0); }
+let RAPI = null;
+function rapikan() {
+  if (S.prefs && S.prefs.bebas) return Promise.resolve([]); if (RAPI) return RAPI;
+  return RAPI = (async () => {
+    if (!S.inited || !terbukti()) return []; await refreshCache(); const a = otakLama(), b = S.plan && S.plan.brains.main; if (!a.length || !terbukti() || !S.cache.llm[b.model + ':' + b.engine]) return [];      // berkasnya benar-benar tersimpan, bukan hanya sedang termuat atau pernah tercatat
+    const hilang = new Set(); for (const m of a) { try { for (const x of await removeLlm(m.id)) hilang.add(x); } catch (_) {} }
+    const H = a.filter(m => hilang.has(m.id)); if (H.length) { emit('rapi', { n: H.length, nama: H.map(m => m.label), mb: H.reduce((n, m) => n + (m.dlMB || 0), 0), otak: S.plan.brains.main.label }); emit('state', status()); } return H.map(m => m.id);
+  })().finally(() => { RAPI = null; });
 }
 
 /* ---------------------------------------------------------------- pekerja suara: Whisper (telinga) dan Piper (suara offline, Windows dan Mac) ---------------------------------------------------------------- */
@@ -16723,7 +16754,7 @@ const INT = { S, mkWorker, vrpc, voiceInit, restartVoice, progress, endProgress,
 NK.ia = {
   _int: INT,
   get dirapatkan() { return !!S.rapat; }, init, preload, status, register, replan, refreshCache, recheckAssets, benchmark, warm, warmAssets, warmCheck, chat, engines,
-  transcribe, installLlm, removeLlm, clearUnusedModels, sttEnsure, askPersist,
+  transcribe, installLlm, removeLlm, clearUnusedModels, otakLama, rapikan, terbukti, sttEnsure, askPersist,
   installStt: () => sttEnsure(),
   get available() { return !!(NK.platform && NK.platform.standalone && L().device) && S.assets !== false; },
   get baseUrl() { return baseUrl(); }, get plan() { return S.plan; }, get hw() { return S.hw; }, get prefs() { return S.prefs; }, get lessons() { return S.lessons; }, get measured() { return S.measured; },
@@ -17806,7 +17837,7 @@ async function evaluate(o) {
   o = o || {}; const ia = IA(), SC = L().selfcheck, TC = L().toolcall, D = L().device; if (!ia || !SC || !D) throw Object.assign(new Error('Mesin AI belum dimuat.'), { code: 'unavailable' });
   if (S.evalRun) return S.evalRun; const p = o.onProgress || (() => {});
   S.evalRun = (async () => {
-    await ia.init(); await ia.refreshCache(); const hw = ia.hw, cached = D.LLM.filter(m => !m.experimental && m.id && (ia.state.cache.llm[m.id + ':webllm'] || ia.state.cache.llm[m.id + ':wllama'] || (ia.state.installed.llm[m.id])));
+    await ia.init(); await ia.refreshCache(); const hw = ia.hw, cached = D.LLM.filter(m => (ia.prefs && ia.prefs.bebas ? !m.experimental : !m.lama) && m.id && (ia.state.cache.llm[m.id + ':webllm'] || ia.state.cache.llm[m.id + ':wllama'] || (ia.state.installed.llm[m.id])));
     const ban = k => !!(ia.lessons && ia.lessons.ban && ia.lessons.ban[k] > nowS()), rows = [], prev = ia.prefs.brain;
     const cand = cached.filter(m => { const f = D.fit(m, hw, ia.measured, ban); return f && f.level !== 'no'; });
     if (cand.length < 2) { return { ok: false, code: 'need_two', message: 'Butuh minimal dua otak yang sudah terunduh untuk dibandingkan.', rows: [] }; }
@@ -20598,7 +20629,7 @@ function summaryState(st, plan) {
 
 function brainRows(root, plan, st) {
   const D = NK.lib && NK.lib.device, ia = IA(), S = ia.state;
-  const slots = [['main', 'Otak utama', 'Percakapan dan alat sehari-hari.'], ['deep', 'Otak dalam', 'Lebih pintar untuk pertanyaan rumit dan kode; dimuat bila dibutuhkan.'], ['reflex', 'Otak refleks (CPU)', 'Model kecil di prosesor untuk tugas latar sambil otak utama menjawab (dua otak bekerja bersamaan).']];
+  const slots = [['main', 'Otak utama', 'Percakapan dan alat sehari-hari.'], ['deep', 'Otak dalam', 'Lebih pintar untuk pertanyaan rumit dan kode; dimuat bila dibutuhkan.'], ['reflex', 'Otak cadangan (CPU)', 'Mengurus tugas latar di prosesor, dan mengambil alih bila otak utama gagal.']];
   for (const [k, title, tip] of slots) {
     const b = plan.brains[k]; if (!b) { if (k === 'main') root.append(U.row(title, chip('bad', 'tidak ada'), 'Perangkat ini terlalu terbatas untuk model yang tersedia.')); continue; }
     const key = b.model + ':' + b.engine, cached = !!(S.cache.llm[key] || (S.installed.llm[b.model] && S.installed.llm[b.model].engine === b.engine));
@@ -20682,23 +20713,23 @@ function blocks(root) {
     'Whisper di perangkat, bahasa Indonesia dipaksa agar lebih tepat; suara pelan dinaikkan dan dengung dibuang sebelum dikenali.'));
 
   /* pilihan manual */
-  const rows = (plan.rec && plan.rec.rows || []).filter(r => (r.f.fits || r.f.level === 'ok' || r.f.level === 'slow') && (ia.prefs.experimental || !r.m.experimental)).sort((a, b) => (b.m.idq * 10 + b.m.params) - (a.m.idq * 10 + a.m.params));
+  const rows = (plan.rec && plan.rec.rows || []).filter(r => (r.f.fits || r.f.level === 'ok' || r.f.level === 'slow') && (ia.prefs.bebas ? ia.prefs.experimental || !r.m.experimental : !r.m.lama)).sort((a, b) => (b.m.idq * 10 + b.m.params) - (a.m.idq * 10 + a.m.params));
   const sel = h('select', { class: 'inp', 'aria-label': 'Pilih otak utama', 'data-k': 'ia-brain', on: { change: e => { ia.setPref('brain', e.target.value); rerender(); } } },
     h('option', { value: 'auto', text: 'Otomatis (disarankan)', selected: ia.prefs.brain === 'auto' }), rows.map(r => h('option', { value: r.m.id, text: r.m.label + ' · ' + (r.f.engine !== 'wllama' ? 'GPU' : 'CPU') + (r.f.level === 'slow' ? ' (lambat)' : ''), selected: ia.prefs.brain === r.m.id })));
   root.append(
     U.row('Mesin pemroses AI', U.seg([['auto', 'Otomatis'], ['cpu', 'CPU (Stabil)'], ['gpu', 'GPU (Cepat)']], ia.prefs.engine || 'auto', v => { ia.clearBans(); ia.setPref('engine', v); rerender(); }, 'ia-eng'), 'Jika pemasangan lewat GPU gagal di laptop Intel lama, pilih CPU (Stabil) — langsung berjalan lancar memakai RAM & prosesor.'),
-    U.row('Pilih otak utama', sel, 'Otomatis memilih yang paling cerdas yang masih nyaman di perangkat ini (hasil ukur nyata menggantikan perkiraan).'),
-    U.row('Dua otak sekaligus (GPU + CPU)', U.seg([['auto', 'Otomatis'], ['off', 'Mati']], ia.prefs.duo === 'off' ? 'off' : 'auto', v => { ia.setPref('duo', v); rerender(); }, 'ia-duo'), plan.brains.reflex ? 'Aktif: otak refleks di CPU mengurus tugas latar sambil GPU menjawab Anda.' : 'Tidak aktif di perangkat ini (butuh RAM ≥ 12 GB, CPU ≥ 3 utas, bukan ponsel).'),
-    U.row('Otak dalam untuk pertanyaan rumit', U.seg([['auto', 'Otomatis'], ['off', 'Mati']], ia.prefs.deep === 'off' ? 'off' : 'auto', v => { ia.setPref('deep', v); rerender(); }, 'ia-deep')),
-    U.row('Model eksperimental', U.sw(!!ia.prefs.experimental, v => { ia.setPref('experimental', v); rerender(); }, 'Model eksperimental', 'ia-exp'), 'Menambahkan model yang lebih baru tetapi belum teruji di perangkat sejenis.'));
+    rows.length > 1 ? U.row('Pilih otak utama', sel, 'Otomatis: Qwen3.5 4B bila komputernya kuat, selain itu LFM3.') : '',
+    !plan.brains.reflex && !ia.prefs.bebas ? '' : U.row('Dua otak sekaligus (GPU + CPU)', U.seg([['auto', 'Otomatis'], ['off', 'Mati']], ia.prefs.duo === 'off' ? 'off' : 'auto', v => { ia.setPref('duo', v); rerender(); }, 'ia-duo'), plan.brains.reflex ? 'Aktif: otak refleks di CPU mengurus tugas latar sambil GPU menjawab Anda.' : 'Tidak aktif di perangkat ini (butuh RAM ≥ 12 GB, CPU ≥ 3 utas, bukan ponsel).'),
+    !plan.brains.deep && !ia.prefs.bebas ? '' : U.row('Otak dalam untuk pertanyaan rumit', U.seg([['auto', 'Otomatis'], ['off', 'Mati']], ia.prefs.deep === 'off' ? 'off' : 'auto', v => { ia.setPref('deep', v); rerender(); }, 'ia-deep')),
+    !ia.prefs.bebas ? '' : U.row('Model eksperimental', U.sw(!!ia.prefs.experimental, v => { ia.setPref('experimental', v); rerender(); }, 'Model eksperimental', 'ia-exp'), 'Menambahkan model yang lebih baru tetapi belum teruji di perangkat sejenis.'));
   root.append(h('div', { class: 'btns' },
     abtn('Unduh semua yang disarankan', async () => { await ia.installLlm({ slot: 'main' }); await ia.installStt(); if (ia.piper && ia.piper.ok()) await ia.piper.prepare({ force: true, personas: ['jarvis', 'friday'] }); rerender(); U.toast('Selesai. Sekarang AI bisa dipakai tanpa internet.', { kind: 'ok' }); }, 'pri'),
     abtn('Ukur kecepatan nyata', async () => { const r = await ia.benchmark('main'); if (!r.ok) throw Object.assign(new Error(r.message || 'Belum bisa mengukur (unduh otaknya dulu).'), { code: r.code }); rerender(); U.toast('Terukur: ' + r.dec.toFixed(1) + ' token/dtk menulis, ' + r.pre.toFixed(0) + ' token/dtk membaca.', { kind: 'ok' }); }),
-    abtn('Uji & pilih otak terbaik', async () => { const r = await NK.self.evaluate({ onProgress: p => U.toast(p.text, { kind: 'ok', ms: 2500 }) }); rerender(); U.toast(r.ok ? 'Otak terbaik: ' + r.winner.label + ' (' + r.winner.pass + '/' + r.winner.n + ' benar).' : r.message || 'Tidak ada pemenang.', { kind: r.ok ? 'ok' : 'warn', ms: 8000 }); }),
+    !ia.prefs.bebas ? null : abtn('Uji & pilih otak terbaik', async () => { const r = await NK.self.evaluate({ onProgress: p => U.toast(p.text, { kind: 'ok', ms: 2500 }) }); rerender(); U.toast(r.ok ? 'Otak terbaik: ' + r.winner.label + ' (' + r.winner.pass + '/' + r.winner.n + ' benar).' : r.message || 'Tidak ada pemenang.', { kind: r.ok ? 'ok' : 'warn', ms: 8000 }); }),
     abtn('Muat ulang mesin', async () => { await ia.reloadEngine('gpu'); rerender(); }),
-    abtn('Bersihkan model lama', async () => { const d = await ia.clearUnusedModels(); rerender(); U.toast(d.length ? 'Dihapus ' + d.length + ' model lama (' + d.join(', ') + '). Ruang penyimpanan lega.' : 'Tidak ada model lama yang menumpuk.', { kind: 'ok', ms: 6000 }); }),
+    !(ia.otakLama && ia.otakLama().length) ? null : abtn('Bersihkan otak lama', async () => { const d = await ia.clearUnusedModels(); rerender(); U.toast(d.length ? 'Dihapus ' + d.length + ' model lama (' + d.join(', ') + '). Ruang penyimpanan lega.' : 'Tidak ada model lama yang menumpuk.', { kind: 'ok', ms: 6000 }); }),
     (NK.platform && NK.platform.link && NK.platform.link.origin === 'server') ? abtn('Matikan server laptop', async () => { if (!(await U.confirm({ title: 'Matikan server ID NAVY di laptop?', detail: 'Server latar belakang akan berhenti dengan aman. Anda bisa membukanya lagi kapan saja dari ikon ID NAVY.', okLabel: 'Matikan', danger: true }))) return; const r = await NK.app.shutdownServer(); U.toast(r.ok ? 'Server ID NAVY dimatikan. Jendela ini boleh ditutup.' : r.message, { kind: r.ok ? 'ok' : 'warn', ms: 8000 }); }, 'dng') : null));
-  root.append(hint('"Uji & pilih otak terbaik" memberi tujuh soal kecil berbahasa Indonesia dan satu soal alat ke setiap otak yang sudah terunduh, lalu memakai yang paling baik. Tidak ada yang diunduh atau dikirim ke luar.'));
+  if (ia.prefs.bebas) root.append(hint('"Uji & pilih otak terbaik" memberi tujuh soal kecil berbahasa Indonesia dan satu soal alat ke setiap otak yang sudah terunduh, lalu memakai yang paling baik. Tidak ada yang diunduh atau dikirim ke luar.'));
 }
 
 /* ---------- perangkat ini ---------- */
@@ -20852,14 +20883,21 @@ function block(root) {
     root.append(U.sec(O.namaHibrida())); a.append(U.row('Pakai ' + O.namaHibrida(), U.sw(H, v => { O.setHibrida(v); UI.testMsg = ''; rerender(); }, 'Pakai ' + O.namaHibrida(), 'hibrida'), 'Gemini Helium menjawab saat ada internet, otak di perangkat menjawab saat tidak ada. Pengetahuan pelayaran, hitungan, alarm, dan perintah selalu dikerjakan di perangkat ini.'));
     if (H) {
       a.append(U.row('Gemini Helium', chip(O.ready() ? 'ok' : 'mid', O.ready() ? 'siap' : c.key ? 'dimatikan' : 'isi kunci'), 'Saat ada internet. Dihitung di server Google, jadi perangkat ini tidak ikut panas.'));
-      if (b) a.append(U.row(b.label, ada(b.model) ? chip('ok', 'terpasang') : U.btn('Unduh', () => { U.closeSheet(); NK.installui.openSetup(); }, 'pri'), 'Saat tidak ada internet.' + (ada(b.model) ? '' : ' Selama belum diunduh, otak lama tetap dipakai.') + (b.model === 'qwen3.5-4b' ? ' LFM3 1,7B menjadi cadangannya.' : b.model !== 'lfm3-1.7b' ? ' LFM3 terlalu berat untuk perangkat ini, jadi otak yang lebih ringan dipakai.' : O.namaHibrida() === 'Trio Hybrid' ? ' Qwen3.5 4B terlalu berat untuk perangkat ini, jadi LFM3 yang dipakai.' : '')));
-      const lama = ((NK.lib && NK.lib.device && NK.lib.device.LLM) || []).filter(m => b && m.id !== b.model && ada(m.id));
-      if (b && ada(b.model) && lama.length) a.append(U.row('Otak lama', U.btn('Hapus', async () => { if (!(await U.confirm({ title: 'Hapus otak lama?', detail: lama.map(m => m.label).join(', ') + ' dihapus dari perangkat ini supaya ruangnya lega. Bisa diunduh lagi kapan saja.', okLabel: 'Hapus', danger: true }))) return; await ia.clearUnusedModels(); rerender(); }), lama.map(m => m.label).join(', ') + ' masih tersimpan dan tidak dipakai lagi.'));
+      /* satu baris per otak dalam rencana, urutannya sama dengan urutan pemakaian */
+      const pasang = id => ada(id) ? chip('ok', 'terpasang') : U.btn('Unduh', async () => { if (b && b.model === id) { U.closeSheet(); NK.installui.openSetup(); } else { U.toast('Mengunduh LFM3 sebagai cadangan…', { kind: 'ok' }); await ia.installLlm({ slot: 'reflex' }); rerender(); } }, 'pri'), kuat = b && b.model === 'qwen3.5-4b', rf = ia.plan && ia.plan.brains && ia.plan.brains.reflex;
+      if (b && b.model !== 'qwen3.5-4b' && b.model !== 'lfm3-1.7b') a.append(U.row(b.label, pasang(b.model), 'Saat tidak ada internet. LFM3 terlalu berat untuk perangkat ini, jadi otak darurat yang lebih ringan dipakai.'));
+      else if (b) {
+        if (kuat) a.append(U.row('Qwen3.5 4B', pasang('qwen3.5-4b'), 'Saat tidak ada internet.'));
+        a.append(U.row('LFM3 1,7B', !kuat || rf || ada('lfm3-1.7b') ? pasang('lfm3-1.7b') : chip('redup', 'tidak perlu'), kuat ? 'Cadangan bila Qwen3.5 gagal.' : 'Saat tidak ada internet.' + (ada('lfm3-1.7b') ? '' : ' Selama belum diunduh, otak lama tetap dipakai.')));
+        if (!kuat && O.namaHibrida() === 'Trio Hybrid') a.append(U.row('Qwen3.5 4B', chip('redup', 'tidak dipasang'), 'Hanya untuk komputer dengan GPU kuat. Di perangkat ini terlalu berat.'));
+      }
+      const lama = ia.otakLama ? ia.otakLama() : [], besar = lama.reduce((n, m) => n + (m.dlMB || 0), 0), ukur = besar >= 1000 ? (besar / 1000).toFixed(1).replace('.', ',') + ' GB' : besar + ' MB';
+      if (b && ada(b.model) && lama.length) a.append(U.row('Otak lama', U.btn('Hapus', async () => { if (!(await U.confirm({ title: 'Hapus otak lama?', detail: lama.length + ' otak lama dihapus dari perangkat ini, ±' + ukur + ' menjadi lega. Yang tetap dipakai: ' + b.label + ' dan Gemini Helium.', okLabel: 'Hapus', danger: true }))) return; const n = (await ia.clearUnusedModels()).length; rerender(); U.toast(n + ' otak lama dihapus.', { kind: 'ok' }); }), lama.length + ' otak lama masih tersimpan (±' + ukur + ') dan tidak dipakai lagi. Dihapus sendiri sesudah ' + b.label + ' pernah menjawab di perangkat ini.'));
       kunci(a, c);
     }
     root.append(a);
   }
-  const wrap = kotak(); root.append(U.sec(H ? 'Otak online: pengaturan lanjutan' : 'Otak cadangan online (opsional)'));
+  const luar = kotak(), wrap = H ? h('details', { class: 'lipat', open: UI.lanjut, on: { toggle: e => { UI.lanjut = e.target.open; } } }, h('summary', { text: 'Pengaturan lanjutan otak online' })) : luar; if (!H) root.append(U.sec('Otak cadangan online (opsional)'));
   if (!H) wrap.append(hint('Mati secara bawaan. Otak di perangkat ini tetap yang dipakai sehari-hari; otak online hanya dipakai bila dinyalakan di sini DAN kunci API milik sendiri diisi.'));
   wrap.append(U.row('Nyalakan otak cadangan online', U.sw(c.on, v => { NK.store.set(O.K.on, v); O.segarkan(); UI.testMsg = ''; rerender(); }, 'Nyalakan otak cadangan online', 'onlineOn')));
   if (c.on) {
@@ -20869,7 +20907,7 @@ function block(root) {
     wrap.append(field('Model', textInput('model', c.model || 'nama model'), 'Boleh dikosongkan untuk memakai bawaan: ' + (O.PRESETS[c.provider] || O.PRESETS.custom).model + '.'));
     if (c.provider === 'custom') wrap.append(field('Alamat (base URL)', textInput('endpoint', 'https://.../v1/'), 'Alamat dasar yang kompatibel-OpenAI (diakhiri /chat/completions oleh aplikasi secara otomatis).'));
   }
-  root.append(wrap);
+  if (H) luar.append(wrap); root.append(luar);
 }
 /* peringatan, kolom kunci, kapan dipakai, dan tes koneksi: satu tempat saja, di bagian hibrida bila menyala */
 function kunci(wrap, c) {
@@ -26802,6 +26840,7 @@ function bootStandalone() {
     try { startVoicePrep(); } catch (e) { NK.log('warn', 'voiceprep', e && e.message); }
     try { NK.calib.init(); } catch (e) { NK.log('warn', 'calib', e && e.message); }
     try { NK.sejuk.start(); } catch (e) { NK.log('warn', 'sejuk', e && e.message); }
+    try { if (NK.ia && NK.ia.on) { NK.ia.on('rapi', r => U.toast(r.n + ' otak lama dihapus (' + r.nama.join(', ') + '). Ruang yang lega ±' + (r.mb >= 1000 ? (r.mb / 1000).toFixed(1).replace('.', ',') + ' GB' : r.mb + ' MB') + '. Otak di perangkat ini sekarang ' + r.otak + '.', { kind: 'ok', ms: 12000 })); setTimeout(() => NK.ia.rapikan().catch(() => {}), 45000); } } catch (e) { NK.log('warn', 'rapi', e && e.message); }
     try { NK.guru.mulai(); } catch (e) { NK.log('warn', 'guru', e && e.message); }
     try { NK.self.start(); } catch (e) { NK.log('warn', 'self', e && e.message); }
   }
@@ -27677,6 +27716,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script src="siaga/siaga.js?v=fe895dbc5625"></script>
 <script src="langit/langit.js?v=fa73abbbfe03"></script>
 <script src="pog/pog.js?v=1600dd192214"></script>
-<script src="kabar/kabar.js?v=f1fcf1833633"></script>
+<script src="kabar/kabar.js?v=ed99458860fe"></script>
 </body>
 </html>

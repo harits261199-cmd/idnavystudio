@@ -1,5 +1,23 @@
 [
  {
+  "sw": "2027-01-02 (3)",
+  "tgl": "2 Januari 2027",
+  "butir": [
+   {
+    "apa": "Otak AI dirapikan menurut rencana Duo/Trio Hybrid: Gemini Helium, LFM3, dan Qwen3.5 4B hanya untuk komputer kuat. Otak lama (SmolLM2, Qwen2.5, Qwen3, Gemma) tidak ditawarkan lagi.",
+    "di": "Pengaturan › Perangkat & AI"
+   },
+   {
+    "apa": "Otak lama yang sudah terunduh dihapus sendiri sesudah LFM3 terbukti menjawab di perangkat itu, supaya ruang penyimpanan lega.",
+    "di": "Berjalan sendiri sekitar semenit sesudah aplikasi dibuka, atau tekan Hapus di Pengaturan › Perangkat & AI"
+   },
+   {
+    "apa": "Kotak konfirmasi kini mengikuti bahasa menu dan kalimatnya lebih singkat.",
+    "di": "Berjalan sendiri, tidak perlu dibuka"
+   }
+  ]
+ },
+ {
   "sw": "2027-01-02 (2)",
   "tgl": "2 Januari 2027",
   "butir": [
